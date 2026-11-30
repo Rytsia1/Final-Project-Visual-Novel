@@ -251,5 +251,82 @@ public class DatabaseMigrationEditor : Editor
     {
         ApplyTokiMemoMigration();
     }
+
+    [MenuItem("Game Database/Terapkan Migrasi Aktivitas Survei (v1)")]
+    public static void ApplySurveyActivitiesMigrationV1()
+    {
+        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
+
+        // 1. Cadangkan database StreamingAssets sebelum migrasi
+        if (File.Exists(streamingDb))
+        {
+            string stamp = System.DateTime.Now.ToString("yyyyMMdd");
+            string backupPath = Path.Combine(Application.streamingAssetsPath, $"game_database.backup_{stamp}.db");
+            if (!File.Exists(backupPath))
+            {
+                File.Copy(streamingDb, backupPath, false);
+                Debug.Log($"<color=cyan>[Migrasi Aktivitas v1]</color> Cadangan DB dibuat di: {backupPath}");
+            }
+        }
+
+        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
+        string[] seedFiles = new string[]
+        {
+            Path.Combine(seedsDir, "activities_v1.sql"),
+            Path.Combine(seedsDir, "balance_config_v1.sql"),
+            Path.Combine(seedsDir, "survey_events_placeholders_v1.sql")
+        };
+
+        string[] dbPaths = new string[] { streamingDb, persistentDb };
+        foreach (string dbPath in dbPaths)
+        {
+            if (!File.Exists(dbPath)) continue;
+
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
+                Debug.Log($"<color=green>[Migrasi Aktivitas v1]</color> Skema & seed v1 berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Migrasi Aktivitas v1 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
+        }
+
+        if (ActivityCatalog.Instance != null)
+        {
+            ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+    }
+
+    public static void ApplySurveyMigrationToDatabase(string dbPath, string[] seedFiles)
+    {
+        // Terapkan DDL tabel baru & ALTER TABLE kolom baru secara idempoten
+        DatabaseManager.ApplySaveSchemaTo(dbPath);
+
+        using (var conn = new SQLiteConnection("Data Source=" + dbPath + ";Version=3;"))
+        {
+            conn.Open();
+            using (var tx = conn.BeginTransaction())
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                foreach (string sqlPath in seedFiles)
+                {
+                    if (!File.Exists(sqlPath))
+                    {
+                        Debug.LogWarning($"<color=orange>[Migrasi Aktivitas v1]</color> File seed tidak ditemukan: {sqlPath}");
+                        continue;
+                    }
+                    string sql = File.ReadAllText(sqlPath);
+                    if (string.IsNullOrWhiteSpace(sql)) continue;
+                    cmd.CommandText = sql;
+                    cmd.ExecuteNonQuery();
+                }
+                tx.Commit();
+            }
+        }
+    }
 }
 #endif

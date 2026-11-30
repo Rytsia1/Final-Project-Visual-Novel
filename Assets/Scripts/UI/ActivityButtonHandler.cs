@@ -2,8 +2,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
+/// <summary>
+/// Menghubungkan keempat tombol aktivitas klasik di HUD ke ActivityExecutor (katalog tbl_activities)
+/// dengan tooltip prediktif dinamis yang memperhitungkan modifier kalender & status efek aktif.
+/// </summary>
 public class ActivityButtonHandler : MonoBehaviour
 {
+    private const int DEFAULT_LUNCH_NPC_ID = 102; // Li Haoran (default tombol cepat; pemilih NPC penuh di DynamicActivityMenuUI)
+
     void Start()
     {
         BindButtonListeners();
@@ -47,85 +53,52 @@ public class ActivityButtonHandler : MonoBehaviour
             AddHoverTrigger(btnSleep.gameObject, OnHover_Sleep, OnPointerExit);
         }
 
-        Debug.Log("<color=green>[ActivityButtonHandler]</color> Listener klik dan hover tombol UI berhasil dihubungkan.");
+        Debug.Log("<color=green>[ActivityButtonHandler]</color> Listener tombol UI terhubung ke ActivityExecutor (katalog SQLite).");
     }
 
-    // Aksi 1: Belajar Kosakata Bahasa Mandarin
+    // Aksi 1: Belajar Kosakata Bahasa Mandarin -> AK-04
     public void OnClick_StudyLanguage()
     {
-        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Belajar Kosakata' diklik.");
-        PlayerStats.Instance.ModifyStats(dLanguage: 15, dEtiquette: 0, dMental: -10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
-        if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Belajar Kosakata Mandarin");
-        GameManager.Instance.GeserWaktu();
+        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Belajar Kosakata' diklik (AK-04).");
+        ActivityExecutor.Instance.TryExecute("AK-04");
         if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
     }
 
-    // Aksi 2: Mengajak Makan Siang Li Haoran (NPC ID: 102)
+    // Aksi 2: Makan Bersama / Beli Milk Tea -> SO-01 (default NPC 102 Li Haoran)
     public void OnClick_LunchWithLiHaoran()
     {
-        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Makan Siang Li Haoran' diklik.");
-        PlayerStats.Instance.ModifyStats(dLanguage: 0, dEtiquette: 5, dMental: 10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
-        SocialManager.Instance.TambahGuanxi(npcId: 102, penambahanGuanxi: 10, reduksiLoneliness: 30);
-        if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Makan Siang Li Haoran");
-
-        // Picu interaksi narasi dinamis (Milestone Event pending atau Casual Dialogue Pool sesuai Affection State)
-        if (RelationshipProgressionManager.Instance != null)
-        {
-            RelationshipProgressionManager.Instance.StartCasualInteraction(102);
-        }
-
-        GameManager.Instance.GeserWaktu();
+        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Makan Bersama' diklik (SO-01).");
+        ActivityExecutor.Instance.TryExecute("SO-01", npcId: DEFAULT_LUNCH_NPC_ID);
         if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
     }
 
-    // Aksi 3: Laporan Progres ke Dosen Xiang Bai (Pemicu Dialog Node 1001 / Milestone Event)
+    // Aksi 3: Laporan Progres ke Dosen Xiang Bai -> SO-90
     public void OnClick_ReportToLecturer()
     {
-        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Laporan Progres Dosen' diklik.");
-        if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Laporan Progres Dosen Xiang Bai");
-        if (RelationshipProgressionManager.Instance != null && RelationshipProgressionManager.Instance.TryStartPendingMilestoneEvent(101))
-        {
-            // Event milestone Xiang Bai dipicu
-        }
-        else
-        {
-            DialogueManager.Instance.StartDialogue(1001);
-        }
+        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Laporan Progres Dosen' diklik (SO-90).");
+        ActivityExecutor.Instance.TryExecute("SO-90", npcId: 101);
         if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
     }
 
-    // Aksi 4: Istirahat / Tidur Lebih Cepat
+    // Aksi 4: Istirahat / Tidur Lebih Awal -> PU-01
     public void OnClick_Sleep()
     {
-        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Istirahat / Tidur' diklik.");
-        if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Tidur / Istirahat");
-        GameManager.Instance.EvaluasiAkhirHari();
+        Debug.Log("<color=cyan>[Aksi UI]</color> Tombol 'Tidur Lebih Awal' diklik (PU-01).");
+        ActivityExecutor.Instance.TryExecute("PU-01");
         if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
     }
 
-    // Hover Tooltip Handlers (Predictive Tooltip)
-    public void OnHover_StudyLanguage()
-    {
-        if (HUDController.Instance != null)
-            HUDController.Instance.ShowPredictiveTooltip("Belajar Mandiri: Mengulang kosakata HSK dan tata bahasa Mandarin.", "Biaya: PH -5, MH -10 | Efek: Bahasa +15");
-    }
+    // Hover Tooltip Handlers (Predictive Tooltip dinamis dari ActivityRules.Check/Resolve)
+    public void OnHover_StudyLanguage() => ShowDynamicTooltip("AK-04", 0);
+    public void OnHover_LunchWithLiHaoran() => ShowDynamicTooltip("SO-01", DEFAULT_LUNCH_NPC_ID);
+    public void OnHover_ReportToLecturer() => ShowDynamicTooltip("SO-90", 101);
+    public void OnHover_Sleep() => ShowDynamicTooltip("PU-01", 0);
 
-    public void OnHover_LunchWithLiHaoran()
+    private static void ShowDynamicTooltip(string activityCode, int npcId)
     {
-        if (HUDController.Instance != null)
-            HUDController.Instance.ShowPredictiveTooltip("Makan Siang bersama Li Haoran di kantin kampus.", "Biaya: PH -5 | Efek: Etika +5, MH +10, Guanxi +10");
-    }
-
-    public void OnHover_ReportToLecturer()
-    {
-        if (HUDController.Instance != null)
-            HUDController.Instance.ShowPredictiveTooltip("Menemui Dosen Xiang Bai untuk asistensi progres analisis data.", "Syarat: Bahasa >= 30, Etika >= 50 | Risiko: Penalti Mianzi");
-    }
-
-    public void OnHover_Sleep()
-    {
-        if (HUDController.Instance != null)
-            HUDController.Instance.ShowPredictiveTooltip("Mengakhiri hari lebih awal untuk istirahat penuh.", "Efek: PH +40, MH +40, Hari Berlanjut");
+        if (HUDController.Instance == null || ActivityExecutor.Instance == null) return;
+        ActivityExecutor.Instance.BuildPredictiveTooltip(activityCode, npcId, out string desc, out string preview);
+        HUDController.Instance.ShowPredictiveTooltip(desc, preview);
     }
 
     public void OnPointerExit()

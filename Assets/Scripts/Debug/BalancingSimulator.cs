@@ -1,15 +1,21 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using UnityEngine;
+using Tokimemo.Simulation;
 
 public enum PlayerArchetype
 {
     PureAcademic,   // Fokus belajar, mengabaikan sosial (Menguji Ledakan Rumor & Burnout)
     PureSocial,     // Nongkrong terus, abai belajar (Menguji Probation Akademik)
-    Balanced        // Menjaga ritme belajar, sosialisasi, dan istirahat
+    Balanced,       // Menjaga ritme belajar, sosialisasi, dan istirahat
+    Penyendiri      // Seperti Balanced tanpa aktivitas sosial apa pun (Menguji Q13)
 }
 
+/// <summary>
+/// Simulator balancing 60 hari di runtime — seluruh kalkulasi didelegasikan ke
+/// HeadlessSimulationRunner + ActivityRules (satu sumber logika dengan gameplay, tanpa angka ganda).
+/// </summary>
 public class BalancingSimulator : MonoBehaviour
 {
     private static BalancingSimulator _instance;
@@ -24,9 +30,7 @@ public class BalancingSimulator : MonoBehaviour
                 {
                     GameObject core = GameObject.Find("GAME_CORE");
                     if (core != null)
-                    {
                         _instance = core.AddComponent<BalancingSimulator>();
-                    }
                     else
                     {
                         GameObject go = new GameObject("[BalancingSimulator]");
@@ -50,7 +54,6 @@ public class BalancingSimulator : MonoBehaviour
         else if (_instance != this) Destroy(this);
     }
 
-    // Menjalankan simulasi kilat berdasarkan arketipe perilaku pemain
     public void JalankanSimulasi(PlayerArchetype archetype, bool instant = false)
     {
         if (isSimulating)
@@ -64,148 +67,38 @@ public class BalancingSimulator : MonoBehaviour
     private IEnumerator RoutineSimulasi(PlayerArchetype archetype, bool instant = false)
     {
         isSimulating = true;
-        Debug.Log($"<color=magenta>=== MEMULAI HEADLESS SIMULATION: {archetype} (1 - {totalSimulationDays} HARI) ===</color>");
+        Debug.Log($"<color=magenta>=== MEMULAI HEADLESS SIMULATION (ActivityRules): {archetype} (1 - {totalSimulationDays} HARI) ===</color>");
 
-        // 1. Reset status ke kondisi awal Devano
-        PlayerStats.Instance.physicalHealth = 100;
-        PlayerStats.Instance.mentalHealth = 80;
-        PlayerStats.Instance.languageProficiency = 20;
-        PlayerStats.Instance.culturalEtiquette = 15;
-        PlayerStats.Instance.academicTheoretical = 30;
-        PlayerStats.Instance.academicPractical = 40;
-        PlayerStats.Instance.isBurnedOut = false;
-        PlayerStats.Instance.SaveStatsToDatabase();
+        SurveyArchetype mapped = MapArchetype(archetype);
+        var catalog = new Dictionary<string, ActivityDefinition>(ActivityCatalog.Instance.Activities);
+        var cfg = ActivityCatalog.Instance.Config;
 
-        GameManager.Instance.currentDay = 1;
-        GameManager.Instance.currentTimeBlock = TimeBlock.Pagi;
-        SocialManager.Instance.globalRumorLevel = 0;
+        SimRunReport report = HeadlessSimulationRunner.Run60Days(mapped, catalog, cfg, totalSimulationDays);
 
-        // Reset relasi NPC ke default
-        foreach (var rel in SocialManager.Instance.relations)
-        {
-            rel.guanxiScore = 20;
-            rel.lonelinessMeter = 0;
-            rel.rumorContribution = 0;
-            rel.daysSinceLastInteract = 0;
-            rel.interactedToday = false;
-        }
+        if (!instant) yield return null;
 
-        // 2. Loop simulasi per hari
-        for (int day = 1; day <= totalSimulationDays; day++)
-        {
-            GameManager.Instance.currentDay = day;
+        string analyticsDir = Path.Combine(Directory.GetCurrentDirectory(), "Analytics");
+        string csvPath = Path.Combine(analyticsDir, $"telemetry_survey_{mapped.ToString().ToLowerInvariant()}.csv");
+        HeadlessSimulationRunner.ExportReportToCsv(report, csvPath);
 
-            // Blok Pagi: Jika hari kerja, kelas wajib dieksekusi (kecuali PureSocial yang bolos demi nongkrong)
-            if (GameManager.Instance.IsWorkday())
-            {
-                if (archetype != PlayerArchetype.PureSocial)
-                {
-                    PlayerStats.Instance.ModifyStats(0, 0, -20, -15, 10, 5);
-                }
-                else
-                {
-                    // PureSocial membolos kelas pagi (abai belajar) demi istirahat santai
-                    PlayerStats.Instance.ModifyStats(0, 0, 5, 0, 0, 0);
-                }
-            }
+        Debug.Log(
+            $"<color=green>=== SIMULASI {mapped} SELESAI ===</color>\n" +
+            $"Burnout: {report.burnoutCount} (MH:{report.burnoutFromMhCount}, PH:{report.burnoutFromPhCount}) | BrainFog: {report.brainFogDays} hari | Sakit: {report.sickCount}\n" +
+            $"UTS H30: {(report.utsPassed ? "LULUS" : "GAGAL")} (AT {report.utsDay30At}/{report.utsPassTheoryThreshold}, AP {report.utsDay30Ap}/{report.utsPassPracticeThreshold})\n" +
+            $"H60: LP {report.day60Lp} ({report.day60HskTier}) | AvgGX {report.day60AvgGuanxi:F1} | LN>=75: {report.day60NpcsLonelinessGe75} NPC | MaxRumor: {report.maxGlobalRumorLevel} | UR-01<=H7: {report.ur01SucceededBeforeDay7}\n" +
+            $"CSV: {csvPath}");
 
-            // Blok Siang & Malam: Eksekusi keputusan berdasarkan pola arketipe
-            EksekusiPerilakuArketipe(archetype, TimeBlock.Siang);
-            EksekusiPerilakuArketipe(archetype, TimeBlock.Malam);
-
-            // Blok Evaluasi Tengah Semester (Hari 30)
-            if (day == 30)
-            {
-                bool pass = (PlayerStats.Instance.academicTheoretical >= GameManager.PASS_THEORETICAL) &&
-                            (PlayerStats.Instance.academicPractical >= GameManager.PASS_PRACTICAL);
-
-                if (pass)
-                {
-                    SocialManager.Instance.TambahGuanxi(101, 20, 20);
-                    PlayerStats.Instance.ModifyStats(0, 0, 15, 0, 0, 0);
-                    TelemetryLogger.Instance.RecordCriticalEvent("SIM_UTS_PASS", $"Hari 30: Lulus Evaluasi");
-                }
-                else
-                {
-                    SocialManager.Instance.TambahGuanxi(101, -20, 0);
-                    PlayerStats.Instance.ModifyStats(0, 0, -25, 0, 0, 0);
-                    TelemetryLogger.Instance.RecordCriticalEvent("SIM_UTS_FAIL", $"Hari 30: Kena Probation");
-                }
-            }
-
-            // Akhir Hari: Snapshot telemetri & kalkulasi sosial
-            TelemetryLogger.Instance.RecordDailySnapshot($"Simulasi Archetype: {archetype}");
-            SocialManager.Instance.ProsesAkhirHari();
-
-            // Pemulihan Tidur Malam
-            if (PlayerStats.Instance.isBurnedOut)
-            {
-                PlayerStats.Instance.isBurnedOut = false;
-                PlayerStats.Instance.ModifyStats(0, -5, 50, 50, -5, 0);
-            }
-            else
-            {
-                PlayerStats.Instance.ModifyStats(0, 0, 40, 40, 0, 0);
-            }
-
-            // Yield frame minimal jika bukan instant mode
-            if (!instant)
-            {
-                yield return null;
-            }
-        }
-
-        Debug.Log($"<color=green>=== SIMULASI SELESAI ===</color> Seluruh metrik tersimpan di database.");
-        TelemetryLogger.Instance.ExportLogsToCSV();
         isSimulating = false;
     }
 
-    private void EksekusiPerilakuArketipe(PlayerArchetype archetype, TimeBlock block)
+    private static SurveyArchetype MapArchetype(PlayerArchetype archetype)
     {
-        if (PlayerStats.Instance.isBurnedOut) return;
-
         switch (archetype)
         {
-            case PlayerArchetype.PureAcademic:
-                // Hanya belajar bahasa & materi teori, tidak pernah bersosialisasi
-                PlayerStats.Instance.ModifyStats(dLanguage: 10, dEtiquette: 0, dMental: -10, dPhysical: -5, dTheoretical: 5, dPractical: 0);
-                break;
-
-            case PlayerArchetype.PureSocial:
-                // Selalu nongkrong & mengobrol dengan NPC acak
-                if (SocialManager.Instance.relations.Count > 0)
-                {
-                    int targetNpc = SocialManager.Instance.relations[Random.Range(0, SocialManager.Instance.relations.Count)].npcId;
-                    SocialManager.Instance.TambahGuanxi(targetNpc, 10, 25);
-                }
-                PlayerStats.Instance.ModifyStats(dLanguage: 0, dEtiquette: 5, dMental: 5, dPhysical: -5, dTheoretical: 0, dPractical: 0);
-                break;
-
-            case PlayerArchetype.Balanced:
-                // Siang interaksi sosial terdistribusi (merawat NPC dengan loneliness tertinggi agar tidak memicu rumor), malam belajar mandiri
-                if (block == TimeBlock.Siang)
-                {
-                    int targetNpc = 102; // Default Li Haoran
-                    int maxLoneliness = -1;
-                    if (SocialManager.Instance.relations.Count > 0)
-                    {
-                        foreach (var r in SocialManager.Instance.relations)
-                        {
-                            if (r.lonelinessMeter > maxLoneliness)
-                            {
-                                maxLoneliness = r.lonelinessMeter;
-                                targetNpc = r.npcId;
-                            }
-                        }
-                    }
-                    SocialManager.Instance.TambahGuanxi(targetNpc, 10, 20);
-                    PlayerStats.Instance.ModifyStats(0, 5, 5, -5, 0, 0);
-                }
-                else
-                {
-                    PlayerStats.Instance.ModifyStats(5, 0, -5, -5, 5, 5); // Belajar malam
-                }
-                break;
+            case PlayerArchetype.PureAcademic: return SurveyArchetype.PureAcademic;
+            case PlayerArchetype.PureSocial: return SurveyArchetype.PureSocial;
+            case PlayerArchetype.Penyendiri: return SurveyArchetype.Penyendiri;
+            default: return SurveyArchetype.Balanced;
         }
     }
 }

@@ -175,6 +175,9 @@ public class SaveManager : MonoBehaviour
         int etiq = PlayerStats.Instance.culturalEtiquette;
         int theo = PlayerStats.Instance.academicTheoretical;
         int prac = PlayerStats.Instance.academicPractical;
+        int appLit = PlayerStats.Instance.appLiteracy;
+        int snackStock = PlayerStats.Instance.snackStock;
+        string appsLearned = Esc(PlayerStats.Instance.GetAppsLearnedCsv());
         int burnedOut = PlayerStats.Instance.isBurnedOut ? 1 : 0;
         int rumorLevel = SocialManager.Instance.globalRumorLevel;
         string safeTitle = Esc(slotTitle);
@@ -184,18 +187,18 @@ public class SaveManager : MonoBehaviour
         {
             DatabaseManager.Instance.ExecuteTransaction(cmd =>
             {
-                // A. Simpan Metadata Slot (termasuk rumor global, cuaca & status sapaan pagi)
+                // A. Simpan Metadata Slot (termasuk rumor global, cuaca, sapaan pagi, snack_stock, apps_learned)
                 cmd.CommandText = $"INSERT OR REPLACE INTO tbl_save_metadata " +
                                   $"(slot_id, slot_title, saved_at, current_day, time_block, ph_snapshot, mh_snapshot, " +
-                                  $"global_rumor_level, current_weather, greeting_triggered_today) " +
+                                  $"global_rumor_level, current_weather, greeting_triggered_today, snack_stock, apps_learned) " +
                                   $"VALUES ({slotId}, '{safeTitle}', datetime('now', 'localtime'), {day}, '{block}', {ph}, {mh}, " +
-                                  $"{rumorLevel}, '{weather}', {greetingFlag});";
+                                  $"{rumorLevel}, '{weather}', {greetingFlag}, {snackStock}, '{appsLearned}');";
                 cmd.ExecuteNonQuery();
 
-                // B. Simpan Stats Devano
+                // B. Simpan Stats Devano (termasuk app_literacy)
                 cmd.CommandText = $"INSERT OR REPLACE INTO tbl_save_player_stats " +
-                                  $"(slot_id, physical_health, mental_health, language_proficiency, cultural_etiquette, academic_theoretical, academic_practical, is_burned_out) " +
-                                  $"VALUES ({slotId}, {ph}, {mh}, {lang}, {etiq}, {theo}, {prac}, {burnedOut});";
+                                  $"(slot_id, physical_health, mental_health, language_proficiency, cultural_etiquette, academic_theoretical, academic_practical, is_burned_out, app_literacy) " +
+                                  $"VALUES ({slotId}, {ph}, {mh}, {lang}, {etiq}, {theo}, {prac}, {burnedOut}, {appLit});";
                 cmd.ExecuteNonQuery();
 
                 // C. Simpan Relasi Seluruh NPC (termasuk daysSinceLastInteract & interactedToday)
@@ -248,6 +251,13 @@ public class SaveManager : MonoBehaviour
                 cmd.ExecuteNonQuery();
                 cmd.CommandText = $"INSERT INTO tbl_save_character_events (slot_id, event_id, is_unlocked, is_completed) " +
                                   $"SELECT {slotId}, event_id, is_unlocked, is_completed FROM tbl_character_events;";
+                cmd.ExecuteNonQuery();
+
+                // G. Simpan Daftar Janji Q11 (tbl_promises -> tbl_save_promises)
+                cmd.CommandText = $"DELETE FROM tbl_save_promises WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"INSERT INTO tbl_save_promises (slot_id, npc_id, created_day, deadline_day, status) " +
+                                  $"SELECT {slotId}, npc_id, created_day, deadline_day, status FROM tbl_promises WHERE player_id = 1;";
                 cmd.ExecuteNonQuery();
             });
 
@@ -310,9 +320,10 @@ public class SaveManager : MonoBehaviour
             string weather = "Cerah";
             int greetingFlag = 0;
             int rumorLevel = 0;
+            int snackStock = 5;
+            string appsLearned = "";
 
-            string qMeta = $"SELECT current_day, time_block, global_rumor_level, current_weather, greeting_triggered_today " +
-                           $"FROM tbl_save_metadata WHERE slot_id = {slotId};";
+            string qMeta = $"SELECT * FROM tbl_save_metadata WHERE slot_id = {slotId};";
             DataTable dtMeta = DatabaseManager.Instance.ExecuteQuery(qMeta);
             if (dtMeta == null || dtMeta.Rows.Count == 0)
             {
@@ -329,11 +340,15 @@ public class SaveManager : MonoBehaviour
                 weather = metaRow["current_weather"].ToString();
             if (dtMeta.Columns.Contains("greeting_triggered_today") && metaRow["greeting_triggered_today"] != DBNull.Value)
                 greetingFlag = Convert.ToInt32(metaRow["greeting_triggered_today"]);
+            if (dtMeta.Columns.Contains("snack_stock") && metaRow["snack_stock"] != DBNull.Value)
+                snackStock = Convert.ToInt32(metaRow["snack_stock"]);
+            if (dtMeta.Columns.Contains("apps_learned") && metaRow["apps_learned"] != DBNull.Value)
+                appsLearned = metaRow["apps_learned"].ToString();
 
             string qStats = $"SELECT * FROM tbl_save_player_stats WHERE slot_id = {slotId};";
             DataTable dtStats = DatabaseManager.Instance.ExecuteQuery(qStats);
             bool hasStats = dtStats != null && dtStats.Rows.Count > 0;
-            int ph = 0, mh = 0, lang = 0, etiq = 0, theo = 0, prac = 0, burnedOut = 0;
+            int ph = 0, mh = 0, lang = 0, etiq = 0, theo = 0, prac = 0, burnedOut = 0, appLit = 0;
             if (hasStats)
             {
                 DataRow row = dtStats.Rows[0];
@@ -344,6 +359,8 @@ public class SaveManager : MonoBehaviour
                 theo = Convert.ToInt32(row["academic_theoretical"]);
                 prac = Convert.ToInt32(row["academic_practical"]);
                 burnedOut = Convert.ToInt32(row["is_burned_out"]);
+                if (dtStats.Columns.Contains("app_literacy") && row["app_literacy"] != DBNull.Value)
+                    appLit = Convert.ToInt32(row["app_literacy"]);
             }
 
             string qRel = $"SELECT * FROM tbl_save_npc_relations WHERE slot_id = {slotId};";
@@ -376,18 +393,18 @@ public class SaveManager : MonoBehaviour
             // =====================================================================
             DatabaseManager.Instance.ExecuteTransaction(cmd =>
             {
-                // A. Kalender, cuaca & status sapaan pagi
+                // A. Kalender, cuaca, sapaan pagi, snack_stock & apps_learned
                 cmd.CommandText = $"UPDATE tbl_player_profile SET current_day = {day}, current_time_block = '{block}', " +
                                   $"current_weather = '{weather}', greeting_triggered_today = {greetingFlag}, " +
-                                  $"global_rumor_level = {rumorLevel} WHERE player_id = 1;";
+                                  $"global_rumor_level = {rumorLevel}, snack_stock = {snackStock}, apps_learned = '{Esc(appsLearned)}' WHERE player_id = 1;";
                 cmd.ExecuteNonQuery();
 
-                // B. Parameter Devano
+                // B. Parameter Devano (termasuk app_literacy)
                 if (hasStats)
                 {
                     cmd.CommandText = $"UPDATE tbl_player_stats SET physical_health = {ph}, mental_health = {mh}, " +
                         $"language_proficiency = {lang}, cultural_etiquette = {etiq}, " +
-                        $"academic_theoretical = {theo}, academic_practical = {prac}, is_burned_out = {burnedOut} WHERE player_id = 1;";
+                        $"academic_theoretical = {theo}, academic_practical = {prac}, is_burned_out = {burnedOut}, app_literacy = {appLit} WHERE player_id = 1;";
                     cmd.ExecuteNonQuery();
                 }
 
@@ -437,6 +454,13 @@ public class SaveManager : MonoBehaviour
                     $"is_completed = (SELECT IFNULL((SELECT is_completed FROM tbl_save_character_events " +
                     $"WHERE tbl_save_character_events.event_id = tbl_character_events.event_id AND slot_id = {slotId}), 0));";
                 cmd.ExecuteNonQuery();
+
+                // G. Daftar Janji Q11 (tbl_save_promises -> tbl_promises)
+                cmd.CommandText = "DELETE FROM tbl_promises WHERE player_id = 1;";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"INSERT INTO tbl_promises (player_id, npc_id, created_day, deadline_day, status) " +
+                                  $"SELECT 1, npc_id, created_day, deadline_day, status FROM tbl_save_promises WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
             });
 
             // =====================================================================
@@ -462,6 +486,14 @@ public class SaveManager : MonoBehaviour
                 PlayerStats.Instance.academicTheoretical = theo;
                 PlayerStats.Instance.academicPractical = prac;
                 PlayerStats.Instance.isBurnedOut = burnedOut == 1;
+                PlayerStats.Instance.appLiteracy = appLit;
+                PlayerStats.Instance.snackStock = snackStock;
+                PlayerStats.Instance.SetAppsLearnedFromCsv(appsLearned);
+            }
+
+            if (PromiseManager.Instance != null)
+            {
+                PromiseManager.Instance.LoadPromisesFromDatabase();
             }
 
             if (SocialManager.Instance != null)
@@ -542,6 +574,8 @@ public class SaveManager : MonoBehaviour
                 cmd.CommandText = $"DELETE FROM tbl_save_game_events WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
                 cmd.CommandText = $"DELETE FROM tbl_save_character_events WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"DELETE FROM tbl_save_promises WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
             });
             Debug.Log($"[SAVE SYSTEM] Slot {slotId} berhasil dihapus.");

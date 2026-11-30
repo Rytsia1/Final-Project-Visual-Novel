@@ -38,6 +38,7 @@ public class SocialManager : MonoBehaviour
 
     [Header("Status Rumor Global")]
     public int globalRumorLevel = 0; // 0: Aman, 1: Bisik-bisik, 2: Menyebar, 3: Ledakan
+    private bool _rumorLevel3ExplodedOnce = false;
 
     [Header("Cache Relasi NPC (Runtime)")]
     public List<NPCRelationData> relations = new List<NPCRelationData>();
@@ -123,10 +124,63 @@ public class SocialManager : MonoBehaviour
         }
     }
 
+    // Query dampak isolasi berbasis Q13 (03_MODIFIER_DAN_ATURAN.md bagian C)
+    public bool StopsInviting(int npcId)
+    {
+        var rel = relations.Find(x => x.npcId == npcId);
+        if (rel == null) return false;
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        return rel.lonelinessMeter >= cfg.LnStopInvite;
+    }
+
+    public bool IsAwkward(int npcId)
+    {
+        var rel = relations.Find(x => x.npcId == npcId);
+        if (rel == null) return false;
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        return rel.lonelinessMeter >= cfg.LnAwkward;
+    }
+
+    public int CountPeersMissingInfo()
+    {
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        int count = 0;
+        foreach (var rel in relations)
+        {
+            if (rel.npcId != 101 && rel.lonelinessMeter >= cfg.LnMissInfo)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public bool HasInteractedTodayWithAnyone()
+    {
+        foreach (var rel in relations)
+        {
+            if (rel.interactedToday) return true;
+        }
+        return false;
+    }
+
+    public void ApplyWithdrawnExtraLoneliness(int extraAmount)
+    {
+        if (extraAmount <= 0) return;
+        foreach (var rel in relations)
+        {
+            rel.lonelinessMeter = Mathf.Clamp(rel.lonelinessMeter + extraAmount, 0, 100);
+            SimpanRelasiKeDatabase(rel);
+        }
+        Debug.LogWarning($"<color=orange>[Menarik Diri]</color> Loneliness seluruh NPC bertambah +{extraAmount} karena status Menarik Diri.");
+    }
+
     // Dipanggil oleh GameManager saat Devano tidur di akhir hari
     public void ProsesAkhirHari()
     {
         Debug.Log("<color=purple>[SocialManager] Mengeksekusi kalkulasi sosial akhir hari...</color>");
+
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
 
         bool triggerLevel3Explosion = false;
         int highestRumorFound = 0;
@@ -139,10 +193,10 @@ public class SocialManager : MonoBehaviour
                 rel.daysSinceLastInteract++;
                 rel.lonelinessMeter = Mathf.Clamp(rel.lonelinessMeter + rel.baseDecayRate, 0, 100);
 
-                // Tabel 3.5: Jika Loneliness >= 80, Rumor Contribution bertambah +5 per hari
-                if (rel.lonelinessMeter >= 80)
+                // Q13 (03 bagian C): Jika Loneliness >= ln_rumor (90), Rumor Contribution bertambah +5 per hari
+                if (rel.lonelinessMeter >= cfg.LnRumor)
                 {
-                    rel.rumorContribution = Mathf.Clamp(rel.rumorContribution + 5, 0, 100);
+                    rel.rumorContribution = Mathf.Clamp(rel.rumorContribution + cfg.LnRumorPerDay, 0, 100);
                 }
             }
             else
@@ -152,16 +206,16 @@ public class SocialManager : MonoBehaviour
                 rel.interactedToday = false;
             }
 
-            // Evaluasi Tingkat Rumor Individu
-            if (rel.rumorContribution >= 100 || rel.lonelinessMeter >= 100)
+            // Evaluasi Tingkat Rumor Individu (ambang dari BalanceConfig)
+            if (rel.rumorContribution >= cfg.RumorLevel3Value || rel.lonelinessMeter >= cfg.RumorLevel3Value)
             {
                 triggerLevel3Explosion = true;
             }
-            else if (rel.lonelinessMeter >= 80)
+            else if (rel.lonelinessMeter >= cfg.RumorLevel2Ln)
             {
                 highestRumorFound = Mathf.Max(highestRumorFound, 2);
             }
-            else if (rel.lonelinessMeter >= 50)
+            else if (rel.lonelinessMeter >= cfg.RumorLevel1Ln)
             {
                 highestRumorFound = Mathf.Max(highestRumorFound, 1);
             }
@@ -174,10 +228,19 @@ public class SocialManager : MonoBehaviour
         if (triggerLevel3Explosion)
         {
             globalRumorLevel = 3;
-            EksekusiLedakanRumor();
+            if (!_rumorLevel3ExplodedOnce)
+            {
+                _rumorLevel3ExplodedOnce = true;
+                EksekusiLedakanRumor();
+            }
+            else
+            {
+                TerapkanEfekPasifLevel2();
+            }
         }
         else
         {
+            _rumorLevel3ExplodedOnce = false;
             globalRumorLevel = highestRumorFound;
             EvaluasiEfekRumorHarian();
         }
@@ -198,15 +261,20 @@ public class SocialManager : MonoBehaviour
         }
         else if (globalRumorLevel == 2)
         {
-            Debug.Log("<color=orange>[Rumor Level 2]</color> Rumor menyebar! Beberapa mahasiswa mulai menghindarimu saat makan siang.");
-            // Penalti pasif: Guanxi semua NPC turun -1, PH & MH turun ekstra -1
-            foreach (var rel in relations)
-            {
-                rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 1);
-                EvaluasiAffectionState(rel);
-            }
-            PlayerStats.Instance.ModifyStats(0, 0, -1, -1, 0, 0);
+            TerapkanEfekPasifLevel2();
         }
+    }
+
+    private void TerapkanEfekPasifLevel2()
+    {
+        Debug.Log("<color=orange>[Rumor Level 2]</color> Rumor menyebar! Beberapa mahasiswa mulai menghindarimu saat makan siang.");
+        // Penalti pasif: Guanxi semua NPC turun -1, PH & MH turun ekstra -1
+        foreach (var rel in relations)
+        {
+            rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 1);
+            EvaluasiAffectionState(rel);
+        }
+        PlayerStats.Instance.ModifyStats(0, 0, -1, -1, 0, 0);
     }
 
     // Efek fatal Rumor Level 3: Ledakan Rumor (Tabel 3.6)

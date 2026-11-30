@@ -137,6 +137,13 @@ public class RelationshipProgressionManager : MonoBehaviour
     /// </summary>
     public bool TryStartPendingMilestoneEvent(int npcId)
     {
+        // Q13: Bila NPC berada di ambang berhenti mengajak (loneliness >= 40), tunda inisiatif milestone otomatis
+        if (SocialManager.Instance != null && SocialManager.Instance.StopsInviting(npcId))
+        {
+            Debug.Log($"<color=yellow>[Q13 Isolasi]</color> NPC {npcId} sedang menjaga jarak (loneliness >= ambang berhenti mengajak).");
+            return false;
+        }
+
         if (HasPendingMilestoneEvent(npcId, out int eventId, out string title, out int startNodeId))
         {
             Debug.Log($"<color=gold>[MILESTONE STORY]</color> Memulai event '{title}' (Node: {startNodeId}) untuk NPC {npcId}");

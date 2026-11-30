@@ -161,17 +161,45 @@ public class PhoneOutingManager : MonoBehaviour
                 return;
             }
 
-            // Eksekusi Perjalanan: Kurangi stamina sesuai biaya venue
-            if (PlayerStats.Instance != null)
+            // Eksekusi Perjalanan: ambil biaya dasar SO-07 dari katalog + modifier kalender/venue
+            var so07 = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get("SO-07") : null;
+            var cfg = ActivityCatalog.Instance != null
+                ? ActivityCatalog.Instance.Config
+                : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+            int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 6;
+            var cal = Tokimemo.Simulation.CalendarModifiers.For(curDay, cfg);
+
+            int basePh = so07 != null ? so07.deltaPh : -costPh;
+            int scaledPh = Tokimemo.Simulation.BalanceConfig.CeilCost(basePh, cal.phAllMult);
+            int scaledMhCost = costMh > 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(-costMh, cal.GetEffectiveMhMult("Sosial")) : 0;
+            int baseLp = so07 != null ? so07.deltaLang : 2;
+            int baseCe = so07 != null ? so07.deltaEtiq : 5;
+
+            var statuses = PlayerStats.Instance != null ? PlayerStats.Instance.GetActiveStatuses() : Tokimemo.Simulation.StatusFlag.None;
+            if ((statuses & Tokimemo.Simulation.StatusFlag.BrainFog) != 0)
             {
-                PlayerStats.Instance.ModifyStats(0, 0, -costMh, -costPh, 0, 0);
+                baseLp = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(baseLp, cfg.BrainFogGainMult);
+                baseCe = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(baseCe, cfg.BrainFogGainMult);
             }
 
-            // Tandai target telah berinteraksi hari ini agar terhindar dari Guanxi Decay & Bakudan malam ini
+            if (PlayerStats.Instance != null)
+            {
+                PlayerStats.Instance.ModifyStats(dLanguage: baseLp, dEtiquette: baseCe, dMental: scaledMhCost, dPhysical: scaledPh);
+            }
+
+            // Tandai target telah berinteraksi hari ini & tepati janji Q11 bila ada
             if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
             {
                 var relTarget = SocialManager.Instance.relations.Find(x => x.npcId == npcId);
                 if (relTarget != null) relTarget.interactedToday = true;
+            }
+            if (PromiseManager.Instance != null)
+            {
+                PromiseManager.Instance.FulfillPromisesForNpc(npcId, curDay);
+            }
+            if (TelemetryLogger.Instance != null)
+            {
+                TelemetryLogger.Instance.LogActionSnapshot("SO-07");
             }
 
             // Cari Skenario Dilema Interaktif dari tbl_hangout_events
@@ -207,54 +235,75 @@ public class PhoneOutingManager : MonoBehaviour
 
     private void ExecuteGenericOuting(int npcId, int venueId, string targetName, string venueName, int favVenue)
     {
+        var so07 = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get("SO-07") : null;
+        var cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+
+        int baseGx = so07 != null ? so07.deltaGuanxi : 10;
+        int baseLn = so07 != null ? so07.lonelinessReduction : 30;
+        int baseMh = so07 != null ? so07.deltaMh : 30;
+        var statuses = PlayerStats.Instance != null ? PlayerStats.Instance.GetActiveStatuses() : Tokimemo.Simulation.StatusFlag.None;
+
         if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
         {
             var rel = SocialManager.Instance.relations.Find(x => x.npcId == npcId);
             if (rel != null) rel.interactedToday = true;
         }
 
-        if (venueId == favVenue)
+        bool isFav = venueId == favVenue;
+        int finalGx = isFav ? baseGx + 15 : baseGx + 2;
+        int finalLn = isFav ? baseLn + 30 : baseLn + 5;
+        int finalMh = isFav ? baseMh : Mathf.Max(10, baseMh / 2);
+
+        if ((statuses & Tokimemo.Simulation.StatusFlag.BrainFog) != 0 && finalGx > 0)
+            finalGx = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(finalGx, cfg.BrainFogGainMult);
+        if (SocialManager.Instance != null && SocialManager.Instance.IsAwkward(npcId) && finalGx > 0)
+            finalGx = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(finalGx, cfg.LnAwkwardGainMult);
+        if ((statuses & Tokimemo.Simulation.StatusFlag.Homesick) != 0 && finalMh > 0)
+            finalMh = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(finalMh, cfg.HomesickSocialMhMult);
+
+        if (SocialManager.Instance != null)
+            SocialManager.Instance.TambahGuanxi(npcId, penambahanGuanxi: finalGx, reduksiLoneliness: finalLn);
+
+        if (PlayerStats.Instance != null)
+            PlayerStats.Instance.ModifyStats(0, isFav ? 3 : 0, finalMh, 0, 0, 0);
+
+        if (isFav)
         {
-            if (SocialManager.Instance != null)
-                SocialManager.Instance.TambahGuanxi(npcId, penambahanGuanxi: 25, reduksiLoneliness: 60);
-
-            if (PlayerStats.Instance != null)
-                PlayerStats.Instance.ModifyStats(0, 5, 20, 0, 0, 0);
-
             if (DialogueUIController.Instance != null)
                 DialogueUIController.Instance.DisplayDialogue(targetName, $"Wah, kamu tahu saja tempat kesukaanku! Ayo kita berangkat ke {venueName} sekarang!");
 
             if (TelemetryLogger.Instance != null)
-                TelemetryLogger.Instance.RecordCriticalEvent("OUTING_FAVORITE", $"Hangout sukses besar dengan {targetName} di {venueName} (Tempat Favorit)");
+                TelemetryLogger.Instance.RecordCriticalEvent("OUTING_FAVORITE", $"Hangout sukses besar (SO-07) dengan {targetName} di {venueName} (Tempat Favorit)");
 
-            Debug.Log($"<color=green>[Weekend Outing - Favorite]</color> {targetName} sangat senang di {venueName}! Guanxi +25, Loneliness -60.");
+            Debug.Log($"<color=green>[Weekend Outing - Favorite]</color> {targetName} sangat senang di {venueName}! Guanxi +{finalGx}, Loneliness -{finalLn}, MH +{finalMh}.");
         }
         else
         {
-            if (SocialManager.Instance != null)
-                SocialManager.Instance.TambahGuanxi(npcId, penambahanGuanxi: 12, reduksiLoneliness: 35);
-
-            if (PlayerStats.Instance != null)
-                PlayerStats.Instance.ModifyStats(0, 2, 10, 0, 0, 0);
-
             if (DialogueUIController.Instance != null)
                 DialogueUIController.Instance.DisplayDialogue(targetName, $"Boleh juga, aku sedang senggang. Ayo kita ke {venueName}.");
 
             if (TelemetryLogger.Instance != null)
-                TelemetryLogger.Instance.RecordCriticalEvent("OUTING_NORMAL", $"Hangout biasa dengan {targetName} di {venueName}");
+                TelemetryLogger.Instance.RecordCriticalEvent("OUTING_NORMAL", $"Hangout biasa (SO-07) dengan {targetName} di {venueName}");
 
-            Debug.Log($"<color=green>[Weekend Outing - Normal]</color> Hangout bersama {targetName} di {venueName} selesai. Guanxi +12, Loneliness -35.");
+            Debug.Log($"<color=green>[Weekend Outing - Normal]</color> Hangout bersama {targetName} di {venueName} selesai. Guanxi +{finalGx}, Loneliness -{finalLn}, MH +{finalMh}.");
         }
 
         if (DialogueUIController.Instance != null)
         {
-            // Panggil GeserWaktu() saat tombol [Lanjut / Selesai] ditekan oleh pemain
+            int slots = so07 != null ? Mathf.Max(1, so07.slotsUsed) : 2;
+            // Panggil GeserWaktu() sesuai jumlah slot SO-07 (2 slot: Pagi + Siang)
             DialogueUIController.Instance.ShowCloseButton(() =>
             {
                 if (GameManager.Instance != null)
                 {
-                    GameManager.Instance.GeserWaktu();
-                    Debug.Log("<color=green>[Weekend Outing]</color> Waktu bergeser 1 blok setelah dialog hangout ditutup.");
+                    for (int s = 0; s < slots; s++)
+                    {
+                        if (GameManager.Instance.currentTimeBlock == TimeBlock.Malam && s > 0) break;
+                        GameManager.Instance.GeserWaktu();
+                    }
+                    Debug.Log($"<color=green>[Weekend Outing]</color> Waktu bergeser {slots} blok setelah dialog hangout ditutup.");
                 }
             });
         }

@@ -57,9 +57,11 @@ public class MorningGreetingManager : MonoBehaviour
         }
 
         // 1. Filter NPC yang memenuhi kriteria kedekatan (Guanxi >= 60 atau Affection State >= 2)
+        //    dan belum berhenti mengajak akibat isolasi Q13 (loneliness >= ln_stop_invite)
         List<NPCRelationData> candidates = new List<NPCRelationData>();
         foreach (var rel in SocialManager.Instance.relations)
         {
+            if (SocialManager.Instance.StopsInviting(rel.npcId)) continue;
             if (rel.guanxiScore >= 60 || rel.affectionState >= 2)
             {
                 candidates.Add(rel);

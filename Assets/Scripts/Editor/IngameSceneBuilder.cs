@@ -209,6 +209,8 @@ public static class IngameSceneBuilder
         // Listener klik & hover dipasang saat runtime oleh ActivityButtonHandler.Start dan HUDController.Start.
         // Dulu juga ditambahkan sebagai persistent listener di sini, sehingga setiap klik tereksekusi dua kali.
         if (canvasGO.GetComponent<ActivityButtonHandler>() == null) canvasGO.AddComponent<ActivityButtonHandler>();
+        if (canvasGO.GetComponent<DynamicActivityMenuUI>() == null) canvasGO.AddComponent<DynamicActivityMenuUI>();
+        if (canvasGO.GetComponent<WeChatComposerUI>() == null) canvasGO.AddComponent<WeChatComposerUI>();
 
         // Hubungkan DialogueUIController
         DialogueUIController dlg = panelDialogue.GetComponent<DialogueUIController>();

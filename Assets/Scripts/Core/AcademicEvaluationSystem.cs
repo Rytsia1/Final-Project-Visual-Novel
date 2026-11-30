@@ -23,17 +23,45 @@ public static class AcademicEvaluationSystem
             return null;
         }
 
+        var cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+
+        // 1. Terapkan beban ujian AK-06 (terkena modifier kalender periode UTS)
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 30;
+        var ak06 = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get("AK-06") : null;
+        var cal = Tokimemo.Simulation.CalendarModifiers.For(curDay, cfg);
+        int examPh = Tokimemo.Simulation.BalanceConfig.CeilCost(ak06 != null ? ak06.deltaPh : -15, cal.phAllMult);
+        int examMh = Tokimemo.Simulation.BalanceConfig.CeilCost(ak06 != null ? ak06.deltaMh : -20, cal.GetEffectiveMhMult("Akademik"));
+
+        // 2. Q13 Ketinggalan info tugas/lab (loneliness >= 75): AT & AP -3 per rekan sekelas di ambang ini
+        int missInfoPeers = SocialManager.Instance != null ? SocialManager.Instance.CountPeersMissingInfo() : 0;
+        int missInfoPenalty = missInfoPeers * cfg.LnMissInfoAcadPenalty; // bernilai negatif (-3 * count)
+
+        if (examPh != 0 || examMh != 0 || missInfoPenalty != 0)
+        {
+            Debug.Log($"<color=orange>[UTS Biaya & Q13]</color> Beban AK-06: PH {examPh}, MH {examMh} | Ketinggalan info ({missInfoPeers} rekan >= {cfg.LnMissInfo}): AT {missInfoPenalty}, AP {missInfoPenalty}.");
+            PlayerStats.Instance.ModifyStats(
+                dMental: examMh,
+                dPhysical: examPh,
+                dTheoretical: missInfoPenalty,
+                dPractical: missInfoPenalty
+            );
+        }
+
+        int passTheory = GameManager.PassTheoretical;
+        int passPractice = GameManager.PassPractical;
         int teori = PlayerStats.Instance.academicTheoretical;
         int praktis = PlayerStats.Instance.academicPractical;
-        bool lulus = (teori >= GameManager.PASS_THEORETICAL) && (praktis >= GameManager.PASS_PRACTICAL);
+        bool lulus = (teori >= passTheory) && (praktis >= passPractice);
 
-        Debug.Log($"<color=cyan>[MIDTERM EVAL]</color> Hari 30 — Teori: {teori}/{GameManager.PASS_THEORETICAL}, Praktis: {praktis}/{GameManager.PASS_PRACTICAL} → {(lulus ? "<color=green>LULUS</color>" : "<color=red>PROBATION</color>")}");
+        Debug.Log($"<color=cyan>[MIDTERM EVAL]</color> Hari {curDay} — Teori: {teori}/{passTheory}, Praktis: {praktis}/{passPractice} → {(lulus ? "<color=green>LULUS</color>" : "<color=red>PROBATION</color>")}");
 
         if (TelemetryLogger.Instance != null)
         {
             string detail = lulus
-                ? $"MIDTERM LULUS — Teori:{teori}, Praktis:{praktis}"
-                : $"MIDTERM PROBATION — Teori:{teori} (min {GameManager.PASS_THEORETICAL}), Praktis:{praktis} (min {GameManager.PASS_PRACTICAL})";
+                ? $"MIDTERM LULUS — Teori:{teori}/{passTheory}, Praktis:{praktis}/{passPractice}, MissInfoPeers:{missInfoPeers}"
+                : $"MIDTERM PROBATION — Teori:{teori}/{passTheory}, Praktis:{praktis}/{passPractice}, MissInfoPeers:{missInfoPeers}";
             TelemetryLogger.Instance.RecordEvent("MIDTERM_EVALUATION", detail);
         }
 

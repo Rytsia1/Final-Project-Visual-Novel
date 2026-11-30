@@ -23,23 +23,18 @@ public class ActivitySimulator : MonoBehaviour
         // TIDAK menjalankan seluruh cabang narasi milik tombol UI aslinya — lihat
         // ActivityButtonHandler.OnClick_LunchWithLiHaoran / OnClick_ReportToLecturer.
         // =====================================================================
-        // Tekan Angka 1: Pilih Aksi Belajar Mandiri (Studi Bahasa)
+        // Tekan Angka 1: Pilih Aksi Belajar Mandiri (Studi Bahasa -> AK-04 via ActivityExecutor)
         if (IsKeyPressed(KeyCode.Alpha1) && !IsDialogOpen())
         {
-            Debug.Log("<color=white>[Input Aksi]</color> Devano memilih Belajar Kosakata Mandarin.");
-            PlayerStats.Instance.ModifyStats(dLanguage: 15, dEtiquette: 0, dMental: -10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
-            if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Belajar Kosakata Mandarin");
-            GameManager.Instance.GeserWaktu();
+            Debug.Log("<color=white>[Input Aksi]</color> Devano memilih Belajar Kosakata Mandarin (AK-04).");
+            ActivityExecutor.Instance.TryExecute("AK-04");
         }
 
-        // Tekan Angka 2: Mengajak Makan Siang Li Haoran (NPC ID: 102)
+        // Tekan Angka 2: Mengajak Makan Siang Li Haoran (SO-01 NPC 102 via ActivityExecutor)
         if (IsKeyPressed(KeyCode.Alpha2) && !IsDialogOpen())
         {
-            Debug.Log("<color=white>[Input Aksi]</color> Devano mengajak Li Haoran Makan Siang.");
-            PlayerStats.Instance.ModifyStats(dLanguage: 0, dEtiquette: 5, dMental: 10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
-            SocialManager.Instance.TambahGuanxi(npcId: 102, penambahanGuanxi: 10, reduksiLoneliness: 30);
-            if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Makan Siang Li Haoran");
-            GameManager.Instance.GeserWaktu();
+            Debug.Log("<color=white>[Input Aksi]</color> Devano mengajak Li Haoran Makan Bersama (SO-01).");
+            ActivityExecutor.Instance.TryExecute("SO-01", npcId: 102);
         }
 
         // Tekan Spasi: Langsung Geser Waktu (Skip Slot)

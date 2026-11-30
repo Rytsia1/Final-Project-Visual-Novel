@@ -1,0 +1,941 @@
+using System;
+using System.Collections.Generic;
+
+namespace Tokimemo.Simulation
+{
+    public class ActivityChoice
+    {
+        public int targetNpcId;
+        public int companionNpcId;
+        public bool choosePractical; // false = AT (Teori), true = AP (Praktik)
+        public string appNameToLearn;
+        public WeChatMessageChoices? weChatChoices;
+        public List<int> partyNpcIds;
+    }
+
+    public struct ActivityAvailability
+    {
+        public bool isAvailable;
+        public bool isForcedSlot;
+        public string reason;
+
+        public static ActivityAvailability Ok(string note = "") => new ActivityAvailability { isAvailable = true, reason = note };
+        public static ActivityAvailability Locked(string reason) => new ActivityAvailability { isAvailable = false, reason = reason };
+    }
+
+    public struct NpcRelationDelta
+    {
+        public int npcId;
+        public int deltaGuanxi;
+        public int lonelinessReduction;
+        public bool markInteractedToday;
+    }
+
+    public class ActivityOutcome
+    {
+        public bool valid = true;
+        public bool succeeded = true;
+        public string activityCode;
+        public string activityName;
+        public string blockReason;
+
+        public int dPh;
+        public int dMh;
+        public int dLang;
+        public int dEtiq;
+        public int dTheory;
+        public int dPractice;
+        public int dAppLiteracy;
+        public int dSnackStock;
+        public string learnedAppName;
+
+        public List<NpcRelationDelta> npcDeltas = new List<NpcRelationDelta>();
+        public int globalRumorAdd;
+        public bool clearsHomesick;
+        public bool addsSickExtraDay;
+        public bool marksUr01Done;
+        public bool isSocialSlot;
+        public bool recordsWeChatDailyLimit;
+        public bool recordsQuickDailyLimit;
+        public string failEventCode;
+        public int slotsUsed;
+        public bool endsDay;
+
+        public StatusFlag statusesBefore;
+        public CalendarModifierSet calendarMods;
+        public string summaryNote;
+    }
+
+    public class EndOfDayOutcome
+    {
+        public bool hadNoSocialToday;
+        public int noSocialMhPenalty;
+        public int withdrawnExtraLoneliness;
+        public List<int> brokenPromiseNpcIds = new List<int>();
+        public bool ur01LatePenaltyApplied;
+        public bool ur01ReminderDue;
+        public bool recoveredFromBurnout;
+        public bool burnoutTriggeredByPh;
+        public bool burnoutTriggeredByMh;
+        public int recoverPh;
+        public int recoverMh;
+        public int burnoutPenaltyCe;
+        public int burnoutPenaltyAt;
+        public int newGlobalRumorLevel;
+        public bool rumorExplosionTriggered;
+    }
+
+    /// <summary>
+    /// Aturan ketersediaan (Check), resolusi efek (Resolve), dan evaluasi akhir hari murni C#.
+    /// Satu sumber kebenaran untuk gameplay runtime (ActivityExecutor) dan simulator balancing.
+    /// </summary>
+    public static class ActivityRules
+    {
+        public const int LECTURER_NPC_ID = 101;
+
+        public static string GetActiveLockedSlotRule(SimState state, BalanceConfig cfg)
+        {
+            if (state == null) return null;
+            StatusFlag statuses = state.GetStatuses(cfg);
+            if ((statuses & StatusFlag.Burnout) != 0) return null;
+
+            if (state.IsWorkday && state.timeBlock == SimTimeBlock.Pagi && (statuses & StatusFlag.Sick) == 0)
+            {
+                return "workday_pagi";
+            }
+
+            if (state.IsWorkday && state.IsTuesdayOrThursday && state.timeBlock == SimTimeBlock.Siang)
+            {
+                return "tue_thu_siang";
+            }
+
+            return null;
+        }
+
+        public static ActivityAvailability Check(
+            ActivityDefinition def,
+            SimState state,
+            BalanceConfig cfg,
+            int targetNpcId = 0)
+        {
+            if (def == null || state == null) return ActivityAvailability.Locked("Data aktivitas tidak valid.");
+            if (!def.isEnabled) return ActivityAvailability.Locked("Aktivitas dinonaktifkan.");
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+
+            if (string.Equals(def.allowedBlocks, "Event", StringComparison.OrdinalIgnoreCase))
+            {
+                return ActivityAvailability.Locked("Hanya dipicu oleh event ujian resmi.");
+            }
+
+            StatusFlag statuses = state.GetStatuses(cfg);
+            bool isBurnout = (statuses & StatusFlag.Burnout) != 0;
+            bool isSick = (statuses & StatusFlag.Sick) != 0;
+            bool isWithdrawn = (statuses & StatusFlag.Withdrawn) != 0;
+
+            // 1. Burnout mengunci semua aktivitas kecuali PU-01 (Tidur)
+            if (isBurnout && !def.endsDay)
+            {
+                return ActivityAvailability.Locked("Kondisi Burnout: wajib tidur untuk pemulihan darurat.");
+            }
+
+            // 2. Cek tipe hari
+            if (string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !state.IsWorkday)
+            {
+                return ActivityAvailability.Locked("Hanya tersedia pada hari kerja (Senin-Jumat).");
+            }
+            if (string.Equals(def.dayType, "Weekend", StringComparison.OrdinalIgnoreCase) && state.IsWorkday)
+            {
+                return ActivityAvailability.Locked("Hanya tersedia pada akhir pekan (Sabtu-Minggu).");
+            }
+
+            // 3. Cek blok waktu
+            if (!def.IsBlockAllowed(state.BlockName))
+            {
+                return ActivityAvailability.Locked($"Tidak tersedia di blok {state.BlockName} (khusus: {def.allowedBlocks}).");
+            }
+
+            // 4. Cek status khusus (mis. Sick untuk UR-04, IZ-*)
+            if (!string.IsNullOrEmpty(def.reqStatus))
+            {
+                if (string.Equals(def.reqStatus, "Sick", StringComparison.OrdinalIgnoreCase) && !isSick)
+                {
+                    return ActivityAvailability.Locked($"Hanya tersedia saat status Sakit (PH < {cfg.SickPhBelow}).");
+                }
+            }
+
+            // 5. Pagi hari kerja saat Sakit: kelas wajib diganti pilihan izin IZ-01/02/03
+            if (state.IsWorkday && state.timeBlock == SimTimeBlock.Pagi && isSick)
+            {
+                bool isIzin = string.Equals(def.category, "Izin", StringComparison.OrdinalIgnoreCase);
+                if (!isIzin && !def.IsQuickAction && !def.endsDay)
+                {
+                    return ActivityAvailability.Locked("Sedang Sakit di Pagi hari kerja: pilih izin kuliah (IZ-01/02/03).");
+                }
+            }
+
+            // 6. Aturan slot terkunci (AK-01 Pagi hari kerja, AK-02 Siang Selasa & Kamis)
+            string activeLock = GetActiveLockedSlotRule(state, cfg);
+            if (!string.IsNullOrEmpty(activeLock))
+            {
+                bool matchesLock = string.Equals(def.lockedSlotRule, activeLock, StringComparison.OrdinalIgnoreCase);
+                if (matchesLock)
+                {
+                    return new ActivityAvailability { isAvailable = true, isForcedSlot = true, reason = "Jadwal wajib blok ini." };
+                }
+
+                // Pada slot terkunci: aktivitas yang memakai slot terkunci kecuali slot wajib itu sendiri.
+                // Aksi cepat (slotsUsed == 0 & !endsDay) tetap boleh dilakukan di Siang Sel/Kam (mis. SO-02),
+                // tetapi Pagi hari kerja dieksekusi otomatis untuk AK-01.
+                if (string.Equals(activeLock, "workday_pagi", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!def.endsDay)
+                        return ActivityAvailability.Locked("Pagi hari kerja terkunci ke Kuliah Teori Wajib (AK-01).");
+                }
+                else if (string.Equals(activeLock, "tue_thu_siang", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (def.slotsUsed > 0)
+                        return ActivityAvailability.Locked("Siang Selasa & Kamis terkunci ke Praktikum Lab Wajib (AK-02).");
+                }
+            }
+
+            // 7. Status Menarik Diri (MH < 15): semua kategori Sosial terkunci kecuali SO-02 (dan SO-90 non-survei)
+            if (isWithdrawn &&
+                string.Equals(def.category, "Sosial", StringComparison.OrdinalIgnoreCase) &&
+                def.isSurveyDerived &&
+                !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
+            {
+                return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa WeChat (SO-02).");
+            }
+
+            // 8. Prasyarat keras IZ-02 (AL >= 1 atau LP >= gate_lp_portal)
+            if (string.Equals(def.reqAlt, "app_or_lang", StringComparison.OrdinalIgnoreCase))
+            {
+                int lpReq = GetEffectiveLpGate(def, cfg);
+                int appReq = Math.Max(1, def.reqMinApp);
+                if (state.appLiteracy < appReq && state.lp < lpReq)
+                {
+                    return ActivityAvailability.Locked($"Butuh Literasi Aplikasi >= {appReq} atau Bahasa >= {lpReq}.");
+                }
+            }
+
+            // 9. Prasyarat item (SO-03 stok camilan)
+            if (string.Equals(def.reqItem, "snack", StringComparison.OrdinalIgnoreCase) && state.snackStock < 1)
+            {
+                return ActivityAvailability.Locked("Stok camilan Indonesia habis (0).");
+            }
+
+            // 10. UR-05: masih ada aplikasi lokal yang belum dipelajari
+            if (string.Equals(def.activityCode, "UR-05", StringComparison.OrdinalIgnoreCase) && state.GetNextUnlearnedApp() == null)
+            {
+                return ActivityAvailability.Locked("Keempat aplikasi lokal sudah dikuasai (AL 4/4).");
+            }
+
+            // 11. UR-01: bila sudah tuntas
+            if (string.Equals(def.activityCode, "UR-01", StringComparison.OrdinalIgnoreCase) && state.ur01Completed)
+            {
+                return ActivityAvailability.Locked("Administrasi / izin tinggal sudah selesai.");
+            }
+
+            // 12. Batas harian
+            if (def.dailyLimit > 0)
+            {
+                if (string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (targetNpcId > 0 && state.wechatGreetedNpcIdsToday.Contains(targetNpcId))
+                    {
+                        return ActivityAvailability.Locked("Sudah menyapa NPC ini lewat WeChat hari ini (maks 1x/NPC/hari).");
+                    }
+                    if (targetNpcId == 0 && state.relations.Count > 0)
+                    {
+                        bool anyLeft = false;
+                        foreach (var r in state.relations)
+                        {
+                            if (!state.wechatGreetedNpcIdsToday.Contains(r.npcId)) { anyLeft = true; break; }
+                        }
+                        if (!anyLeft)
+                            return ActivityAvailability.Locked("Semua NPC sudah disapa lewat WeChat hari ini.");
+                    }
+                }
+                else
+                {
+                    if (state.quickActionCountToday.TryGetValue(def.activityCode, out int cnt) && cnt >= def.dailyLimit)
+                    {
+                        return ActivityAvailability.Locked($"Batas harian tercapai ({cnt}/{def.dailyLimit}).");
+                    }
+                }
+            }
+
+            // 13. Syarat etika keras jika ada (di luar UR/IZ)
+            if (def.reqMinEtiq > 0 && state.ce < def.reqMinEtiq)
+            {
+                return ActivityAvailability.Locked($"Butuh Etika >= {def.reqMinEtiq}.");
+            }
+
+            return ActivityAvailability.Ok();
+        }
+
+        public static int GetEffectiveLpGate(ActivityDefinition def, BalanceConfig cfg)
+        {
+            if (def == null) return 0;
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+
+            switch (def.activityCode?.ToUpperInvariant())
+            {
+                case "UR-03": return cfg.GateLpKuaidi;
+                case "UR-02": return cfg.GateLpFood;
+                case "IZ-02": return cfg.GateLpPortal;
+                case "AK-02": return cfg.GateLpLab;
+                case "UR-04": return cfg.GateLpClinic;
+                case "UR-01": return cfg.GateLpAdmin;
+                default: return def.reqMinLang;
+            }
+        }
+
+        /// <summary>
+        /// Menghitung seluruh efek bersih aktivitas (tanpa mengubah state).
+        /// Memperhitungkan gerbang bahasa/aplikasi/pendamping, etika WeChat, modifier kalender,
+        /// status efek (Brain Fog, Homesick), dan status canggung NPC.
+        /// </summary>
+        public static ActivityOutcome Resolve(
+            ActivityDefinition def,
+            SimState state,
+            BalanceConfig cfg,
+            ActivityChoice choice = null)
+        {
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            choice = choice ?? new ActivityChoice();
+
+            int targetNpcId = choice.targetNpcId > 0 ? choice.targetNpcId : def.GetFixedTargetNpcId();
+            var avail = Check(def, state, cfg, targetNpcId);
+
+            StatusFlag statuses = state.GetStatuses(cfg);
+            CalendarModifierSet cal = CalendarModifiers.For(state.day, cfg);
+
+            var outcome = new ActivityOutcome
+            {
+                valid = avail.isAvailable,
+                succeeded = avail.isAvailable,
+                activityCode = def.activityCode,
+                activityName = def.activityName,
+                blockReason = avail.reason,
+                slotsUsed = def.slotsUsed,
+                endsDay = def.endsDay,
+                statusesBefore = statuses,
+                calendarMods = cal,
+                isSocialSlot = def.isSocial && def.slotsUsed > 0
+            };
+
+            if (!avail.isAvailable)
+            {
+                return outcome;
+            }
+
+            string code = def.activityCode.ToUpperInvariant();
+
+            // 1. Delta dasar
+            int dPh = def.deltaPh;
+            int dMh = def.deltaMh;
+            int dLang = def.deltaLang;
+            int dEtiq = def.deltaEtiq;
+            int dTheory = def.deltaTheory;
+            int dPractice = def.deltaPractice;
+            int dGx = def.deltaGuanxi;
+            int lnRed = def.lonelinessReduction;
+
+            // Sinkronkan nilai config untuk aktivitas khusus agar 0 angka hardcode
+            if (code == "PU-01")
+            {
+                // Preview menampilkan pemulihan tidur; efek aktual diterapkan saat EndOfDay agar tidak ganda
+                dPh = cfg.RestRecoverPh;
+                dMh = cfg.RestRecoverMh;
+            }
+            else if (code == "PU-02")
+            {
+                dPh = cfg.NapRecoverPh;
+                dMh = cfg.NapRecoverMh;
+            }
+            else if (code == "PU-04" && (statuses & StatusFlag.Homesick) != 0)
+            {
+                dMh = cfg.Pu04HomesickMh;
+                outcome.clearsHomesick = true;
+            }
+            else if (code == "IZ-01" || code == "IZ-02" || code == "IZ-03")
+            {
+                dPh = cfg.SickIzinPhRecover;
+                if (code == "IZ-03")
+                {
+                    dTheory = cfg.BolosAtPenalty;
+                    dGx = cfg.BolosGxPenalty;
+                    outcome.globalRumorAdd = cfg.BolosRumor;
+                }
+            }
+
+            // Pilihan AT atau AP (AK-03, SO-04)
+            if (def.acadChoice)
+            {
+                if (choice.choosePractical) dTheory = 0;
+                else dPractice = 0;
+            }
+
+            // 2. Cek gerbang urusan harian (UR-01, UR-02, UR-03, UR-04)
+            if (code == "UR-01" || code == "UR-02" || code == "UR-03" || code == "UR-04")
+            {
+                bool passedGate = EvaluateUrGate(def, state, cfg, choice.companionNpcId);
+                if (!passedGate)
+                {
+                    outcome.succeeded = false;
+                    dPh = def.failDeltaPh;
+                    dMh = def.failDeltaMh;
+                    dLang = 0;
+                    dEtiq = 0;
+                    dTheory = 0;
+                    dPractice = 0;
+                    outcome.failEventCode = def.failEventCode;
+                    if (code == "UR-04")
+                    {
+                        outcome.addsSickExtraDay = true;
+                    }
+                    outcome.summaryNote = "Gagal melewati gerbang bahasa/aplikasi.";
+                }
+                else
+                {
+                    if (code == "UR-01") outcome.marksUr01Done = true;
+                    if (code == "UR-04") outcome.summaryNote = "Berhasil berobat di klinik.";
+                }
+            }
+
+            // 3. UR-05: belajar 1 aplikasi lokal
+            if (code == "UR-05")
+            {
+                string chosenApp = !string.IsNullOrEmpty(choice.appNameToLearn) && !state.appsLearned.Contains(choice.appNameToLearn)
+                    ? choice.appNameToLearn
+                    : state.GetNextUnlearnedApp();
+                outcome.learnedAppName = chosenApp;
+                outcome.dAppLiteracy = string.IsNullOrEmpty(chosenApp) ? 0 : 1;
+            }
+
+            // 4. SO-03: konsumsi stok camilan
+            if (string.Equals(def.reqItem, "snack", StringComparison.OrdinalIgnoreCase))
+            {
+                outcome.dSnackStock = -1;
+            }
+
+            // 5. AK-02: LP < gate_lp_lab -> gain AP x0.5
+            if (code == "AK-02" && state.lp < cfg.GateLpLab && dPractice > 0)
+            {
+                dPractice = BalanceConfig.FloorGainMin1(dPractice, cfg.LabLowLpApMult);
+                outcome.summaryNote = $"Bahasa < {cfg.GateLpLab}: gain Praktik x{cfg.LabLowLpApMult:0.##}.";
+            }
+
+            // 6. SO-04: CE >= 40 -> LN reduction 50
+            if (code == "SO-04" && state.ce >= cfg.So04HighCeThreshold)
+            {
+                lnRed = cfg.So04HighCeLnReduce;
+            }
+
+            // 7. Etika chat WeChat ke Laoshi (SO-02 target 101 & IZ-01)
+            if ((code == "SO-02" && targetNpcId == LECTURER_NPC_ID) || code == "IZ-01")
+            {
+                var wcChoices = choice.weChatChoices ?? WeChatMessageChoices.PoliteDefault;
+                bool isNight = state.timeBlock == SimTimeBlock.Malam;
+                bool isIzin = code == "IZ-01";
+                var wcEval = EtiquetteRules.EvaluateWeChat(wcChoices, isNight, isIzin, cfg);
+
+                dGx += wcEval.totalGuanxiPenalty;
+                dEtiq += wcEval.bonusEtiquette;
+                if (!wcEval.passedAll)
+                {
+                    outcome.summaryNote = "Pelanggaran etika WeChat: " + string.Join(", ", wcEval.violations);
+                }
+                else
+                {
+                    outcome.summaryNote = $"Etika WeChat sempurna (CE +{wcEval.bonusEtiquette}).";
+                }
+            }
+
+            // 8. Modifier kalender pada biaya negatif (ceil)
+            if (dPh < 0)
+            {
+                dPh = BalanceConfig.CeilCost(dPh, cal.phAllMult);
+            }
+            if (dMh < 0)
+            {
+                double mhMult = cal.GetEffectiveMhMult(def.category);
+                dMh = BalanceConfig.CeilCost(dMh, mhMult);
+            }
+
+            // 9. Status efek pada gain positif
+            bool hasBrainFog = (statuses & StatusFlag.BrainFog) != 0;
+            bool hasHomesick = (statuses & StatusFlag.Homesick) != 0;
+
+            if (hasBrainFog)
+            {
+                if (dLang > 0) dLang = BalanceConfig.FloorGainMin1(dLang, cfg.BrainFogGainMult);
+                if (dEtiq > 0) dEtiq = BalanceConfig.FloorGainMin1(dEtiq, cfg.BrainFogGainMult);
+                if (dTheory > 0) dTheory = BalanceConfig.FloorGainMin1(dTheory, cfg.BrainFogGainMult);
+                if (dPractice > 0) dPractice = BalanceConfig.FloorGainMin1(dPractice, cfg.BrainFogGainMult);
+            }
+
+            // Homesick hanya memengaruhi gain MH dari aktivitas sosial (bukan PU-04)
+            if (hasHomesick && def.isSocial && dMh > 0)
+            {
+                dMh = BalanceConfig.FloorGainMin1(dMh, cfg.HomesickSocialMhMult);
+            }
+
+            // 10. Delta relasi NPC (dengan Brain Fog & Canggung >= 60 pada gain GX positif)
+            if (string.Equals(def.guanxiTarget, "party", StringComparison.OrdinalIgnoreCase))
+            {
+                List<int> party = (choice.partyNpcIds != null && choice.partyNpcIds.Count > 0)
+                    ? choice.partyNpcIds
+                    : (targetNpcId > 0 ? new List<int> { targetNpcId } : GetAllPeerNpcIds(state));
+
+                foreach (int id in party)
+                {
+                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+                }
+            }
+            else if (targetNpcId > 0 && (dGx != 0 || lnRed > 0 || def.isSocial))
+            {
+                outcome.npcDeltas.Add(BuildNpcDelta(targetNpcId, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+            }
+
+            // 11. Pelacakan batas harian
+            if (def.dailyLimit > 0)
+            {
+                if (code == "SO-02") outcome.recordsWeChatDailyLimit = true;
+                else outcome.recordsQuickDailyLimit = true;
+            }
+
+            outcome.dPh = dPh;
+            outcome.dMh = dMh;
+            outcome.dLang = dLang;
+            outcome.dEtiq = dEtiq;
+            outcome.dTheory = dTheory;
+            outcome.dPractice = dPractice;
+
+            return outcome;
+        }
+
+        public static bool EvaluateUrGate(ActivityDefinition def, SimState state, BalanceConfig cfg, int companionNpcId)
+        {
+            int lpReq = GetEffectiveLpGate(def, cfg);
+            int appReq = def.reqMinApp;
+
+            // Cek apakah companion valid bila reqAlt == "companion"
+            bool companionValid = false;
+            if (string.Equals(def.reqAlt, "companion", StringComparison.OrdinalIgnoreCase) && companionNpcId > 0)
+            {
+                var rel = state.FindRelation(companionNpcId);
+                if (rel != null && rel.guanxiScore >= cfg.CompanionMinGuanxi)
+                {
+                    companionValid = true;
+                }
+            }
+
+            if (string.Equals(def.reqAlt, "companion", StringComparison.OrdinalIgnoreCase))
+            {
+                return state.lp >= lpReq || companionValid;
+            }
+
+            // UR-03 membutuhkan keduanya (LP >= 15 DAN AL >= 1); UR-02 butuh LP >= 20
+            return state.lp >= lpReq && state.appLiteracy >= appReq;
+        }
+
+        private static NpcRelationDelta BuildNpcDelta(
+            int npcId,
+            int baseGx,
+            int lnRed,
+            bool isSocial,
+            bool hasBrainFog,
+            SimState state,
+            BalanceConfig cfg)
+        {
+            int gx = baseGx;
+            if (gx > 0)
+            {
+                if (hasBrainFog)
+                {
+                    gx = BalanceConfig.FloorGainMin1(gx, cfg.BrainFogGainMult);
+                }
+
+                var rel = state.FindRelation(npcId);
+                if (rel != null && rel.lonelinessMeter >= cfg.LnAwkward)
+                {
+                    gx = BalanceConfig.FloorGainMin1(gx, cfg.LnAwkwardGainMult);
+                }
+            }
+
+            return new NpcRelationDelta
+            {
+                npcId = npcId,
+                deltaGuanxi = gx,
+                lonelinessReduction = lnRed,
+                markInteractedToday = isSocial
+            };
+        }
+
+        private static List<int> GetAllPeerNpcIds(SimState state)
+        {
+            var ids = new List<int>();
+            foreach (var r in state.relations)
+            {
+                if (r.IsPeer) ids.Add(r.npcId);
+            }
+            return ids;
+        }
+
+        /// <summary>
+        /// Menerapkan ActivityOutcome ke SimState (untuk simulator headless & unit test).
+        /// Untuk PU-01 (endsDay), delta PH/MH tidak diterapkan di sini melainkan saat AdvanceEndOfDay(sleptEarly: true).
+        /// </summary>
+        public static void ApplyOutcome(SimState state, ActivityOutcome outcome, BalanceConfig cfg)
+        {
+            if (state == null || outcome == null || !outcome.valid) return;
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+
+            if (!outcome.endsDay)
+            {
+                ApplyStatsDelta(state, outcome.dPh, outcome.dMh, outcome.dLang, outcome.dEtiq, outcome.dTheory, outcome.dPractice, outcome.dAppLiteracy);
+            }
+
+            if (outcome.clearsHomesick)
+            {
+                state.homesickSuppressed = true;
+            }
+
+            if (outcome.addsSickExtraDay)
+            {
+                state.sickExtraDaysRemaining = Math.Max(state.sickExtraDaysRemaining, 1);
+            }
+            else if (string.Equals(outcome.activityCode, "UR-04", StringComparison.OrdinalIgnoreCase) && outcome.succeeded)
+            {
+                state.sickExtraDaysRemaining = 0;
+            }
+
+            if (outcome.marksUr01Done)
+            {
+                state.ur01Completed = true;
+            }
+
+            if (outcome.dSnackStock != 0)
+            {
+                state.snackStock = Math.Max(0, state.snackStock + outcome.dSnackStock);
+            }
+
+            if (!string.IsNullOrEmpty(outcome.learnedAppName))
+            {
+                state.appsLearned.Add(outcome.learnedAppName);
+                state.appLiteracy = Math.Min(4, state.appsLearned.Count);
+            }
+
+            foreach (var nd in outcome.npcDeltas)
+            {
+                var rel = state.FindRelation(nd.npcId);
+                if (rel == null) continue;
+
+                rel.guanxiScore = Clamp(rel.guanxiScore + nd.deltaGuanxi, 0, 100);
+                if (nd.lonelinessReduction > 0)
+                {
+                    rel.lonelinessMeter = Math.Max(0, rel.lonelinessMeter - nd.lonelinessReduction);
+                }
+                if (nd.markInteractedToday)
+                {
+                    rel.interactedToday = true;
+                }
+                UpdateAffectionState(rel);
+
+                if (outcome.recordsWeChatDailyLimit)
+                {
+                    state.wechatGreetedNpcIdsToday.Add(nd.npcId);
+                }
+
+                // Cek pemenuhan janji Q11 bila ini aktivitas sosial slot bersama NPC tersebut
+                if (outcome.isSocialSlot)
+                {
+                    FulfillPromisesForNpc(state, nd.npcId, cfg);
+                }
+            }
+
+            if (outcome.recordsQuickDailyLimit)
+            {
+                state.quickActionCountToday.TryGetValue(outcome.activityCode, out int c);
+                state.quickActionCountToday[outcome.activityCode] = c + 1;
+            }
+
+            if (outcome.globalRumorAdd > 0)
+            {
+                foreach (var rel in state.relations)
+                {
+                    rel.rumorContribution = Clamp(rel.rumorContribution + outcome.globalRumorAdd, 0, 100);
+                }
+            }
+        }
+
+        public static void ApplyStatsDelta(
+            SimState state,
+            int dPh = 0, int dMh = 0, int dLang = 0, int dEtiq = 0, int dTheory = 0, int dPractice = 0, int dApp = 0)
+        {
+            int prevMh = state.mh;
+
+            state.ph = Clamp(state.ph + dPh, 0, 100);
+            state.mh = Clamp(state.mh + dMh, 0, 100);
+            state.lp = Clamp(state.lp + dLang, 0, 100);
+            state.ce = Clamp(state.ce + dEtiq, 0, 100);
+            state.at = Clamp(state.at + dTheory, 0, 100);
+            state.ap = Clamp(state.ap + dPractice, 0, 100);
+            state.appLiteracy = Clamp(state.appLiteracy + dApp, 0, 4);
+
+            // Homesick yang sempat diredakan PU-04 aktif kembali jika MH turun lagi
+            if (state.homesickSuppressed && state.mh < prevMh)
+            {
+                state.homesickSuppressed = false;
+            }
+
+            if ((state.ph <= 0 || state.mh <= 0) && !state.isBurnedOut)
+            {
+                state.isBurnedOut = true;
+            }
+        }
+
+        public static int FulfillPromisesForNpc(SimState state, int npcId, BalanceConfig cfg)
+        {
+            int keptCount = 0;
+            foreach (var p in state.promises)
+            {
+                if (p.status == 0 && p.npcId == npcId && state.day <= p.deadlineDay)
+                {
+                    p.status = 1;
+                    keptCount++;
+                    var rel = state.FindRelation(npcId);
+                    if (rel != null)
+                    {
+                        rel.guanxiScore = Clamp(rel.guanxiScore + cfg.PromiseKeptGx, 0, 100);
+                        UpdateAffectionState(rel);
+                    }
+                }
+            }
+            return keptCount;
+        }
+
+        /// <summary>
+        /// Evaluasi akhir hari murni C#:
+        /// 1) Penalti MH -5 bila 0 interaksi sosial hari ini (sebelum reset flag),
+        /// 2) Loneliness tambahan bila Menarik Diri,
+        /// 3) Tenggat janji Q11 & tenggat UR-01,
+        /// 4) Decay loneliness & rumor (ambang Q13 & globalRumorLevel dari config),
+        /// 5) Pemulihan tidur (Burnout / tidur awal / begadang),
+        /// 6) Geser ke hari berikutnya Pagi.
+        /// </summary>
+        public static EndOfDayOutcome AdvanceEndOfDay(SimState state, bool sleptEarly, BalanceConfig cfg)
+        {
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            var eod = new EndOfDayOutcome();
+
+            // 1. Cek hari tanpa interaksi sosial (SEBELUM reset flag interactedToday)
+            if (!state.HasInteractedTodayWithAnyone())
+            {
+                eod.hadNoSocialToday = true;
+                eod.noSocialMhPenalty = cfg.NoSocialDayMhPenalty;
+                ApplyStatsDelta(state, dMh: cfg.NoSocialDayMhPenalty);
+            }
+
+            // 2. Status Menarik Diri -> loneliness semua NPC +5 tambahan per hari
+            StatusFlag statusesBeforeSleep = state.GetStatuses(cfg);
+            if ((statusesBeforeSleep & StatusFlag.Withdrawn) != 0)
+            {
+                eod.withdrawnExtraLoneliness = cfg.WithdrawnExtraLoneliness;
+                foreach (var rel in state.relations)
+                {
+                    rel.lonelinessMeter = Clamp(rel.lonelinessMeter + cfg.WithdrawnExtraLoneliness, 0, 100);
+                }
+            }
+
+            // 3. Evaluasi tenggat janji (Q11)
+            foreach (var p in state.promises)
+            {
+                if (p.status == 0 && state.day >= p.deadlineDay)
+                {
+                    p.status = 2; // Diingkari
+                    eod.brokenPromiseNpcIds.Add(p.npcId);
+                    var rel = state.FindRelation(p.npcId);
+                    if (rel != null)
+                    {
+                        rel.guanxiScore = Clamp(rel.guanxiScore + cfg.PromiseBrokenGx, 0, 100);
+                        UpdateAffectionState(rel);
+                    }
+                }
+            }
+
+            // 4. Evaluasi tenggat wajib UR-01 (hari 7, lalu pengingat tiap 3 hari)
+            if (!state.ur01Completed && state.day >= cfg.AdminDeadlineDay)
+            {
+                if (state.day == cfg.AdminDeadlineDay)
+                {
+                    eod.ur01LatePenaltyApplied = true;
+                    state.ur01LastLatePenaltyDay = state.day;
+                    var xiang = state.FindRelation(LECTURER_NPC_ID);
+                    if (xiang != null)
+                    {
+                        xiang.guanxiScore = Clamp(xiang.guanxiScore + cfg.AdminLateGxPenalty, 0, 100);
+                        UpdateAffectionState(xiang);
+                    }
+                }
+                else if (cfg.AdminReminderEveryDays > 0 &&
+                         (state.day - cfg.AdminDeadlineDay) % cfg.AdminReminderEveryDays == 0)
+                {
+                    eod.ur01ReminderDue = true;
+                }
+            }
+
+            // 5. Decay loneliness & rumor (SocialManager.ProsesAkhirHari logic, ambang dari config)
+            bool triggerExplosion = false;
+            int highestRumor = 0;
+
+            foreach (var rel in state.relations)
+            {
+                if (!rel.interactedToday)
+                {
+                    rel.daysSinceLastInteract++;
+                    rel.lonelinessMeter = Clamp(rel.lonelinessMeter + rel.baseDecayRate, 0, 100);
+
+                    if (rel.lonelinessMeter >= cfg.LnRumor)
+                    {
+                        rel.rumorContribution = Clamp(rel.rumorContribution + cfg.LnRumorPerDay, 0, 100);
+                    }
+                }
+                else
+                {
+                    rel.daysSinceLastInteract = 0;
+                    rel.interactedToday = false;
+                }
+
+                if (rel.rumorContribution >= cfg.RumorLevel3Value || rel.lonelinessMeter >= cfg.RumorLevel3Value)
+                {
+                    triggerExplosion = true;
+                }
+                else if (rel.lonelinessMeter >= cfg.RumorLevel2Ln)
+                {
+                    highestRumor = Math.Max(highestRumor, 2);
+                }
+                else if (rel.lonelinessMeter >= cfg.RumorLevel1Ln)
+                {
+                    highestRumor = Math.Max(highestRumor, 1);
+                }
+
+                UpdateAffectionState(rel);
+            }
+
+            if (triggerExplosion)
+            {
+                state.globalRumorLevel = 3;
+                if (!state.rumorLevel3ExplodedOnce)
+                {
+                    state.rumorLevel3ExplodedOnce = true;
+                    eod.rumorExplosionTriggered = true;
+                    foreach (var rel in state.relations)
+                    {
+                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 15);
+                        UpdateAffectionState(rel);
+                    }
+                    ApplyStatsDelta(state, dMh: -10);
+                }
+                else
+                {
+                    // Pasca ledakan pertama pada krisis yang sama, terapkan efek pasif Level 2
+                    foreach (var rel in state.relations)
+                    {
+                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
+                        UpdateAffectionState(rel);
+                    }
+                    ApplyStatsDelta(state, dPh: -1, dMh: -1);
+                }
+            }
+            else
+            {
+                state.rumorLevel3ExplodedOnce = false;
+                state.globalRumorLevel = highestRumor;
+                if (state.globalRumorLevel == 2)
+                {
+                    foreach (var rel in state.relations)
+                    {
+                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
+                        UpdateAffectionState(rel);
+                    }
+                    ApplyStatsDelta(state, dPh: -1, dMh: -1);
+                }
+            }
+            eod.newGlobalRumorLevel = state.globalRumorLevel;
+
+            // 6. Pemulihan tidur malam
+            if (state.isBurnedOut)
+            {
+                eod.burnoutTriggeredByPh = state.ph <= 0;
+                eod.burnoutTriggeredByMh = state.mh <= 0;
+                state.isBurnedOut = false;
+                eod.recoveredFromBurnout = true;
+                eod.recoverPh = cfg.BurnoutRecoverPh;
+                eod.recoverMh = cfg.BurnoutRecoverMh;
+                eod.burnoutPenaltyCe = cfg.BurnoutPenaltyCe;
+                eod.burnoutPenaltyAt = cfg.BurnoutPenaltyAt;
+                ApplyStatsDelta(state, dPh: cfg.BurnoutRecoverPh, dMh: cfg.BurnoutRecoverMh, dEtiq: cfg.BurnoutPenaltyCe, dTheory: cfg.BurnoutPenaltyAt);
+            }
+            else if (sleptEarly)
+            {
+                eod.recoverPh = cfg.RestRecoverPh;
+                eod.recoverMh = cfg.RestRecoverMh;
+                ApplyStatsDelta(state, dPh: cfg.RestRecoverPh, dMh: cfg.RestRecoverMh);
+            }
+            else
+            {
+                eod.recoverPh = cfg.LateRecoverPh;
+                eod.recoverMh = cfg.LateRecoverMh;
+                ApplyStatsDelta(state, dPh: cfg.LateRecoverPh, dMh: cfg.LateRecoverMh);
+            }
+
+            // 7. Kurangi sisa hari sakit paksa (dari gagal klinik) & lanjut ke hari berikutnya
+            if (state.sickExtraDaysRemaining > 0)
+            {
+                state.sickExtraDaysRemaining--;
+            }
+
+            state.day++;
+            state.timeBlock = SimTimeBlock.Pagi;
+            state.ResetDailyTracking();
+
+            return eod;
+        }
+
+        /// <summary>
+        /// Penalti ketinggalan info saat UTS/UAS: AT & AP -3 per rekan sekelas dengan loneliness >= ln_miss_info (75).
+        /// </summary>
+        public static int CountPeersMissingInfo(SimState state, BalanceConfig cfg)
+        {
+            if (state == null) return 0;
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            int count = 0;
+            foreach (var rel in state.relations)
+            {
+                if (rel.IsPeer && rel.lonelinessMeter >= cfg.LnMissInfo)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public static void UpdateAffectionState(SimNpcRelation rel)
+        {
+            if (rel.guanxiScore >= 80) rel.affectionState = 3;
+            else if (rel.guanxiScore >= 60) rel.affectionState = 2;
+            else if (rel.guanxiScore >= 30) rel.affectionState = 1;
+            else rel.affectionState = 0;
+        }
+
+        private static int Clamp(int value, int min, int max)
+        {
+            if (value < min) return min;
+            if (value > max) return max;
+            return value;
+        }
+    }
+}

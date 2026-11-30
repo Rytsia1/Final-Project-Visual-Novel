@@ -161,8 +161,8 @@ public static class TokimekiIntegrityValidator
             }
         }
 
-        // 8. Cek Tabel Save/Load Multi-Slot (termasuk tbl_save_game_flags & tbl_save_character_events)
-        string[] saveTables = { "tbl_save_metadata", "tbl_save_player_stats", "tbl_save_npc_relations", "tbl_save_story_flags", "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events" };
+        // 8. Cek Tabel Save/Load Multi-Slot (termasuk tbl_save_game_flags, tbl_save_character_events & tbl_save_promises)
+        string[] saveTables = { "tbl_save_metadata", "tbl_save_player_stats", "tbl_save_npc_relations", "tbl_save_story_flags", "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events", "tbl_save_promises", "tbl_activities", "tbl_balance_config", "tbl_promises" };
         foreach (string st in saveTables)
         {
             DataTable dtST = DatabaseManager.Instance.ExecuteQuery($"SELECT name FROM sqlite_master WHERE type='table' AND name='{st}';");
@@ -177,12 +177,19 @@ public static class TokimekiIntegrityValidator
         (string table, string column)[] requiredColumns = new (string, string)[]
         {
             ("tbl_player_stats", "is_burned_out"),
+            ("tbl_player_stats", "app_literacy"),
             ("tbl_player_profile", "current_weather"),
             ("tbl_player_profile", "greeting_triggered_today"),
+            ("tbl_player_profile", "snack_stock"),
+            ("tbl_player_profile", "apps_learned"),
             ("tbl_npc_relations", "interacted_today"),
+            ("tbl_dialogue_options", "response_code"),
             ("tbl_save_metadata", "global_rumor_level"),
             ("tbl_save_metadata", "current_weather"),
             ("tbl_save_metadata", "greeting_triggered_today"),
+            ("tbl_save_metadata", "snack_stock"),
+            ("tbl_save_metadata", "apps_learned"),
+            ("tbl_save_player_stats", "app_literacy"),
             ("tbl_save_npc_relations", "days_since_last_interaction"),
             ("tbl_save_npc_relations", "interacted_today"),
             ("tbl_save_game_events", "source_table"),

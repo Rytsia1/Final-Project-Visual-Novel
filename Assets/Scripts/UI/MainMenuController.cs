@@ -165,7 +165,29 @@ public class MainMenuController : MonoBehaviour
             // Cache manager tidak perlu disentuh: manager gameplay dibuat ulang saat scene dimuat.
             DatabaseManager.Instance.ResetSessionFromTemplate();
 
-            Debug.Log("<color=green>[MAIN MENU]</color> Basis data berhasil di-reset ke baseline Hari 1 Pagi.");
+            // Terapkan nilai awal stat dari tbl_balance_config saat New Game (01_STAT.md: jangan ubah DEFAULT kolom lama)
+            var cfg = ActivityCatalog.Instance != null
+                ? ActivityCatalog.Instance.Config
+                : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+
+            DatabaseManager.Instance.ExecuteTransaction(cmd =>
+            {
+                cmd.CommandText = $"UPDATE tbl_player_stats SET " +
+                    $"physical_health = {cfg.StartPh}, mental_health = {cfg.StartMh}, " +
+                    $"language_proficiency = {cfg.StartLp}, cultural_etiquette = {cfg.StartCe}, " +
+                    $"academic_theoretical = {cfg.StartAt}, academic_practical = {cfg.StartAp}, " +
+                    $"app_literacy = 0, is_burned_out = 0 WHERE player_id = 1;";
+                cmd.ExecuteNonQuery();
+
+                cmd.CommandText = $"UPDATE tbl_player_profile SET " +
+                    $"snack_stock = {cfg.StartSnackStock}, apps_learned = '' WHERE player_id = 1;";
+                cmd.ExecuteNonQuery();
+
+                cmd.CommandText = "DELETE FROM tbl_promises WHERE player_id = 1;";
+                cmd.ExecuteNonQuery();
+            });
+
+            Debug.Log($"<color=green>[MAIN MENU]</color> Basis data di-reset ke baseline Hari 1 Pagi (PH:{cfg.StartPh}, MH:{cfg.StartMh}, LP:{cfg.StartLp}, CE:{cfg.StartCe}, AT:{cfg.StartAt}, AP:{cfg.StartAp}).");
         }
         catch (Exception ex)
         {

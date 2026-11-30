@@ -62,7 +62,7 @@ public class ArchetypeSimulationResult
 
 public class AutomatedBalancingSimulator : EditorWindow
 {
-    private static readonly string[] NPC_NAMES = { "Dosen Xiang Bai", "Li Haoran", "Yang Mei", "Chen Feng" };
+    private static readonly string[] NPC_NAMES = { "Dosen Xiang Bai", "Li Haoran", "Yang Mei", "Edelweiss" };
     private static readonly string[] DAY_NAMES = { "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu" };
 
     private SimulatorProfileSelection selectedProfile = SimulatorProfileSelection.BatchAll;
@@ -140,10 +140,10 @@ public class AutomatedBalancingSimulator : EditorWindow
         EditorGUILayout.LabelField("Pilih Profil Simulasi:", EditorStyles.boldLabel, GUILayout.Width(150));
 
         string[] profileOptions = {
-            "Simulasi A: Study-Heavy (Fokus Akademik & Bahasa)",
-            "Simulasi B: Social-Heavy (Fokus Nongkrong & Guanxi)",
+            "Simulasi A: PureAcademic / Study-Heavy (Fokus Akademik & Bahasa)",
+            "Simulasi B: PureSocial / Social-Heavy (Fokus Nongkrong & Guanxi)",
             "Simulasi C: Balanced (Adaptasi Seimbang)",
-            "Simulasi D: Rest-Heavy (Fokus Pemulihan & Tidur)",
+            "Simulasi D: Penyendiri (Uji Q13 — Tanpa Aktivitas Sosial)",
             "Jalankan Semua Arketipe (Batch All 4 Archetypes)"
         };
 
@@ -412,327 +412,82 @@ public class AutomatedBalancingSimulator : EditorWindow
 
     public static ArchetypeSimulationResult RunSimulation(SimulationArchetype archetype)
     {
+        var surveyArchetype = MapToSurveyArchetype(archetype);
+        var catalog = new Dictionary<string, Tokimemo.Simulation.ActivityDefinition>(ActivityCatalog.Instance.Activities);
+        var cfg = ActivityCatalog.Instance.Config;
+
+        var report = Tokimemo.Simulation.HeadlessSimulationRunner.Run60Days(surveyArchetype, catalog, cfg, 60);
+
         ArchetypeSimulationResult result = new ArchetypeSimulationResult
         {
             archetype = archetype,
-            archetypeName = GetArchetypeName(archetype)
+            archetypeName = GetArchetypeName(archetype),
+            totalBurnoutDays = report.burnoutCount,
+            peakLoneliness = report.peakLoneliness,
+            peakRumorLevel = report.maxGlobalRumorLevel,
+            utsPassed = report.utsPassed
         };
 
-        // 1. Initial State Initialization
-        int simPH = 100;
-        int simMH = 80;
-        int simLanguage = 20;
-        int simEtiquette = 15;
-        int simTheory = 30;
-        int simPractice = 40;
-
-        int[] guanxi = { 20, 20, 20, 20 };
-        int[] loneliness = { 0, 0, 0, 0 };
-        bool[] interactedToday = { false, false, false, false };
-
-        int simRumor = 0;
-        bool isBurnedOut = false;
-        int burnoutCounter = 0;
-
-        void ApplyStat(ref int stat, int delta)
+        foreach (var snap in report.dailyRecords)
         {
-            if (delta > 0 && isBurnedOut)
+            var rec = new DailySimulationRecord
             {
-                delta = Mathf.RoundToInt(delta * 0.5f);
-            }
-            stat = Mathf.Clamp(stat + delta, 0, 100);
-        }
-
-        int totalBurnoutCount = 0;
-        int maxLonelinessPeak = 0;
-        int maxRumorPeak = 0;
-
-        // 2. 60-Day Computational Loop
-        for (int day = 1; day <= 60; day++)
-        {
-            int dayOfWeek = (day - 1) % 7; // 0 = Senin, 4 = Jumat, 5 = Sabtu, 6 = Minggu
-            bool isWorkday = dayOfWeek < 5;
-            string dayName = DAY_NAMES[dayOfWeek];
-
-            // Reset interaction tracking at the start of each day
-            for (int i = 0; i < 4; i++) interactedToday[i] = false;
-
-            // -------------------------------------------------------------
-            // BLOK 1: PAGI
-            // -------------------------------------------------------------
-            if (isWorkday)
-            {
-                // Kelas Wajib: Teori +3, Praktik +3, PH -10, MH -5
-                ApplyStat(ref simTheory, 3);
-                ApplyStat(ref simPractice, 3);
-                ApplyStat(ref simPH, -10);
-                ApplyStat(ref simMH, -5);
-            }
-            else
-            {
-                // Akhir Pekan
-                switch (archetype)
-                {
-                    case SimulationArchetype.StudyHeavy:
-                        // Belajar Mandiri: Teori +8, PH -10, MH -10
-                        ApplyStat(ref simTheory, 8);
-                        ApplyStat(ref simPH, -10);
-                        ApplyStat(ref simMH, -10);
-                        break;
-
-                    case SimulationArchetype.SocialHeavy:
-                        // Outing dengan NPC prioritas (loneliness tertinggi): Guanxi +12, PH -15, MH +10
-                        int targetNpc = GetHighestLonelinessNPC(loneliness);
-                        ApplyStat(ref guanxi[targetNpc], 12);
-                        loneliness[targetNpc] = Mathf.Max(0, loneliness[targetNpc] - 30);
-                        ApplyStat(ref simPH, -15);
-                        ApplyStat(ref simMH, 10);
-                        interactedToday[targetNpc] = true;
-                        break;
-
-                    case SimulationArchetype.Balanced:
-                        // Outing jika ada NPC dengan Loneliness >= 50, jika tidak maka Belajar
-                        int maxL = loneliness.Max();
-                        if (maxL >= 50)
-                        {
-                            int target = GetHighestLonelinessNPC(loneliness);
-                            ApplyStat(ref guanxi[target], 12);
-                            loneliness[target] = Mathf.Max(0, loneliness[target] - 30);
-                            ApplyStat(ref simPH, -15);
-                            ApplyStat(ref simMH, 10);
-                            interactedToday[target] = true;
-                        }
-                        else
-                        {
-                            ApplyStat(ref simTheory, 8);
-                            ApplyStat(ref simPH, -10);
-                            ApplyStat(ref simMH, -10);
-                        }
-                        break;
-
-                    case SimulationArchetype.RestHeavy:
-                        // Istirahat Asrama: PH +20, MH +15
-                        ApplyStat(ref simPH, 20);
-                        ApplyStat(ref simMH, 15);
-                        break;
-                }
-            }
-
-            // Cek ambang batas vitalitas siang
-            if (simPH <= 0 || simMH <= 0)
-            {
-                isBurnedOut = true;
-                burnoutCounter = Mathf.Max(burnoutCounter, 2);
-            }
-
-            // -------------------------------------------------------------
-            // BLOK 2: SIANG
-            // -------------------------------------------------------------
-            switch (archetype)
-            {
-                case SimulationArchetype.StudyHeavy:
-                    // Belajar Praktik Lab: Praktik +8, PH -10, MH -10
-                    ApplyStat(ref simPractice, 8);
-                    ApplyStat(ref simPH, -10);
-                    ApplyStat(ref simMH, -10);
-                    break;
-
-                case SimulationArchetype.SocialHeavy:
-                    // Makan Siang Bersama NPC: Guanxi +6, Loneliness -15, PH -5
-                    int target = GetHighestLonelinessNPC(loneliness);
-                    ApplyStat(ref guanxi[target], 6);
-                    loneliness[target] = Mathf.Max(0, loneliness[target] - 15);
-                    ApplyStat(ref simPH, -5);
-                    interactedToday[target] = true;
-                    break;
-
-                case SimulationArchetype.Balanced:
-                    // Belajar jika PH >= 40 && MH >= 40; jika tidak, Istirahat Asrama
-                    if (simPH >= 40 && simMH >= 40)
-                    {
-                        ApplyStat(ref simPractice, 8);
-                        ApplyStat(ref simPH, -10);
-                        ApplyStat(ref simMH, -10);
-                    }
-                    else
-                    {
-                        ApplyStat(ref simPH, 20);
-                        ApplyStat(ref simMH, 15);
-                    }
-                    break;
-
-                case SimulationArchetype.RestHeavy:
-                    // Istirahat Asrama: PH +20, MH +15
-                    ApplyStat(ref simPH, 20);
-                    ApplyStat(ref simMH, 15);
-                    break;
-            }
-
-            // Cek ambang batas vitalitas sore
-            if (simPH <= 0 || simMH <= 0)
-            {
-                isBurnedOut = true;
-                burnoutCounter = Mathf.Max(burnoutCounter, 2);
-            }
-
-            // -------------------------------------------------------------
-            // BLOK 3: MALAM
-            // -------------------------------------------------------------
-            switch (archetype)
-            {
-                case SimulationArchetype.StudyHeavy:
-                    // Belajar Bahasa Larut Malam: Bahasa +8, PH -15, MH -15
-                    ApplyStat(ref simLanguage, 8);
-                    ApplyStat(ref simPH, -15);
-                    ApplyStat(ref simMH, -15);
-                    break;
-
-                case SimulationArchetype.SocialHeavy:
-                    // Chatting WeTalk ke NPC dengan Loneliness tertinggi: Loneliness -20
-                    int chatTarget = GetHighestLonelinessNPC(loneliness);
-                    loneliness[chatTarget] = Mathf.Max(0, loneliness[chatTarget] - 20);
-                    interactedToday[chatTarget] = true;
-                    break;
-
-                case SimulationArchetype.Balanced:
-                    // Menyapa NPC bergiliran agar tidak terkena decay, lalu tidur
-                    int rotateTarget = (day - 1) % 4;
-                    interactedToday[rotateTarget] = true;
-                    ApplyStat(ref guanxi[rotateTarget], 2);
-                    loneliness[rotateTarget] = Mathf.Max(0, loneliness[rotateTarget] - 20);
-                    ApplyStat(ref simPH, 10);
-                    ApplyStat(ref simMH, 5);
-                    break;
-
-                case SimulationArchetype.RestHeavy:
-                    // Tidur Cepat: PH +25, MH +20
-                    ApplyStat(ref simPH, 25);
-                    ApplyStat(ref simMH, 20);
-                    break;
-            }
-
-            // -------------------------------------------------------------
-            // BLOK 4: AKHIR HARI (NIGHT CYCLE)
-            // -------------------------------------------------------------
-            // 1. Terapkan pemulihan tidur dasar: PH +15, MH +10
-            ApplyStat(ref simPH, 15);
-            ApplyStat(ref simMH, 10);
-
-            // 2. Terapkan Guanxi Decay: -2 untuk NPC yang tidak disapa hari itu, Loneliness +10
-            for (int i = 0; i < 4; i++)
-            {
-                if (!interactedToday[i])
-                {
-                    ApplyStat(ref guanxi[i], -2);
-                    loneliness[i] = Mathf.Clamp(loneliness[i] + 10, 0, 100);
-                }
-            }
-
-            // 3. Cek ledakan rumor: jika ada NPC dengan Loneliness >= 80, Rumor Level naik +1
-            if (loneliness.Any(l => l >= 80))
-            {
-                simRumor = Mathf.Clamp(simRumor + 1, 0, 5);
-            }
-
-            // 4. Evaluasi ambang batas Burnout
-            if (simPH <= 0 || simMH <= 0)
-            {
-                isBurnedOut = true;
-                burnoutCounter = 2; // Set status Burnout selama 2 hari
-            }
-            else if (burnoutCounter > 0)
-            {
-                burnoutCounter--;
-                if (burnoutCounter <= 0)
-                {
-                    isBurnedOut = false;
-                }
-            }
-
-            if (isBurnedOut) totalBurnoutCount++;
-
-            // Hitung metrik harian
-            float avgG = (guanxi[0] + guanxi[1] + guanxi[2] + guanxi[3]) / 4f;
-            int maxLCurrent = loneliness.Max();
-
-            if (maxLCurrent > maxLonelinessPeak) maxLonelinessPeak = maxLCurrent;
-            if (simRumor > maxRumorPeak) maxRumorPeak = simRumor;
-
-            DailySimulationRecord record = new DailySimulationRecord
-            {
-                archetype = archetype.ToString(),
-                day = day,
-                dayName = dayName,
-                physicalHealth = simPH,
-                mentalHealth = simMH,
-                languageProficiency = simLanguage,
-                culturalEtiquette = simEtiquette,
-                academicTheoretical = simTheory,
-                academicPractical = simPractice,
-                averageGuanxi = avgG,
-                maxLoneliness = maxLCurrent,
-                globalRumorLevel = simRumor,
-                isBurnedOut = isBurnedOut
+                archetype = result.archetypeName,
+                day = snap.day,
+                dayName = snap.dayName,
+                physicalHealth = snap.ph,
+                mentalHealth = snap.mh,
+                languageProficiency = snap.lp,
+                culturalEtiquette = snap.ce,
+                academicTheoretical = snap.at,
+                academicPractical = snap.ap,
+                averageGuanxi = snap.avgGuanxi,
+                maxLoneliness = snap.maxLoneliness,
+                globalRumorLevel = snap.globalRumorLevel,
+                isBurnedOut = snap.isBurnedOut
             };
-
-            result.records.Add(record);
-
-            if (day == 30)
-            {
-                result.utsRecord = record;
-                result.utsPassed = (simTheory >= 50 && simPractice >= 45);
-            }
-
-            if (day == 60)
-            {
-                result.uasRecord = record;
-                if (simTheory >= 80 && simPractice >= 75 && simLanguage >= 60)
-                    result.uasVerdict = "Sangat Memuaskan (Cum Laude)";
-                else if (simTheory >= 65 && simPractice >= 60)
-                    result.uasVerdict = "Lulus Memuaskan";
-                else if (simTheory >= 50 && simPractice >= 45)
-                    result.uasVerdict = "Lulus Bersyarat";
-                else
-                    result.uasVerdict = "Academic Probation / Tidak Lulus";
-            }
+            result.records.Add(rec);
+            if (snap.day == 30) result.utsRecord = rec;
+            if (snap.day == 60) result.uasRecord = rec;
         }
 
-        result.totalBurnoutDays = totalBurnoutCount;
-        result.peakLoneliness = maxLonelinessPeak;
-        result.peakRumorLevel = maxRumorPeak;
+        if (report.day60At >= 80 && report.day60Ap >= 75 && report.day60Lp >= 60)
+            result.uasVerdict = "Sangat Memuaskan (Cum Laude)";
+        else if (report.day60At >= 65 && report.day60Ap >= 60)
+            result.uasVerdict = "Lulus Memuaskan";
+        else if (report.day60At >= cfg.PassTheory && report.day60Ap >= cfg.PassPractice)
+            result.uasVerdict = "Lulus Bersyarat";
+        else
+            result.uasVerdict = "Academic Probation / Tidak Lulus";
 
         for (int i = 0; i < 4; i++)
         {
-            result.finalGuanxi[i] = guanxi[i];
-            result.finalLoneliness[i] = loneliness[i];
+            result.finalGuanxi[i] = report.finalGuanxi[i];
+            result.finalLoneliness[i] = report.finalLoneliness[i];
         }
 
         return result;
     }
 
-    private static int GetHighestLonelinessNPC(int[] loneliness)
+    private static Tokimemo.Simulation.SurveyArchetype MapToSurveyArchetype(SimulationArchetype archetype)
     {
-        int maxVal = -1;
-        int bestIdx = 0;
-        for (int i = 0; i < loneliness.Length; i++)
+        switch (archetype)
         {
-            if (loneliness[i] > maxVal)
-            {
-                maxVal = loneliness[i];
-                bestIdx = i;
-            }
+            case SimulationArchetype.StudyHeavy: return Tokimemo.Simulation.SurveyArchetype.PureAcademic;
+            case SimulationArchetype.SocialHeavy: return Tokimemo.Simulation.SurveyArchetype.PureSocial;
+            case SimulationArchetype.RestHeavy: return Tokimemo.Simulation.SurveyArchetype.Penyendiri;
+            default: return Tokimemo.Simulation.SurveyArchetype.Balanced;
         }
-        return bestIdx;
     }
 
     private static string GetArchetypeName(SimulationArchetype archetype)
     {
         switch (archetype)
         {
-            case SimulationArchetype.StudyHeavy: return "Study-Heavy";
-            case SimulationArchetype.SocialHeavy: return "Social-Heavy";
+            case SimulationArchetype.StudyHeavy: return "PureAcademic";
+            case SimulationArchetype.SocialHeavy: return "PureSocial";
             case SimulationArchetype.Balanced: return "Balanced";
-            case SimulationArchetype.RestHeavy: return "Rest-Heavy";
+            case SimulationArchetype.RestHeavy: return "Penyendiri";
             default: return archetype.ToString();
         }
     }

@@ -284,6 +284,31 @@ public class DialogueManager : MonoBehaviour
             {
                 SocialManager.Instance.ModifyLoneliness(opt.targetNpcId.Value, opt.deltaLoneliness);
             }
+
+            // 3b. Q11: Respons menolak ajakan / beda pendapat berbasis response_code di tbl_dialogue_options
+            if (!string.IsNullOrEmpty(opt.responseCode))
+            {
+                var cfg = ActivityCatalog.Instance != null
+                    ? ActivityCatalog.Instance.Config
+                    : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+                bool isLaoshi = opt.targetNpcId.Value == 101;
+                var decl = Tokimemo.Simulation.EtiquetteRules.EvaluateDeclineResponse(opt.responseCode, isLaoshi, cfg);
+
+                if (decl.deltaGuanxi != 0)
+                {
+                    SocialManager.Instance.ModifyGuanxi(opt.targetNpcId.Value, decl.deltaGuanxi);
+                }
+                if (decl.deltaLoneliness != 0)
+                {
+                    SocialManager.Instance.ModifyLoneliness(opt.targetNpcId.Value, decl.deltaLoneliness);
+                }
+                if (decl.createsPromise && PromiseManager.Instance != null)
+                {
+                    int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                    PromiseManager.Instance.CreatePromise(opt.targetNpcId.Value, curDay);
+                }
+                Debug.Log($"<color=cyan>[Q11 Response]</color> {decl.responseCode} ke NPC {opt.targetNpcId.Value}: GX {decl.deltaGuanxi}, LN +{decl.deltaLoneliness}, Janji: {decl.createsPromise}");
+            }
         }
 
         // 4. Eksekusi Efek Rumor (Rumor Effect). Nilai delta_rumor di database berskala kontribusi

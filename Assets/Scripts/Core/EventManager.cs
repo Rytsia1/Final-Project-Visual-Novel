@@ -230,6 +230,16 @@ public class EventManager : MonoBehaviour
                 if (rel.guanxi < e.minGuanxi) return false;
                 if (rel.affection < e.minAffectionState) return false;
             }
+
+            // Q13 (03 bagian C): Rekan berhenti mengajak saat loneliness >= ln_stop_invite (40)
+            // Hanya berlaku pada event inisiatif NPC (priority < 70, bukan pengingat sistem/wajib)
+            if (e.priority < 70 && e.eventId != 1101 && ctx.npcLoneliness.TryGetValue(e.npcId.Value, out int ln))
+            {
+                int stopInviteThreshold = ActivityCatalog.Instance != null
+                    ? ActivityCatalog.Instance.Config.LnStopInvite
+                    : 40;
+                if (ln >= stopInviteThreshold) return false;
+            }
         }
 
         // 6. Kondisi Level Rumor Kampus
@@ -523,6 +533,7 @@ public class EventEvaluationContext
 
     public int globalRumorLevel = 1;
     public Dictionary<int, (int guanxi, int affection)> npcRelations = new Dictionary<int, (int, int)>();
+    public Dictionary<int, int> npcLoneliness = new Dictionary<int, int>();
     public HashSet<int> completedEvents = new HashSet<int>();
     public Dictionary<string, int> flags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
@@ -553,6 +564,7 @@ public class EventEvaluationContext
             foreach (var r in SocialManager.Instance.relations)
             {
                 ctx.npcRelations[r.npcId] = (r.guanxiScore, r.affectionState);
+                ctx.npcLoneliness[r.npcId] = r.lonelinessMeter;
             }
         }
 
@@ -587,6 +599,7 @@ public class EventEvaluationContext
     {
         var copy = (EventEvaluationContext)this.MemberwiseClone();
         copy.npcRelations = new Dictionary<int, (int, int)>(this.npcRelations);
+        copy.npcLoneliness = new Dictionary<int, int>(this.npcLoneliness);
         copy.completedEvents = new HashSet<int>(this.completedEvents);
         copy.flags = new Dictionary<string, int>(this.flags, StringComparer.OrdinalIgnoreCase);
         return copy;

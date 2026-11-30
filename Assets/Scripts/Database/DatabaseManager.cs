@@ -103,7 +103,7 @@ public class DatabaseManager : MonoBehaviour
     private static readonly string[] PreservedTables =
     {
         "tbl_save_metadata", "tbl_save_player_stats", "tbl_save_npc_relations", "tbl_save_story_flags",
-        "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events",
+        "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events", "tbl_save_promises",
         "tbl_telemetry_logs", "tbl_telemetry_snapshots"
     };
 
@@ -180,7 +180,7 @@ public class DatabaseManager : MonoBehaviour
     private static readonly string[] SessionTables =
     {
         "tbl_player_profile", "tbl_player_stats", "tbl_npc_relations", "tbl_story_flags",
-        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events"
+        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events", "tbl_promises"
     };
 
     /// <summary>Mengembalikan state sesi DB runtime ke baseline template (dipakai New Game).</summary>
@@ -325,6 +325,66 @@ public class DatabaseManager : MonoBehaviour
             is_unlocked INTEGER DEFAULT 0,
             is_completed INTEGER DEFAULT 0,
             PRIMARY KEY (slot_id, event_id)
+        );",
+        // Katalog aktivitas berbasis data survei
+        @"CREATE TABLE IF NOT EXISTS tbl_activities (
+            activity_code TEXT PRIMARY KEY,
+            activity_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            allowed_blocks TEXT NOT NULL,
+            day_type TEXT DEFAULT 'Any',
+            slots_used INTEGER DEFAULT 1,
+            ends_day INTEGER DEFAULT 0,
+            delta_ph INTEGER DEFAULT 0,
+            delta_mh INTEGER DEFAULT 0,
+            delta_lang INTEGER DEFAULT 0,
+            delta_etiq INTEGER DEFAULT 0,
+            delta_theory INTEGER DEFAULT 0,
+            delta_practice INTEGER DEFAULT 0,
+            acad_choice INTEGER DEFAULT 0,
+            delta_guanxi INTEGER DEFAULT 0,
+            guanxi_target TEXT DEFAULT 'none',
+            loneliness_reduction INTEGER DEFAULT 0,
+            req_min_lang INTEGER DEFAULT 0,
+            req_min_etiq INTEGER DEFAULT 0,
+            req_min_app INTEGER DEFAULT 0,
+            req_alt TEXT DEFAULT NULL,
+            req_status TEXT DEFAULT NULL,
+            req_item TEXT DEFAULT NULL,
+            fail_delta_ph INTEGER DEFAULT 0,
+            fail_delta_mh INTEGER DEFAULT 0,
+            fail_event_code TEXT DEFAULT NULL,
+            daily_limit INTEGER DEFAULT 0,
+            locked_slot_rule TEXT DEFAULT NULL,
+            is_social INTEGER DEFAULT 0,
+            is_survey_derived INTEGER DEFAULT 1,
+            survey_ref TEXT,
+            description TEXT,
+            sort_order INTEGER DEFAULT 100,
+            is_enabled INTEGER DEFAULT 1
+        );",
+        // Konfigurasi parameter balancing & rumus turunan survei
+        @"CREATE TABLE IF NOT EXISTS tbl_balance_config (
+            config_key TEXT PRIMARY KEY,
+            value REAL NOT NULL,
+            source TEXT,
+            notes TEXT
+        );",
+        // Janji pengganti waktu (Q11 DECLINE_SOFT_PROMISE)
+        @"CREATE TABLE IF NOT EXISTS tbl_promises (
+            promise_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            player_id INTEGER NOT NULL,
+            npc_id INTEGER NOT NULL,
+            created_day INTEGER NOT NULL,
+            deadline_day INTEGER NOT NULL,
+            status INTEGER DEFAULT 0
+        );",
+        @"CREATE TABLE IF NOT EXISTS tbl_save_promises (
+            slot_id INTEGER NOT NULL,
+            npc_id INTEGER NOT NULL,
+            created_day INTEGER NOT NULL,
+            deadline_day INTEGER NOT NULL,
+            status INTEGER DEFAULT 0
         );"
     };
 
@@ -333,13 +393,22 @@ public class DatabaseManager : MonoBehaviour
     {
         // Tabel live: agar state bertahan pada cold boot & transisi scene, bukan hanya di slot save.
         { "tbl_player_stats",       "is_burned_out INTEGER DEFAULT 0" },
+        { "tbl_player_stats",       "app_literacy INTEGER DEFAULT 0" },
         { "tbl_player_profile",     "current_weather TEXT DEFAULT 'Cerah'" },
         { "tbl_player_profile",     "greeting_triggered_today INTEGER DEFAULT 0" },
+        { "tbl_player_profile",     "snack_stock INTEGER DEFAULT 5" },
+        { "tbl_player_profile",     "apps_learned TEXT DEFAULT ''" },
         { "tbl_npc_relations",      "interacted_today INTEGER DEFAULT 0" },
+        { "tbl_dialogue_options",   "response_code TEXT DEFAULT NULL" },
+        { "tbl_telemetry_snapshots","active_statuses TEXT DEFAULT ''" },
+        { "tbl_telemetry_snapshots","calendar_modifiers TEXT DEFAULT ''" },
         // Tabel slot save: state simulasi yang sebelumnya tidak ikut tersimpan.
         { "tbl_save_metadata",      "global_rumor_level INTEGER DEFAULT 0" },
         { "tbl_save_metadata",      "current_weather TEXT DEFAULT 'Cerah'" },
         { "tbl_save_metadata",      "greeting_triggered_today INTEGER DEFAULT 0" },
+        { "tbl_save_metadata",      "snack_stock INTEGER DEFAULT 5" },
+        { "tbl_save_metadata",      "apps_learned TEXT DEFAULT ''" },
+        { "tbl_save_player_stats",  "app_literacy INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "days_since_last_interaction INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "interacted_today INTEGER DEFAULT 0" }
     };

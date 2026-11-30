@@ -20,6 +20,7 @@ public class DialogueOption
     public string setFlagName;
     public int setFlagVal;
     public string nextDialogueCode;
+    public string responseCode; // Q11: DECLINE_SOFT_PROMISE | DECLINE_BLUNT | DECLINE_PUBLIC_YES | DECLINE_SILENT
 
     public static DialogueOption FromDataRow(DataRow row)
     {
@@ -156,6 +157,11 @@ public class DialogueOption
             opt.setFlagVal = Convert.ToInt32(row["set_flag_value"]);
         else
             opt.setFlagVal = 1;
+
+        if (row.Table.Columns.Contains("response_code") && row["response_code"] != DBNull.Value && !string.IsNullOrEmpty(row["response_code"].ToString()))
+            opt.responseCode = row["response_code"].ToString().Trim();
+        else
+            opt.responseCode = null;
 
         return opt;
     }

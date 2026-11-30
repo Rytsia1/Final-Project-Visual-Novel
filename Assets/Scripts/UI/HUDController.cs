@@ -67,6 +67,12 @@ public class HUDController : MonoBehaviour
     public GameObject panelCalendar;
     public GameObject panelActivityGrid;
 
+    [Header("Status Efek, Tier HSK & Katalog Dinamis (Survey v1)")]
+    public TextMeshProUGUI txtStatusBadges;
+    public TextMeshProUGUI txtInventoryMeta;
+    public Button btnOpenActivityCatalog;
+    private GameObject _panelStatusStrip;
+
     private bool _isHUDLockedHidden = false;
 
     void Awake()
@@ -138,14 +144,22 @@ public class HUDController : MonoBehaviour
         if (_isHUDLockedHidden) return;
         if (PlayerStats.Instance == null || GameManager.Instance == null) return;
 
-        // Render nilai parameter pemain + bar
+        // Render nilai parameter pemain + bar (termasuk tier HSK di baris Bahasa)
         PlayerStats ps = PlayerStats.Instance;
         SetStat(txtPhysicalHealth, barPhysical, ps.physicalHealth);
         SetStat(txtMentalHealth, barMental, ps.mentalHealth);
         SetStat(txtLanguage, barLanguage, ps.languageProficiency);
+        if (txtLanguage != null)
+        {
+            txtLanguage.text = $"{ps.languageProficiency} ({ps.GetHskTierLabel()})";
+        }
         SetStat(txtEtiquette, barEtiquette, ps.culturalEtiquette);
         SetStat(txtTheoretical, barTheoretical, ps.academicTheoretical);
         SetStat(txtPractical, barPractical, ps.academicPractical);
+
+        // Pastikan strip status efek + tombol katalog aktivitas dinamis tersedia di HUD
+        EnsureSurveyHudWidgets();
+        UpdateStatusAndMetaBadges(ps);
 
         // Render tanggal, blok waktu, dan cuaca (Persona Style)
         if (txtDayNumber != null) txtDayNumber.text = GameManager.Instance.GetFormattedDay();
@@ -160,16 +174,174 @@ public class HUDController : MonoBehaviour
         if (txtPhoneClock != null) txtPhoneClock.text = GameManager.Instance.GetClockText();
         if (txtPhoneDate != null) txtPhoneDate.text = $"{GameManager.Instance.GetDayName()}, {GameManager.Instance.GetDateText()}";
 
-        // Kunci tombol aktivitas jika sedang dalam jadwal kelas wajib pagi atau terkena Burnout
-        bool isBurnout = PlayerStats.Instance != null && PlayerStats.Instance.isBurnedOut;
-        bool isFreeTime = !isBurnout && !(GameManager.Instance.IsWorkday() && GameManager.Instance.currentTimeBlock == TimeBlock.Pagi);
+        // Evaluasi ketersediaan tombol aktivitas lewat ActivityExecutor (tanpa aturan hardcode ganda)
+        bool isBurnout = ps.isBurnedOut;
+        if (ActivityExecutor.Instance != null)
+        {
+            if (btnStudyLanguage != null) btnStudyLanguage.interactable = ActivityExecutor.Instance.CheckAvailability("AK-04").isAvailable;
+            if (btnLunchWithNPC != null) btnLunchWithNPC.interactable = ActivityExecutor.Instance.CheckAvailability("SO-01", 102).isAvailable;
+            if (btnMeetLecturer != null) btnMeetLecturer.interactable = ActivityExecutor.Instance.CheckAvailability("SO-90", 101).isAvailable;
+            if (btnSleep != null) btnSleep.interactable = ActivityExecutor.Instance.CheckAvailability("PU-01").isAvailable;
+        }
+        else
+        {
+            bool isFreeTime = !isBurnout && !(GameManager.Instance.IsWorkday() && GameManager.Instance.currentTimeBlock == TimeBlock.Pagi);
+            if (btnStudyLanguage != null) btnStudyLanguage.interactable = isFreeTime;
+            if (btnLunchWithNPC != null) btnLunchWithNPC.interactable = isFreeTime && GameManager.Instance.currentTimeBlock == TimeBlock.Siang;
+            if (btnMeetLecturer != null) btnMeetLecturer.interactable = isFreeTime;
+            if (btnSleep != null) btnSleep.interactable = true;
+        }
 
-        if (btnStudyLanguage != null) btnStudyLanguage.interactable = isFreeTime;
-        if (btnLunchWithNPC != null) btnLunchWithNPC.interactable = isFreeTime && GameManager.Instance.currentTimeBlock == TimeBlock.Siang;
-        if (btnMeetLecturer != null) btnMeetLecturer.interactable = isFreeTime;
-        if (btnSleep != null) btnSleep.interactable = true;
         if (btnOpenPhone != null) btnOpenPhone.interactable = !isBurnout;
         if (btnOpenSocialWindow != null) btnOpenSocialWindow.interactable = !isBurnout;
+        if (btnOpenActivityCatalog != null) btnOpenActivityCatalog.interactable = true;
+
+        if (DynamicActivityMenuUI.Instance != null)
+        {
+            DynamicActivityMenuUI.Instance.RefreshIfOpen();
+        }
+    }
+
+    private void EnsureSurveyHudWidgets()
+    {
+        if (_panelStatusStrip == null && panelTopStats != null)
+        {
+            Transform existing = transform.Find("Panel_StatusEffectStrip");
+            if (existing != null)
+            {
+                _panelStatusStrip = existing.gameObject;
+                txtStatusBadges = _panelStatusStrip.transform.Find("Txt_StatusBadges")?.GetComponent<TextMeshProUGUI>();
+                txtInventoryMeta = _panelStatusStrip.transform.Find("Txt_InventoryMeta")?.GetComponent<TextMeshProUGUI>();
+            }
+            else
+            {
+                _panelStatusStrip = new GameObject("Panel_StatusEffectStrip", typeof(RectTransform));
+                _panelStatusStrip.transform.SetParent(transform, false);
+                var rt = _panelStatusStrip.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0f, 1f);
+                rt.anchorMax = new Vector2(0f, 1f);
+                rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(40f, -575f);
+                rt.sizeDelta = new Vector2(430f, 88f);
+
+                var img = _panelStatusStrip.AddComponent<Image>();
+                img.color = new Color(0.12f, 0.14f, 0.25f, 0.86f);
+
+                var vlg = _panelStatusStrip.AddComponent<VerticalLayoutGroup>();
+                vlg.padding = new RectOffset(16, 16, 10, 10);
+                vlg.spacing = 4f;
+                vlg.childControlWidth = true;
+                vlg.childControlHeight = true;
+
+                var goStatus = new GameObject("Txt_StatusBadges", typeof(RectTransform));
+                goStatus.transform.SetParent(_panelStatusStrip.transform, false);
+                txtStatusBadges = goStatus.AddComponent<TextMeshProUGUI>();
+                txtStatusBadges.fontSize = 15f;
+                txtStatusBadges.fontStyle = FontStyles.Bold;
+                txtStatusBadges.color = new Color(1f, 0.82f, 0.55f);
+
+                var goMeta = new GameObject("Txt_InventoryMeta", typeof(RectTransform));
+                goMeta.transform.SetParent(_panelStatusStrip.transform, false);
+                txtInventoryMeta = goMeta.AddComponent<TextMeshProUGUI>();
+                txtInventoryMeta.fontSize = 14f;
+                txtInventoryMeta.color = new Color(0.84f, 0.90f, 1f);
+
+                // Hover tooltip menjelaskan efek status aktif & modifier kalender
+                var trigger = _panelStatusStrip.AddComponent<EventTrigger>();
+                var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+                enter.callback.AddListener(_ =>
+                {
+                    if (PlayerStats.Instance == null || GameManager.Instance == null) return;
+                    var cfg = ActivityCatalog.Instance.Config;
+                    var flags = PlayerStats.Instance.GetActiveStatuses();
+                    var cal = Tokimemo.Simulation.CalendarModifiers.For(GameManager.Instance.currentDay, cfg);
+                    ShowPredictiveTooltip(
+                        $"Status Aktif: {Tokimemo.Simulation.StatusEffects.FormatActiveCsv(flags)} | Kalender: {cal.activePeriods}",
+                        Tokimemo.Simulation.StatusEffects.GetTooltipDescription(flags, cfg)
+                    );
+                });
+                trigger.triggers.Add(enter);
+                var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+                exit.callback.AddListener(_ => HidePredictiveTooltip());
+                trigger.triggers.Add(exit);
+            }
+        }
+
+        if (btnOpenActivityCatalog == null && panelActivityGrid != null)
+        {
+            Transform existingBtn = transform.Find("Btn_OpenActivityCatalog");
+            if (existingBtn != null)
+            {
+                btnOpenActivityCatalog = existingBtn.GetComponent<Button>();
+            }
+            else
+            {
+                GameObject btnGO = new GameObject("Btn_OpenActivityCatalog", typeof(RectTransform));
+                btnGO.transform.SetParent(transform, false);
+                var rt = btnGO.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(1f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                rt.anchoredPosition = new Vector2(-40f, -636f);
+                rt.sizeDelta = new Vector2(430f, 54f);
+
+                var img = btnGO.AddComponent<Image>();
+                img.color = new Color(0.20f, 0.44f, 0.68f, 0.94f);
+                btnOpenActivityCatalog = btnGO.AddComponent<Button>();
+                btnOpenActivityCatalog.targetGraphic = img;
+
+                GameObject txtGO = new GameObject("Txt_Label", typeof(RectTransform));
+                txtGO.transform.SetParent(btnGO.transform, false);
+                var rtTxt = txtGO.GetComponent<RectTransform>();
+                rtTxt.anchorMin = Vector2.zero;
+                rtTxt.anchorMax = Vector2.one;
+                rtTxt.offsetMin = rtTxt.offsetMax = Vector2.zero;
+                var tmp = txtGO.AddComponent<TextMeshProUGUI>();
+                tmp.text = "Semua Aktivitas (Katalog 25)";
+                tmp.fontSize = 19f;
+                tmp.fontStyle = FontStyles.Bold;
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.color = Color.white;
+                tmp.raycastTarget = false;
+            }
+
+            if (btnOpenActivityCatalog != null)
+            {
+                btnOpenActivityCatalog.onClick.RemoveAllListeners();
+                btnOpenActivityCatalog.onClick.AddListener(() =>
+                {
+                    if (DynamicActivityMenuUI.Instance != null)
+                    {
+                        DynamicActivityMenuUI.Instance.ToggleMenu();
+                    }
+                });
+            }
+        }
+    }
+
+    private void UpdateStatusAndMetaBadges(PlayerStats ps)
+    {
+        if (ps == null || GameManager.Instance == null) return;
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        var flags = ps.GetActiveStatuses();
+        var cal = Tokimemo.Simulation.CalendarModifiers.For(GameManager.Instance.currentDay, cfg);
+
+        if (txtStatusBadges != null)
+        {
+            string statusTxt = flags == Tokimemo.Simulation.StatusFlag.None
+                ? "Kondisi: Stabil"
+                : $"Status: {Tokimemo.Simulation.StatusEffects.FormatActiveCsv(flags)}";
+            txtStatusBadges.text = statusTxt;
+            txtStatusBadges.color = flags == Tokimemo.Simulation.StatusFlag.None
+                ? new Color(0.56f, 0.90f, 0.68f)
+                : new Color(1f, 0.64f, 0.44f);
+        }
+
+        if (txtInventoryMeta != null)
+        {
+            string calShort = cal.activePeriods == "Normal" ? "Normal" : cal.activePeriods;
+            txtInventoryMeta.text = $"App: {ps.appLiteracy}/4  ·  Camilan: {ps.snackStock}  ·  {calShort}";
+        }
     }
 
     // ponytail: bar diskalakan ke 0-100 untuk semua stat; Bahasa/Etika/Teori/Praktik tidak punya batas atas,
@@ -236,6 +408,9 @@ public class HUDController : MonoBehaviour
         if (btnHome != null) btnHome.gameObject.SetActive(visible);
         if (btnOpenPhone != null) btnOpenPhone.gameObject.SetActive(visible);
         if (btnOpenSocialWindow != null) btnOpenSocialWindow.gameObject.SetActive(visible);
+        if (_panelStatusStrip != null) _panelStatusStrip.SetActive(visible);
+        if (btnOpenActivityCatalog != null) btnOpenActivityCatalog.gameObject.SetActive(visible);
+        if (!visible && DynamicActivityMenuUI.Instance != null) DynamicActivityMenuUI.Instance.CloseMenu();
 
         Canvas canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
         Transform canvasTrans = canvas != null ? canvas.transform : transform;

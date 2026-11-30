@@ -102,17 +102,23 @@ public class TelemetryLogger : MonoBehaviour
         string eventVal = triggeredEventId.HasValue ? triggeredEventId.Value.ToString() : "NULL";
         string avgGuanxiStr = avgGuanxi.ToString("F2", CultureInfo.InvariantCulture);
 
+        var cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        string activeStatuses = Tokimemo.Simulation.StatusEffects.FormatActiveCsv(PlayerStats.Instance.GetActiveStatuses());
+        string calMods = Tokimemo.Simulation.CalendarModifiers.For(day, cfg).activePeriods;
+
         string q = $"INSERT INTO tbl_telemetry_snapshots (" +
                    $"session_id, day, time_block, day_type, activity_name, " +
                    $"physical_health, mental_health, language_proficiency, cultural_etiquette, " +
                    $"academic_theoretical, academic_practical, is_burned_out, " +
-                   $"avg_guanxi, max_loneliness, global_rumor_level, event_triggered_id) " +
+                   $"avg_guanxi, max_loneliness, global_rumor_level, event_triggered_id, active_statuses, calendar_modifiers) " +
                    $"VALUES ('{sessionId}', {day}, '{timeBlock}', '{dayType}', '{EscapeSQL(activityName)}', " +
                    $"{ph}, {mh}, {lang}, {etiq}, {theo}, {prac}, {burnedOut}, " +
-                   $"{avgGuanxiStr}, {maxLoneliness}, {rumor}, {eventVal});";
+                   $"{avgGuanxiStr}, {maxLoneliness}, {rumor}, {eventVal}, '{EscapeSQL(activeStatuses)}', '{EscapeSQL(calMods)}');";
 
         DatabaseManager.Instance.ExecuteNonQuery(q);
-        Debug.Log($"<color=cyan>[Telemetry Snapshot]</color> Aksi '{activityName}' (Hari {day} {timeBlock}) berhasil dicatat ke tbl_telemetry_snapshots.");
+        Debug.Log($"<color=cyan>[Telemetry Snapshot]</color> Aksi '{activityName}' (Hari {day} {timeBlock} | Status: {activeStatuses} | Kalender: {calMods}) berhasil dicatat.");
     }
 
     // 1. Merekam Snapshot Harian Komprehensif (Tren Grafik Balancing)

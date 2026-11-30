@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using UnityEngine;
+using Tokimemo.Simulation;
 
 public class PlayerStats : MonoBehaviour
 {
@@ -29,13 +31,22 @@ public class PlayerStats : MonoBehaviour
     public int physicalHealth;
     public int academicTheoretical;
     public int academicPractical;
+    public int appLiteracy;
 
-    // Batas konstan parameter kesehatan fisik dan mental
+    [Header("Inventori & Progres Adaptasi")]
+    public int snackStock = 5;
+    public List<string> appsLearned = new List<string>();
+
+    // Batas konstan parameter (06_KEPUTUSAN_TERBUKA.md #4: AT/AP dibatasi 0-100 seragam dengan stat lain)
     public const int MAX_HEALTH = 100;
     public const int MIN_HEALTH = 0;
+    public const int MAX_STAT = 100;
+    public const int MAX_APP_LITERACY = 4;
 
     [Header("Status Khusus")]
     public bool isBurnedOut = false;
+    [HideInInspector] public bool homesickSuppressed = false;
+    [HideInInspector] public int sickExtraDaysRemaining = 0;
 
     void Awake()
     {
@@ -52,6 +63,54 @@ public class PlayerStats : MonoBehaviour
     void Start()
     {
         // Dikosongkan agar pemuatan data dipanggil secara eksplisit oleh GameManager.Start()
+    }
+
+    public StatusFlag GetActiveStatuses()
+    {
+        BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+        return StatusEffects.Evaluate(physicalHealth, mentalHealth, isBurnedOut, cfg, homesickSuppressed, sickExtraDaysRemaining > 0);
+    }
+
+    public string GetHskTierLabel()
+    {
+        BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+        return StatusEffects.GetHskTier(languageProficiency, cfg);
+    }
+
+    public bool HasLearnedApp(string appName)
+    {
+        for (int i = 0; i < appsLearned.Count; i++)
+        {
+            if (string.Equals(appsLearned[i], appName, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    public void MarkAppLearned(string appName)
+    {
+        if (string.IsNullOrEmpty(appName) || HasLearnedApp(appName)) return;
+        appsLearned.Add(appName);
+        appLiteracy = Mathf.Clamp(appsLearned.Count, 0, MAX_APP_LITERACY);
+    }
+
+    public string GetAppsLearnedCsv()
+    {
+        return appsLearned == null || appsLearned.Count == 0 ? "" : string.Join(",", appsLearned);
+    }
+
+    public void SetAppsLearnedFromCsv(string csv)
+    {
+        appsLearned.Clear();
+        if (string.IsNullOrWhiteSpace(csv)) return;
+        string[] parts = csv.Split(',');
+        for (int i = 0; i < parts.Length; i++)
+        {
+            string trimmed = parts[i].Trim();
+            if (!string.IsNullOrEmpty(trimmed) && !HasLearnedApp(trimmed))
+            {
+                appsLearned.Add(trimmed);
+            }
+        }
     }
 
     // Memuat parameter status dari tabel SQLite ke memori RAM
@@ -74,6 +133,10 @@ public class PlayerStats : MonoBehaviour
             {
                 isBurnedOut = Convert.ToInt32(row["is_burned_out"]) == 1;
             }
+            if (dt.Columns.Contains("app_literacy") && row["app_literacy"] != DBNull.Value)
+            {
+                appLiteracy = Mathf.Clamp(Convert.ToInt32(row["app_literacy"]), 0, MAX_APP_LITERACY);
+            }
 
             Debug.Log($"<color=cyan>[PlayerStats]</color> Data status {playerName} berhasil disinkronkan dari SQLite.");
         }
@@ -81,21 +144,72 @@ public class PlayerStats : MonoBehaviour
         {
             Debug.LogError($"<color=red>[PlayerStats Error]</color> Baris data tidak ditemukan di tbl_player_stats untuk player_id: {playerId}");
         }
+
+        LoadProfileInventoryFromDatabase();
+    }
+
+    public void LoadProfileInventoryFromDatabase()
+    {
+        if (DatabaseManager.Instance == null) return;
+        string q = $"SELECT * FROM tbl_player_profile WHERE player_id = {playerId};";
+        DataTable dt = DatabaseManager.Instance.ExecuteQuery(q);
+        if (dt == null || dt.Rows.Count == 0) return;
+
+        DataRow row = dt.Rows[0];
+        if (dt.Columns.Contains("snack_stock") && row["snack_stock"] != DBNull.Value)
+        {
+            snackStock = Convert.ToInt32(row["snack_stock"]);
+        }
+        if (dt.Columns.Contains("apps_learned") && row["apps_learned"] != DBNull.Value)
+        {
+            SetAppsLearnedFromCsv(row["apps_learned"].ToString());
+        }
+    }
+
+    public void SaveProfileInventoryToDatabase()
+    {
+        if (DatabaseManager.Instance == null) return;
+        string escapedApps = GetAppsLearnedCsv().Replace("'", "''");
+        string q = $"UPDATE tbl_player_profile SET snack_stock = {snackStock}, apps_learned = '{escapedApps}' WHERE player_id = {playerId};";
+        try
+        {
+            DatabaseManager.Instance.ExecuteNonQuery(q);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"<color=orange>[PlayerStats]</color> Gagal menyimpan snack_stock/apps_learned: {ex.Message}");
+        }
     }
 
     // Fungsi mutasi status berdasarkan Opportunity Cost aktivitas maupun multi-payload dialog
-    public void ModifyStats(int dLanguage = 0, int dEtiquette = 0, int dMental = 0, int dPhysical = 0, int dTheoretical = 0, int dPractical = 0)
+    public void ModifyStats(
+        int dLanguage = 0,
+        int dEtiquette = 0,
+        int dMental = 0,
+        int dPhysical = 0,
+        int dTheoretical = 0,
+        int dPractical = 0,
+        int dAppLiteracy = 0)
     {
-        languageProficiency = Mathf.Max(0, languageProficiency + dLanguage);
-        culturalEtiquette = Mathf.Max(0, culturalEtiquette + dEtiquette);
-        academicTheoretical = Mathf.Max(0, academicTheoretical + dTheoretical);
-        academicPractical = Mathf.Max(0, academicPractical + dPractical);
+        int prevMh = mentalHealth;
+
+        languageProficiency = Mathf.Clamp(languageProficiency + dLanguage, 0, MAX_STAT);
+        culturalEtiquette = Mathf.Clamp(culturalEtiquette + dEtiquette, 0, MAX_STAT);
+        academicTheoretical = Mathf.Clamp(academicTheoretical + dTheoretical, 0, MAX_STAT);
+        academicPractical = Mathf.Clamp(academicPractical + dPractical, 0, MAX_STAT);
+        appLiteracy = Mathf.Clamp(appLiteracy + dAppLiteracy, 0, MAX_APP_LITERACY);
 
         // Eksekusi Persamaan 3.1: Clamp batas nilai PH dan MH (0 - 100)
         physicalHealth = Mathf.Clamp(physicalHealth + dPhysical, MIN_HEALTH, MAX_HEALTH);
         mentalHealth = Mathf.Clamp(mentalHealth + dMental, MIN_HEALTH, MAX_HEALTH);
 
-        Debug.Log($"<color=yellow>[Stat Update]</color> PH: {physicalHealth} | MH: {mentalHealth} | Bahasa: {languageProficiency} | Etika: {culturalEtiquette} | Teori: {academicTheoretical} | Praktis: {academicPractical}");
+        // Homesick yang sempat diredakan PU-04 kembali aktif jika MH turun lagi
+        if (homesickSuppressed && mentalHealth < prevMh)
+        {
+            homesickSuppressed = false;
+        }
+
+        Debug.Log($"<color=yellow>[Stat Update]</color> PH: {physicalHealth} | MH: {mentalHealth} | Bahasa: {languageProficiency} ({GetHskTierLabel()}) | Etika: {culturalEtiquette} | Teori: {academicTheoretical} | Praktis: {academicPractical} | AL: {appLiteracy}/4");
 
         // Evaluasi kondisi kritis Burnout
         if ((physicalHealth <= MIN_HEALTH || mentalHealth <= MIN_HEALTH) && !isBurnedOut)
@@ -138,7 +252,8 @@ public class PlayerStats : MonoBehaviour
                              $"physical_health = {physicalHealth}, " +
                              $"academic_theoretical = {academicTheoretical}, " +
                              $"academic_practical = {academicPractical}, " +
-                             $"is_burned_out = {burnedOutFlag} " +
+                             $"is_burned_out = {burnedOutFlag}, " +
+                             $"app_literacy = {appLiteracy} " +
                              $"WHERE player_id = {playerId};";
 
         DatabaseManager.Instance.ExecuteNonQuery(updateQuery);

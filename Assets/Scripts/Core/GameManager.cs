@@ -44,9 +44,11 @@ public class GameManager : MonoBehaviour
     public bool greetingTriggeredToday = false;
 
     [Header("Milestone Akademik")]
-    // Ambang batas kelulusan Evaluasi Tengah Semester (Hari ke-30)
+    // Ambang batas kelulusan Evaluasi Tengah Semester (Hari ke-30) — dibaca dari BalanceConfig (fallback 50/45)
     public const int PASS_THEORETICAL = 50;
     public const int PASS_PRACTICAL   = 45;
+    public static int PassTheoretical => ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config.PassTheory : PASS_THEORETICAL;
+    public static int PassPractical   => ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config.PassPractice : PASS_PRACTICAL;
     // Flag pencegah double-trigger: evaluasi hanya berjalan sekali per playthrough
     [HideInInspector] public bool midtermEvaluasiSudahDijalankan = false;
 
@@ -70,6 +72,16 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        // 0a. Muat katalog aktivitas & konfigurasi balancing + daftar janji sebelum evaluasi hari
+        if (ActivityCatalog.Instance != null)
+        {
+            ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+        if (PromiseManager.Instance != null)
+        {
+            PromiseManager.Instance.LoadPromisesFromDatabase();
+        }
+
         // Relasi NPC & rumor harus sudah ada di memori sebelum MulaiHari() mengevaluasi event
         // bersyarat NPC dan sapaan pagi. Urutan Start() antar komponen tidak dijamin, jadi
         // dimuat eksplisit di sini (sama seperti PlayerStats di langkah 2).
@@ -400,30 +412,41 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // Aktivitas Akademik Wajib (Sesuai Matriks Tabel 3.4)
+    // Aktivitas Akademik Wajib Pagi (katalog AK-01 via locked_slot_rule, kecuali Sakit -> IZ-01/02/03)
     private void EksekusiKelasWajib()
     {
-        Debug.Log("<color=orange>[Jadwal Wajib]</color> Menghadiri Kuliah Pemrograman & Data bersama Dosen Xiang Bai.");
-        
-        // Pengurangan beban fisik & mental, penambahan teori dan praktis
-        PlayerStats.Instance.ModifyStats(
-            dLanguage: 0, 
-            dEtiquette: 0, 
-            dMental: -20, 
-            dPhysical: -15, 
-            dTheoretical: 10, 
-            dPractical: 5
-        );
+        var statuses = PlayerStats.Instance != null
+            ? PlayerStats.Instance.GetActiveStatuses()
+            : Tokimemo.Simulation.StatusFlag.None;
 
-        // Kelas wajib pagi selesai -> Waktu bergeser otomatis ke blok Siang
-        if (TelemetryLogger.Instance != null)
+        if ((statuses & Tokimemo.Simulation.StatusFlag.Sick) != 0)
         {
-            TelemetryLogger.Instance.LogActionSnapshot("Kelas Wajib Pagi");
+            Debug.LogWarning("<color=orange>[Status Sakit]</color> Kondisi fisik kritis (PH < ambang Sakit). Kelas wajib pagi diganti pilihan izin (IZ-01 / IZ-02 / IZ-03).");
+            if (HUDController.Instance != null)
+            {
+                HUDController.Instance.UpdateHUD();
+                HUDController.Instance.ShowToastNotification("Kamu sedang Sakit! Pilih izin kuliah pagi (IZ-01/02/03).");
+            }
+            if (DynamicActivityMenuUI.Instance != null)
+            {
+                DynamicActivityMenuUI.Instance.ShowSickIzinPrompt();
+            }
+            return;
         }
-        GeserWaktu();
+
+        var lockedDef = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.FindByLockedSlotRule("workday_pagi")
+            : null;
+        string code = lockedDef != null ? lockedDef.activityCode : "AK-01";
+
+        Debug.Log($"<color=orange>[Jadwal Wajib]</color> Menjalankan jadwal pagi terkunci ({code}) melalui ActivityExecutor.");
+        if (ActivityExecutor.Instance != null)
+        {
+            ActivityExecutor.Instance.TryExecute(code);
+        }
     }
 
-    // Perpindahan blok waktu sekuensial: Pagi -> Siang -> Malam -> Evaluasi Akhir Hari
+    // Perpindahan blok waktu sekuensial: Pagi -> Siang -> Malam -> Evaluasi Akhir Hari (begadang)
     public void GeserWaktu()
     {
         if (currentTimeBlock == TimeBlock.Pagi)
@@ -438,7 +461,8 @@ public class GameManager : MonoBehaviour
         }
         else if (currentTimeBlock == TimeBlock.Malam)
         {
-            EvaluasiAkhirHari();
+            // Blok Malam dipakai aktivitas lain -> berakhir otomatis dengan pemulihan begadang (sleptEarly = false)
+            EvaluasiAkhirHari(sleptEarly: false);
             return; // EvaluasiAkhirHari akan menangani reset blok waktu ke Pagi
         }
 
@@ -521,9 +545,65 @@ public class GameManager : MonoBehaviour
     }
 
     // Evaluasi Akhir Hari (Malam -> Tidur -> Pagi Hari Berikutnya)
-    public void EvaluasiAkhirHari()
+    public void EvaluasiAkhirHari(bool sleptEarly = true)
     {
-        Debug.Log("<color=purple>=== EVALUASI AKHIR HARI ===</color>");
+        Debug.Log($"<color=purple>=== EVALUASI AKHIR HARI {currentDay} (Tidur Awal: {sleptEarly}) ===</color>");
+
+        var cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+
+        // 0. Evaluasi kondisi sebelum SocialManager.ProsesAkhirHari() me-reset flag interactedToday:
+        //    a) Hari tanpa interaksi sosial apa pun -> MH -5 (Q6 beban konstan)
+        if (SocialManager.Instance != null && !SocialManager.Instance.HasInteractedTodayWithAnyone())
+        {
+            if (PlayerStats.Instance != null)
+            {
+                Debug.Log($"<color=yellow>[Beban Sosial]</color> Tidak ada interaksi sosial hari ini -> MH {cfg.NoSocialDayMhPenalty}.");
+                PlayerStats.Instance.ModifyStats(dMental: cfg.NoSocialDayMhPenalty);
+            }
+        }
+
+        //    b) Status Menarik Diri (MH < 15) -> loneliness semua NPC +5 tambahan per hari
+        if (PlayerStats.Instance != null && SocialManager.Instance != null)
+        {
+            var statuses = PlayerStats.Instance.GetActiveStatuses();
+            if ((statuses & Tokimemo.Simulation.StatusFlag.Withdrawn) != 0)
+            {
+                SocialManager.Instance.ApplyWithdrawnExtraLoneliness(cfg.WithdrawnExtraLoneliness);
+            }
+        }
+
+        //    c) Evaluasi tenggat janji Q11 (tbl_promises)
+        if (PromiseManager.Instance != null)
+        {
+            PromiseManager.Instance.ProcessExpiredPromises(currentDay);
+        }
+
+        //    d) Evaluasi tenggat wajib minggu 1 (UR-01 Izin Tinggal)
+        bool ur01Done = FlagManager.Instance != null && FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
+        if (!ur01Done && currentDay >= cfg.AdminDeadlineDay)
+        {
+            if (currentDay == cfg.AdminDeadlineDay)
+            {
+                if (SocialManager.Instance != null)
+                {
+                    SocialManager.Instance.ModifyGuanxi(101, cfg.AdminLateGxPenalty);
+                }
+                if (TelemetryLogger.Instance != null)
+                {
+                    TelemetryLogger.Instance.RecordCriticalEvent("UR01_OVERDUE", $"Izin tinggal UR-01 belum tuntas di akhir Hari {currentDay} (GX Xiang Bai {cfg.AdminLateGxPenalty}).");
+                }
+                Debug.LogWarning($"<color=orange>[UR-01 Terlambat]</color> Izin tinggal belum tuntas di Hari {currentDay}. GX Xiang Bai {cfg.AdminLateGxPenalty}.");
+            }
+            else if (cfg.AdminReminderEveryDays > 0 && (currentDay - cfg.AdminDeadlineDay) % cfg.AdminReminderEveryDays == 0)
+            {
+                if (HUDController.Instance != null)
+                {
+                    HUDController.Instance.ShowToastNotification("Pengingat: Segera selesaikan Urus Administrasi / Imigrasi (UR-01)!");
+                }
+            }
+        }
 
         // Rekam status harian sebelum status di-reset untuk pemulihan malam
         if (TelemetryLogger.Instance != null)
@@ -538,10 +618,20 @@ public class GameManager : MonoBehaviour
             SocialManager.Instance.ProsesAkhirHari();
         }
 
-        // 2. Pemulihan malam hari: darurat jika Burnout (dengan penalti), normal jika tidak.
-        // Formula pemulihan didelegasikan ke BurnoutSystem; deteksi trigger burnout itu
-        // sendiri tetap di PlayerStats.TriggerBurnoutState().
-        BurnoutSystem.ApplyOvernightRecovery();
+        // 2. Pemulihan malam hari dari BalanceConfig: darurat jika Burnout, tidur awal (PU-01), atau begadang
+        BurnoutSystem.ApplyOvernightRecovery(sleptEarly);
+
+        // Kurangi sisa hari sakit paksa (dari gagal klinik UR-04)
+        if (PlayerStats.Instance != null && PlayerStats.Instance.sickExtraDaysRemaining > 0)
+        {
+            PlayerStats.Instance.sickExtraDaysRemaining--;
+        }
+
+        // Reset pelacakan batas harian aksi cepat (SO-02, UR-02, UR-03)
+        if (ActivityExecutor.Instance != null)
+        {
+            ActivityExecutor.Instance.ResetDailyTracking();
+        }
 
         // 3. Inkrementasi hari kalender dan kembalikan siklus ke Pagi
         currentDay++;
@@ -550,7 +640,7 @@ public class GameManager : MonoBehaviour
         greetingTriggeredToday = false;
         SaveGameState();
 
-        Debug.Log($"<color=green>Devano telah tidur lelap. Memasuki Hari ke-{currentDay}.</color>");
+        Debug.Log($"<color=green>Devano telah tidur. Memasuki Hari ke-{currentDay}.</color>");
         MulaiHari();
     }
 
