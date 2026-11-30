@@ -753,23 +753,26 @@ public class PhoneUIController : MonoBehaviour
         }
 
         pendingOverwriteSlot = -1;
-        SaveManager.Instance.SaveGame(slotId, $"Manual Slot {slotId}");
-        SetSaveStatus($"<color=#8FE3B0>Tersimpan di Slot {slotId}.</color>");
+        bool saved = SaveManager.Instance.SaveGame(slotId, $"Manual Slot {slotId}");
+        SetSaveStatus(saved ? $"<color=#8FE3B0>Tersimpan di Slot {slotId}.</color>" : SAVE_FAILED_STATUS);
         RefreshSaveApp();
     }
 
     public void HandleLoadSlot(int slotId)
     {
         if (SaveManager.Instance == null || !SaveManager.Instance.HasSaveData(slotId)) return;
-        SaveManager.Instance.LoadGame(slotId);
+        if (!SaveManager.Instance.LoadGame(slotId))
+        {
+            SetSaveStatus(LOAD_FAILED_STATUS);
+            return;
+        }
         FinishLoad(slotId == SaveManager.QUICK_SAVE_SLOT ? "Quick save dimuat." : $"Slot {slotId} dimuat.");
     }
 
     public void OnClick_PhoneQuickSave()
     {
         if (SaveManager.Instance == null) return;
-        SaveManager.Instance.QuickSave();
-        SetSaveStatus("<color=#8FE3B0>Quick save tersimpan.</color>");
+        SetSaveStatus(SaveManager.Instance.QuickSave() ? "<color=#8FE3B0>Quick save tersimpan.</color>" : SAVE_FAILED_STATUS);
         RefreshSaveApp();
     }
 
@@ -781,9 +784,17 @@ public class PhoneUIController : MonoBehaviour
             SetSaveStatus("<color=#FF9AA8>Belum ada quick save.</color>");
             return;
         }
-        SaveManager.Instance.QuickLoad();
+        if (!SaveManager.Instance.QuickLoad())
+        {
+            SetSaveStatus(LOAD_FAILED_STATUS);
+            return;
+        }
         FinishLoad("Quick save dimuat.");
     }
+
+    // Save/Load ditolak SaveManager selama dialog berlangsung; jangan tampilkan "berhasil" palsu.
+    private const string SAVE_FAILED_STATUS = "<color=#FF9AA8>Gagal menyimpan.</color> Tutup dialog yang terbuka lalu coba lagi.";
+    private const string LOAD_FAILED_STATUS = "<color=#FF9AA8>Gagal memuat.</color> Tutup dialog yang terbuka lalu coba lagi.";
 
     // Setelah memuat, kembali ke permainan: tutup ponsel & segarkan HUD
     private void FinishLoad(string message)

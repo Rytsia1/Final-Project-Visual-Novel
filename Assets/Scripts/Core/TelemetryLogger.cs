@@ -27,7 +27,6 @@ public class TelemetryLogger : MonoBehaviour
                         GameObject newGo = new GameObject("[TelemetryLogger]");
                         if (!Application.isPlaying) newGo.hideFlags = HideFlags.HideAndDontSave;
                         _instance = newGo.AddComponent<TelemetryLogger>();
-                        if (Application.isPlaying) DontDestroyOnLoad(newGo);
                     }
                 }
             }
@@ -58,11 +57,7 @@ public class TelemetryLogger : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            if (Application.isPlaying)
-            {
-                DontDestroyOnLoad(gameObject);
-            }
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {

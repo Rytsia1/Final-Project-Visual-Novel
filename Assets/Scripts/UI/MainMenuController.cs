@@ -133,11 +133,11 @@ public class MainMenuController : MonoBehaviour
                 {
                     int latestSlot = Convert.ToInt32(dt.Rows[0]["slot_id"]);
                     Debug.Log($"<color=yellow>[MAIN MENU]</color> Memuat slot simpanan #{latestSlot}...");
-                    if (SaveManager.Instance != null)
+                    // Jika gagal dimuat, jangan masuk gameplay dengan state lama
+                    if (SaveManager.Instance != null && SaveManager.Instance.LoadGame(latestSlot))
                     {
-                        SaveManager.Instance.LoadGame(latestSlot);
+                        LoadingScreen.Load(gameplaySceneName);
                     }
-                    LoadingScreen.Load(gameplaySceneName);
                     return;
                 }
             }
@@ -158,45 +158,12 @@ public class MainMenuController : MonoBehaviour
     {
         try
         {
-            DatabaseManager.Instance.ExecuteTransaction(cmd =>
-            {
-                // A. Reset profil pemain: Day 1, Block 'Pagi', Workday 1, Rumor 0
-                cmd.CommandText = "UPDATE tbl_player_profile SET current_day = 1, current_time_block = 'Pagi', global_rumor_level = 0 WHERE player_id = 1;";
-                cmd.ExecuteNonQuery();
-
-                // B. Reset parameter stats: PH 100, MH 80, Bahasa 20, Etika 15, Teori 30, Praktis 40
-                cmd.CommandText = "UPDATE tbl_player_stats SET physical_health = 100, mental_health = 80, " +
-                                  "language_proficiency = 20, cultural_etiquette = 15, " +
-                                  "academic_theoretical = 30, academic_practical = 40 WHERE player_id = 1;";
-                cmd.ExecuteNonQuery();
-
-                // C. Reset relasi NPC: Guanxi 20, Loneliness 0, Rumor 0, Affection 0, Days 0
-                cmd.CommandText = "UPDATE tbl_npc_relations SET guanxi_score = 20, loneliness_meter = 0, " +
-                                  "rumor_contribution = 0, days_since_last_interaction = 0, affection_state = 0 WHERE player_id = 1;";
-                cmd.ExecuteNonQuery();
-
-                // D. Reset Story Flags & Event Status.
-                // tbl_story_flags / tbl_events are the authoritative tables gameplay reads;
-                // tbl_game_flags / tbl_game_events are legacy tables kept only for save-file
-                // backward compatibility (never read by gameplay) and reset here just to stay
-                // in sync with their authoritative counterpart.
-                cmd.CommandText = "DELETE FROM tbl_story_flags;";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = "INSERT OR REPLACE INTO tbl_story_flags (flag_name, flag_value, unlocked_day, description) VALUES ('prologue_completed', 0, 0, 'Status kelulusan dialog prolog');";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = "DELETE FROM tbl_game_flags;";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = "UPDATE tbl_events SET is_completed = 0;";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = "UPDATE tbl_game_events SET is_completed = 0;";
-                cmd.ExecuteNonQuery();
-            });
-
-            // Reset seluruh flag dari cache memori
-            if (FlagManager.Instance != null)
-            {
-                FlagManager.Instance.ClearAllFlags();
-            }
+            // Seluruh state sesi (profil, stat, relasi NPC, flag, status event & milestone karakter)
+            // disalin ulang dari template di StreamingAssets. Baseline tidak lagi ditulis tangan di
+            // sini, jadi tidak bisa berbeda dari seed dan tidak ada state yang terlewat (dulu status
+            // burnout, cuaca, dan milestone karakter terbawa dari permainan sebelumnya).
+            // Cache manager tidak perlu disentuh: manager gameplay dibuat ulang saat scene dimuat.
+            DatabaseManager.Instance.ResetSessionFromTemplate();
 
             Debug.Log("<color=green>[MAIN MENU]</color> Basis data berhasil di-reset ke baseline Hari 1 Pagi.");
         }
@@ -273,8 +240,8 @@ public class MainMenuController : MonoBehaviour
     {
         Debug.Log($"<color=yellow>[MAIN MENU]</color> Memuat file simpanan Slot {slotId}...");
         
-        // Muat snapshot ke database & memori
-        SaveManager.Instance.LoadGame(slotId);
+        // Muat snapshot ke database & memori; jika gagal jangan masuk gameplay dengan state lama
+        if (!SaveManager.Instance.LoadGame(slotId)) return;
 
         // Pindah scene ke gameplay lewat layar loading
         LoadingScreen.Load(gameplaySceneName);

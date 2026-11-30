@@ -15,6 +15,7 @@ public class GameEvent
     
     public int minLang, minEtiq;
     public int minMh, maxMh, minPh;
+    public int maxPh = 100; // default "terbuka" agar object initializer yang tidak mengisinya tetap lolos
     public int minTheory, minPractice;
     
     public int minGuanxi, minAffectionState;
@@ -111,6 +112,7 @@ public class GameEvent
         evt.minMh = row.Table.Columns.Contains("min_mh") && row["min_mh"] != DBNull.Value ? Convert.ToInt32(row["min_mh"]) : 0;
         evt.maxMh = row.Table.Columns.Contains("max_mh") && row["max_mh"] != DBNull.Value ? Convert.ToInt32(row["max_mh"]) : 100;
         evt.minPh = row.Table.Columns.Contains("min_ph") && row["min_ph"] != DBNull.Value ? Convert.ToInt32(row["min_ph"]) : 0;
+        evt.maxPh = row.Table.Columns.Contains("max_ph") && row["max_ph"] != DBNull.Value ? Convert.ToInt32(row["max_ph"]) : 100;
         evt.minTheory = row.Table.Columns.Contains("min_theory") && row["min_theory"] != DBNull.Value ? Convert.ToInt32(row["min_theory"]) : 0;
         evt.minPractice = row.Table.Columns.Contains("min_practice") && row["min_practice"] != DBNull.Value ? Convert.ToInt32(row["min_practice"]) : 0;
 

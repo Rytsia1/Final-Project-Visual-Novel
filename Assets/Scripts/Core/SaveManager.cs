@@ -26,7 +26,6 @@ public class SaveManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[SaveManager]");
                         _instance = go.AddComponent<SaveManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }
@@ -43,8 +42,7 @@ public class SaveManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {
@@ -86,42 +84,65 @@ public class SaveManager : MonoBehaviour
     }
 
     // 1. QUICK SAVE (Slot 0)
-    public void QuickSave()
+    public bool QuickSave()
     {
-        if (Time.frameCount == _lastQuickSaveFrame) return;
+        if (Time.frameCount == _lastQuickSaveFrame) return false;
         _lastQuickSaveFrame = Time.frameCount;
 
-        SaveGame(QUICK_SAVE_SLOT, "Quick Save");
-        Debug.Log("<color=yellow>[SAVE SYSTEM]</color> Quick Save berhasil disimpan ke Slot 0 (Shortcut F5).");
+        bool saved = SaveGame(QUICK_SAVE_SLOT, "Quick Save");
+        if (saved)
+        {
+            Debug.Log("<color=yellow>[SAVE SYSTEM]</color> Quick Save berhasil disimpan ke Slot 0 (Shortcut F5).");
+        }
         if (HUDController.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification("[F5] Quick Save Berhasil Disimpan (Slot 0)");
+            HUDController.Instance.ShowToastNotification(
+                saved ? "[F5] Quick Save Berhasil Disimpan (Slot 0)"
+                : IsDialogueBusy() ? "[F5] Tidak bisa menyimpan saat dialog berlangsung"
+                : "[F5] Quick Save gagal (lihat Console)");
         }
+        return saved;
     }
 
     // 2. QUICK LOAD (Slot 0)
-    public void QuickLoad()
+    public bool QuickLoad()
     {
-        if (Time.frameCount == _lastQuickLoadFrame) return;
+        if (Time.frameCount == _lastQuickLoadFrame) return false;
         _lastQuickLoadFrame = Time.frameCount;
 
-        if (HasSaveData(QUICK_SAVE_SLOT))
+        bool loaded = false;
+        string toast;
+        if (!HasSaveData(QUICK_SAVE_SLOT))
         {
-            LoadGame(QUICK_SAVE_SLOT);
-            Debug.Log("<color=green>[SAVE SYSTEM]</color> Quick Save (Slot 0) berhasil dimuat (Shortcut F6).");
-            if (HUDController.Instance != null)
-            {
-                HUDController.Instance.ShowToastNotification("[F6] Quick Save Berhasil Dimuat (Slot 0)");
-            }
+            Debug.LogWarning("[SAVE SYSTEM] Data Quick Save (Slot 0) tidak ditemukan!");
+            toast = "[F6] Gagal: Belum Ada Data Quick Save";
+        }
+        else if (IsDialogueBusy())
+        {
+            toast = "[F6] Tidak bisa memuat saat dialog berlangsung";
         }
         else
         {
-            Debug.LogWarning("[SAVE SYSTEM] Data Quick Save (Slot 0) tidak ditemukan!");
-            if (HUDController.Instance != null)
-            {
-                HUDController.Instance.ShowToastNotification("[F6] Gagal: Belum Ada Data Quick Save");
-            }
+            loaded = LoadGame(QUICK_SAVE_SLOT);
+            toast = loaded ? "[F6] Quick Save Berhasil Dimuat (Slot 0)" : "[F6] Quick Load gagal (lihat Console)";
+            if (loaded) Debug.Log("<color=green>[SAVE SYSTEM]</color> Quick Save (Slot 0) berhasil dimuat (Shortcut F6).");
         }
+
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.ShowToastNotification(toast);
+        }
+        return loaded;
+    }
+
+    // Save/Load di tengah dialog meninggalkan callback dialog lama (penutup prolog/event) yang
+    // kemudian berjalan di atas state hasil load — mis. F6 saat prolog mereset hari ke 1 —
+    // dan menyimpan state tanpa posisi dialognya. Karena itu keduanya ditolak selama dialog.
+    private static bool IsDialogueBusy()
+    {
+        DialogueUIController ui = DialogueUIController.Instance;
+        bool panelOpen = ui != null && ui.dialoguePanel != null && ui.dialoguePanel.activeSelf;
+        return panelOpen || (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive);
     }
 
     // Meng-escape tanda kutip tunggal agar string yang disisipkan ke SQL literal
@@ -129,12 +150,19 @@ public class SaveManager : MonoBehaviour
     private static string Esc(string s) => s?.Replace("'", "''") ?? "";
 
     // 3. Simpan Permainan ke Slot Tertentu (Slot 0: Quick Save, Slot 1-5: Manual Slot)
-    public void SaveGame(int slotId, string slotTitle)
+    /// <returns>True hanya jika transaksi simpan benar-benar commit.</returns>
+    public bool SaveGame(int slotId, string slotTitle)
     {
+        if (IsDialogueBusy())
+        {
+            Debug.LogWarning($"[SAVE] Slot {slotId} tidak disimpan: dialog sedang berlangsung.");
+            return false;
+        }
+
         if (PlayerStats.Instance == null || GameManager.Instance == null || SocialManager.Instance == null)
         {
             Debug.LogError("[SAVE ERROR] Komponen Core (PlayerStats / GameManager / SocialManager) belum siap!");
-            return;
+            return false;
         }
 
         int day = GameManager.Instance.currentDay;
@@ -229,10 +257,12 @@ public class SaveManager : MonoBehaviour
             }
 
             Debug.Log($"<color=green>[SAVE SUCCESS]</color> Permainan berhasil disimpan ke Slot {slotId} ({slotTitle}). Hari {day} [{block}].");
+            return true;
         }
         catch (Exception ex)
         {
             Debug.LogError($"[SAVE ERROR] Gagal menyimpan ke slot {slotId}: {ex.Message}");
+            return false;
         }
     }
 
@@ -249,12 +279,19 @@ public class SaveManager : MonoBehaviour
     // (3) SINKRON runtime singleton HANYA setelah transaksi commit sukses.
     // Ini menutup celah lama: kegagalan di tengah proses load (mis. saat DELETE tbl_story_flags)
     // tidak lagi meninggalkan database dalam keadaan setengah-pulih tanpa rollback.
-    public void LoadGame(int slotId)
+    /// <returns>True hanya jika slot berhasil dipulihkan ke database & memori.</returns>
+    public bool LoadGame(int slotId)
     {
+        if (IsDialogueBusy())
+        {
+            Debug.LogWarning($"[LOAD] Slot {slotId} tidak dimuat: dialog sedang berlangsung.");
+            return false;
+        }
+
         if (!HasSaveData(slotId))
         {
             Debug.LogWarning($"[LOAD WARNING] Slot {slotId} kosong atau tidak ditemukan.");
-            return;
+            return false;
         }
 
         try
@@ -280,7 +317,7 @@ public class SaveManager : MonoBehaviour
             if (dtMeta == null || dtMeta.Rows.Count == 0)
             {
                 Debug.LogError($"[LOAD ERROR] Metadata slot {slotId} tidak ditemukan.");
-                return;
+                return false;
             }
 
             DataRow metaRow = dtMeta.Rows[0];
@@ -470,10 +507,12 @@ public class SaveManager : MonoBehaviour
             }
 
             Debug.Log($"<color=green>[LOAD SUCCESS]</color> Sesi permainan dari Slot {slotId} siap dimainkan. Hari {day} [{block}].");
+            return true;
         }
         catch (Exception ex)
         {
             Debug.LogError($"[LOAD ERROR] Gagal memuat data dari slot {slotId}: {ex.Message}");
+            return false;
         }
     }
 

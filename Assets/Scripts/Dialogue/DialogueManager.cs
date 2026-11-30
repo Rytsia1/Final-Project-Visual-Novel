@@ -286,10 +286,13 @@ public class DialogueManager : MonoBehaviour
             }
         }
 
-        // 4. Eksekusi Efek Rumor (Rumor Effect)
-        if (opt.deltaRumor != 0 && GameManager.Instance != null)
+        // 4. Eksekusi Efek Rumor (Rumor Effect). Nilai delta_rumor di database berskala kontribusi
+        // rumor 0-100 (mis. +10, +15), bukan level 0-3. Dulu diteruskan sebagai delta level, sehingga
+        // satu pilihan langsung melompat ke level 3 lalu ditimpa lagi saat malam. Kini masuk ke
+        // rumor_contribution, yang tersimpan dan dihitung SocialManager.ProsesAkhirHari().
+        if (opt.deltaRumor != 0 && SocialManager.Instance != null)
         {
-            GameManager.Instance.ModifyGlobalRumor(opt.deltaRumor);
+            SocialManager.Instance.TambahRumor(opt.deltaRumor);
         }
 
         // 5. Eksekusi Pencatatan Story Flag (Story Flag Effect)

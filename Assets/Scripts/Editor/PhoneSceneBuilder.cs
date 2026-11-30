@@ -15,7 +15,7 @@ using TMPro;
 public static class PhoneSceneBuilder
 {
     private const string SCENE_PATH = "Assets/Scenes/SampleScene.unity";
-    private const string BG_BEDROOM_PATH = "Assets/Textures/ingame_bedroom_bg.jpg";
+    private const string BG_BEDROOM_PATH = "Assets/Resources/Textures/ingame_bedroom_bg.jpg";
 
     private const string SPRITE_FRAME_OUTER = "Assets/Textures/UI_Phone/phone_frame_outer.png";
     private const string SPRITE_WALLPAPER = "Assets/Textures/UI_Phone/phone_wallpaper.png";

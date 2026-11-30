@@ -24,10 +24,6 @@ public class EventManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[EventManager]");
                         _instance = go.AddComponent<EventManager>();
-                        if (Application.isPlaying)
-                        {
-                            DontDestroyOnLoad(go);
-                        }
                     }
                 }
             }
@@ -46,15 +42,17 @@ public class EventManager : MonoBehaviour
     private GameEvent _activeEvent = null;
     public bool IsEventInProgress => _activeEvent != null;
 
+    // ponytail: hanya di memori (event_id -> hari terakhir terpicu); hilang saat scene dimuat ulang,
+    // jadi bisa terpicu sekali lagi di hari yang sama setelah load. Simpan ke SQLite bila itu mengganggu.
+    private readonly Dictionary<int, int> _repeatableLastDay = new Dictionary<int, int>();
+
     void Awake()
     {
+        // Sengaja tanpa DontDestroyOnLoad: manager gameplay hidup per-scene dan memuat ulang
+        // state dari SQLite, supaya tidak ada state basi yang terbawa lewat Main Menu.
         if (_instance == null)
         {
             _instance = this;
-            if (Application.isPlaying)
-            {
-                DontDestroyOnLoad(gameObject);
-            }
         }
         else if (_instance != this)
         {
@@ -132,6 +130,10 @@ public class EventManager : MonoBehaviour
                 GameEvent candidate = GameEvent.FromDataRow(row);
                 if (candidate == null) continue;
 
+                // Event repeatable maksimal sekali per hari; tanpa ini ia menang di setiap
+                // evaluasi blok waktu selama kondisinya bertahan dan menutup event lain.
+                if (candidate.isRepeatable && _repeatableLastDay.TryGetValue(candidate.eventId, out int lastDay) && lastDay == currentDay) continue;
+
                 if (EvaluateConditions(candidate))
                 {
                     eligibleEvents.Add(candidate);
@@ -151,6 +153,9 @@ public class EventManager : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogError($"[EventManager] Terjadi kesalahan saat evaluasi event: {ex.Message}");
+            // ExecuteEvent() bisa gagal setelah menandai event aktif. Tanpa ini _activeEvent
+            // tertinggal terisi dan tidak ada event lain yang bisa terpicu sampai game ditutup.
+            _activeEvent = null;
         }
 
         return false;
@@ -200,7 +205,7 @@ public class EventManager : MonoBehaviour
         if (ctx.languageProficiency < e.minLang) return false;
         if (ctx.culturalEtiquette < e.minEtiq) return false;
         if (ctx.mentalHealth < e.minMh || ctx.mentalHealth > e.maxMh) return false;
-        if (ctx.physicalHealth < e.minPh) return false;
+        if (ctx.physicalHealth < e.minPh || ctx.physicalHealth > e.maxPh) return false;
         if (ctx.academicTheoretical < e.minTheory) return false;
         if (ctx.academicPractical < e.minPractice) return false;
 
@@ -280,6 +285,10 @@ public class EventManager : MonoBehaviour
         // SQLite) baru terjadi di CompleteEvent(), setelah dialog/gameplay-nya benar-benar
         // selesai — bukan di sini, saat event baru dipicu.
         _activeEvent = e;
+        if (e.isRepeatable && GameManager.Instance != null)
+        {
+            _repeatableLastDay[e.eventId] = GameManager.Instance.currentDay;
+        }
 
         // 2. Tampilkan notifikasi HUD
         if (HUDController.Instance != null)
@@ -338,6 +347,13 @@ public class EventManager : MonoBehaviour
                 DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_options SET next_node_id = {targetNode} WHERE option_id = 1071;");
                 DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_nodes SET next_dialogue_id = {targetNode} WHERE node_id = 10701;");
             }
+        }
+
+        // Kasus khusus Hari 30: Evaluasi Tengah Semester. Tanpa ini opsi 5011 selalu menuju node
+        // "lulus" bawaan seed dan reward/penalti UTS tidak pernah diterapkan di alur normal.
+        if (e.eventId == 1001 && GameManager.Instance != null)
+        {
+            GameManager.Instance.SiapkanEvaluasiTengahSemester();
         }
 
         // 4. Buka dialog melalui DialogueManager

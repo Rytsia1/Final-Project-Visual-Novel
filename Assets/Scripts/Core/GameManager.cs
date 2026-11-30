@@ -53,23 +53,14 @@ public class GameManager : MonoBehaviour
     // Akses praktis status rumor global untuk evaluasi event
     public int globalRumorLevel => SocialManager.Instance != null ? SocialManager.Instance.globalRumorLevel : 0;
 
-    public void ModifyGlobalRumor(int delta)
-    {
-        if (SocialManager.Instance != null)
-        {
-            SocialManager.Instance.globalRumorLevel = Mathf.Clamp(SocialManager.Instance.globalRumorLevel + delta, 0, 3);
-            DatabaseManager.Instance.ExecuteNonQuery(
-                $"UPDATE tbl_player_profile SET global_rumor_level = {SocialManager.Instance.globalRumorLevel} WHERE player_id = {playerId};");
-            Debug.Log($"<color=orange>[Rumor Modified]</color> Global Rumor Level: {SocialManager.Instance.globalRumorLevel}");
-        }
-    }
-
     void Awake()
     {
         if (_instance == null)
         {
+            // Sengaja tanpa DontDestroyOnLoad: GAME_CORE hidup per-scene, sehingga Start() di bawah
+            // selalu memuat ulang hari/stat/relasi dari SQLite setiap scene gameplay dibuka
+            // (New Story / Load setelah kembali ke Main Menu tidak lagi memakai state sesi lama).
             _instance = this;
-            DontDestroyOnLoad(gameObject);
         }
         else if (_instance != this)
         {
@@ -79,6 +70,15 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        // Relasi NPC & rumor harus sudah ada di memori sebelum MulaiHari() mengevaluasi event
+        // bersyarat NPC dan sapaan pagi. Urutan Start() antar komponen tidak dijamin, jadi
+        // dimuat eksplisit di sini (sama seperti PlayerStats di langkah 2).
+        if (SocialManager.Instance != null)
+        {
+            SocialManager.Instance.MuatRelasiDariDatabase();
+            SocialManager.Instance.LoadGlobalRumorFromDatabase();
+        }
+
         // 0. Cek jika ada permintaan load slot tertunda dari Main Menu
         if (PlayerPrefs.HasKey("PENDING_LOAD_SLOT"))
         {
@@ -214,52 +214,30 @@ public class GameManager : MonoBehaviour
 
     public void SetPrologueBackground()
     {
-        SetBackgroundTexture("Assets/Textures/dialogue_hallway_sunset_bg.jpg", "Textures/dialogue_hallway_sunset_bg");
+        SetBackgroundTexture("Textures/dialogue_hallway_sunset_bg");
     }
 
     public void SetBedroomBackground()
     {
-        SetBackgroundTexture("Assets/Textures/ingame_bedroom_bg.jpg", "Textures/ingame_bedroom_bg");
+        SetBackgroundTexture("Textures/ingame_bedroom_bg");
     }
 
-    private void SetBackgroundTexture(string assetPath, string resPath)
+    // Latar dimuat hanya lewat Resources (Assets/Resources/Textures) supaya jalurnya identik
+    // di Editor dan di build; jalur AssetDatabase lama membuat latar hanya berganti di Editor.
+    private void SetBackgroundTexture(string resPath)
     {
         GameObject bgObj = GameObject.Find("Img_Background");
-        if (bgObj != null)
+        if (bgObj == null) return;
+
+        UnityEngine.UI.Image bgImg = bgObj.GetComponent<UnityEngine.UI.Image>();
+        Sprite spBg = Resources.Load<Sprite>(resPath);
+        if (bgImg != null && spBg != null)
         {
-            UnityEngine.UI.Image bgImg = bgObj.GetComponent<UnityEngine.UI.Image>();
-            if (bgImg != null)
-            {
-                Sprite spBg = null;
-#if UNITY_EDITOR
-                spBg = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(assetPath);
-#endif
-                if (spBg == null)
-                {
-                    spBg = Resources.Load<Sprite>(resPath);
-                }
-                if (spBg == null)
-                {
-                    string diskPath = Path.Combine(Application.dataPath, "..", assetPath);
-                    if (File.Exists(diskPath))
-                    {
-                        try
-                        {
-                            byte[] bytes = File.ReadAllBytes(diskPath);
-                            Texture2D tex = new Texture2D(2, 2);
-                            if (tex.LoadImage(bytes))
-                            {
-                                spBg = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
-                            }
-                        }
-                        catch {}
-                    }
-                }
-                if (spBg != null)
-                {
-                    bgImg.sprite = spBg;
-                }
-            }
+            bgImg.sprite = spBg;
+        }
+        else
+        {
+            Debug.LogWarning($"[GameManager] Latar '{resPath}' tidak ditemukan di Resources atau Img_Background tanpa komponen Image.");
         }
     }
 
@@ -487,28 +465,34 @@ public class GameManager : MonoBehaviour
     // MILESTONE: EVALUASI TENGAH SEMESTER (HARI KE-30)
     // =========================================================
     /// <summary>
-    /// Dipanggil otomatis pada pagi Hari ke-30. Membandingkan stat akademik
+    /// Jalur manual/debug (alur normal: event 1001 lewat EventManager.ExecuteEvent). Membandingkan stat akademik
     /// Devano terhadap ambang batas kelulusan, lalu memulai dialog node 5001.
     /// Reward/penalti diproses dari tbl_dialogue_options melalui DialogueManager
     /// setelah pemain memilih opsi di node 5002 (lulus) atau 5003 (gagal).
     /// </summary>
     public void EksekusiEvaluasiTengahSemester()
     {
-        // Perhitungan lulus/tidak lulus & penerapan reward/penalti didelegasikan ke
-        // AcademicEvaluationSystem; GameManager tetap memutuskan node dialog berikutnya.
-        bool? lulus = AcademicEvaluationSystem.EvaluateMidterm();
-        if (lulus == null)
-        {
-            return; // Evaluasi dibatalkan (sudah di-log oleh AcademicEvaluationSystem)
-        }
-
-        // Tampilkan dialog Xiang Bai (node 5001 → 5002 atau 5003 tergantung branch DB)
-        // Set tujuan next_node_id untuk opsi 5011 secara dinamis sesuai hasil evaluasi
-        int targetNode = lulus.Value ? 5002 : 5003;
-        DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_options SET next_node_id = {targetNode} WHERE option_id = 5011;");
+        if (!SiapkanEvaluasiTengahSemester()) return;
 
         if (DialogueManager.Instance != null)
             DialogueManager.Instance.StartDialogue(5001);
+    }
+
+    /// <summary>
+    /// Menghitung hasil UTS, menerapkan reward/penalti (AcademicEvaluationSystem), lalu
+    /// mengarahkan opsi 5011 di node 5001 ke node 5002 (lulus) atau 5003 (probation).
+    /// Dipanggil EventManager tepat sebelum dialog event UTS (ID 1001) dibuka, dan oleh
+    /// EksekusiEvaluasiTengahSemester() untuk jalur menu debug.
+    /// </summary>
+    /// <returns>False jika evaluasi dibatalkan (sudah di-log oleh AcademicEvaluationSystem).</returns>
+    public bool SiapkanEvaluasiTengahSemester()
+    {
+        bool? lulus = AcademicEvaluationSystem.EvaluateMidterm();
+        if (lulus == null) return false;
+
+        int targetNode = lulus.Value ? 5002 : 5003;
+        DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_options SET next_node_id = {targetNode} WHERE option_id = 5011;");
+        return true;
     }
 
     // Eksekusi penalti Burnout: Melewatkan seluruh blok waktu aktif hari ini

@@ -24,7 +24,7 @@ public class ActivitySimulator : MonoBehaviour
         // ActivityButtonHandler.OnClick_LunchWithLiHaoran / OnClick_ReportToLecturer.
         // =====================================================================
         // Tekan Angka 1: Pilih Aksi Belajar Mandiri (Studi Bahasa)
-        if (IsKeyPressed(KeyCode.Alpha1))
+        if (IsKeyPressed(KeyCode.Alpha1) && !IsDialogOpen())
         {
             Debug.Log("<color=white>[Input Aksi]</color> Devano memilih Belajar Kosakata Mandarin.");
             PlayerStats.Instance.ModifyStats(dLanguage: 15, dEtiquette: 0, dMental: -10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
@@ -33,7 +33,7 @@ public class ActivitySimulator : MonoBehaviour
         }
 
         // Tekan Angka 2: Mengajak Makan Siang Li Haoran (NPC ID: 102)
-        if (IsKeyPressed(KeyCode.Alpha2))
+        if (IsKeyPressed(KeyCode.Alpha2) && !IsDialogOpen())
         {
             Debug.Log("<color=white>[Input Aksi]</color> Devano mengajak Li Haoran Makan Siang.");
             PlayerStats.Instance.ModifyStats(dLanguage: 0, dEtiquette: 5, dMental: 10, dPhysical: -5, dTheoretical: 0, dPractical: 0);
@@ -43,7 +43,7 @@ public class ActivitySimulator : MonoBehaviour
         }
 
         // Tekan Spasi: Langsung Geser Waktu (Skip Slot)
-        if (IsKeyPressed(KeyCode.Space))
+        if (IsKeyPressed(KeyCode.Space) && !IsDialogOpen())
         {
             Debug.Log("<color=white>[Input Aksi]</color> Melewatkan waktu tanpa interaksi sosial.");
             if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Lewatkan Waktu");
@@ -51,13 +51,15 @@ public class ActivitySimulator : MonoBehaviour
         }
 
         // Tekan D: Mulai Dialog Laporan Progres ke Dosen Xiang Bai (Node 1001)
-        if (IsKeyPressed(KeyCode.D))
+        if (IsKeyPressed(KeyCode.D) && !IsDialogOpen())
         {
             DialogueManager.Instance.StartDialogue(1001);
         }
 
-        // Tekan Enter: Pilih Opsi Respon Pertama (Evaluasi Stat)
-        if (IsKeyPressed(KeyCode.Return))
+        // Tekan Enter: Pilih Opsi Respon Pertama (Evaluasi Stat) — hanya saat dialog uji 1001
+        // (yang dibuka tombol D) sedang tampil; opsi ID 1 memang milik node itu.
+        if (IsKeyPressed(KeyCode.Return) && DialogueManager.Instance != null
+            && DialogueManager.Instance.isDialogueActive && DialogueManager.Instance.currentNodeId == 1001)
         {
             DialogueManager.Instance.SelectOption(1);
         }
@@ -163,6 +165,15 @@ public class ActivitySimulator : MonoBehaviour
             }
         }
 #endif
+    }
+
+    // Space/Enter juga dipakai DialogueUIController untuk melanjutkan teks. Tanpa guard ini,
+    // di Editor satu tekanan Space ikut melompati blok waktu dan Enter ikut memilih opsi ID 1
+    // di tengah dialog mana pun — perilaku yang tidak ada di build.
+    private static bool IsDialogOpen()
+    {
+        DialogueUIController ui = DialogueUIController.Instance;
+        return ui != null && ui.dialoguePanel != null && ui.dialoguePanel.activeSelf;
     }
 
     // Helper pembaca input kompatibel untuk New Input System dan Legacy Input

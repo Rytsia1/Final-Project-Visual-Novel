@@ -256,7 +256,7 @@ def build(items, after):
                 oid[0] += 1
         else:
             speaker, text, sp = ('', it[1], it[2]) if it[0] == 'n' else it[1:]
-            nodes.append((ids[i], speaker, text, sp, nxt, 0, 2 if speaker == 'Edelweiss' else 0))
+            nodes.append((ids[i], speaker, text, sp, nxt, 0, 104 if speaker == 'Edelweiss' else 0))  # 104 = Edelweiss di tbl_npc_list
     return ids[0] if ids else after
 
 build(SCRIPT, 0)

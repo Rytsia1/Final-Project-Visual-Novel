@@ -318,32 +318,27 @@ public static class VerticalSliceDatabaseSeeder
 
     private static void SeedNpcData(SQLiteCommand cmd)
     {
-        // 1. Pastikan entri Yang Mei (ID 1 & 103), Edelweiss (ID 2 & 102), dan Xiang Bai (ID 3 & 101) terdaftar di tbl_npc_list
+        // Satu ID per karakter: 101 Xiang Bai, 102 Li Haoran, 103 Yang Mei, 104 Edelweiss
+        // (sama dengan DatabaseMigrationEditor). ID alias 1/2/3 dulu membuat relasi "hantu"
+        // yang tidak bisa diajak berinteraksi tapi tetap membusuk tiap malam -> ledakan rumor.
+        // OR IGNORE agar metadata NPC (ulang tahun, dll.) dari DatabaseMigrationEditor tidak tertimpa.
         cmd.CommandText = @"
-            INSERT OR REPLACE INTO tbl_npc_list (npc_id, npc_name, npc_role, role, base_decay_rate) VALUES
-            (1, 'Yang Mei', 'Mahasiswi Berprestasi', 'Mahasiswi Berprestasi', 5),
-            (2, 'Edelweiss', 'Mahasiswi Senior & Mentor Orientasi', 'Mahasiswi Senior & Mentor Orientasi', 4),
-            (3, 'Dosen Xiang Bai', 'Dosen IT & Pembimbing Akademik', 'Dosen IT & Pembimbing Akademik', 2),
+            DELETE FROM tbl_npc_relations WHERE npc_id IN (1, 2, 3);
+            DELETE FROM tbl_npc_list WHERE npc_id IN (1, 2, 3);
+            INSERT OR IGNORE INTO tbl_npc_list (npc_id, npc_name, npc_role, role, base_decay_rate) VALUES
             (101, 'Xiang Bai (向白)', 'Dosen IT / Pembimbing Akademik', 'Dosen IT / Pembimbing Akademik', 2),
-            (102, 'Edelweiss (艾德薇丝)', 'Mahasiswi Senior & Mentor Orientasi', 'Mahasiswi Senior & Mentor Orientasi', 4),
+            (102, 'Li Haoran (李浩然)', 'Mahasiswa Senior Lab IT', 'Mahasiswa Senior Lab IT', 5),
             (103, 'Yang Mei (杨梅)', 'Mahasiswi Berprestasi', 'Mahasiswi Berprestasi', 5);
         ";
         cmd.ExecuteNonQuery();
 
-        // 2. Seeding tbl_npc_relations sesuai spesifikasi:
-        // - ID 1: Yang Mei (Guanxi awal 20, Loneliness 0)
-        // - ID 2: Edelweiss (Guanxi awal 20, Loneliness 0)
-        // - ID 3: Dosen Xiang Bai (Guanxi awal 15, Loneliness 0)
-        // Juga sinkronisasi dengan ID 101, 102, 103 untuk kompatibilitas sistem modul lain
+        // Relasi awal: Xiang Bai 15, Li Haoran 20, Yang Mei 20 (relasi 104 Edelweiss dikelola DatabaseMigrationEditor)
         cmd.CommandText = @"
-            INSERT OR REPLACE INTO tbl_npc_relations 
+            INSERT OR REPLACE INTO tbl_npc_relations
             (relation_id, player_id, npc_id, guanxi_score, loneliness_meter, rumor_contribution, days_since_last_interaction, affection_state, interacted_today)
             VALUES
-            (1, 1, 1, 20, 0, 0, 0, 1, 0),
-            (2, 1, 2, 20, 0, 0, 0, 1, 0),
-            (3, 1, 3, 15, 0, 0, 0, 1, 0),
             (101, 1, 101, 15, 0, 0, 0, 1, 0),
-            (102, 1, 102, 20, 0, 0, 0, 1, 0),
+            (102, 1, 102, 20, 0, 0, 0, 0, 0),
             (103, 1, 103, 20, 0, 0, 0, 1, 0);
         ";
         cmd.ExecuteNonQuery();

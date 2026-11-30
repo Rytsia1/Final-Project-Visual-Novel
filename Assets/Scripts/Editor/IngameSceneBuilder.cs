@@ -12,8 +12,9 @@ public static class IngameSceneBuilder
     private const string PREFAB_OPTION_PATH = "Assets/Prefabs/OptionButtonPrefab.prefab";
     private const string PREFAB_OPTION_ALT_PATH = "Assets/Prefabs/Btn_DialogueOption_Prefab.prefab";
 
-    private const string BG_BEDROOM_PATH = "Assets/Textures/ingame_bedroom_bg.jpg";
-    private const string BG_HALLWAY_PATH = "Assets/Textures/dialogue_hallway_sunset_bg.jpg";
+    // Di bawah Resources agar GameManager bisa memuatnya saat runtime di build (Resources.Load).
+    private const string BG_BEDROOM_PATH = "Assets/Resources/Textures/ingame_bedroom_bg.jpg";
+    private const string BG_HALLWAY_PATH = "Assets/Resources/Textures/dialogue_hallway_sunset_bg.jpg";
     private const string CHARA_GIRL_PATH = "Assets/Textures/chara_girl_sprite.png";
 
 

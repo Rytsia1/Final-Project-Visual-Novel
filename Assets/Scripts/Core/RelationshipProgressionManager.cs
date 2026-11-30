@@ -24,7 +24,6 @@ public class RelationshipProgressionManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[RelationshipProgressionManager]");
                         _instance = go.AddComponent<RelationshipProgressionManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }
@@ -41,8 +40,7 @@ public class RelationshipProgressionManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {

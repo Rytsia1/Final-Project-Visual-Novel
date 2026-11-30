@@ -121,7 +121,6 @@ public static class AcademicEvaluationSystem
             if (SocialManager.Instance != null)
             {
                 SocialManager.Instance.ModifyGuanxi(101, -5);
-                SocialManager.Instance.ModifyGuanxi(3, -5);
             }
         }
 

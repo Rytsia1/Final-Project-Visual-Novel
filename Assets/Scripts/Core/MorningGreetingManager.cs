@@ -24,7 +24,6 @@ public class MorningGreetingManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[MorningGreetingManager]");
                         _instance = go.AddComponent<MorningGreetingManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }
@@ -37,8 +36,7 @@ public class MorningGreetingManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {

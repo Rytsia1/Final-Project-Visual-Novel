@@ -55,7 +55,7 @@ public class EventManagerConditionTests
         int minDay = 1, int maxDay = 60,
         string timeBlock = "Any", string dayType = "Any",
         int minLang = 0, int minEtiq = 0,
-        int minMh = 0, int maxMh = 100, int minPh = 0,
+        int minMh = 0, int maxMh = 100, int minPh = 0, int maxPh = 100,
         int minTheory = 0, int minPractice = 0,
         int? npcId = null, int minGuanxi = 0, int minAffectionState = 0,
         int minRumorLevel = 0,
@@ -77,6 +77,7 @@ public class EventManagerConditionTests
             minMh = minMh,
             maxMh = maxMh,
             minPh = minPh,
+            maxPh = maxPh,
             minTheory = minTheory,
             minPractice = minPractice,
             minGuanxi = minGuanxi,
@@ -144,6 +145,17 @@ public class EventManagerConditionTests
     public void StatBoundary_PhysicalHealth_Min40(int ph, bool expected)
     {
         var evt = MakeEvent(minPh: 40);
+        var ctx = MakeContext(physicalHealth: ph);
+        Assert.AreEqual(expected, Evaluate(evt, ctx));
+    }
+
+    // Batas atas PH: event "kelelahan fisik" hanya boleh lolos saat PH rendah.
+    [TestCase(9, true)]
+    [TestCase(10, true)]
+    [TestCase(11, false)]
+    public void StatBoundary_PhysicalHealth_MaxBound10(int ph, bool expected)
+    {
+        var evt = MakeEvent(maxPh: 10);
         var ctx = MakeContext(physicalHealth: ph);
         Assert.AreEqual(expected, Evaluate(evt, ctx));
     }

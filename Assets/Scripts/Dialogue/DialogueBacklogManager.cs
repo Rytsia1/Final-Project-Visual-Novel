@@ -35,7 +35,6 @@ public class DialogueBacklogManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[DialogueBacklogManager]");
                         _instance = go.AddComponent<DialogueBacklogManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }
@@ -53,8 +52,7 @@ public class DialogueBacklogManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {

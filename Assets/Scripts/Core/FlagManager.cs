@@ -24,7 +24,6 @@ public class FlagManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[FlagManager]");
                         _instance = go.AddComponent<FlagManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }
@@ -42,8 +41,7 @@ public class FlagManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
         }
         else if (_instance != this)
         {

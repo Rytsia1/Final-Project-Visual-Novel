@@ -31,7 +31,6 @@ public class BalancingSimulator : MonoBehaviour
                     {
                         GameObject go = new GameObject("[BalancingSimulator]");
                         _instance = go.AddComponent<BalancingSimulator>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }

@@ -23,7 +23,6 @@ public class PhoneOutingManager : MonoBehaviour
                     {
                         GameObject go = new GameObject("[PhoneOutingManager]");
                         _instance = go.AddComponent<PhoneOutingManager>();
-                        DontDestroyOnLoad(go);
                     }
                 }
             }

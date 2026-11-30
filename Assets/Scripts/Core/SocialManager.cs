@@ -56,8 +56,8 @@ public class SocialManager : MonoBehaviour
 
     void Start()
     {
-        MuatRelasiDariDatabase();
-        LoadGlobalRumorFromDatabase();
+        // Dikosongkan: relasi & rumor dimuat eksplisit oleh GameManager.Start() sebelum MulaiHari(),
+        // karena urutan Start() antar komponen tidak dijamin (pola yang sama dengan PlayerStats).
     }
 
     // Membuat seluruh data relasi NPC dan nilai dasar decay dari SQLite

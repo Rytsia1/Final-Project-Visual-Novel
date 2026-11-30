@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Data;
 using System.Data.SQLite;
@@ -19,7 +20,6 @@ public class DatabaseManager : MonoBehaviour
                     GameObject go = new GameObject("[DatabaseManager]");
                     if (!Application.isPlaying) go.hideFlags = HideFlags.HideAndDontSave;
                     _instance = go.AddComponent<DatabaseManager>();
-                    if (Application.isPlaying) DontDestroyOnLoad(go);
                 }
                 if (_instance != null && string.IsNullOrEmpty(_instance.dbPath))
                 {
@@ -38,27 +38,42 @@ public class DatabaseManager : MonoBehaviour
     {
         if (_instance == null)
         {
-            _instance = this;
-            DontDestroyOnLoad(gameObject);
+            _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
             InitializeDatabase();
         }
         else if (_instance != this)
         {
-            Destroy(gameObject);
+            // Hanya komponen ini, bukan GameObject-nya: objek yang sama bisa memuat
+            // komponen lain (mis. MainMenuController di scene Main Menu).
+            Destroy(this);
         }
     }
 
     private void InitializeDatabase()
     {
         dbPath = Path.Combine(Application.persistentDataPath, dbFileName);
+        string sourcePath = Path.Combine(Application.streamingAssetsPath, dbFileName);
+        string stampPath = dbPath + ".template";
+
+        // Sidik jari template yang terakhir disalin. DB runtime hanyalah salinan, jadi tanpa
+        // pembanding ini perubahan konten di StreamingAssets (dialog/event baru) tidak pernah
+        // sampai ke DB yang sudah pernah disalin sampai "Reset Local Database" dijalankan manual.
+        string templateHash = null;
+        try
+        {
+            if (File.Exists(sourcePath)) templateHash = ComputeFileHash(sourcePath);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning("<color=orange>[DatabaseManager]</color> Template tidak bisa dibaca; DB runtime dipakai apa adanya: " + ex.Message);
+        }
 
         if (!File.Exists(dbPath))
         {
-            string sourcePath = Path.Combine(Application.streamingAssetsPath, dbFileName);
-
             if (File.Exists(sourcePath))
             {
                 File.Copy(sourcePath, dbPath);
+                if (templateHash != null) File.WriteAllText(stampPath, templateHash);
                 Debug.Log("<color=green>[DatabaseManager]</color> Database disalin ke: " + dbPath);
             }
             else
@@ -66,12 +81,169 @@ public class DatabaseManager : MonoBehaviour
                 Debug.LogError("<color=red>[DatabaseManager]</color> Database tidak ditemukan di StreamingAssets!");
             }
         }
+        else if (templateHash != null && (!File.Exists(stampPath) || File.ReadAllText(stampPath) != templateHash))
+        {
+            // Gagal = DB lama tetap dipakai dan dicoba lagi pada start berikutnya (stamp tidak ditulis).
+            if (RefreshFromTemplate(sourcePath, dbPath)) File.WriteAllText(stampPath, templateHash);
+        }
         else
         {
             Debug.Log("<color=cyan>[DatabaseManager]</color> Database aktif: " + dbPath);
         }
 
         EnsureSaveSchema();
+    }
+
+    // =========================================================================
+    // PENYEGARAN KONTEN: template baru -> DB runtime, data pemain dipertahankan
+    // =========================================================================
+
+    // Data pemain yang dibawa ke DB baru: slot save dan log telemetry (data eksperimen
+    // balancing). Semua tabel lain dianggap konten atau state sesi berjalan milik template.
+    private static readonly string[] PreservedTables =
+    {
+        "tbl_save_metadata", "tbl_save_player_stats", "tbl_save_npc_relations", "tbl_save_story_flags",
+        "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events",
+        "tbl_telemetry_logs", "tbl_telemetry_snapshots"
+    };
+
+    private static readonly string[] DbFileSuffixes = { "", "-wal", "-shm" };
+
+    private static string ComputeFileHash(string path)
+    {
+        using (var md5 = System.Security.Cryptography.MD5.Create())
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            return BitConverter.ToString(md5.ComputeHash(stream));
+        }
+    }
+
+    private static void DeleteDatabaseFiles(string path)
+    {
+        foreach (string suffix in DbFileSuffixes) File.Delete(path + suffix);
+    }
+
+    private static void MoveDatabaseFiles(string from, string to)
+    {
+        DeleteDatabaseFiles(to);
+        foreach (string suffix in DbFileSuffixes)
+        {
+            if (File.Exists(from + suffix)) File.Move(from + suffix, to + suffix);
+        }
+    }
+
+    /// <summary>
+    /// Mengganti DB runtime dengan salinan template terbaru, lalu menyalin kembali
+    /// <see cref="PreservedTables"/> dari DB lama. DB lama disimpan sebagai "*.bak" (satu generasi).
+    /// Jika gagal di tengah jalan, DB lama dikembalikan sehingga tidak ada data pemain yang hilang.
+    /// ponytail: state sesi berjalan yang belum disimpan ke slot (hari/stat/relasi live) ikut
+    /// kembali ke baseline template. Pisahkan DB save dari DB konten bila itu tidak bisa diterima.
+    /// </summary>
+    public static bool RefreshFromTemplate(string templatePath, string runtimeDbPath)
+    {
+        string backupPath = runtimeDbPath + ".bak";
+        try
+        {
+            MoveDatabaseFiles(runtimeDbPath, backupPath);
+            File.Copy(templatePath, runtimeDbPath);
+            ApplySaveSchemaTo(runtimeDbPath);
+            CopyTables(backupPath, runtimeDbPath, PreservedTables);
+
+            Debug.Log("<color=green>[DatabaseManager]</color> Konten database diperbarui dari template; slot save & telemetry dipertahankan. Cadangan: " + backupPath);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("<color=red>[DatabaseManager]</color> Gagal memperbarui konten database, DB lama dipertahankan: " + ex.Message);
+            try
+            {
+                SQLiteConnection.ClearAllPools();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+
+                if (File.Exists(backupPath))
+                {
+                    DeleteDatabaseFiles(runtimeDbPath);
+                    MoveDatabaseFiles(backupPath, runtimeDbPath);
+                }
+            }
+            catch (Exception restoreEx)
+            {
+                Debug.LogError("<color=red>[DatabaseManager]</color> DB lama tidak bisa dikembalikan otomatis; salinannya ada di " + backupPath + " (" + restoreEx.Message + ")");
+            }
+            return false;
+        }
+    }
+
+    // State sesi berjalan (bukan konten dialog, bukan slot save). Saat New Game seluruhnya disalin
+    // ulang dari template, sehingga baseline selalu sama dengan seed dan tidak ada yang terlewat.
+    private static readonly string[] SessionTables =
+    {
+        "tbl_player_profile", "tbl_player_stats", "tbl_npc_relations", "tbl_story_flags",
+        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events"
+    };
+
+    /// <summary>Mengembalikan state sesi DB runtime ke baseline template (dipakai New Game).</summary>
+    public void ResetSessionFromTemplate()
+    {
+        ResetSessionFromTemplate(Path.Combine(Application.streamingAssetsPath, dbFileName), dbPath);
+    }
+
+    public static void ResetSessionFromTemplate(string templatePath, string runtimeDbPath)
+    {
+        if (!File.Exists(templatePath)) throw new FileNotFoundException("Template database tidak ditemukan.", templatePath);
+        CopyTables(templatePath, runtimeDbPath, SessionTables);
+    }
+
+    /// <summary>
+    /// Mengganti isi <paramref name="tables"/> di <paramref name="toDbPath"/> dengan isi tabel yang
+    /// sama dari <paramref name="fromDbPath"/>, dalam satu transaksi.
+    /// </summary>
+    private static void CopyTables(string fromDbPath, string toDbPath, string[] tables)
+    {
+        using (var conn = new SQLiteConnection("Data Source=" + toDbPath + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "ATTACH DATABASE '" + fromDbPath.Replace("'", "''") + "' AS src;";
+                cmd.ExecuteNonQuery();
+
+                using (var tx = conn.BeginTransaction())
+                {
+                    cmd.Transaction = tx;
+                    foreach (string table in tables)
+                    {
+                        // Hanya kolom yang ada di kedua sisi, berdasarkan nama: urutan/kolom tabel
+                        // bisa berbeda antara kedua DB. Tabel yang tidak ada di salah satu sisi dilewati.
+                        List<string> srcCols = GetColumns(cmd, "src", table);
+                        List<string> cols = GetColumns(cmd, "main", table).FindAll(srcCols.Contains);
+                        if (cols.Count == 0) continue;
+
+                        string list = string.Join(", ", cols);
+                        // Kosongkan dulu supaya hasilnya persis isi sumber, bukan gabungan keduanya.
+                        cmd.CommandText = $"DELETE FROM main.{table}; INSERT INTO main.{table} ({list}) SELECT {list} FROM src.{table};";
+                        cmd.ExecuteNonQuery();
+                    }
+                    tx.Commit();
+                }
+
+                cmd.Transaction = null;
+                cmd.CommandText = "DETACH DATABASE src;";
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+
+    private static List<string> GetColumns(SQLiteCommand cmd, string schema, string table)
+    {
+        var cols = new List<string>();
+        cmd.CommandText = $"PRAGMA {schema}.table_info({table});";
+        using (IDataReader reader = cmd.ExecuteReader())
+        {
+            while (reader.Read()) cols.Add(reader["name"].ToString());
+        }
+        return cols;
     }
 
     // =========================================================================
