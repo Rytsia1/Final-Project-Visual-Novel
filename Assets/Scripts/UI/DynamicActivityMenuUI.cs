@@ -7,10 +7,10 @@ using TMPro;
 using Tokimemo.Simulation;
 
 /// <summary>
-/// Menu katalog aktivitas dinamis (seluruh 25 aktivitas survei + SO-90) per kategori & blok waktu,
-/// lengkap dengan tombol abu-abu + alasan terkunci di tooltip prediktif, pemilih NPC, pemilih AT/AP,
-/// pemilih aplikasi lokal (UR-05), pemilih pendamping (UR-01/UR-04), serta prompt Izin saat Sakit.
-/// Dibangun otomatis pada Canvas bila belum terpasang di scene.
+/// Daftar aktivitas di panel kanan HUD (remodel): hanya aktivitas yang relevan untuk blok & jenis hari ini,
+/// dikelompokkan per kategori, tiap baris menampilkan hasil (atas) dan biaya (bawah). Aktivitas yang syaratnya
+/// belum terpenuhi tetap tampil terkunci beserta alasannya. Hover = pratinjau delta di panel status.
+/// Pemilih NPC / AT-AP / aplikasi / pendamping dan prompt Izin saat Sakit tetap ditangani di sini.
 /// </summary>
 public class DynamicActivityMenuUI : MonoBehaviour
 {
@@ -36,25 +36,18 @@ public class DynamicActivityMenuUI : MonoBehaviour
         private set => _instance = value;
     }
 
-    private static readonly string[] CATEGORIES = { "Semua", "Akademik", "Sosial", "Pemulihan", "Urusan", "Izin" };
+    public enum RowState { Default, Focus, Locked }
 
-    private GameObject _catalogPanel;
-    private Transform _listContent;
-    private TextMeshProUGUI _txtHeaderInfo;
-    private readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
-    private string _activeCategory = "Semua";
+    private static readonly string[] GROUP_ORDER = { "Izin", "Akademik", "Sosial", "Pemulihan", "Urusan" };
+    private const string INLINE_LIST_PATH = "Panel_ActivityGrid/ScrollView_Activities/Viewport/Content";
+
+    [Tooltip("Content ScrollView di Panel_ActivityGrid; diisi IngameSceneBuilder.")]
+    public Transform inlineListContent;
 
     // Modal pemilih serbaguna (NPC / AT-AP / Aplikasi / Pendamping)
     private GameObject _pickerModal;
     private TextMeshProUGUI _txtPickerTitle;
     private Transform _pickerListContent;
-
-    private static readonly Color COL_PANEL = new Color(0.10f, 0.12f, 0.22f, 0.96f);
-    private static readonly Color COL_ROW_OK = new Color(0.17f, 0.21f, 0.34f, 0.95f);
-    private static readonly Color COL_ROW_LOCKED = new Color(0.11f, 0.12f, 0.18f, 0.72f);
-    private static readonly Color COL_ROW_FORCED = new Color(0.32f, 0.24f, 0.14f, 0.96f);
-    private static readonly Color COL_TAB_ON = new Color(0.24f, 0.54f, 0.76f, 1f);
-    private static readonly Color COL_TAB_OFF = new Color(0.16f, 0.19f, 0.30f, 1f);
 
     void Awake()
     {
@@ -62,34 +55,22 @@ public class DynamicActivityMenuUI : MonoBehaviour
         else if (_instance != this) Destroy(this);
     }
 
-    public bool IsOpen => _catalogPanel != null && _catalogPanel.activeSelf;
+    public bool IsOpen => ResolveList() != null && ResolveList().gameObject.activeInHierarchy;
 
-    public void ToggleMenu()
-    {
-        EnsureBuilt();
-        if (_catalogPanel.activeSelf) CloseMenu();
-        else OpenMenu(_activeCategory);
-    }
-
-    public void OpenMenu(string category = null)
-    {
-        EnsureBuilt();
-        if (!string.IsNullOrEmpty(category)) _activeCategory = category;
-        _catalogPanel.SetActive(true);
-        _catalogPanel.transform.SetAsLastSibling();
-        RefreshList();
-    }
+    // API lama (dipanggil HUD/GameManager). Daftar kini selalu tampil di HUD, jadi buka = segarkan.
+    public void ToggleMenu() => RefreshList();
+    public void OpenMenu(string category = null) => RefreshList();
+    public void ShowSickIzinPrompt() => RefreshList(); // grup Izin muncul paling atas saat Sakit
 
     public void CloseMenu()
     {
-        if (_catalogPanel != null) _catalogPanel.SetActive(false);
-        ClosePicker();
+        ClosePickers();
         if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
     }
 
-    public void ShowSickIzinPrompt()
+    public void ClosePickers()
     {
-        OpenMenu("Izin");
+        if (_pickerModal != null) _pickerModal.SetActive(false);
     }
 
     public void RefreshIfOpen()
@@ -97,49 +78,72 @@ public class DynamicActivityMenuUI : MonoBehaviour
         if (IsOpen) RefreshList();
     }
 
+    private Transform ResolveList()
+    {
+        if (inlineListContent == null)
+        {
+            Canvas canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
+            if (canvas != null) inlineListContent = canvas.transform.Find(INLINE_LIST_PATH);
+        }
+        return inlineListContent;
+    }
+
     public void RefreshList()
     {
-        if (_catalogPanel == null || _listContent == null) return;
+        Transform list = ResolveList();
+        if (list == null || GameManager.Instance == null || ActivityExecutor.Instance == null) return;
 
-        foreach (Transform child in _listContent) Destroy(child.gameObject);
+        foreach (Transform child in list) Destroy(child.gameObject);
 
-        // Sorot tab aktif
-        foreach (var kv in _tabButtons)
+        string block = GameManager.Instance.currentTimeBlock.ToString();
+        bool workday = GameManager.Instance.IsWorkday();
+        bool sick = PlayerStats.Instance != null && (PlayerStats.Instance.GetActiveStatuses() & StatusFlag.Sick) != 0;
+
+        foreach (string group in GROUP_ORDER)
         {
-            if (kv.Value != null && kv.Value.targetGraphic != null)
+            bool headerBuilt = false;
+            foreach (ActivityDefinition def in ActivityCatalog.Instance.GetByCategory(group))
             {
-                kv.Value.targetGraphic.color = kv.Key == _activeCategory ? COL_TAB_ON : COL_TAB_OFF;
+                if (!IsRelevantNow(def, block, workday, sick)) continue;
+                if (!headerBuilt)
+                {
+                    BuildGroupHeader(list, group);
+                    headerBuilt = true;
+                }
+                BuildActivityRow(list, def);
             }
-        }
-
-        if (GameManager.Instance != null && _txtHeaderInfo != null)
-        {
-            var cal = CalendarModifiers.For(GameManager.Instance.currentDay, ActivityCatalog.Instance.Config);
-            string calStr = cal.activePeriods == "Normal" ? "" : $"  |  {cal.activePeriods}";
-            _txtHeaderInfo.text = $"{GameManager.Instance.GetFormattedDay()} — {GameManager.Instance.currentTimeBlock}{calStr}";
-        }
-
-        List<ActivityDefinition> defs = ActivityCatalog.Instance.GetByCategory(_activeCategory);
-        foreach (var def in defs)
-        {
-            BuildActivityRow(def);
         }
     }
 
-    private void BuildActivityRow(ActivityDefinition def)
+    // Sembunyikan aktivitas yang memang bukan untuk blok/jenis hari ini (bukan "terkunci", hanya tidak relevan)
+    private static bool IsRelevantNow(ActivityDefinition def, string block, bool workday, bool sick)
     {
-        var avail = ActivityExecutor.Instance.CheckAvailability(def.activityCode);
+        if (!def.isEnabled) return false;
+        if (!def.IsQuickAction && !def.IsBlockAllowed(block)) return false;
+        if (string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !workday) return false;
+        if (string.Equals(def.dayType, "Weekend", StringComparison.OrdinalIgnoreCase) && workday) return false;
+        if (string.Equals(def.reqStatus, "Sick", StringComparison.OrdinalIgnoreCase) && !sick) return false;
+        return true;
+    }
 
-        GameObject row = CreateUI($"Row_{def.activityCode}", _listContent);
-        var rt = row.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(0f, 62f);
+    private void BuildActivityRow(Transform list, ActivityDefinition def)
+    {
+        ActivityAvailability avail = ActivityExecutor.Instance.CheckAvailability(def.activityCode);
+        ActivityOutcome preview = avail.isAvailable
+            ? ActivityExecutor.Instance.PreviewOutcome(def.activityCode, def.GetFixedTargetNpcId())
+            : null;
 
-        var img = row.AddComponent<Image>();
-        img.color = avail.isForcedSlot ? COL_ROW_FORCED : (avail.isAvailable ? COL_ROW_OK : COL_ROW_LOCKED);
+        DescribeEffects(def, preview, out string gain, out string cost);
+        string meta = !avail.isAvailable ? avail.reason : DescribeSlot(def, avail.isForcedSlot);
+        RowState baseState = avail.isAvailable ? RowState.Default : RowState.Locked;
 
-        var btn = row.AddComponent<Button>();
-        btn.targetGraphic = img;
-        // Tetap aktifkan raycast agar EventTrigger hover tetap menampilkan alasan terkunci
+        GameObject row = BuildRowVisual(list, def.activityName, meta, gain, cost, baseState);
+        row.name = $"Row_{def.activityCode}";
+
+        // Tombol tetap menerima klik saat terkunci agar alasannya muncul sebagai toast
+        Button btn = row.AddComponent<Button>();
+        btn.transition = Selectable.Transition.None;
+        btn.targetGraphic = row.GetComponent<Image>();
         btn.onClick.AddListener(() =>
         {
             if (!avail.isAvailable)
@@ -150,33 +154,150 @@ public class DynamicActivityMenuUI : MonoBehaviour
             HandleActivitySelected(def);
         });
 
-        var hlg = row.AddComponent<HorizontalLayoutGroup>();
-        hlg.padding = new RectOffset(14, 14, 6, 6);
-        hlg.spacing = 10f;
-        hlg.childControlWidth = true;
-        hlg.childControlHeight = true;
-        hlg.childForceExpandWidth = false;
-
-        Color textCol = avail.isAvailable ? Color.white : new Color(0.60f, 0.63f, 0.72f, 0.85f);
-
-        var txtCode = CreateText("Code", row.transform, def.activityCode, 16f, avail.isAvailable ? new Color(1f, 0.82f, 0.55f) : textCol, true);
-        AddLayout(txtCode.gameObject, 68f);
-
-        string subInfo = avail.isAvailable
-            ? (avail.isForcedSlot ? "[WAJIB BLOK INI]" : $"[{def.category}]")
-            : $"[TERKUNCI: {avail.reason}]";
-        var txtName = CreateText("Name", row.transform, $"{def.activityName}\n<size=13><color=#B8C4DD>{subInfo}</color></size>", 17f, textCol, true);
-        var leName = txtName.gameObject.AddComponent<LayoutElement>();
-        leName.flexibleWidth = 1f;
-
-        string slotTag = def.endsDay ? "Akhiri Hari" : (def.slotsUsed == 0 ? "Aksi Cepat" : $"{def.slotsUsed} Slot");
-        var txtSlot = CreateText("Slot", row.transform, slotTag, 14f, textCol, false);
-        txtSlot.alignment = TextAlignmentOptions.MidlineRight;
-        AddLayout(txtSlot.gameObject, 95f);
-
-        AddHoverTooltip(row, def.activityCode);
+        EventTrigger trigger = row.AddComponent<EventTrigger>();
+        AddTrigger(trigger, EventTriggerType.PointerEnter, () =>
+        {
+            if (avail.isAvailable) ApplyRowState(row, RowState.Focus);
+            if (HUDController.Instance == null) return;
+            ActivityExecutor.Instance.BuildPredictiveTooltip(def.activityCode, 0, out string desc, out string tip);
+            HUDController.Instance.ShowPredictiveTooltip(desc, tip);
+            if (preview != null) HUDController.Instance.ShowStatPreview(preview);
+        });
+        AddTrigger(trigger, EventTriggerType.PointerExit, () =>
+        {
+            ApplyRowState(row, baseState);
+            if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
+        });
     }
 
+    private static void AddTrigger(EventTrigger trigger, EventTriggerType type, Action action)
+    {
+        var entry = new EventTrigger.Entry { eventID = type };
+        entry.callback.AddListener(_ => action());
+        trigger.triggers.Add(entry);
+    }
+
+    private static string DescribeSlot(ActivityDefinition def, bool forced)
+    {
+        if (forced) return "Wajib di blok ini";
+        if (def.endsDay) return "Mengakhiri hari, sisa blok hangus";
+        if (def.IsQuickAction) return "Aksi cepat, tidak memakai blok";
+        if (string.Equals(def.guanxiTarget, "chosen", StringComparison.OrdinalIgnoreCase)) return "Pilih teman";
+        if (def.acadChoice) return "Pilih Teori atau Praktik";
+        return def.slotsUsed > 1 ? $"Pakai {def.slotsUsed} blok" : "Pakai 1 blok";
+    }
+
+    /// <summary>Hasil = delta positif, biaya = delta negatif. Tanpa pratinjau (terkunci) pakai nilai dasar katalog.</summary>
+    public static void DescribeEffects(ActivityDefinition def, ActivityOutcome o, out string gain, out string cost)
+    {
+        int ph = o != null ? o.dPh : def.deltaPh;
+        int mh = o != null ? o.dMh : def.deltaMh;
+        int lang = o != null ? o.dLang : def.deltaLang;
+        int etiq = o != null ? o.dEtiq : def.deltaEtiq;
+        int theory = o != null ? o.dTheory : def.deltaTheory;
+        int practice = o != null ? o.dPractice : def.deltaPractice;
+        int guanxi = o != null && o.npcDeltas.Count > 0 ? o.npcDeltas[0].deltaGuanxi : def.deltaGuanxi;
+
+        var gains = new List<string>();
+        var costs = new List<string>();
+        void Add(string label, int v)
+        {
+            if (v > 0) gains.Add($"{label} {UITheme.Signed(v)}");
+            else if (v < 0) costs.Add($"{label} {UITheme.Signed(v)}");
+        }
+
+        Add("Fisik", ph);
+        Add("Mental", mh);
+        Add("Bahasa", lang);
+        Add("Etika", etiq);
+        if (def.acadChoice)
+        {
+            int v = Mathf.Max(theory, practice);
+            if (v > 0) gains.Add($"Teori/Praktik {UITheme.Signed(v)}");
+        }
+        else
+        {
+            Add("Teori", theory);
+            Add("Praktik", practice);
+        }
+        Add("Guanxi", guanxi);
+        if (o != null && o.dAppLiteracy > 0) gains.Add($"Aplikasi +{o.dAppLiteracy}");
+        if (o != null && o.dSnackStock < 0) costs.Add($"Camilan {UITheme.Signed(o.dSnackStock)}");
+
+        gain = gains.Count > 0 ? string.Join(" · ", gains) : "Interaksi cerita";
+        cost = costs.Count > 0 ? string.Join(" · ", costs) : "Tanpa biaya";
+    }
+
+    // =========================================================
+    // VISUAL BARIS & HEADER (statis: dipakai juga oleh IngameSceneBuilder untuk render pratinjau)
+    // =========================================================
+    public static GameObject BuildGroupHeader(Transform parent, string label)
+    {
+        GameObject go = CreateUI($"Header_{label}", parent);
+        var hlg = go.AddComponent<HorizontalLayoutGroup>();
+        hlg.padding = new RectOffset(16, 16, 10, 4);
+        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = true;
+        CreateText("Txt_Group", go.transform, label, UITheme.SizeCaption, UITheme.TextDim, false);
+        return go;
+    }
+
+    public static GameObject BuildRowVisual(Transform parent, string title, string meta, string gain, string cost, RowState state)
+    {
+        GameObject row = CreateUI("Row", parent);
+        Image bg = UITheme.StyleRounded(row.AddComponent<Image>(), Color.clear, 0.35f);
+        bg.raycastTarget = true;
+
+        var hlg = row.AddComponent<HorizontalLayoutGroup>();
+        hlg.padding = new RectOffset(16, 16, 12, 12);
+        hlg.spacing = 16f;
+        hlg.childAlignment = TextAnchor.MiddleLeft;
+        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = hlg.childForceExpandHeight = false;
+
+        GameObject left = CreateColumn("Kiri", row.transform, TextAnchor.UpperLeft);
+        left.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        CreateText("Txt_Name", left.transform, title, UITheme.SizeLabel, UITheme.Text, true);
+        TextMeshProUGUI txtMeta = CreateText("Txt_Meta", left.transform, meta, UITheme.SizeCaption, UITheme.TextDim, false);
+        txtMeta.textWrappingMode = TextWrappingModes.Normal;
+
+        GameObject right = CreateColumn("Efek", row.transform, TextAnchor.UpperRight);
+        CreateText("Txt_Gain", right.transform, gain, UITheme.SizeLabel, UITheme.Text, true).alignment = TextAlignmentOptions.TopRight;
+        CreateText("Txt_Cost", right.transform, cost, UITheme.SizeCaption, UITheme.TextDim, false).alignment = TextAlignmentOptions.TopRight;
+
+        ApplyRowState(row, state);
+        return row;
+    }
+
+    /// <summary>Fokus = permukaan naik + tepi aksen 2px; Terkunci = semua teks redup.</summary>
+    public static void ApplyRowState(GameObject row, RowState state)
+    {
+        bool focus = state == RowState.Focus;
+        row.GetComponent<Image>().color = focus ? UITheme.Raised : Color.clear;
+        UITheme.SetOutline(row, UITheme.Accent, focus ? 2f : 0f);
+
+        Color main = state == RowState.Locked ? UITheme.TextDim : UITheme.Text;
+        foreach (string n in new[] { "Kiri/Txt_Name", "Efek/Txt_Gain" })
+        {
+            Transform t = row.transform.Find(n);
+            if (t != null) t.GetComponent<TextMeshProUGUI>().color = main;
+        }
+    }
+
+    private static GameObject CreateColumn(string name, Transform parent, TextAnchor align)
+    {
+        GameObject go = CreateUI(name, parent);
+        var vlg = go.AddComponent<VerticalLayoutGroup>();
+        vlg.spacing = 2f;
+        vlg.childAlignment = align;
+        vlg.childControlWidth = vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = vlg.childForceExpandHeight = false;
+        return go;
+    }
+
+    // =========================================================
+    // PEMILIHAN AKTIVITAS & SUB-PILIHAN
+    // =========================================================
     private void HandleActivitySelected(ActivityDefinition def)
     {
         string code = def.activityCode.ToUpperInvariant();
@@ -222,13 +343,13 @@ public class DynamicActivityMenuUI : MonoBehaviour
             foreach (string app in unlearned)
             {
                 string captured = app;
-                items.Add(($"Pelajari {captured} (AL +1)", () =>
+                items.Add(($"Pelajari {captured} (Aplikasi +1)", () =>
                 {
                     ActivityExecutor.Instance.TryExecute("UR-05", choice: new ActivityChoice { appNameToLearn = captured });
                     CloseMenu();
                 }));
             }
-            OpenPicker("Pilih Aplikasi Lokal (UR-05)", items);
+            OpenPicker("Pilih aplikasi lokal", items);
             return;
         }
 
@@ -241,7 +362,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
 
             var items = new List<(string label, Action onPick)>
             {
-                ($"Pergi Sendiri (Bahasa {curLp}/{lpReq})", () =>
+                ($"Pergi sendiri (Bahasa {curLp}/{lpReq})", () =>
                 {
                     ActivityExecutor.Instance.TryExecute(def.activityCode, choice: new ActivityChoice { companionNpcId = 0 });
                     CloseMenu();
@@ -254,8 +375,8 @@ public class DynamicActivityMenuUI : MonoBehaviour
                 {
                     if (rel.npcId == 101) continue; // Pendamping teman/senior (bukan dosen)
                     int cid = rel.npcId;
-                    string tag = rel.guanxiScore >= cfg.CompanionMinGuanxi ? "MEMENUHI" : $"GX < {cfg.CompanionMinGuanxi}";
-                    items.Add(($"Ajak {rel.npcName} (GX {rel.guanxiScore} — {tag})", () =>
+                    string tag = rel.guanxiScore >= cfg.CompanionMinGuanxi ? "memenuhi" : $"butuh Guanxi {cfg.CompanionMinGuanxi}";
+                    items.Add(($"Ajak {rel.npcName} (Guanxi {rel.guanxiScore}, {tag})", () =>
                     {
                         ActivityExecutor.Instance.TryExecute(def.activityCode, choice: new ActivityChoice { companionNpcId = cid });
                         CloseMenu();
@@ -263,7 +384,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
                 }
             }
 
-            OpenPicker($"{def.activityName} — Pilih Pendamping", items);
+            OpenPicker($"{def.activityName}: pilih pendamping", items);
             return;
         }
 
@@ -313,8 +434,8 @@ public class DynamicActivityMenuUI : MonoBehaviour
                     continue;
                 }
 
-                string awkwardTag = rel.lonelinessMeter >= cfg.LnAwkward ? " [Canggung x0.5]" : "";
-                string label = $"{rel.npcName} (GX {rel.guanxiScore}, LN {rel.lonelinessMeter}){awkwardTag}";
+                string awkwardTag = rel.lonelinessMeter >= cfg.LnAwkward ? " · canggung, hasil ×0,5" : "";
+                string label = $"{rel.npcName} (Guanxi {rel.guanxiScore}){awkwardTag}";
 
                 items.Add((label, () =>
                 {
@@ -360,37 +481,36 @@ public class DynamicActivityMenuUI : MonoBehaviour
 
         if (items.Count == 0)
         {
-            if (HUDController.Instance != null) HUDController.Instance.ShowToastNotification("Tidak ada target NPC yang tersedia hari ini.");
+            if (HUDController.Instance != null) HUDController.Instance.ShowToastNotification("Tidak ada teman yang bisa diajak hari ini.");
             return;
         }
 
-        OpenPicker($"{def.activityName} — Pilih Rekan", items);
+        OpenPicker($"{def.activityName}: pilih teman", items);
     }
 
     private void OpenAcadPicker(string title, Action<bool> onPickedPractical)
     {
         var items = new List<(string label, Action onPick)>
         {
-            ("Fokus Teori (AT)", () => onPickedPractical?.Invoke(false)),
-            ("Fokus Praktik (AP)", () => onPickedPractical?.Invoke(true))
+            ("Fokus Teori", () => onPickedPractical?.Invoke(false)),
+            ("Fokus Praktik", () => onPickedPractical?.Invoke(true))
         };
-        OpenPicker($"{title} — Pilih Fokus", items);
+        OpenPicker($"{title}: pilih fokus", items);
     }
 
     private void OpenPicker(string title, List<(string label, Action onPick)> items)
     {
-        EnsureBuilt();
+        EnsurePickerBuilt();
         _txtPickerTitle.text = title;
         foreach (Transform c in _pickerListContent) Destroy(c.gameObject);
 
         foreach (var item in items)
         {
             var captured = item.onPick;
-            Button btn = CreateButton("PickBtn", _pickerListContent, item.label, new Color(0.20f, 0.28f, 0.44f));
-            btn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 46f);
+            Button btn = CreateButton("PickBtn", _pickerListContent, item.label, true);
             btn.onClick.AddListener(() =>
             {
-                ClosePicker();
+                ClosePickers();
                 captured?.Invoke();
             });
         }
@@ -399,169 +519,53 @@ public class DynamicActivityMenuUI : MonoBehaviour
         _pickerModal.transform.SetAsLastSibling();
     }
 
-    private void ClosePicker()
+    private void EnsurePickerBuilt()
     {
-        if (_pickerModal != null) _pickerModal.SetActive(false);
-    }
-
-    private void AddHoverTooltip(GameObject target, string activityCode)
-    {
-        var trigger = target.GetComponent<EventTrigger>() ?? target.AddComponent<EventTrigger>();
-        trigger.triggers.Clear();
-
-        var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-        enter.callback.AddListener(_ =>
-        {
-            if (HUDController.Instance != null && ActivityExecutor.Instance != null)
-            {
-                ActivityExecutor.Instance.BuildPredictiveTooltip(activityCode, 0, out string desc, out string preview);
-                HUDController.Instance.ShowPredictiveTooltip(desc, preview);
-            }
-        });
-        trigger.triggers.Add(enter);
-
-        var exit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-        exit.callback.AddListener(_ =>
-        {
-            if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
-        });
-        trigger.triggers.Add(exit);
-    }
-
-    private void EnsureBuilt()
-    {
-        if (_catalogPanel != null) return;
+        if (_pickerModal != null) return;
 
         Canvas canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
         Transform parent = canvas != null ? canvas.transform : transform;
 
-        // 1. Panel Katalog Aktivitas (tengah layar, nyaman dibaca di 1920x1080)
-        _catalogPanel = CreateUI("Panel_DynamicActivityCatalog", parent);
-        var rtPanel = _catalogPanel.GetComponent<RectTransform>();
-        rtPanel.anchorMin = rtPanel.anchorMax = rtPanel.pivot = new Vector2(0.5f, 0.5f);
-        rtPanel.anchoredPosition = new Vector2(0f, -35f);
-        rtPanel.sizeDelta = new Vector2(920f, 740f);
-        _catalogPanel.AddComponent<Image>().color = COL_PANEL;
-
-        var vlg = _catalogPanel.AddComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(22, 22, 18, 18);
-        vlg.spacing = 10f;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = false;
-        vlg.childForceExpandWidth = true;
-
-        // Top Bar
-        GameObject topBar = CreateUI("TopBar", _catalogPanel.transform);
-        topBar.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 40f);
-        var topHlg = topBar.AddComponent<HorizontalLayoutGroup>();
-        topHlg.spacing = 10f;
-        topHlg.childControlWidth = true;
-        topHlg.childControlHeight = true;
-        topHlg.childForceExpandWidth = false;
-
-        var title = CreateText("Txt_Title", topBar.transform, "KATALOG AKTIVITAS HARIAN", 22f, Color.white, true);
-        title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-
-        Button btnClose = CreateButton("Btn_Close", topBar.transform, "Tutup (X)", new Color(0.52f, 0.22f, 0.25f));
-        AddLayout(btnClose.gameObject, 120f);
-        btnClose.onClick.AddListener(CloseMenu);
-
-        _txtHeaderInfo = CreateText("Txt_HeaderInfo", _catalogPanel.transform, "HARI 01 - SENIN", 15f, new Color(1f, 0.84f, 0.58f), false);
-        _txtHeaderInfo.rectTransform.sizeDelta = new Vector2(0f, 24f);
-
-        // Tabs Bar
-        GameObject tabsBar = CreateUI("TabsBar", _catalogPanel.transform);
-        tabsBar.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 40f);
-        var tabHlg = tabsBar.AddComponent<HorizontalLayoutGroup>();
-        tabHlg.spacing = 6f;
-        tabHlg.childControlWidth = true;
-        tabHlg.childControlHeight = true;
-        tabHlg.childForceExpandWidth = true;
-
-        foreach (string cat in CATEGORIES)
-        {
-            string captured = cat;
-            Button tab = CreateButton("Tab_" + cat, tabsBar.transform, cat, COL_TAB_OFF);
-            tab.onClick.AddListener(() =>
-            {
-                _activeCategory = captured;
-                RefreshList();
-            });
-            _tabButtons[cat] = tab;
-        }
-
-        // ScrollView daftar aktivitas
-        GameObject scrollGO = CreateUI("ScrollView_Activities", _catalogPanel.transform);
-        var leScroll = scrollGO.AddComponent<LayoutElement>();
-        leScroll.preferredHeight = 560f;
-        leScroll.flexibleHeight = 1f;
-        scrollGO.AddComponent<Image>().color = new Color(0.06f, 0.08f, 0.14f, 0.85f);
-        var sr = scrollGO.AddComponent<ScrollRect>();
-        sr.horizontal = false;
-        sr.vertical = true;
-        sr.scrollSensitivity = 32f;
-
-        GameObject viewport = CreateUI("Viewport", scrollGO.transform);
-        StretchFull(viewport.GetComponent<RectTransform>(), 6f);
-        viewport.AddComponent<RectMask2D>();
-        sr.viewport = viewport.GetComponent<RectTransform>();
-
-        GameObject content = CreateUI("Content", viewport.transform);
-        var rtContent = content.GetComponent<RectTransform>();
-        rtContent.anchorMin = new Vector2(0f, 1f);
-        rtContent.anchorMax = new Vector2(1f, 1f);
-        rtContent.pivot = new Vector2(0.5f, 1f);
-        rtContent.offsetMin = rtContent.offsetMax = Vector2.zero;
-        var cVlg = content.AddComponent<VerticalLayoutGroup>();
-        cVlg.spacing = 8f;
-        cVlg.padding = new RectOffset(6, 6, 6, 6);
-        cVlg.childControlWidth = true;
-        cVlg.childControlHeight = false;
-        cVlg.childForceExpandWidth = true;
-        var csf = content.AddComponent<ContentSizeFitter>();
-        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        sr.content = rtContent;
-        _listContent = content.transform;
-
-        _catalogPanel.SetActive(false);
-
-        // 2. Modal Pemilih Serbaguna
         _pickerModal = CreateUI("Panel_ActivityChoicePicker", parent);
         StretchFull(_pickerModal.GetComponent<RectTransform>());
-        _pickerModal.AddComponent<Image>().color = new Color(0.02f, 0.03f, 0.06f, 0.72f);
+        _pickerModal.AddComponent<Image>().color = UITheme.Scrim;
 
-        GameObject pCard = CreateUI("Card", _pickerModal.transform);
-        var rtPCard = pCard.GetComponent<RectTransform>();
-        rtPCard.anchorMin = rtPCard.anchorMax = rtPCard.pivot = new Vector2(0.5f, 0.5f);
-        rtPCard.sizeDelta = new Vector2(560f, 400f);
-        pCard.AddComponent<Image>().color = COL_PANEL;
+        GameObject card = CreateUI("Card", _pickerModal.transform);
+        var rtCard = card.GetComponent<RectTransform>();
+        rtCard.anchorMin = rtCard.anchorMax = rtCard.pivot = new Vector2(0.5f, 0.5f);
+        rtCard.sizeDelta = new Vector2(560f, 0f);
+        UITheme.StyleRounded(card.AddComponent<Image>(), UITheme.Base, 0.3f);
+        UITheme.SetOutline(card, UITheme.Line, 1f);
 
-        var pVlg = pCard.AddComponent<VerticalLayoutGroup>();
-        pVlg.padding = new RectOffset(22, 22, 18, 18);
-        pVlg.spacing = 10f;
-        pVlg.childControlWidth = true;
-        pVlg.childControlHeight = false;
-        pVlg.childForceExpandWidth = true;
+        var vlg = card.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(28, 28, 24, 24);
+        vlg.spacing = 12f;
+        vlg.childControlWidth = vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+        var csf = card.AddComponent<ContentSizeFitter>();
+        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        _txtPickerTitle = CreateText("Txt_PickerTitle", pCard.transform, "Pilih Opsi", 20f, Color.white, true);
-        _txtPickerTitle.rectTransform.sizeDelta = new Vector2(0f, 32f);
+        _txtPickerTitle = CreateText("Txt_PickerTitle", card.transform, "Pilih", UITheme.SizeTitle, UITheme.Text, true);
+        _txtPickerTitle.textWrappingMode = TextWrappingModes.Normal;
 
-        GameObject pList = CreateUI("List", pCard.transform);
-        var pListVlg = pList.AddComponent<VerticalLayoutGroup>();
-        pListVlg.spacing = 8f;
-        pListVlg.childControlWidth = true;
-        pListVlg.childControlHeight = false;
-        pListVlg.childForceExpandWidth = true;
-        pList.AddComponent<LayoutElement>().preferredHeight = 260f;
-        _pickerListContent = pList.transform;
+        GameObject list = CreateUI("List", card.transform);
+        var listVlg = list.AddComponent<VerticalLayoutGroup>();
+        listVlg.spacing = 8f;
+        listVlg.childControlWidth = listVlg.childControlHeight = true;
+        listVlg.childForceExpandWidth = true;
+        listVlg.childForceExpandHeight = false;
+        _pickerListContent = list.transform;
 
-        Button btnPickCancel = CreateButton("Btn_PickerCancel", pCard.transform, "Batal", new Color(0.45f, 0.22f, 0.24f));
-        btnPickCancel.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 42f);
-        btnPickCancel.onClick.AddListener(ClosePicker);
+        Button cancel = CreateButton("Btn_PickerCancel", card.transform, "Batal", false);
+        cancel.onClick.AddListener(ClosePickers);
 
         _pickerModal.SetActive(false);
     }
 
+    // =========================================================
+    // UTIL
+    // =========================================================
     private static GameObject CreateUI(string name, Transform parent)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
@@ -569,45 +573,41 @@ public class DynamicActivityMenuUI : MonoBehaviour
         return go;
     }
 
-    private static void StretchFull(RectTransform rt, float pad = 0f)
+    private static void StretchFull(RectTransform rt)
     {
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
-        rt.offsetMin = new Vector2(pad, pad);
-        rt.offsetMax = new Vector2(-pad, -pad);
-    }
-
-    private static void AddLayout(GameObject go, float width)
-    {
-        var le = go.AddComponent<LayoutElement>();
-        le.preferredWidth = width;
-        le.minWidth = width;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 
     private static TextMeshProUGUI CreateText(string name, Transform parent, string text, float size, Color color, bool bold)
     {
         GameObject go = CreateUI(name, parent);
-        var tmp = go.AddComponent<TextMeshProUGUI>();
+        TextMeshProUGUI tmp = UITheme.Label(go.AddComponent<TextMeshProUGUI>(), size, color, bold);
         tmp.text = text;
-        tmp.fontSize = size;
-        tmp.color = color;
-        if (bold) tmp.fontStyle = FontStyles.Bold;
-        tmp.alignment = TextAlignmentOptions.MidlineLeft;
-        tmp.raycastTarget = false;
+        tmp.alignment = TextAlignmentOptions.TopLeft;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
         return tmp;
     }
 
-    private static Button CreateButton(string name, Transform parent, string label, Color bg)
+    /// <summary>Primer = permukaan naik; sekunder (Batal) = isi garis redup.</summary>
+    private static Button CreateButton(string name, Transform parent, string label, bool primary)
     {
         GameObject go = CreateUI(name, parent);
-        var img = go.AddComponent<Image>();
-        img.color = bg;
-        var btn = go.AddComponent<Button>();
+        Image img = UITheme.StyleRounded(go.AddComponent<Image>(), primary ? UITheme.Raised : UITheme.Line, 0.35f);
+        img.raycastTarget = true;
+
+        Button btn = go.AddComponent<Button>();
         btn.targetGraphic = img;
 
-        var txt = CreateText("Txt", go.transform, label, 15f, Color.white, true);
-        StretchFull(txt.rectTransform, 4f);
-        txt.alignment = TextAlignmentOptions.Center;
+        var hlg = go.AddComponent<HorizontalLayoutGroup>();
+        hlg.padding = new RectOffset(18, 18, 12, 12);
+        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = true;
+
+        TextMeshProUGUI txt = CreateText("Txt", go.transform, label, UITheme.SizeBody, primary ? UITheme.Text : UITheme.TextDim, primary);
+        txt.textWrappingMode = TextWrappingModes.Normal;
+        txt.alignment = primary ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.Center;
         return btn;
     }
 }

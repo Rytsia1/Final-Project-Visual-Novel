@@ -3,20 +3,19 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 
+/// <summary>
+/// Tombol berfokus (remodel): opsi pilihan dialog (kotak angka = tombol keyboard 1–9, teks, label nada)
+/// dan tombol menu utama (tanpa kotak angka; txtTone dipakai sebagai keterangan).
+/// Fokus (hover/seleksi) = isi aksen dengan teks navy; normal = permukaan naik dengan tepi garis.
+/// </summary>
 public class DialogueOptionButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {
     [Header("UI References")]
     public Image imgBackground;
     public TextMeshProUGUI txtOption;
-    public GameObject pointerHand;
-
-    [Header("Sprites")]
-    public Sprite spriteNormal;
-    public Sprite spriteSelected;
-
-    [Header("Colors")]
-    public Color colorNormalText = new Color(0.965f, 0.973f, 1f, 1f); // #F6F8FF
-    public Color colorSelectedText = new Color(0.118f, 0.141f, 0.251f, 1f); // #1E2440
+    public TextMeshProUGUI txtKey;
+    public TextMeshProUGUI txtTone;
+    public Image imgKey;
 
     [Header("State")]
     public bool isSelected = false;
@@ -28,6 +27,18 @@ public class DialogueOptionButtonUI : MonoBehaviour, IPointerEnterHandler, IPoin
         ApplyVisualState(isSelected);
     }
 
+    /// <summary>Isi nomor tombol dan label nada ("Ramah", "Formal", ...). Nada kosong = label disembunyikan.</summary>
+    public void Setup(int number, string text, string tone)
+    {
+        if (txtKey != null) txtKey.text = number.ToString();
+        if (txtOption != null) txtOption.text = text;
+        if (txtTone != null)
+        {
+            txtTone.text = tone ?? "";
+            txtTone.gameObject.SetActive(!string.IsNullOrEmpty(tone));
+        }
+    }
+
     public void SetSelected(bool selected)
     {
         isSelected = selected;
@@ -36,48 +47,41 @@ public class DialogueOptionButtonUI : MonoBehaviour, IPointerEnterHandler, IPoin
 
     private void ApplyVisualState(bool selected)
     {
-        if (imgBackground != null)
-        {
-            if (selected && spriteSelected != null)
-            {
-                imgBackground.sprite = spriteSelected;
-                imgBackground.color = Color.white;
-            }
-            else if (spriteNormal != null)
-            {
-                imgBackground.sprite = spriteNormal;
-                imgBackground.color = Color.white;
-            }
-        }
+        if (imgBackground != null) imgBackground.color = selected ? UITheme.Accent : UITheme.Raised;
+        Outline frame = GetComponent<Outline>();
+        if (frame != null) frame.enabled = !selected;
 
-        if (txtOption != null)
-        {
-            txtOption.color = selected ? colorSelectedText : colorNormalText;
-        }
-
-        if (pointerHand != null)
-        {
-            pointerHand.SetActive(selected);
-        }
+        if (txtOption != null) txtOption.color = selected ? UITheme.OnAccent : UITheme.Text;
+        if (txtKey != null) txtKey.color = selected ? UITheme.OnAccent : UITheme.Text;
+        if (txtTone != null) txtTone.color = selected ? UITheme.OnAccent : UITheme.TextDim;
+        // Kotak angka berisi (Outline Unity menyalin bentuk terisi, jadi tidak bisa jadi garis tepi saja)
+        if (imgKey != null) imgKey.color = selected ? new Color(UITheme.OnAccent.r, UITheme.OnAccent.g, UITheme.OnAccent.b, 0.18f) : UITheme.Line;
     }
 
+    // Hover memindahkan seleksi EventSystem ke tombol ini, jadi hanya satu tombol yang menyala
+    // (mouse dan keyboard ↑↓ berbagi kursor yang sama). Tombol nonaktif tidak bisa difokus.
     public void OnPointerEnter(PointerEventData eventData)
     {
-        SetSelected(true);
+        if (!IsInteractable()) return;
+        if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject);
+        else SetSelected(true);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        SetSelected(false);
+        if (EventSystem.current == null) SetSelected(false);
     }
 
     public void OnSelect(BaseEventData eventData)
     {
-        SetSelected(true);
+        if (IsInteractable()) SetSelected(true);
     }
 
-    public void OnDeselect(BaseEventData eventData)
+    public void OnDeselect(BaseEventData eventData) => SetSelected(false);
+
+    private bool IsInteractable()
     {
-        SetSelected(false);
+        Selectable s = GetComponent<Selectable>();
+        return s == null || s.IsInteractable();
     }
 }

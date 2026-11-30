@@ -184,21 +184,23 @@ public static class PhoneSceneBuilder
 
     private const string FONT_CAVEAT_SDF = "Assets/Fonts/CaveatBrush-Regular SDF.asset";
 
-    private static readonly Color PH_SCREEN = new Color(0.10f, 0.12f, 0.24f, 1f);
-    private static readonly Color PH_BAR = new Color(0.07f, 0.08f, 0.17f, 1f);
-    private static readonly Color PH_TEXT = new Color(0.965f, 0.973f, 1f, 1f);
-    private static readonly Color PH_TEXT_DIM = new Color(0.965f, 0.973f, 1f, 0.62f);
-    private static readonly Color PH_NAVY = new Color(0.12f, 0.14f, 0.25f, 1f);
-    private static readonly Color PH_ACCENT = new Color(1f, 0.78f, 0.86f, 1f);
-    private static readonly Color PH_CHAT_BG = new Color(0.43f, 0.49f, 0.78f, 1f);
-    private static readonly Color PH_GLASS = new Color(1f, 1f, 1f, 0.08f);
+    // Token remodel (UITheme). Aksen oranye hanya untuk "hari ini" di kalender; tombol aksi utama memakai isi terang.
+    private static readonly Color PH_SCREEN = UITheme.Base;
+    private static readonly Color PH_BAR = UITheme.Base;
+    private static readonly Color PH_TEXT = UITheme.Text;
+    private static readonly Color PH_TEXT_DIM = UITheme.TextDim;
+    private static readonly Color PH_NAVY = UITheme.OnAccent;
+    private static readonly Color PH_PRIMARY = UITheme.Text;   // isi tombol aksi utama (teks navy)
+    private static readonly Color PH_SECONDARY = UITheme.Line; // isi tombol sekunder (teks terang)
+    private static readonly Color PH_CHAT_BG = UITheme.Base;
+    private static readonly Color PH_GLASS = UITheme.Raised;
 
     private const float PH_SCREEN_W = 554f;
     private const float PH_STATUS_H = 52f;
     private const float PH_NAV_H = 76f;
     private const float PH_HEADER_H = 84f;
 
-    private static TMP_FontAsset _phFont, _phFontChat, _phFontTitle;
+    private static TMP_FontAsset _phFont, _phFontRegular, _phFontChat;
 
     [MenuItem("Game Debug/Build Smartphone (Functional)")]
     public static void BuildFunctionalPhoneMenu()
@@ -211,9 +213,11 @@ public static class PhoneSceneBuilder
         Debug.Log("<color=cyan>=== MEMBANGUN SMARTPHONE FUNGSIONAL ===</color>");
         ConfigurePhoneTextures();
 
-        _phFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_POPPINS_SDF);
-        _phFontChat = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_PATRICK_SDF);
-        _phFontTitle = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_CAVEAT_SDF);
+        UIThemeEditor.FontSet F = UIThemeEditor.Fonts();
+        UITheme.RoundedSprite = UIThemeEditor.RoundedSprite();
+        _phFont = F.bold;
+        _phFontRegular = F.regular;
+        _phFontChat = F.dialogue;
 
         var scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
         Canvas canvas = Object.FindFirstObjectByType<Canvas>();
@@ -233,15 +237,14 @@ public static class PhoneSceneBuilder
         GameObject root = CreateUIObject("Panel_SmartphoneRoot", canvas.transform);
         StretchFull((RectTransform)root.transform);
         Image dim = root.AddComponent<Image>();
-        dim.color = new Color(0.04f, 0.05f, 0.10f, 0.55f);
+        dim.color = new Color(UITheme.Base.r, UITheme.Base.g, UITheme.Base.b, 0.7f);
         PhoneUIController phone = root.AddComponent<PhoneUIController>();
 
-        // Bodi ponsel (bingkai mockup) + layar bermask
-        Image body = PhRect("Img_PhoneBody", root.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 975f), Color.white);
-        body.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_FRAME_OUTER);
-        body.type = Image.Type.Sliced;
+        // Bodi ponsel solid navy bertepi garis + layar bermask
+        Image body = PhRect("Img_PhoneBody", root.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 975f), PH_SCREEN);
+        PhRounded(body, 0.12f);
         body.raycastTarget = true;
-        PhRect("Img_Speaker", body.transform, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(125f, 10f), new Color(0.965f, 0.973f, 1f, 0.95f));
+        UITheme.SetOutline(body.gameObject, UITheme.Line, 2f);
 
         Image screen = PhRect("ScreenDisplay", body.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -24f), new Vector2(PH_SCREEN_W, 840f), PH_SCREEN);
         screen.gameObject.AddComponent<RectMask2D>();
@@ -255,11 +258,16 @@ public static class PhoneSceneBuilder
 
         // Status bar
         Image status = PhBand("StatusBar", screen.transform, true, PH_STATUS_H, PH_BAR);
-        phone.txtStatusBarTime = PhText("Txt_StatusBarTime", status.transform, "08.30", 21f, PH_TEXT, TextAlignmentOptions.MidlineLeft);
+        phone.txtStatusBarTime = PhText("Txt_StatusBarTime", status.transform, "11.30", UITheme.SizeCaption, PH_TEXT, TextAlignmentOptions.MidlineLeft);
         PhLeftColumn(phone.txtStatusBarTime.rectTransform, 28f, 200f);
-        PhStatusIcon(status.transform, ICON_BATTERY, -28f);
-        PhStatusIcon(status.transform, ICON_SIGNAL, -62f);
-        PhStatusIcon(status.transform, ICON_WIFI, -96f);
+        // Sisi kanan: blok & hari (info nyata), menggantikan ikon wifi/sinyal/baterai dekoratif
+        phone.txtStatusBarDay = PhText("Txt_StatusBarDay", status.transform, "Siang · Hari 1", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.MidlineRight, _phFontRegular);
+        RectTransform rtDay = phone.txtStatusBarDay.rectTransform;
+        rtDay.anchorMin = new Vector2(1f, 0f);
+        rtDay.anchorMax = new Vector2(1f, 1f);
+        rtDay.pivot = new Vector2(1f, 0.5f);
+        rtDay.offsetMin = new Vector2(-260f, 0f);
+        rtDay.offsetMax = new Vector2(-28f, 0f);
 
         // Nav bar bawah
         Image nav = PhBand("BottomNav", screen.transform, false, PH_NAV_H, PH_BAR);
@@ -292,7 +300,55 @@ public static class PhoneSceneBuilder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, SCENE_PATH);
         AssetDatabase.SaveAssets();
+
+        CapturePhonePreviews(canvas, root, phone);
+        EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single); // buang perubahan pratinjau
         Debug.Log("<color=green>=== SMARTPHONE FUNGSIONAL SELESAI ===</color>");
+    }
+
+    // Pratinjau Hari 1 Siang (Senin): Home dan daftar WeTalk. Tidak disimpan ke scene.
+    private static void CapturePhonePreviews(Canvas canvas, GameObject root, PhoneUIController phone)
+    {
+        Camera cam = Camera.main != null ? Camera.main : Object.FindFirstObjectByType<Camera>();
+        foreach (string hide in new[] { "Panel_TopStats", "Panel_ActivityGrid", "Panel_DialogueBox", "Panel_PredictiveTooltip" })
+        {
+            Transform t = canvas.transform.Find(hide);
+            if (t != null) t.gameObject.SetActive(false);
+        }
+        root.SetActive(true);
+
+        System.DateTime today = new System.DateTime(2026, 9, 14);
+        PhoneUIController.RenderCalendar(phone.calendarGrid, today, 1);
+        phone.txtHomeDay.text = "Senin";
+        phone.txtHomeDate.text = "14 September 2026";
+        phone.txtStatusBarTime.text = "11.30";
+        phone.txtNextExam.text = "UTS · Selasa, 13 Okt";
+        phone.txtNextExamSub.text = "29 hari lagi · Teori 20/50 · Praktik 20/45";
+        phone.btnAppOuting.interactable = false;
+        phone.screenHome.SetActive(true);
+        phone.screenWeTalkApp.SetActive(false);
+        phone.screenOutingApp.SetActive(false);
+        phone.screenSaveApp.SetActive(false);
+        IngameSceneBuilder.CaptureScene1080p(canvas, cam, "test_render_phone_1080p.png", "Assets/Textures/UI_Phone");
+
+        phone.screenHome.SetActive(false);
+        phone.screenWeTalkApp.SetActive(true);
+        phone.panelChatList.SetActive(true);
+        phone.panelChatRoom.SetActive(false);
+        string[][] rows = { new[] { "Xiang Bai", "Guanxi 10 · sapa = Guanxi +5" }, new[] { "Li Haoran", "Guanxi 10 · sapa = Guanxi +5" }, new[] { "Yang Mei", "Sudah disapa hari ini" } };
+        foreach (string[] r in rows)
+        {
+            GameObject row = Object.Instantiate(phone.greetTemplate, phone.greetContainer);
+            row.SetActive(true);
+            foreach (TextMeshProUGUI t in row.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (t.name == "Txt_Name") t.text = r[0];
+                else if (t.name == "Txt_Sub") t.text = r[1];
+                else if (t.name == "Txt_Initial") t.text = r[0].Substring(0, 1);
+            }
+            row.transform.Find("Btn_Sapa").gameObject.SetActive(!r[1].StartsWith("Sudah"));
+        }
+        IngameSceneBuilder.CaptureScene1080p(canvas, cam, "test_render_phone_chat_1080p.png", "Assets/Textures/UI_Phone");
     }
 
     // -------------------------------------------------------------------------
@@ -301,34 +357,52 @@ public static class PhoneSceneBuilder
     private static void BuildPhoneHome(Transform content, PhoneUIController phone)
     {
         GameObject scr = PhScreen("Screen_HomeScreen", content);
-        Image wall = PhRect("Img_Wallpaper", scr.transform, Vector2.zero, Vector2.zero, Vector2.zero, Color.white);
-        wall.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_WALLPAPER);
-        StretchFull(wall.rectTransform);
+        const float cardW = PH_SCREEN_W - 56f;
 
-        phone.txtHomeDay = PhText("Txt_HomeDay", scr.transform, "Senin", 52f, PH_TEXT, TextAlignmentOptions.Center, _phFontTitle);
-        PhPlace(phone.txtHomeDay.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(480f, 64f));
-        phone.txtHomeClock = PhText("Txt_HomeClock", scr.transform, "08.30", 104f, PH_TEXT, TextAlignmentOptions.Center);
-        PhPlace(phone.txtHomeClock.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -98f), new Vector2(480f, 120f));
-        phone.txtHomeDate = PhText("Txt_HomeDate", scr.transform, "14 September  ·  Hari 1, Pagi", 19f, PH_TEXT_DIM, TextAlignmentOptions.Center);
-        PhPlace(phone.txtHomeDate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -222f), new Vector2(480f, 30f));
+        // Tanggal hari ini (jam sudah ada di status bar)
+        phone.txtHomeDay = PhText("Txt_HomeDay", scr.transform, "Senin", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(phone.txtHomeDay.rectTransform, new Vector2(0f, 1f), new Vector2(28f, -16f), new Vector2(cardW, 22f));
+        phone.txtHomeDate = PhText("Txt_HomeDate", scr.transform, "14 September 2026", UITheme.SizeTitle, PH_TEXT, TextAlignmentOptions.TopLeft);
+        PhPlace(phone.txtHomeDate.rectTransform, new Vector2(0f, 1f), new Vector2(28f, -38f), new Vector2(cardW, 36f));
+        phone.txtHomeClock = null;
 
-        // Ikon aplikasi
-        GameObject grid = CreateUIObject("AppGrid", scr.transform);
-        PhPlace((RectTransform)grid.transform, new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(480f, 170f));
-        HorizontalLayoutGroup hlg = grid.AddComponent<HorizontalLayoutGroup>();
-        hlg.spacing = 30f;
+        // Kalender bulan berjalan (sel diisi PhoneUIController.RenderCalendar)
+        Image cal = PhRect("Card_Calendar", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(cardW, 316f), PH_GLASS);
+        PhRounded(cal, 0.3f);
+        GridLayoutGroup grid = cal.gameObject.AddComponent<GridLayoutGroup>();
+        grid.padding = new RectOffset(14, 14, 14, 14);
+        grid.cellSize = new Vector2((cardW - 28f - 6f * 4f) / 7f, 36f);
+        grid.spacing = new Vector2(4f, 4f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 7;
+        phone.calendarGrid = cal.transform;
+
+        // Ujian berikutnya
+        Image next = PhRect("Card_NextExam", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, -424f), new Vector2(cardW, 96f), PH_GLASS);
+        PhRounded(next, 0.3f);
+        TextMeshProUGUI nextLabel = PhText("Txt_NextLabel", next.transform, "Berikutnya", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(nextLabel.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -12f), new Vector2(cardW - 36f, 22f));
+        phone.txtNextExam = PhText("Txt_NextExam", next.transform, "UTS · Selasa, 13 Okt", UITheme.SizeLabel, PH_TEXT, TextAlignmentOptions.TopLeft);
+        PhPlace(phone.txtNextExam.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -34f), new Vector2(cardW - 36f, 28f));
+        phone.txtNextExamSub = PhText("Txt_NextExamSub", next.transform, "29 hari lagi", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(phone.txtNextExamSub.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -62f), new Vector2(cardW - 36f, 22f));
+
+        // Ikon aplikasi, selalu berlabel
+        GameObject apps = CreateUIObject("AppGrid", scr.transform);
+        PhPlace((RectTransform)apps.transform, new Vector2(0.5f, 0f), new Vector2(0f, 58f), new Vector2(cardW, 110f));
+        HorizontalLayoutGroup hlg = apps.AddComponent<HorizontalLayoutGroup>();
+        hlg.spacing = 28f;
         hlg.childAlignment = TextAnchor.MiddleCenter;
-        hlg.childControlWidth = false;
-        hlg.childControlHeight = false;
-        hlg.childForceExpandWidth = false;
-        hlg.childForceExpandHeight = false;
+        hlg.childControlWidth = hlg.childControlHeight = false;
+        hlg.childForceExpandWidth = hlg.childForceExpandHeight = false;
 
-        UnityEventTools.AddPersistentListener(PhAppIcon(grid.transform, "Btn_AppWeTalk", ICON_CHAT, "WeTalk").onClick, phone.OnClick_AppWeTalk);
-        UnityEventTools.AddPersistentListener(PhAppIcon(grid.transform, "Btn_AppOuting", ICON_RELATION, "Akhir Pekan").onClick, phone.OnClick_AppOuting);
-        UnityEventTools.AddPersistentListener(PhAppIcon(grid.transform, "Btn_AppSave", ICON_SETTING, "Simpan").onClick, phone.OnClick_AppSave);
+        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppWeTalk", ICON_CHAT, "WeTalk").onClick, phone.OnClick_AppWeTalk);
+        phone.btnAppOuting = PhAppIcon(apps.transform, "Btn_AppOuting", ICON_RELATION, "Akhir Pekan");
+        UnityEventTools.AddPersistentListener(phone.btnAppOuting.onClick, phone.OnClick_AppOuting);
+        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppSave", ICON_SETTING, "Simpan").onClick, phone.OnClick_AppSave);
 
-        TextMeshProUGUI hint = PhText("Txt_Hint", scr.transform, "Esc untuk kembali", 15f, PH_TEXT_DIM, TextAlignmentOptions.Center);
-        PhPlace(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(480f, 24f));
+        phone.txtOutingHint = PhText("Txt_OutingHint", scr.transform, "Akhir Pekan dibuka Sabtu & Minggu.", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.Center, _phFontRegular);
+        PhPlace(phone.txtOutingHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(cardW, 24f));
 
         phone.screenHome = scr;
     }
@@ -347,17 +421,34 @@ public static class PhoneSceneBuilder
         PhRounded(card, 0.3f);
         card.raycastTarget = true;
         PhAvatar(card.transform, new Vector2(22f, 0f), 64f);
-        TextMeshProUGUI name = PhText("Txt_Name", card.transform, "Edelweiss Mayori", 22f, PH_TEXT, TextAlignmentOptions.TopLeft);
-        PhPlace(name.rectTransform, new Vector2(0f, 1f), new Vector2(104f, -22f), new Vector2(360f, 30f));
-        TextMeshProUGUI preview = PhText("Txt_Preview", card.transform, "Info broker kampus · tanya kabar teman", 15f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
+        TextMeshProUGUI name = PhText("Txt_Name", card.transform, "Edelweiss Mayori", UITheme.SizeLabel, PH_TEXT, TextAlignmentOptions.TopLeft);
+        PhPlace(name.rectTransform, new Vector2(0f, 1f), new Vector2(104f, -24f), new Vector2(360f, 30f));
+        TextMeshProUGUI preview = PhText("Txt_Preview", card.transform, "Info broker kampus · tanya kabar teman", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
         PhPlace(preview.rectTransform, new Vector2(0f, 1f), new Vector2(104f, -56f), new Vector2(360f, 24f));
-        Image dot = PhRect("Img_Online", card.transform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(14f, 14f), new Color(0.45f, 0.92f, 0.65f, 1f));
-        PhRounded(dot, 1f);
         Button btnCard = card.gameObject.AddComponent<Button>();
         btnCard.targetGraphic = card;
         PhTint(btnCard, true);
         UnityEventTools.AddPersistentListener(btnCard.onClick, phone.OnClick_OpenEdelweissChat);
         phone.panelChatList = list;
+
+        // Sapa duluan (SO-02): satu baris per NPC yang sudah dikenal, diisi PhoneUIController.RefreshGreetings
+        float greetTop = -PH_HEADER_H - 20f - 100f - 24f;
+        TextMeshProUGUI greetLabel = PhText("Txt_GreetLabel", list.transform, "Sapa duluan · sekali per orang tiap hari", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(greetLabel.rectTransform, new Vector2(0f, 1f), new Vector2(24f, greetTop), new Vector2(PH_SCREEN_W - 48f, 22f));
+
+        GameObject greetList = CreateUIObject("List_Greet", list.transform);
+        RectTransform rtGreet = (RectTransform)greetList.transform;
+        rtGreet.anchorMin = new Vector2(0f, 0f);
+        rtGreet.anchorMax = new Vector2(1f, 1f);
+        rtGreet.offsetMin = new Vector2(24f, 12f);
+        rtGreet.offsetMax = new Vector2(-24f, greetTop - 30f);
+        VerticalLayoutGroup gv = greetList.AddComponent<VerticalLayoutGroup>();
+        gv.spacing = 8f;
+        gv.childControlWidth = gv.childControlHeight = true;
+        gv.childForceExpandWidth = true;
+        gv.childForceExpandHeight = false;
+        phone.greetContainer = greetList.transform;
+        phone.greetTemplate = PhGreetTemplate(greetList.transform);
 
         // --- Ruang chat ---
         GameObject room = CreateUIObject("Panel_ChatRoom", scr.transform);
@@ -371,7 +462,7 @@ public static class PhoneSceneBuilder
         PhAvatar(header.transform, new Vector2(70f, 0f), 52f);
         phone.txtChatRoomContactName = PhText("Txt_ChatRoomContactName", header.transform, "Edelweiss Mayori", 22f, PH_TEXT, TextAlignmentOptions.TopLeft);
         PhPlace(phone.txtChatRoomContactName.rectTransform, new Vector2(0f, 1f), new Vector2(136f, -16f), new Vector2(380f, 30f));
-        phone.txtChatRoomStatus = PhText("Txt_ChatRoomStatus", header.transform, "Online • Info Broker", 15f, new Color(0.62f, 0.95f, 0.76f, 1f), TextAlignmentOptions.TopLeft);
+        phone.txtChatRoomStatus = PhText("Txt_ChatRoomStatus", header.transform, "Info broker kampus", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
         PhPlace(phone.txtChatRoomStatus.rectTransform, new Vector2(0f, 1f), new Vector2(136f, -48f), new Vector2(380f, 24f));
 
         // Scroll pesan
@@ -416,10 +507,10 @@ public static class PhoneSceneBuilder
         phone.chatInputArea = replyArea.gameObject;
         phone.quickReplyContainer = replyArea.transform;
 
-        Image chip = PhRect("Tpl_QuickReply", replyArea.transform, Vector2.zero, Vector2.zero, Vector2.zero, PH_TEXT);
+        Image chip = PhRect("Tpl_QuickReply", replyArea.transform, Vector2.zero, Vector2.zero, Vector2.zero, PH_GLASS);
         PhRounded(chip, 0.25f);
         chip.raycastTarget = true;
-        TextMeshProUGUI chipTxt = PhText("Txt_Label", chip.transform, "Tanya soal ...", 16f, PH_NAVY, TextAlignmentOptions.Center);
+        TextMeshProUGUI chipTxt = PhText("Txt_Label", chip.transform, "Tanya soal ...", 16f, PH_TEXT, TextAlignmentOptions.Center);
         StretchFull(chipTxt.rectTransform);
         chipTxt.rectTransform.offsetMin = new Vector2(10f, 0f);
         chipTxt.rectTransform.offsetMax = new Vector2(-10f, 0f);
@@ -470,14 +561,13 @@ public static class PhoneSceneBuilder
         // Quick save
         Image quick = PhRect("Card_QuickSave", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, -PH_HEADER_H - 10f), new Vector2(PH_SCREEN_W - 40f, 104f), PH_GLASS);
         PhRounded(quick, 0.3f);
-        TextMeshProUGUI qLabel = PhText("Txt_Label", quick.transform, "QUICK SAVE", 14f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
-        qLabel.characterSpacing = 10f;
+        TextMeshProUGUI qLabel = PhText("Txt_Label", quick.transform, "Simpan cepat", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
         PhPlace(qLabel.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(200f, 20f));
         phone.txtQuickSaveInfo = PhText("Txt_QuickInfo", quick.transform, "<i>Belum ada quick save.</i>", 16f, PH_TEXT, TextAlignmentOptions.TopLeft);
         PhPlace(phone.txtQuickSaveInfo.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -36f), new Vector2(370f, 60f));
         phone.txtQuickSaveInfo.textWrappingMode = TextWrappingModes.Normal;
-        phone.btnQuickSaveApp = PhPill(quick.transform, "Btn_QuickSave", "Simpan", new Vector2(-20f, -18f), PH_ACCENT, PH_NAVY);
-        phone.btnQuickLoadApp = PhPill(quick.transform, "Btn_QuickLoad", "Muat", new Vector2(-20f, -60f), new Color(1f, 1f, 1f, 0.16f), PH_TEXT);
+        phone.btnQuickSaveApp = PhPill(quick.transform, "Btn_QuickSave", "Simpan", new Vector2(-20f, -18f), PH_PRIMARY, PH_NAVY);
+        phone.btnQuickLoadApp = PhPill(quick.transform, "Btn_QuickLoad", "Muat", new Vector2(-20f, -60f), PH_SECONDARY, PH_TEXT);
         UnityEventTools.AddPersistentListener(phone.btnQuickSaveApp.onClick, phone.OnClick_PhoneQuickSave);
         UnityEventTools.AddPersistentListener(phone.btnQuickLoadApp.onClick, phone.OnClick_PhoneQuickLoad);
 
@@ -486,7 +576,7 @@ public static class PhoneSceneBuilder
         for (int i = 0; i < 5; i++)
         {
             float y = -PH_HEADER_H - 124f - i * 78f;
-            Image row = PhRect($"Slot_{i + 1}", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(PH_SCREEN_W - 40f, 72f), new Color(1f, 1f, 1f, 0.06f));
+            Image row = PhRect($"Slot_{i + 1}", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(PH_SCREEN_W - 40f, 72f), PH_GLASS);
             PhRounded(row, 0.3f);
             PhoneSaveSlotItemUI item = row.gameObject.AddComponent<PhoneSaveSlotItemUI>();
             item.slotId = i + 1;
@@ -496,8 +586,8 @@ public static class PhoneSceneBuilder
             PhPlace(item.txtSlotDetails.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -32f), new Vector2(370f, 20f));
             item.txtSlotDate = PhText("Txt_Date", row.transform, "", 12f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
             PhPlace(item.txtSlotDate.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -50f), new Vector2(370f, 18f));
-            item.btnSave = PhPill(row.transform, "Btn_Save", "Simpan", new Vector2(-20f, -6f), PH_ACCENT, PH_NAVY, 30f);
-            item.btnLoad = PhPill(row.transform, "Btn_Load", "Muat", new Vector2(-20f, -38f), new Color(1f, 1f, 1f, 0.16f), PH_TEXT, 30f);
+            item.btnSave = PhPill(row.transform, "Btn_Save", "Simpan", new Vector2(-20f, -6f), PH_PRIMARY, PH_NAVY, 30f);
+            item.btnLoad = PhPill(row.transform, "Btn_Load", "Muat", new Vector2(-20f, -38f), PH_SECONDARY, PH_TEXT, 30f);
             phone.manualSlotItems[i] = item;
         }
 
@@ -605,7 +695,7 @@ public static class PhoneSceneBuilder
         Image header = PhBand("Header", parent, true, PH_HEADER_H, PH_BAR);
         if (!string.IsNullOrEmpty(title))
         {
-            TextMeshProUGUI t = PhText("Txt_Title", header.transform, title, 30f, PH_TEXT, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI t = PhText("Txt_Title", header.transform, title, UITheme.SizeTitle, PH_TEXT, TextAlignmentOptions.MidlineLeft);
             PhLeftColumn(t.rectTransform, withBack ? 70f : 28f, 420f);
         }
         if (withBack && phone != null)
@@ -653,19 +743,19 @@ public static class PhoneSceneBuilder
     private static Button PhAppIcon(Transform grid, string name, string iconPath, string label)
     {
         GameObject go = CreateUIObject(name, grid);
-        ((RectTransform)go.transform).sizeDelta = new Vector2(130f, 160f);
+        ((RectTransform)go.transform).sizeDelta = new Vector2(110f, 110f);
 
-        Image tile = PhRect("Img_Tile", go.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(112f, 112f), Color.white);
-        tile.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_APP_BG);
-        tile.type = Image.Type.Sliced;
+        Image tile = PhRect("Img_Tile", go.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(72f, 72f), PH_GLASS);
+        PhRounded(tile, 0.3f);
         tile.raycastTarget = true;
-        Image icon = PhRect("Img_Icon", tile.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(56f, 56f), PH_TEXT);
+        Image icon = PhRect("Img_Icon", tile.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f), PH_TEXT);
         icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
         icon.preserveAspect = true;
 
-        TextMeshProUGUI t = PhText("Txt_Label", go.transform, label, 18f, PH_TEXT, TextAlignmentOptions.Center);
-        PhPlace(t.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(140f, 34f));
+        TextMeshProUGUI t = PhText("Txt_Label", go.transform, label, UITheme.SizeCaption, PH_TEXT, TextAlignmentOptions.Center, _phFontRegular);
+        PhPlace(t.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(120f, 26f));
 
+        // Nonaktif (Akhir Pekan di hari kerja) = ubin & label redup lewat tint
         Button btn = go.AddComponent<Button>();
         btn.targetGraphic = tile;
         PhTint(btn, false);
@@ -674,10 +764,28 @@ public static class PhoneSceneBuilder
 
     private static void PhAvatar(Transform parent, Vector2 leftPos, float size)
     {
-        Image av = PhRect("Img_Avatar", parent, new Vector2(0f, 0.5f), leftPos, new Vector2(size, size), PH_ACCENT);
+        Image av = PhRect("Img_Avatar", parent, new Vector2(0f, 0.5f), leftPos, new Vector2(size, size), UITheme.Line);
         av.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_CIRCLE);
-        TextMeshProUGUI initial = PhText("Txt_Initial", av.transform, "E", size * 0.5f, PH_NAVY, TextAlignmentOptions.Center);
+        TextMeshProUGUI initial = PhText("Txt_Initial", av.transform, "E", size * 0.4f, PH_TEXT, TextAlignmentOptions.Center);
         StretchFull(initial.rectTransform);
+    }
+
+    // Baris "Sapa duluan": avatar inisial, nama + keterangan, tombol Sapa (nonaktif disembunyikan oleh controller)
+    private static GameObject PhGreetTemplate(Transform container)
+    {
+        Image bg = PhRect("Tpl_GreetRow", container, Vector2.zero, Vector2.zero, Vector2.zero, PH_GLASS);
+        PhRounded(bg, 0.3f);
+        bg.gameObject.AddComponent<LayoutElement>().preferredHeight = 68f;
+
+        PhAvatar(bg.transform, new Vector2(14f, 0f), 40f);
+        TextMeshProUGUI nameTxt = PhText("Txt_Name", bg.transform, "Nama", UITheme.SizeLabel, PH_TEXT, TextAlignmentOptions.TopLeft);
+        PhPlace(nameTxt.rectTransform, new Vector2(0f, 1f), new Vector2(68f, -10f), new Vector2(300f, 26f));
+        TextMeshProUGUI sub = PhText("Txt_Sub", bg.transform, "Guanxi 0", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(sub.rectTransform, new Vector2(0f, 1f), new Vector2(68f, -38f), new Vector2(300f, 22f));
+
+        Button sapa = PhPill(bg.transform, "Btn_Sapa", "Sapa", new Vector2(-14f, -17f), PH_PRIMARY, PH_NAVY);
+        bg.gameObject.SetActive(false);
+        return bg.gameObject;
     }
 
     private static Button PhPill(Transform parent, string name, string label, Vector2 topRightPos, Color bg, Color fg, float height = 34f)
@@ -727,11 +835,10 @@ public static class PhoneSceneBuilder
         bg.raycastTarget = true;
         bg.gameObject.AddComponent<LayoutElement>().preferredHeight = 78f;
 
-        PhRect("Img_Mark", bg.transform, new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(4f, 30f), PH_ACCENT);
-        TextMeshProUGUI title = PhText("Txt_Title", bg.transform, "Judul", 21f, PH_TEXT, TextAlignmentOptions.TopLeft);
-        PhPlace(title.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -12f), new Vector2(440f, 28f));
-        TextMeshProUGUI sub = PhText("Txt_Sub", bg.transform, "Keterangan", 15f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
-        PhPlace(sub.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -44f), new Vector2(440f, 22f));
+        TextMeshProUGUI title = PhText("Txt_Title", bg.transform, "Judul", UITheme.SizeLabel, PH_TEXT, TextAlignmentOptions.TopLeft);
+        PhPlace(title.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(460f, 28f));
+        TextMeshProUGUI sub = PhText("Txt_Sub", bg.transform, "Keterangan", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+        PhPlace(sub.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -44f), new Vector2(460f, 22f));
 
         Button btn = bg.gameObject.AddComponent<Button>();
         btn.targetGraphic = bg;
@@ -755,7 +862,7 @@ public static class PhoneSceneBuilder
         Image img = bubble.AddComponent<Image>();
         img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(fromPlayer ? SPRITE_BUBBLE_OUTGOING : SPRITE_BUBBLE_INCOMING);
         img.type = Image.Type.Sliced;
-        img.color = fromPlayer ? PH_NAVY : Color.white;
+        img.color = fromPlayer ? UITheme.Raised : UITheme.Text; // pemain = navy naik, NPC = terang
         img.raycastTarget = false;
         VerticalLayoutGroup vlg = bubble.AddComponent<VerticalLayoutGroup>();
         vlg.padding = new RectOffset(18, 18, 12, 12);

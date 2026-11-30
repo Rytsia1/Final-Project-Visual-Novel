@@ -28,17 +28,17 @@ public class LoadSlotItemUI : MonoBehaviour
 
         if (txtDetails != null)
         {
-            txtDetails.text = $"Hari {day} • Waktu: {timeBlock}";
+            txtDetails.text = $"Hari {day} · {timeBlock}";
         }
 
         if (txtDate != null)
         {
-            txtDate.text = string.IsNullOrEmpty(dateStr) ? "" : $"Simpan: {dateStr}";
+            txtDate.text = string.IsNullOrEmpty(dateStr) ? "" : $"Disimpan {dateStr}";
         }
 
         if (txtStats != null)
         {
-            txtStats.text = $"PH: {ph} | MH: {mh}";
+            txtStats.text = $"Fisik {ph} · Mental {mh}";
         }
 
         if (btnLoad != null)

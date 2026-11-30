@@ -40,6 +40,8 @@ public class DialogueUIController : MonoBehaviour
     [Header("Container Opsi")]
     public Transform optionsContainer;
     public GameObject optionButtonPrefab;
+    [Tooltip("Peredup adegan saat pilihan tampil (sibling sebelum Panel_DialogueBox).")]
+    public GameObject choiceScrim;
 
     [Header("Reader Control Suite Buttons")]
     public Button btnBacklog;
@@ -72,9 +74,6 @@ public class DialogueUIController : MonoBehaviour
 
     private float _baseOptionSpacing = -1f;
 
-    private Color _btnNormalColor = new Color(0.18f, 0.22f, 0.32f);
-    private Color _btnAutoActiveColor = new Color(0.15f, 0.55f, 0.35f);
-    private Color _btnSkipActiveColor = new Color(0.70f, 0.40f, 0.15f);
 
     void Awake()
     {
@@ -124,11 +123,39 @@ public class DialogueUIController : MonoBehaviour
             }
         }
 
-        // 2. Deteksi Space / Enter untuk advance / reveal dialog
+        // 2. Tombol angka 1–9 memilih opsi yang sedang tampil
+        if (isWaitingForChoice)
+        {
+            int pressed = GetPressedNumberKey();
+            if (pressed > 0 && pressed <= activeOptionButtons.Count)
+            {
+                Button opt = activeOptionButtons[pressed - 1] != null ? activeOptionButtons[pressed - 1].GetComponent<Button>() : null;
+                if (opt != null && opt.interactable) opt.onClick.Invoke();
+            }
+            return;
+        }
+
+        // 3. Deteksi Space / Enter untuk advance / reveal dialog
         if (IsAdvanceKeyPressed())
         {
             OnDialogueBoxClicked();
         }
+    }
+
+    // 1..9 dari baris angka atau numpad; 0 = tidak ada
+    private int GetPressedNumberKey()
+    {
+        for (int n = 1; n <= 9; n++)
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            if (kb != null && (kb[Key.Digit1 + (n - 1)].wasPressedThisFrame || kb[Key.Numpad1 + (n - 1)].wasPressedThisFrame)) return n;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Alpha1 + (n - 1)) || Input.GetKeyDown(KeyCode.Keypad1 + (n - 1))) return n;
+#endif
+        }
+        return 0;
     }
 
     private bool IsMouseScrollUp()
@@ -208,10 +235,8 @@ public class DialogueUIController : MonoBehaviour
         if (txtDialogueContent != null) txtDialogueContent.gameObject.SetActive(true);
         if (nextIndicator != null) nextIndicator.SetActive(false);
 
-        // Jika sedang dalam sesi prolog (Day 0), pastikan antarmuka Static HUD tetap tersembunyi
-        bool isPrologue = PlayerPrefs.GetInt("IsNewGamePrologue", 0) == 1 || 
-                          (FlagManager.Instance != null && FlagManager.Instance.GetFlag("prologue_completed", 0) == 0);
-        if (isPrologue && HUDController.Instance != null)
+        // HUD dan kotak dialog tidak tampil bersamaan; HUD kembali saat panel dialog ditutup (CloseDialoguePanel)
+        if (HUDController.Instance != null)
         {
             HUDController.Instance.SetHUDVisible(false);
         }
@@ -644,25 +669,20 @@ public class DialogueUIController : MonoBehaviour
         }
     }
 
+    // Mode yang sedang menyala ditandai warna aksen (tombol kontrol berupa teks tanpa latar)
     private void UpdateControlBarVisuals()
     {
-        if (btnAuto != null)
-        {
-            Image img = btnAuto.GetComponent<Image>();
-            if (img != null) img.color = isAutoMode ? _btnAutoActiveColor : _btnNormalColor;
+        SetControlActive(btnAuto, isAutoMode);
+        SetControlActive(btnSkip, isSkipMode);
+    }
 
-            TextMeshProUGUI tmp = btnAuto.GetComponentInChildren<TextMeshProUGUI>();
-            if (tmp != null) tmp.text = isAutoMode ? "<b>AUTO</b>" : "AUTO";
-        }
-
-        if (btnSkip != null)
-        {
-            Image img = btnSkip.GetComponent<Image>();
-            if (img != null) img.color = isSkipMode ? _btnSkipActiveColor : _btnNormalColor;
-
-            TextMeshProUGUI tmp = btnSkip.GetComponentInChildren<TextMeshProUGUI>();
-            if (tmp != null) tmp.text = isSkipMode ? "<b>SKIP</b>" : "SKIP";
-        }
+    private static void SetControlActive(Button btn, bool active)
+    {
+        if (btn == null) return;
+        TextMeshProUGUI tmp = btn.GetComponentInChildren<TextMeshProUGUI>();
+        if (tmp == null) return;
+        tmp.color = active ? UITheme.Accent : UITheme.TextDim;
+        tmp.fontStyle = active ? FontStyles.Bold : FontStyles.Normal;
     }
 
     // =========================================================
@@ -690,6 +710,7 @@ public class DialogueUIController : MonoBehaviour
         }
         activeOptionButtons.Clear();
         isWaitingForChoice = false;
+        if (choiceScrim != null) choiceScrim.SetActive(false);
     }
 
     public void CreateOptionButton(int optionId, string optionText)
@@ -697,8 +718,9 @@ public class DialogueUIController : MonoBehaviour
         if (optionButtonPrefab == null || optionsContainer == null) return;
 
         isWaitingForChoice = true; // Menandai adanya pilihan respon aktif
-        if (txtDialogueContent != null) txtDialogueContent.gameObject.SetActive(false);
+        // Baris terakhir (pertanyaannya) tetap terbaca di kotak dialog; pilihan tampil di atas kotak.
         if (nextIndicator != null) nextIndicator.SetActive(false);
+        ShowChoiceScrim();
 
         // Jika skip mode aktif saat tiba di pilihan, hentikan skip mode
         if (isSkipMode)
@@ -709,14 +731,18 @@ public class DialogueUIController : MonoBehaviour
         GameObject newBtn = Instantiate(optionButtonPrefab, optionsContainer);
         activeOptionButtons.Add(newBtn);
 
-        TextMeshProUGUI btnText = newBtn.GetComponentInChildren<TextMeshProUGUI>();
-        if (btnText != null)
+        // Label "[Ramah] ..." di awal opsi menjadi label nada di kanan tombol, bukan bagian teks
+        string raw = optionText ?? "";
+        System.Text.RegularExpressions.Match tag = ChoiceTagPattern.Match(raw);
+        string label = ChoiceTagPattern.Replace(raw, "");
+        string tone = tag.Success ? tag.Value.Trim().Trim('[', ']') : null;
+        // Opsi yang seluruhnya berupa label ("[Beristirahat di Klinik]") tetap tampil sebagai teks, tanpa nada
+        if (string.IsNullOrWhiteSpace(label))
         {
-            // Label desain di awal opsi ("[Ramah] ...", "[Pilihan Outing] ...") hanya untuk penulis naskah
-            string label = ChoiceTagPattern.Replace(optionText ?? "", "");
-            // Opsi yang seluruhnya berupa label ("[Beristirahat di Klinik]") tetap tampil, tanpa kurung siku
-            btnText.text = string.IsNullOrWhiteSpace(label) ? (optionText ?? "").Trim().Trim('[', ']') : label;
+            label = raw.Trim().Trim('[', ']');
+            tone = null;
         }
+        SetOptionContent(newBtn, label, tone);
 
         FitOptionButtons();
 
@@ -729,6 +755,37 @@ public class DialogueUIController : MonoBehaviour
                 DialogueManager.Instance.SelectOption(optionId);
             });
         }
+    }
+
+    // Nomor tombol = urutan opsi (dipakai juga input keyboard 1–9 di Update)
+    private void SetOptionContent(GameObject btn, string text, string tone)
+    {
+        DialogueOptionButtonUI ui = btn.GetComponent<DialogueOptionButtonUI>();
+        if (ui != null)
+        {
+            ui.Setup(activeOptionButtons.IndexOf(btn) + 1, text, tone);
+            return;
+        }
+        TextMeshProUGUI t = btn.GetComponentInChildren<TextMeshProUGUI>();
+        if (t != null) t.text = text;
+    }
+
+    private void ShowChoiceScrim()
+    {
+        if (choiceScrim == null || choiceScrim.activeSelf) return;
+        // Tepat di belakang kotak dialog, di depan sprite karakter
+        if (dialoguePanel != null) PlaceBehind(choiceScrim.transform, dialoguePanel.transform);
+        choiceScrim.SetActive(true);
+    }
+
+    /// <summary>Pindahkan 'item' tepat sebelum 'anchor' di induk yang sama (SetSiblingIndex(anchorIdx)
+    /// saja menaruhnya SESUDAH anchor bila item awalnya berada di depan anchor).</summary>
+    public static void PlaceBehind(Transform item, Transform anchor)
+    {
+        if (item.parent != anchor.parent) return;
+        int target = anchor.GetSiblingIndex();
+        if (item.GetSiblingIndex() < target) target--;
+        item.SetSiblingIndex(target);
     }
 
     // OptionsContainer punya tinggi tetap (muat 3 opsi). Untuk 4+ opsi, rapatkan jarak & pendekkan tombol,
@@ -753,7 +810,8 @@ public class DialogueUIController : MonoBehaviour
             RectTransform rt = (RectTransform)btn.transform;
             if (rt.sizeDelta.y > maxHeight) rt.sizeDelta = new Vector2(rt.sizeDelta.x, maxHeight);
 
-            TextMeshProUGUI txt = btn.GetComponentInChildren<TextMeshProUGUI>();
+            DialogueOptionButtonUI ui = btn.GetComponent<DialogueOptionButtonUI>();
+            TextMeshProUGUI txt = ui != null && ui.txtOption != null ? ui.txtOption : btn.GetComponentInChildren<TextMeshProUGUI>();
             if (txt != null && !txt.enableAutoSizing)
             {
                 txt.fontSizeMax = txt.fontSize;
@@ -776,9 +834,7 @@ public class DialogueUIController : MonoBehaviour
         {
             GameObject closeBtn = Instantiate(optionButtonPrefab, optionsContainer);
             activeOptionButtons.Add(closeBtn);
-
-            TextMeshProUGUI btnText = closeBtn.GetComponentInChildren<TextMeshProUGUI>();
-            if (btnText != null) btnText.text = onCloseAction != null ? "[ Lanjut ]" : "[ Selesai ]";
+            SetOptionContent(closeBtn, onCloseAction != null ? "Lanjut" : "Selesai", null);
 
             Button btnComp = closeBtn.GetComponent<Button>();
             if (btnComp != null)
@@ -831,9 +887,8 @@ public class DialogueUIController : MonoBehaviour
 
         GameObject actionBtn = Instantiate(optionButtonPrefab, optionsContainer);
         activeOptionButtons.Add(actionBtn);
-
-        TextMeshProUGUI btnText = actionBtn.GetComponentInChildren<TextMeshProUGUI>();
-        if (btnText != null) btnText.text = buttonText;
+        ShowChoiceScrim();
+        SetOptionContent(actionBtn, buttonText, null);
 
         Button btnComp = actionBtn.GetComponent<Button>();
         if (btnComp != null)
@@ -872,6 +927,15 @@ public class DialogueUIController : MonoBehaviour
         if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive)
         {
             DialogueManager.Instance.EndDialogue();
+        }
+
+        // Kembalikan HUD setelah dialog, kecuali selama prolog (GameManager.OnPrologueCompleted yang membukanya)
+        bool isPrologue = PlayerPrefs.GetInt("IsNewGamePrologue", 0) == 1 ||
+                          (FlagManager.Instance != null && FlagManager.Instance.GetFlag("prologue_completed", 0) == 0);
+        bool anotherDialogueStarted = dialoguePanel != null && dialoguePanel.activeSelf;
+        if (!isPrologue && !anotherDialogueStarted && HUDController.Instance != null)
+        {
+            HUDController.Instance.SetHUDVisible(true);
         }
     }
 }

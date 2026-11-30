@@ -10,6 +10,7 @@ public class MainMenuController : MonoBehaviour
     [Header("Menu Action Buttons")]
     public Button btnNewStory;
     public Button btnContinue;
+    public TMPro.TextMeshProUGUI txtContinueHint; // "Belum ada data simpanan", tampil saat Lanjutkan nonaktif
     public Button btnLoadStory;
     public Button btnConfig;
     public Button btnExtras;
@@ -87,6 +88,8 @@ public class MainMenuController : MonoBehaviour
                     btnContinue.interactable = count > 0;
                     CanvasGroup cg = btnContinue.GetComponent<CanvasGroup>();
                     if (cg != null) cg.alpha = count > 0 ? 1f : 0.65f;
+                    // Tombol nonaktif menyebut alasannya, bukan sekadar redup
+                    if (txtContinueHint != null) txtContinueHint.gameObject.SetActive(count == 0);
                     return;
                 }
             }

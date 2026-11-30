@@ -6,6 +6,13 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using TMPro;
 
+/// <summary>
+/// Membangun HUD rumah + kotak dialog di SampleScene sesuai remodel Figma "Tokimeki-TA — UI Remodel":
+/// panel kiri (waktu, blok, status berkelompok, utilitas), panel kanan (daftar aktivitas inline),
+/// kotak dialog navy dengan name tag aksen dan pilihan bernomor di atas kotak.
+/// Nama root lama (Panel_TopStats, Panel_Calendar, Panel_ActivityGrid, Btn_OpenPhone, Btn_Home,
+/// Panel_PredictiveTooltip, Panel_DialogueBox) dipertahankan karena dicari by-name oleh GameManager/HUDController.
+/// </summary>
 public static class IngameSceneBuilder
 {
     private const string SCENE_PATH = "Assets/Scenes/SampleScene.unity";
@@ -17,22 +24,9 @@ public static class IngameSceneBuilder
     private const string BG_HALLWAY_PATH = "Assets/Resources/Textures/dialogue_hallway_sunset_bg.jpg";
     private const string CHARA_GIRL_PATH = "Assets/Textures/chara_girl_sprite.png";
 
-
-    private const string SPRITE_DIA_FRAME = "Assets/Textures/UI_Ingame/dialogue_frame_bg.png";
-    private const string SPRITE_DIA_DARK = "Assets/Textures/UI_Ingame/dialogue_inner_dark.png";
-    private const string SPRITE_NAME_TAG = "Assets/Textures/UI_Ingame/name_tag_bg.png";
-    private const string SPRITE_CTRL_FRONT = "Assets/Textures/UI_Ingame/btn_control_front.png";
-    private const string SPRITE_CTRL_SHADOW = "Assets/Textures/UI_Ingame/btn_control_shadow.png";
-    private const string SPRITE_VIG_TOP = "Assets/Textures/UI_Ingame/vignette_ingame_top.png";
-    private const string SPRITE_VIG_BOT = "Assets/Textures/UI_Ingame/vignette_ingame_bot.png";
-
-    private const string SPRITE_CHOICE_NORMAL = "Assets/Textures/UI_Ingame/btn_choice_normal.png";
-    private const string SPRITE_CHOICE_SELECTED = "Assets/Textures/UI_Ingame/btn_choice_selected.png";
-    private const string SPRITE_POINTER_HAND = "Assets/Textures/UI_Ingame/pointer_hand_left.png";
-
-    private const string FONT_PATRICK_SDF = "Assets/Fonts/PatrickHand-Regular SDF.asset";
-    private const string FONT_CAVEAT_SDF = "Assets/Fonts/CaveatBrush-Regular SDF.asset";
-    private const string FONT_POPPINS_SDF = "Assets/Fonts/Poppins-Bold SDF.asset";
+    private const float PANEL_MARGIN = 48f;
+    private const float LEFT_WIDTH = 406f;
+    private const float RIGHT_WIDTH = 568f;
 
     [MenuItem("Game Debug/Build Ingame Home Scene (Ver 1)")]
     public static void BuildHomeMenu()
@@ -40,33 +34,16 @@ public static class IngameSceneBuilder
         BuildIngameScene();
     }
 
-    // =========================================================================
-    // 2. INGAME HOME SCENE BUILDER (VER 1)
-    // =========================================================================
     public static void BuildIngameScene()
     {
-        Debug.Log("<color=cyan>=== MEMULAI PEMBANGUNAN INGAME HOME SCENE (VER 1) ===</color>");
+        Debug.Log("<color=cyan>=== MEMULAI PEMBANGUNAN INGAME HOME SCENE (REMODEL) ===</color>");
 
         ConfigureAllTextures();
+        UIThemeEditor.FontSet F = UIThemeEditor.Fonts();
+        Sprite round = UIThemeEditor.RoundedSprite();
+        UITheme.RoundedSprite = round;
 
-        TMP_FontAsset fontPatrick = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_PATRICK_SDF);
-        TMP_FontAsset fontCaveat = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_CAVEAT_SDF);
-        TMP_FontAsset fontPoppins = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_POPPINS_SDF);
-
-        Sprite spBg = AssetDatabase.LoadAssetAtPath<Sprite>(BG_BEDROOM_PATH);
-        Sprite spDiaFrame = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_DIA_FRAME);
-        Sprite spDiaDark = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_DIA_DARK);
-        Sprite spNameTag = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_NAME_TAG);
-        Sprite spCtrlFront = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_CTRL_FRONT);
-        Sprite spCtrlShadow = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_CTRL_SHADOW);
-        Sprite spVigTop = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_VIG_TOP);
-        Sprite spVigBot = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_VIG_BOT);
-
-        Sprite spChoiceNormal = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_CHOICE_NORMAL);
-        Sprite spChoiceSelected = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_CHOICE_SELECTED);
-        Sprite spPointerHand = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_POINTER_HAND);
-
-        GameObject optPrefab = CreateOrUpdateOptionPrefab(spChoiceNormal, spChoiceSelected, spPointerHand, fontPatrick);
+        GameObject optPrefab = CreateOrUpdateOptionPrefab(F);
 
         var scene = EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
         Camera cam = EnsureCamera();
@@ -90,132 +67,58 @@ public static class IngameSceneBuilder
         string[] oldPanels = { "Img_Background", "Img_TopGradient", "Img_BottomGradient", "Btn_Home", "Btn_Back",
                                "Img_Character", "Panel_TopStats", "Panel_Calendar", "Panel_ActivityGrid", "Btn_OpenPhone",
                                "Panel_DialogueBox", "Panel_PredictiveTooltip", "Panel_PhoneScreen",
-                               "Img_VignetteLeft", "Img_VignetteRight" };
+                               "Img_VignetteLeft", "Img_VignetteRight", "Img_ChoiceScrim", "Panel_StatusEffectStrip",
+                               "Btn_OpenActivityCatalog", "Panel_DynamicActivityCatalog", "Panel_ActivityChoicePicker",
+                               "Panel_ToastNotification" };
         foreach (var name in oldPanels)
         {
             Transform t = canvasGO.transform.Find(name);
             if (t != null) Object.DestroyImmediate(t.gameObject);
         }
 
-        // Background Bedroom Fullscreen
+        // Tombol aktivitas klasik sudah diganti daftar inline; handler lamanya tidak punya target lagi
+        ActivityButtonHandler oldHandler = canvasGO.GetComponent<ActivityButtonHandler>();
+        if (oldHandler != null) Object.DestroyImmediate(oldHandler);
+
+        // Background kamar fullscreen (tanpa vignette: panel solid sudah cukup untuk keterbacaan)
         GameObject bgGO = CreateUIObject("Img_Background", canvasGO.transform);
         bgGO.transform.SetAsFirstSibling();
         StretchFull(bgGO.GetComponent<RectTransform>());
         Image imgBg = bgGO.AddComponent<Image>();
-        imgBg.sprite = spBg;
+        imgBg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BG_BEDROOM_PATH);
         imgBg.color = Color.white;
         imgBg.raycastTarget = false;
 
-        // Top Vignette
-        GameObject topVigGO = CreateUIObject("Img_TopGradient", canvasGO.transform);
-        topVigGO.transform.SetSiblingIndex(1);
-        RectTransform rtTopVig = topVigGO.GetComponent<RectTransform>();
-        rtTopVig.anchorMin = new Vector2(0f, 1f);
-        rtTopVig.anchorMax = new Vector2(1f, 1f);
-        rtTopVig.pivot = new Vector2(0.5f, 1f);
-        rtTopVig.anchoredPosition = Vector2.zero;
-        rtTopVig.sizeDelta = new Vector2(0f, 180f);
-        Image imgTopVig = topVigGO.AddComponent<Image>();
-        imgTopVig.sprite = spVigTop;
-        imgTopVig.raycastTarget = false;
+        HUDController hud = canvasGO.GetComponent<HUDController>();
+        if (hud == null) hud = canvasGO.AddComponent<HUDController>();
+        DynamicActivityMenuUI activityMenu = canvasGO.GetComponent<DynamicActivityMenuUI>();
+        if (activityMenu == null) activityMenu = canvasGO.AddComponent<DynamicActivityMenuUI>();
+        if (canvasGO.GetComponent<WeChatComposerUI>() == null) canvasGO.AddComponent<WeChatComposerUI>();
 
-        // Bottom Vignette
-        GameObject botVigGO = CreateUIObject("Img_BottomGradient", canvasGO.transform);
-        botVigGO.transform.SetSiblingIndex(2);
-        RectTransform rtBotVig = botVigGO.GetComponent<RectTransform>();
-        rtBotVig.anchorMin = new Vector2(0f, 0f);
-        rtBotVig.anchorMax = new Vector2(1f, 0f);
-        rtBotVig.pivot = new Vector2(0.5f, 0f);
-        rtBotVig.anchoredPosition = Vector2.zero;
-        rtBotVig.sizeDelta = new Vector2(0f, 360f);
-        Image imgBotVig = botVigGO.AddComponent<Image>();
-        imgBotVig.sprite = spVigBot;
-        imgBotVig.raycastTarget = false;
+        hud.roundedSprite = round;
+        BuildStatusPanel(canvasGO.transform, F, hud);
+        BuildActivityPanel(canvasGO.transform, F, hud, activityMenu);
+        BuildTooltip(canvasGO.transform, F, hud);
 
-        // HUD rumah (remodel): kiri = waktu + status, kanan = menu + aktivitas + ponsel, tengah atas = tooltip
-        Button btnHome = BuildHudHomeButton(canvasGO.transform, fontPoppins);
+        // Peredup pilihan: sibling tepat sebelum kotak dialog (DialogueUIController memindahkannya saat aktif)
+        GameObject scrimGO = CreateUIObject("Img_ChoiceScrim", canvasGO.transform);
+        StretchFull((RectTransform)scrimGO.transform);
+        Image scrim = scrimGO.AddComponent<Image>();
+        scrim.color = UITheme.Scrim;
+        scrim.raycastTarget = false;
+        scrimGO.SetActive(false);
 
-        TextMeshProUGUI txtDayBadge, txtDateBadge, txtTimeBlock;
-        GameObject panelCalendar = BuildHudTimeCard(canvasGO.transform, fontCaveat, fontPoppins, out txtDayBadge, out txtDateBadge, out txtTimeBlock);
-
-        TextMeshProUGUI txtLang, txtEtiq, txtMH, txtPH, txtTheo, txtPrac;
-        RectTransform barLang, barEtiq, barMH, barPH, barTheo, barPrac;
-        GameObject panelTopStats = BuildHudStatsCard(canvasGO.transform, fontPoppins,
-            out txtPH, out barPH, out txtMH, out barMH, out txtLang, out barLang,
-            out txtEtiq, out barEtiq, out txtTheo, out barTheo, out txtPrac, out barPrac);
-
-        Button btnStudy, btnLunch, btnLecturer, btnSleep, btnSocial;
-        GameObject panelActivity = BuildHudActivityCard(canvasGO.transform, fontPoppins,
-            out btnStudy, out btnLunch, out btnLecturer, out btnSocial, out btnSleep);
-
-        TextMeshProUGUI txtClock, txtPhoneDate;
-        Button btnOpenPhone = BuildHudPhoneCard(canvasGO.transform, fontPoppins, out txtClock, out txtPhoneDate);
-
-        TextMeshProUGUI txtTooltipDesc, txtTooltipCost;
-        GameObject panelTooltip = BuildHudTooltip(canvasGO.transform, fontPoppins, out txtTooltipDesc, out txtTooltipCost);
-        panelTooltip.SetActive(false);
-
-        // Dialogue Box
-        Button btnDialogueClick, btnAuto, btnSkip, btnConfig, btnBacklog;
+        Button btnDialogueClick, btnAuto, btnSkip, btnBacklog;
         TextMeshProUGUI txtSpeaker, txtContent;
         GameObject nextIndicator;
         Transform optionsContainer;
-        GameObject panelDialogue = BuildDialogueBox(canvasGO.transform, spDiaFrame, spDiaDark, spNameTag, spCtrlFront, spCtrlShadow, fontPatrick,
+        GameObject panelDialogue = BuildDialogueBox(canvasGO.transform, F,
             out btnDialogueClick, out txtSpeaker, out txtContent, out nextIndicator, out optionsContainer,
-            out btnAuto, out btnSkip, out btnConfig, out btnBacklog);
-
+            out btnAuto, out btnSkip, out btnBacklog);
         panelDialogue.SetActive(true);
 
-        // Hubungkan HUDController
-        HUDController hud = canvasGO.GetComponent<HUDController>();
-        if (hud == null) hud = canvasGO.AddComponent<HUDController>();
-
-        hud.btnHome = btnHome;
-        hud.txtPhysicalHealth = txtPH;
-        hud.txtMentalHealth = txtMH;
-        hud.txtLanguage = txtLang;
-        hud.txtEtiquette = txtEtiq;
-        hud.txtTheoretical = txtTheo;
-        hud.txtPractical = txtPrac;
-        hud.barPhysical = barPH;
-        hud.barMental = barMH;
-        hud.barLanguage = barLang;
-        hud.barEtiquette = barEtiq;
-        hud.barTheoretical = barTheo;
-        hud.barPractical = barPrac;
-
-        hud.txtDayBadge = txtDayBadge;
-        hud.txtDateBadge = txtDateBadge;
-        hud.txtTimeBlock = txtTimeBlock;
-        hud.txtPhoneClock = txtClock;
-        hud.txtPhoneDate = txtPhoneDate;
-
-        hud.btnOpenPhone = btnOpenPhone;
-        hud.btnOpenSocialWindow = btnSocial;
-
-        hud.panelTooltip = panelTooltip;
-        hud.txtActivityDesc = txtTooltipDesc;
-        hud.txtCostGainPreview = txtTooltipCost;
-
-        hud.btnStudyLanguage = btnStudy;
-        hud.btnLunchWithNPC = btnLunch;
-        hud.btnMeetLecturer = btnLecturer;
-        hud.btnSleep = btnSleep;
-
-        hud.panelTopStats = panelTopStats;
-        hud.panelCalendar = panelCalendar;
-        hud.panelActivityGrid = panelActivity;
-
-        // Listener klik & hover dipasang saat runtime oleh ActivityButtonHandler.Start dan HUDController.Start.
-        // Dulu juga ditambahkan sebagai persistent listener di sini, sehingga setiap klik tereksekusi dua kali.
-        if (canvasGO.GetComponent<ActivityButtonHandler>() == null) canvasGO.AddComponent<ActivityButtonHandler>();
-        if (canvasGO.GetComponent<DynamicActivityMenuUI>() == null) canvasGO.AddComponent<DynamicActivityMenuUI>();
-        if (canvasGO.GetComponent<WeChatComposerUI>() == null) canvasGO.AddComponent<WeChatComposerUI>();
-
-        // Hubungkan DialogueUIController
         DialogueUIController dlg = panelDialogue.GetComponent<DialogueUIController>();
         if (dlg == null) dlg = panelDialogue.AddComponent<DialogueUIController>();
-
         dlg.dialoguePanel = panelDialogue;
         dlg.btnDialogueBoxClick = btnDialogueClick;
         dlg.txtSpeakerName = txtSpeaker;
@@ -223,15 +126,14 @@ public static class IngameSceneBuilder
         dlg.nextIndicator = nextIndicator;
         dlg.optionsContainer = optionsContainer;
         dlg.optionButtonPrefab = optPrefab;
+        dlg.choiceScrim = scrimGO;
         dlg.btnAuto = btnAuto;
         dlg.btnSkip = btnSkip;
-        dlg.btnConfig = btnConfig;
         dlg.btnBacklog = btnBacklog;
-        Transform charaT = canvasGO.transform.Find("Img_Character");
-        dlg.imgCharacter = charaT != null ? charaT.GetComponent<Image>() : null;
+        dlg.btnConfig = null; // tombol Config lama tidak punya aksi di dalam game; dihapus daripada jadi tombol mati
+        dlg.imgCharacter = null; // dibuat saat runtime oleh DialogueUIController.EnsureCharacterImage
 
-        // Jendela Log (riwayat dialog). Dulu hanya dibangun "Build HUD Canvas Hierarchy" yang sudah dihapus;
-        // dibangun ulang di sini supaya selalu berada di atas kotak dialog yang baru.
+        // Jendela Log (riwayat dialog) di atas kotak dialog
         CanvasHierarchyBuilder.BuildDialogueBacklogModal(canvasGO, dlg);
 
         // Pastikan Panel_SmartphoneRoot (jika ada) berada di lapisan paling depan tapi default inactive
@@ -244,6 +146,7 @@ public static class IngameSceneBuilder
         }
 
         EditorUtility.SetDirty(hud);
+        EditorUtility.SetDirty(activityMenu);
         EditorUtility.SetDirty(dlg);
         EditorUtility.SetDirty(canvasGO);
 
@@ -251,502 +154,495 @@ public static class IngameSceneBuilder
         EditorSceneManager.SaveScene(scene, SCENE_PATH);
         AssetDatabase.SaveAssets();
 
-        CaptureScene1080p(canvas, cam, "test_render_ingame_1080p.png");
+        CapturePreviewRenders(canvas, cam, hud, dlg, imgBg);
 
-        Debug.Log("<color=green>=== PEMBANGUNAN INGAME HOME SCENE (VER 1) SELESAI ===</color>");
+        // Render pratinjau mengubah isi scene; buka ulang agar perubahan itu dibuang
+        EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
+        Debug.Log("<color=green>=== PEMBANGUNAN INGAME HOME SCENE (REMODEL) SELESAI ===</color>");
     }
 
     // =========================================================================
-    // 3. PREFAB CREATOR: OPTION BUTTON PREFAB
+    // PANEL KIRI: waktu, blok, status berkelompok, utilitas
     // =========================================================================
-    public static GameObject CreateOrUpdateOptionPrefab(Sprite spNormal, Sprite spSelected, Sprite spHand, TMP_FontAsset font)
+    private static void BuildStatusPanel(Transform parent, UIThemeEditor.FontSet F, HUDController hud)
     {
-        GameObject root = new GameObject("Btn_DialogueOption_Prefab", typeof(RectTransform));
-        RectTransform rt = root.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(936f, 54f);
-
-        Image img = root.AddComponent<Image>();
-        img.sprite = spNormal;
-        img.type = Image.Type.Sliced;
-        img.color = Color.white;
-
-        Button btn = root.AddComponent<Button>();
-        btn.targetGraphic = img;
-        btn.transition = Selectable.Transition.None;
-
-        // Text Option
-        GameObject textGO = CreateUIObject("Txt_OptionText", root.transform);
-        RectTransform rtText = textGO.GetComponent<RectTransform>();
-        rtText.anchorMin = new Vector2(0f, 0f);
-        rtText.anchorMax = new Vector2(1f, 1f);
-        rtText.offsetMin = new Vector2(28f, 0f);
-        rtText.offsetMax = new Vector2(-28f, 0f);
-
-        TextMeshProUGUI txt = textGO.AddComponent<TextMeshProUGUI>();
-        txt.text = "Option Text";
-        if (font != null) txt.font = font;
-        txt.fontSize = 34;
-        txt.color = new Color(0.965f, 0.973f, 1f, 1f);
-        txt.alignment = TextAlignmentOptions.MidlineLeft;
-        txt.enableWordWrapping = false;
-        txt.raycastTarget = false;
-
-        // Pointer Hand Icon (👈)
-        GameObject handGO = CreateUIObject("Img_PointerHand", root.transform);
-        RectTransform rtHand = handGO.GetComponent<RectTransform>();
-        rtHand.anchorMin = new Vector2(1f, 0.5f);
-        rtHand.anchorMax = new Vector2(1f, 0.5f);
-        rtHand.pivot = new Vector2(0f, 0.5f);
-        rtHand.anchoredPosition = new Vector2(18f, 0f);
-        rtHand.sizeDelta = new Vector2(56f, 56f);
-
-        Image imgHand = handGO.AddComponent<Image>();
-        imgHand.sprite = spHand;
-        imgHand.preserveAspect = true;
-        imgHand.raycastTarget = false;
-        handGO.SetActive(false); // Default sembunyi
-
-        // DialogueOptionButtonUI Component
-        DialogueOptionButtonUI optUI = root.AddComponent<DialogueOptionButtonUI>();
-        optUI.imgBackground = img;
-        optUI.txtOption = txt;
-        optUI.pointerHand = handGO;
-        optUI.spriteNormal = spNormal;
-        optUI.spriteSelected = spSelected;
-        optUI.colorNormalText = new Color(0.965f, 0.973f, 1f, 1f);
-        optUI.colorSelectedText = new Color(0.118f, 0.141f, 0.251f, 1f);
-
-        // Save Prefabs
-        string dir = Path.GetDirectoryName(PREFAB_OPTION_PATH);
-        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-
-        GameObject saved1 = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_OPTION_PATH);
-        GameObject saved2 = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_OPTION_ALT_PATH);
-
-        Object.DestroyImmediate(root);
-        Debug.Log("<color=green>[OptionPrefab]</color> Prefab tombol opsi berhasil dibuat & disimpan.");
-        return saved1 != null ? saved1 : saved2;
-    }
-
-    // =========================================================================
-    // 4. SUB-BUILDERS
-    // =========================================================================
-
-    // -------------------------------------------------------------------------
-    // HUD RUMAH (REMODEL): kartu navy transparan, label lengkap, bar status
-    // Kolom kiri: waktu + status. Kolom kanan: menu + aktivitas + ponsel.
-    // Nama root (Panel_TopStats, Panel_Calendar, Panel_ActivityGrid, Btn_OpenPhone, Btn_Home,
-    // Panel_PredictiveTooltip) dipertahankan karena dicari by-name oleh HUDController/GameManager.
-    // -------------------------------------------------------------------------
-    private static readonly Color HUD_CARD = new Color(0.12f, 0.14f, 0.25f, 0.86f);
-    private static readonly Color HUD_TEXT = new Color(0.965f, 0.973f, 1f, 1f);
-    private static readonly Color HUD_TEXT_DIM = new Color(0.965f, 0.973f, 1f, 0.62f);
-    private static readonly Color HUD_ACCENT = new Color(1f, 0.78f, 0.86f, 1f);
-    private const float HUD_COL_WIDTH = 430f;
-
-    private static Sprite HudRoundedSprite()
-    {
-        return AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-    }
-
-    private static Image CreateHudRect(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color color, float roundness = 0.3f)
-    {
-        GameObject go = CreateUIObject(name, parent);
-        RectTransform rt = (RectTransform)go.transform;
-        rt.anchorMin = anchor;
-        rt.anchorMax = anchor;
-        rt.pivot = anchor;
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = size;
-        Image img = go.AddComponent<Image>();
-        img.sprite = HudRoundedSprite();
-        img.type = Image.Type.Sliced;
-        img.pixelsPerUnitMultiplier = roundness;
-        img.color = color;
-        img.raycastTarget = false;
-        return img;
-    }
-
-    // Teks di dalam kartu, berjangkar kiri-atas
-    private static TextMeshProUGUI PlaceHudText(string name, Transform parent, string text, TMP_FontAsset font, float size, Color color,
-        Vector2 pos, Vector2 boxSize, TextAlignmentOptions align)
-    {
-        TextMeshProUGUI t = CreateText(name, parent, text, size, color);
-        if (font != null) t.font = font;
-        RectTransform rt = t.rectTransform;
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = boxSize;
-        t.alignment = align;
-        t.textWrappingMode = TextWrappingModes.NoWrap;
-        return t;
-    }
-
-    private static void AddHudHeader(Transform card, string title, TMP_FontAsset font)
-    {
-        TextMeshProUGUI t = PlaceHudText("Txt_Header", card, title, font, 17f, HUD_TEXT_DIM, new Vector2(28f, -20f), new Vector2(300f, 26f), TextAlignmentOptions.TopLeft);
-        t.characterSpacing = 12f;
-    }
-
-    // Overlay transparan di atas isi tombol: hover = terang, disabled = redup (ikut meredupkan teks di bawahnya)
-    private static Button AddHudButtonOverlay(GameObject root, float roundness = 0.3f)
-    {
-        GameObject ovGO = CreateUIObject("Img_StateOverlay", root.transform);
-        StretchFull((RectTransform)ovGO.transform);
-        Image ov = ovGO.AddComponent<Image>();
-        ov.sprite = HudRoundedSprite();
-        ov.type = Image.Type.Sliced;
-        ov.pixelsPerUnitMultiplier = roundness;
-        ov.color = Color.white;
-        ov.raycastTarget = true;
-
-        Button btn = root.AddComponent<Button>();
-        btn.targetGraphic = ov;
-        ColorBlock cb = btn.colors;
-        cb.normalColor = new Color(1f, 1f, 1f, 0f);
-        cb.highlightedColor = new Color(1f, 1f, 1f, 0.14f);
-        cb.pressedColor = new Color(1f, 1f, 1f, 0.24f);
-        cb.selectedColor = new Color(1f, 1f, 1f, 0f);
-        cb.disabledColor = new Color(0.08f, 0.09f, 0.16f, 0.62f);
-        cb.colorMultiplier = 1f;
-        cb.fadeDuration = 0.12f;
-        btn.colors = cb;
-        return btn;
-    }
-
-    private static Button BuildHudHomeButton(Transform parent, TMP_FontAsset font)
-    {
-        Image card = CreateHudRect("Btn_Home", parent, new Vector2(1f, 1f), new Vector2(-40f, -36f), new Vector2(230f, 58f), HUD_CARD, 0.25f);
-        TextMeshProUGUI t = CreateText("Txt_Label", card.transform, "Menu Utama", 22f, HUD_TEXT);
-        if (font != null) t.font = font;
-        StretchFull(t.rectTransform);
-        t.alignment = TextAlignmentOptions.Center;
-        return AddHudButtonOverlay(card.gameObject, 0.25f);
-    }
-
-    private static GameObject BuildHudTimeCard(Transform parent, TMP_FontAsset titleFont, TMP_FontAsset font,
-        out TextMeshProUGUI txtDay, out TextMeshProUGUI txtDate, out TextMeshProUGUI txtTimeBlock)
-    {
-        Image card = CreateHudRect("Panel_Calendar", parent, new Vector2(0f, 1f), new Vector2(40f, -36f), new Vector2(HUD_COL_WIDTH, 128f), HUD_CARD);
-
-        txtDay = PlaceHudText("Txt_DayBadge", card.transform, "Senin", titleFont, 64f, HUD_TEXT, new Vector2(28f, -10f), new Vector2(250f, 74f), TextAlignmentOptions.TopLeft);
-        txtDate = PlaceHudText("Txt_DateBadge", card.transform, "Hari 1  ·  14/09/2026", font, 19f, HUD_TEXT_DIM, new Vector2(30f, -86f), new Vector2(300f, 28f), TextAlignmentOptions.TopLeft);
-
-        Image chip = CreateHudRect("Img_TimeChip", card.transform, new Vector2(1f, 1f), new Vector2(-24f, -28f), new Vector2(124f, 44f), HUD_ACCENT, 0.2f);
-        txtTimeBlock = CreateText("Txt_TimeBlock", chip.transform, "PAGI", 20f, new Color(0.12f, 0.14f, 0.25f, 1f));
-        if (font != null) txtTimeBlock.font = font;
-        StretchFull(txtTimeBlock.rectTransform);
-        txtTimeBlock.alignment = TextAlignmentOptions.Center;
-        txtTimeBlock.characterSpacing = 8f;
-
-        return card.gameObject;
-    }
-
-    private static GameObject BuildHudStatsCard(Transform parent, TMP_FontAsset font,
-        out TextMeshProUGUI txtPH, out RectTransform barPH, out TextMeshProUGUI txtMH, out RectTransform barMH,
-        out TextMeshProUGUI txtLang, out RectTransform barLang, out TextMeshProUGUI txtEtiq, out RectTransform barEtiq,
-        out TextMeshProUGUI txtTheo, out RectTransform barTheo, out TextMeshProUGUI txtPrac, out RectTransform barPrac)
-    {
-        const float rowStep = 52f;
-        Image card = CreateHudRect("Panel_TopStats", parent, new Vector2(0f, 1f), new Vector2(40f, -180f), new Vector2(HUD_COL_WIDTH, 62f + 6 * rowStep + 12f), HUD_CARD);
-        AddHudHeader(card.transform, "STATUS", font);
-
-        txtPH = BuildHudStatRow(card.transform, font, 0, rowStep, "Fisik", new Color(0.55f, 0.86f, 0.66f), out barPH);
-        txtMH = BuildHudStatRow(card.transform, font, 1, rowStep, "Mental", new Color(0.74f, 0.70f, 1f), out barMH);
-        txtLang = BuildHudStatRow(card.transform, font, 2, rowStep, "Bahasa", new Color(0.56f, 0.80f, 1f), out barLang);
-        txtEtiq = BuildHudStatRow(card.transform, font, 3, rowStep, "Etika", HUD_ACCENT, out barEtiq);
-        txtTheo = BuildHudStatRow(card.transform, font, 4, rowStep, "Teori", new Color(1f, 0.83f, 0.52f), out barTheo);
-        txtPrac = BuildHudStatRow(card.transform, font, 5, rowStep, "Praktik", new Color(0.52f, 0.88f, 0.82f), out barPrac);
-
-        return card.gameObject;
-    }
-
-    private static TextMeshProUGUI BuildHudStatRow(Transform card, TMP_FontAsset font, int index, float rowStep, string label, Color barColor, out RectTransform barFill)
-    {
-        float y = -58f - index * rowStep;
-        PlaceHudText("Txt_Label_" + label, card, label, font, 21f, HUD_TEXT, new Vector2(28f, y), new Vector2(220f, 28f), TextAlignmentOptions.MidlineLeft);
-        TextMeshProUGUI val = PlaceHudText("Txt_Value_" + label, card, "0", font, 21f, HUD_TEXT, new Vector2(HUD_COL_WIDTH - 28f - 120f, y), new Vector2(120f, 28f), TextAlignmentOptions.MidlineRight);
-
-        Image track = CreateHudRect("Img_BarTrack_" + label, card, new Vector2(0f, 1f), new Vector2(28f, y - 32f), new Vector2(HUD_COL_WIDTH - 56f, 8f), new Color(1f, 1f, 1f, 0.14f), 1f);
-        Image fill = CreateHudRect("Img_BarFill", track.transform, Vector2.zero, Vector2.zero, Vector2.zero, barColor, 1f);
-        barFill = fill.rectTransform;
-        barFill.anchorMin = Vector2.zero;
-        barFill.anchorMax = new Vector2(0.5f, 1f); // HUDController.UpdateHUD mengisi lebar sesuai nilai
-        barFill.pivot = new Vector2(0f, 0.5f);
-        barFill.offsetMin = Vector2.zero;
-        barFill.offsetMax = Vector2.zero;
-        return val;
-    }
-
-    private static GameObject BuildHudActivityCard(Transform parent, TMP_FontAsset font,
-        out Button btnStudy, out Button btnLunch, out Button btnLecturer, out Button btnSocial, out Button btnSleep)
-    {
-        const float rowStep = 66f;
-        Image card = CreateHudRect("Panel_ActivityGrid", parent, new Vector2(1f, 1f), new Vector2(-40f, -110f), new Vector2(HUD_COL_WIDTH, 60f + 5 * rowStep + 10f), HUD_CARD);
-        AddHudHeader(card.transform, "AKTIVITAS", font);
-
-        btnStudy = BuildHudActivityRow(card.transform, font, 0, rowStep, "Btn_StudyLanguage", "Belajar Mandarin", "Bahasa");
-        btnLunch = BuildHudActivityRow(card.transform, font, 1, rowStep, "Btn_LunchWithNPC", "Makan Siang", "Li Haoran");
-        btnLecturer = BuildHudActivityRow(card.transform, font, 2, rowStep, "Btn_MeetLecturer", "Lapor ke Dosen", "Xiang Bai");
-        btnSocial = BuildHudActivityRow(card.transform, font, 3, rowStep, "Btn_OpenSocial", "Status Sosial", "Guanxi");
-        btnSleep = BuildHudActivityRow(card.transform, font, 4, rowStep, "Btn_SleepEarly", "Tidur", "Akhiri hari");
-
-        // Tooltip 4 aktivitas inti diisi ActivityButtonHandler (biaya & efek); Status Sosial pakai trigger statis
-        ActivityTooltipTrigger tt = btnSocial.gameObject.AddComponent<ActivityTooltipTrigger>();
-        tt.activityDescription = "Lihat Guanxi, tingkat afeksi, dan risiko rumor dengan setiap karakter.";
-        tt.costGainPreview = "Tidak memakan waktu";
-
-        return card.gameObject;
-    }
-
-    private static Button BuildHudActivityRow(Transform card, TMP_FontAsset font, int index, float rowStep, string name, string label, string hint)
-    {
-        Image row = CreateHudRect(name, card, new Vector2(0f, 1f), new Vector2(18f, -56f - index * rowStep), new Vector2(HUD_COL_WIDTH - 36f, 58f), new Color(1f, 1f, 1f, 0.06f), 0.3f);
-
-        Image mark = CreateHudRect("Img_Mark", row.transform, new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(4f, 22f), HUD_ACCENT, 1f);
-        mark.rectTransform.pivot = new Vector2(0f, 0.5f);
-
-        PlaceHudText("Txt_Label", row.transform, label, font, 22f, HUD_TEXT, new Vector2(34f, -14f), new Vector2(240f, 30f), TextAlignmentOptions.MidlineLeft);
-        PlaceHudText("Txt_Hint", row.transform, hint, font, 16f, HUD_TEXT_DIM, new Vector2(HUD_COL_WIDTH - 36f - 18f - 130f, -16f), new Vector2(130f, 26f), TextAlignmentOptions.MidlineRight);
-
-        return AddHudButtonOverlay(row.gameObject);
-    }
-
-    private static Button BuildHudPhoneCard(Transform parent, TMP_FontAsset font, out TextMeshProUGUI txtClock, out TextMeshProUGUI txtPhoneDate)
-    {
-        Image card = CreateHudRect("Btn_OpenPhone", parent, new Vector2(1f, 1f), new Vector2(-40f, -530f), new Vector2(HUD_COL_WIDTH, 92f), HUD_CARD);
-        TextMeshProUGUI lbl = PlaceHudText("Txt_Label", card.transform, "PONSEL", font, 17f, HUD_TEXT_DIM, new Vector2(28f, -18f), new Vector2(200f, 26f), TextAlignmentOptions.TopLeft);
-        lbl.characterSpacing = 12f;
-        txtPhoneDate = PlaceHudText("Txt_PhoneDate", card.transform, "Senin, 14 Sep", font, 21f, HUD_TEXT, new Vector2(28f, -46f), new Vector2(240f, 30f), TextAlignmentOptions.TopLeft);
-        txtClock = PlaceHudText("Txt_PhoneClock", card.transform, "08.30", font, 44f, HUD_TEXT, new Vector2(HUD_COL_WIDTH - 28f - 150f, -16f), new Vector2(150f, 60f), TextAlignmentOptions.MidlineRight);
-
-        ActivityTooltipTrigger tt = card.gameObject.AddComponent<ActivityTooltipTrigger>();
-        tt.activityDescription = "Buka ponsel: WeTalk, ajakan akhir pekan, dan simpan/muat permainan.";
-        tt.costGainPreview = "Tidak memakan waktu";
-
-        return AddHudButtonOverlay(card.gameObject);
-    }
-
-    private static GameObject BuildHudTooltip(Transform parent, TMP_FontAsset font, out TextMeshProUGUI txtDesc, out TextMeshProUGUI txtCost)
-    {
-        Image card = CreateHudRect("Panel_PredictiveTooltip", parent, new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(900f, 96f), new Color(0.12f, 0.14f, 0.25f, 0.92f));
-
-        VerticalLayoutGroup vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(28, 28, 12, 12);
-        vlg.spacing = 4;
-        vlg.childAlignment = TextAnchor.MiddleCenter;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = true;
+        GameObject panel = CreatePanel("Panel_TopStats", parent, new Vector2(0f, 1f), new Vector2(PANEL_MARGIN, -PANEL_MARGIN), LEFT_WIDTH, 0f);
+        VerticalLayoutGroup vlg = AddVertical(panel, 22f, new RectOffset(32, 32, 28, 28));
         vlg.childForceExpandWidth = true;
-        vlg.childForceExpandHeight = true;
+        ContentSizeFitter csf = panel.AddComponent<ContentSizeFitter>();
+        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        txtDesc = CreateText("Txt_ActivityDescription", card.transform, "Pilih aktivitas harian Devano.", 21f, HUD_TEXT);
-        if (font != null) txtDesc.font = font;
-        txtDesc.alignment = TextAlignmentOptions.Center;
+        GameObject cal = CreateUIObject("Panel_Calendar", panel.transform);
+        AddVertical(cal, 4f, new RectOffset(0, 0, 0, 0));
+        hud.txtDayBadge = Text("Txt_DayBadge", cal.transform, "Senin, 14 Sep 2026", F.bold, UITheme.SizeTitle, UITheme.Text);
+        hud.txtDateBadge = Text("Txt_DateBadge", cal.transform, "Hari 1 dari 60 · UTS 29 hari lagi", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        hud.panelCalendar = cal;
 
-        txtCost = CreateText("Txt_CostGainPreview", card.transform, "Biaya & Efek", 18f, HUD_ACCENT);
-        if (font != null) txtCost.font = font;
-        txtCost.alignment = TextAlignmentOptions.Center;
+        GameObject blocks = CreateUIObject("Row_TimeBlocks", panel.transform);
+        AddHorizontal(blocks, 8f, new RectOffset(0, 0, 0, 0));
+        string[] names = { "Pagi", "Siang", "Malam" };
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject chip = CreateUIObject("Chip_" + names[i], blocks.transform);
+            Image img = UITheme.StyleRounded(chip.AddComponent<Image>(), Color.clear, 0.6f);
+            img.raycastTarget = false;
+            AddHorizontal(chip, 0f, new RectOffset(14, 14, 6, 6));
+            hud.timeChips[i] = img;
+            hud.timeChipLabels[i] = Text("Txt_Block", chip.transform, names[i], F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        }
 
-        return card.gameObject;
+        string[][] groups =
+        {
+            new[] { "Kondisi", "Fisik", "Mental" },
+            new[] { "Kemampuan", "Bahasa", "Etika" },
+            new[] { "Akademik", "Teori", "Praktik" },
+        };
+        int stat = 0;
+        foreach (string[] g in groups)
+        {
+            GameObject grp = CreateUIObject("Grup_" + g[0], panel.transform);
+            AddVertical(grp, 14f, new RectOffset(0, 0, 0, 0)).childForceExpandWidth = true;
+            Text("Txt_Group", grp.transform, g[0], F.regular, UITheme.SizeCaption, UITheme.TextDim);
+            for (int k = 1; k < g.Length; k++, stat++)
+            {
+                bool hasTarget = stat == HUDController.STAT_AT || stat == HUDController.STAT_AP;
+                BuildStatRow(grp.transform, F, g[k], hasTarget, out TextMeshProUGUI val, out RectTransform bar,
+                    out hud.statDeltaTexts[stat], out hud.statStatusTexts[stat], out RectTransform target);
+                switch (stat)
+                {
+                    case HUDController.STAT_PH: hud.txtPhysicalHealth = val; hud.barPhysical = bar; break;
+                    case HUDController.STAT_MH: hud.txtMentalHealth = val; hud.barMental = bar; break;
+                    case HUDController.STAT_LP: hud.txtLanguage = val; hud.barLanguage = bar; break;
+                    case HUDController.STAT_CE: hud.txtEtiquette = val; hud.barEtiquette = bar; break;
+                    case HUDController.STAT_AT: hud.txtTheoretical = val; hud.barTheoretical = bar; hud.targetTheory = target; break;
+                    case HUDController.STAT_AP: hud.txtPractical = val; hud.barPractical = bar; hud.targetPractice = target; break;
+                }
+            }
+        }
+
+        GameObject meta = CreateUIObject("Meta", panel.transform);
+        AddVertical(meta, 2f, new RectOffset(0, 0, 0, 0));
+        hud.txtStatusBadges = Text("Txt_StatusBadges", meta.transform, "Kondisi stabil", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        hud.txtInventoryMeta = Text("Txt_InventoryMeta", meta.transform, "Aplikasi lokal 0/4 · Camilan 5", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+
+        GameObject util = CreateUIObject("Row_Utilitas", panel.transform);
+        AddHorizontal(util, 4f, new RectOffset(0, 0, 0, 0));
+        hud.btnOpenPhone = TextButton("Btn_OpenPhone", util.transform, "Ponsel", F.regular);
+        hud.btnOpenSocialWindow = TextButton("Btn_OpenSocial", util.transform, "Relasi", F.regular);
+        hud.btnHome = TextButton("Btn_Home", util.transform, "Menu", F.regular);
+
+        hud.panelTopStats = panel;
+        hud.txtTimeBlock = null;
+        hud.txtPhoneClock = null;
+        hud.txtPhoneDate = null;
+        hud.btnStudyLanguage = hud.btnLunchWithNPC = hud.btnMeetLecturer = hud.btnSleep = null;
     }
 
-    public static GameObject BuildDialogueBox(
-        Transform parent,
-        Sprite spFrame,
-        Sprite spDark,
-        Sprite spNameTag,
-        Sprite spCtrlFront,
-        Sprite spCtrlShadow,
-        TMP_FontAsset font,
-        out Button btnClickArea,
-        out TextMeshProUGUI txtSpeaker,
-        out TextMeshProUGUI txtContent,
-        out GameObject nextIndicator,
-        out Transform optionsContainer,
-        out Button btnAuto,
-        out Button btnSkip,
-        out Button btnConfig,
-        out Button btnBacklog)
+    private static void BuildStatRow(Transform parent, UIThemeEditor.FontSet F, string label, bool hasTarget,
+        out TextMeshProUGUI value, out RectTransform barFill, out TextMeshProUGUI delta, out TextMeshProUGUI status, out RectTransform target)
+    {
+        GameObject row = CreateUIObject("Stat_" + label, parent);
+        AddVertical(row, 8f, new RectOffset(0, 0, 0, 0)).childForceExpandWidth = true;
+
+        GameObject top = CreateUIObject("Baris", row.transform);
+        HorizontalLayoutGroup hlg = AddHorizontal(top, 10f, new RectOffset(0, 0, 0, 0));
+        hlg.childAlignment = TextAnchor.MiddleLeft;
+        TextMeshProUGUI lab = Text("Txt_Label", top.transform, label, F.bold, UITheme.SizeLabel, UITheme.Text);
+        lab.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        delta = Text("Txt_Delta", top.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        delta.gameObject.SetActive(false);
+        value = Text("Txt_Value", top.transform, "0", F.bold, UITheme.SizeLabel, UITheme.Text);
+
+        GameObject track = CreateUIObject("Img_BarTrack", row.transform);
+        UITheme.StyleRounded(track.AddComponent<Image>(), UITheme.Line, 2f).raycastTarget = false;
+        LayoutElement le = track.AddComponent<LayoutElement>();
+        le.preferredHeight = le.minHeight = 8f;
+
+        GameObject fill = CreateUIObject("Img_BarFill", track.transform);
+        barFill = (RectTransform)fill.transform;
+        barFill.anchorMin = Vector2.zero;
+        barFill.anchorMax = new Vector2(0.5f, 1f); // HUDController.RenderStat mengisi lebar sesuai nilai
+        barFill.offsetMin = barFill.offsetMax = Vector2.zero;
+        UITheme.StyleRounded(fill.AddComponent<Image>(), UITheme.Text, 2f).raycastTarget = false;
+
+        target = null;
+        if (hasTarget)
+        {
+            GameObject mark = CreateUIObject("Img_Target", track.transform);
+            target = (RectTransform)mark.transform;
+            target.anchorMin = target.anchorMax = new Vector2(0.5f, 0.5f);
+            target.pivot = new Vector2(0.5f, 0.5f);
+            target.sizeDelta = new Vector2(3f, 18f);
+            Image m = mark.AddComponent<Image>();
+            m.color = UITheme.Accent;
+            m.raycastTarget = false;
+        }
+
+        status = Text("Txt_Status", row.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        status.gameObject.SetActive(false);
+    }
+
+    // =========================================================================
+    // PANEL KANAN: daftar aktivitas inline (diisi DynamicActivityMenuUI saat runtime)
+    // =========================================================================
+    private static void BuildActivityPanel(Transform parent, UIThemeEditor.FontSet F, HUDController hud, DynamicActivityMenuUI menu)
+    {
+        GameObject panel = CreatePanel("Panel_ActivityGrid", parent, new Vector2(1f, 1f), new Vector2(-PANEL_MARGIN, -PANEL_MARGIN), RIGHT_WIDTH, 1080f - 2f * PANEL_MARGIN);
+        VerticalLayoutGroup vlg = AddVertical(panel, 14f, new RectOffset(24, 24, 28, 20));
+        vlg.childForceExpandWidth = true;
+
+        GameObject head = CreateUIObject("Header", panel.transform);
+        AddVertical(head, 4f, new RectOffset(16, 16, 0, 4));
+        hud.txtActivityTitle = Text("Txt_ActivityTitle", head.transform, "Siang ini mau ngapain?", F.bold, UITheme.SizeTitle, UITheme.Text);
+        hud.txtActivitySub = Text("Txt_ActivitySub", head.transform, "Pilih satu. Aksi cepat tidak memakai blok waktu.", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+
+        GameObject scroll = CreateUIObject("ScrollView_Activities", panel.transform);
+        scroll.AddComponent<LayoutElement>().flexibleHeight = 1f;
+        ScrollRect sr = scroll.AddComponent<ScrollRect>();
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.scrollSensitivity = 32f;
+        sr.movementType = ScrollRect.MovementType.Clamped;
+
+        GameObject viewport = CreateUIObject("Viewport", scroll.transform);
+        StretchFull((RectTransform)viewport.transform);
+        viewport.AddComponent<RectMask2D>();
+        sr.viewport = (RectTransform)viewport.transform;
+
+        GameObject content = CreateUIObject("Content", viewport.transform);
+        RectTransform rtContent = (RectTransform)content.transform;
+        rtContent.anchorMin = new Vector2(0f, 1f);
+        rtContent.anchorMax = new Vector2(1f, 1f);
+        rtContent.pivot = new Vector2(0.5f, 1f);
+        rtContent.offsetMin = rtContent.offsetMax = Vector2.zero;
+        AddVertical(content, 2f, new RectOffset(0, 0, 0, 0)).childForceExpandWidth = true;
+        content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        sr.content = rtContent;
+
+        menu.inlineListContent = content.transform;
+        hud.panelActivityGrid = panel;
+    }
+
+    private static void BuildTooltip(Transform parent, UIThemeEditor.FontSet F, HUDController hud)
+    {
+        // Di celah antara kedua panel (kiri berakhir 454px, kanan mulai 1304px dari tepi kiri)
+        float gapCenter = (PANEL_MARGIN + LEFT_WIDTH + (1920f - PANEL_MARGIN - RIGHT_WIDTH)) / 2f - 960f;
+        GameObject panel = CreatePanel("Panel_PredictiveTooltip", parent, new Vector2(0.5f, 1f), new Vector2(gapCenter, -PANEL_MARGIN), 760f, 0f);
+        ((RectTransform)panel.transform).pivot = new Vector2(0.5f, 1f);
+        AddVertical(panel, 4f, new RectOffset(24, 24, 16, 16)).childForceExpandWidth = true;
+        panel.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        hud.txtActivityDesc = Text("Txt_ActivityDescription", panel.transform, "Deskripsi aktivitas", F.regular, UITheme.SizeBody, UITheme.Text);
+        hud.txtActivityDesc.textWrappingMode = TextWrappingModes.Normal;
+        hud.txtCostGainPreview = Text("Txt_CostGainPreview", panel.transform, "Biaya & efek", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        hud.txtCostGainPreview.textWrappingMode = TextWrappingModes.Normal;
+
+        hud.panelTooltip = panel;
+        panel.SetActive(false);
+    }
+
+    // =========================================================================
+    // KOTAK DIALOG & PREFAB OPSI
+    // =========================================================================
+    public static GameObject BuildDialogueBox(Transform parent, UIThemeEditor.FontSet F,
+        out Button btnClickArea, out TextMeshProUGUI txtSpeaker, out TextMeshProUGUI txtContent,
+        out GameObject nextIndicator, out Transform optionsContainer,
+        out Button btnAuto, out Button btnSkip, out Button btnBacklog)
     {
         GameObject root = CreateUIObject("Panel_DialogueBox", parent);
-        RectTransform rt = root.GetComponent<RectTransform>();
-        rt.anchorMin = new Vector2(0.5f, 0f);
-        rt.anchorMax = new Vector2(0.5f, 0f);
-        rt.pivot = new Vector2(0.5f, 0f);
-        rt.anchoredPosition = new Vector2(0f, 65f);
-        rt.sizeDelta = new Vector2(1685f, 320f);
+        RectTransform rt = (RectTransform)root.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 32f);
+        rt.sizeDelta = new Vector2(1600f, 288f);
+        Image box = UITheme.StyleRounded(root.AddComponent<Image>(), UITheme.Base, 0.3f);
+        box.raycastTarget = false;
+        UITheme.SetOutline(root, UITheme.Line, 1f);
 
-        // Outer Periwinkle Frame
-        Image imgFrame = root.AddComponent<Image>();
-        imgFrame.sprite = spFrame;
-        imgFrame.type = Image.Type.Sliced;
-        imgFrame.raycastTarget = false;
+        // Seluruh kotak bisa diklik untuk lanjut / tampilkan kalimat penuh
+        GameObject click = CreateUIObject("ClickArea", root.transform);
+        StretchFull((RectTransform)click.transform);
+        Image clickImg = click.AddComponent<Image>();
+        clickImg.color = new Color(0f, 0f, 0f, 0f);
+        btnClickArea = click.AddComponent<Button>();
+        btnClickArea.transition = Selectable.Transition.None;
 
-        // Inner Dark Box (offset 18px around)
-        GameObject darkGO = CreateUIObject("InnerDark", root.transform);
-        RectTransform rtDark = darkGO.GetComponent<RectTransform>();
-        rtDark.anchorMin = Vector2.zero;
-        rtDark.anchorMax = Vector2.one;
-        rtDark.offsetMin = new Vector2(18f, 18f);
-        rtDark.offsetMax = new Vector2(-18f, -18f);
-
-        Image imgDark = darkGO.AddComponent<Image>();
-        imgDark.sprite = spDark;
-        imgDark.type = Image.Type.Sliced;
-        imgDark.raycastTarget = true;
-
-        btnClickArea = darkGO.AddComponent<Button>();
-
-        // Character Name Tag (Top Left overlapping frame)
-        GameObject nameGO = CreateUIObject("NameTagBadge", root.transform);
-        RectTransform rtName = nameGO.GetComponent<RectTransform>();
-        rtName.anchorMin = new Vector2(0f, 1f);
-        rtName.anchorMax = new Vector2(0f, 1f);
-        rtName.pivot = new Vector2(0f, 1f);
-        rtName.anchoredPosition = new Vector2(16f, 26f);
-        rtName.sizeDelta = new Vector2(390f, 68f);
-
-        Image imgName = nameGO.AddComponent<Image>();
-        imgName.sprite = spNameTag;
-        imgName.type = Image.Type.Sliced;
-        imgName.raycastTarget = false;
-
-        txtSpeaker = CreateText("Txt_SpeakerName", nameGO.transform, "Character Name", 38, new Color(0.965f, 0.973f, 1f, 1f));
-        if (font != null) txtSpeaker.font = font;
-        StretchFull(txtSpeaker.rectTransform);
-        txtSpeaker.alignment = TextAlignmentOptions.Center;
-
-        // Dialogue Content Text
-        GameObject contentGO = CreateUIObject("Txt_DialogueContent", darkGO.transform);
-        RectTransform rtContent = contentGO.GetComponent<RectTransform>();
+        GameObject contentGO = CreateUIObject("Txt_DialogueContent", root.transform);
+        RectTransform rtContent = (RectTransform)contentGO.transform;
         rtContent.anchorMin = Vector2.zero;
         rtContent.anchorMax = Vector2.one;
-        rtContent.offsetMin = new Vector2(60f, 75f);
-        rtContent.offsetMax = new Vector2(-120f, -35f);
-
+        rtContent.offsetMin = new Vector2(56f, 64f);
+        rtContent.offsetMax = new Vector2(-56f, -44f);
         txtContent = contentGO.AddComponent<TextMeshProUGUI>();
-        txtContent.text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam aliquam justo at eros sollicitudin, at consectetur odio tempus. Vivamus blandit pretium leo ac tristique.";
-        if (font != null) txtContent.font = font;
-        txtContent.fontSize = 36;
-        txtContent.color = Color.white;
-        txtContent.enableWordWrapping = true;
-        txtContent.raycastTarget = false;
+        if (F.dialogue != null) txtContent.font = F.dialogue;
+        UITheme.Label(txtContent, 38f, UITheme.Text, false);
+        txtContent.text = "";
+        txtContent.textWrappingMode = TextWrappingModes.Normal;
+        txtContent.alignment = TextAlignmentOptions.TopLeft;
 
-        // Next Chevron Indicator >>>
-        GameObject nextGO = CreateUIObject("NextIndicator", darkGO.transform);
-        RectTransform rtNext = nextGO.GetComponent<RectTransform>();
-        rtNext.anchorMin = new Vector2(1f, 0f);
-        rtNext.anchorMax = new Vector2(1f, 0f);
-        rtNext.pivot = new Vector2(1f, 0f);
-        rtNext.anchoredPosition = new Vector2(-40f, 40f);
-        rtNext.sizeDelta = new Vector2(80f, 40f);
+        // Name tag aksen menumpang di tepi atas kotak
+        GameObject nameGO = CreateUIObject("NameTagBadge", root.transform);
+        RectTransform rtName = (RectTransform)nameGO.transform;
+        rtName.anchorMin = rtName.anchorMax = new Vector2(0f, 1f);
+        rtName.pivot = new Vector2(0f, 0.5f);
+        rtName.anchoredPosition = new Vector2(40f, 0f);
+        UITheme.StyleRounded(nameGO.AddComponent<Image>(), UITheme.Accent, 0.5f).raycastTarget = false;
+        AddHorizontal(nameGO, 0f, new RectOffset(20, 20, 8, 8));
+        ContentSizeFitter nameFit = nameGO.AddComponent<ContentSizeFitter>();
+        nameFit.horizontalFit = nameFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        txtSpeaker = Text("Txt_SpeakerName", nameGO.transform, "Nama", F.bold, UITheme.SizeLabel, UITheme.OnAccent);
 
+        GameObject ctrl = CreateUIObject("ControlSuite", root.transform);
+        RectTransform rtCtrl = (RectTransform)ctrl.transform;
+        rtCtrl.anchorMin = rtCtrl.anchorMax = rtCtrl.pivot = Vector2.zero;
+        rtCtrl.anchoredPosition = new Vector2(40f, 10f);
+        AddHorizontal(ctrl, 4f, new RectOffset(0, 0, 0, 0));
+        ContentSizeFitter ctrlFit = ctrl.AddComponent<ContentSizeFitter>();
+        ctrlFit.horizontalFit = ctrlFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        btnBacklog = TextButton("Btn_Backlog", ctrl.transform, "Riwayat", F.regular);
+        btnAuto = TextButton("Btn_Auto", ctrl.transform, "Auto", F.regular);
+        btnSkip = TextButton("Btn_Skip", ctrl.transform, "Lewati", F.regular);
+
+        GameObject nextGO = CreateUIObject("NextIndicator", root.transform);
+        RectTransform rtNext = (RectTransform)nextGO.transform;
+        rtNext.anchorMin = rtNext.anchorMax = rtNext.pivot = new Vector2(1f, 0f);
+        rtNext.anchoredPosition = new Vector2(-40f, 18f);
+        rtNext.sizeDelta = new Vector2(40f, 32f);
         TextMeshProUGUI txtNext = nextGO.AddComponent<TextMeshProUGUI>();
-        txtNext.text = ">>>";
-        if (font != null) txtNext.font = font;
-        txtNext.fontSize = 36;
-        txtNext.fontStyle = FontStyles.Bold;
-        txtNext.color = new Color(0.965f, 0.973f, 1f, 1f);
-        txtNext.alignment = TextAlignmentOptions.MidlineRight;
-        txtNext.raycastTarget = false;
+        UITheme.Label(txtNext, 20f, UITheme.Text, false);
+        txtNext.text = "▼"; // ▼ (glyph dari fallback MicrosoftYaHei)
+        txtNext.alignment = TextAlignmentOptions.Center;
         nextIndicator = nextGO;
 
-        // Options Container (Centered in dialogue box)
-        GameObject optsGO = CreateUIObject("OptionsContainer", darkGO.transform);
-        RectTransform rtOpts = optsGO.GetComponent<RectTransform>();
-        rtOpts.anchorMin = new Vector2(0.5f, 0.5f);
-        rtOpts.anchorMax = new Vector2(0.5f, 0.5f);
-        rtOpts.pivot = new Vector2(0.5f, 0.5f);
-        rtOpts.anchoredPosition = new Vector2(90f, -8f);
-        rtOpts.sizeDelta = new Vector2(960f, 210f);
-
+        // Pilihan tampil di atas kotak; baris pertanyaan tetap terbaca di dalam kotak
+        GameObject optsGO = CreateUIObject("OptionsContainer", root.transform);
+        RectTransform rtOpts = (RectTransform)optsGO.transform;
+        rtOpts.anchorMin = rtOpts.anchorMax = new Vector2(0.5f, 1f);
+        rtOpts.pivot = new Vector2(0.5f, 0f);
+        rtOpts.anchoredPosition = new Vector2(0f, 56f);
+        rtOpts.sizeDelta = new Vector2(980f, 3f * 64f + 2f * 14f);
         VerticalLayoutGroup vlgOpts = optsGO.AddComponent<VerticalLayoutGroup>();
-        vlgOpts.spacing = 14;
-        vlgOpts.childAlignment = TextAnchor.MiddleCenter;
+        vlgOpts.spacing = 14f;
+        vlgOpts.childAlignment = TextAnchor.LowerCenter;
         vlgOpts.childControlWidth = false;
         vlgOpts.childControlHeight = false;
         optionsContainer = optsGO.transform;
 
-        // Reader Control Buttons Suite (Auto, Skip, Config, Log)
-        GameObject ctrlSuite = CreateUIObject("ControlSuite", root.transform);
-        RectTransform rtSuite = ctrlSuite.GetComponent<RectTransform>();
-        rtSuite.anchorMin = new Vector2(1f, 0f);
-        rtSuite.anchorMax = new Vector2(1f, 0f);
-        rtSuite.pivot = new Vector2(1f, 1f);
-        rtSuite.anchoredPosition = new Vector2(-20f, -8f);
-        rtSuite.sizeDelta = new Vector2(760f, 54f);
-
-        HorizontalLayoutGroup hlgSuite = ctrlSuite.AddComponent<HorizontalLayoutGroup>();
-        hlgSuite.spacing = 14;
-        hlgSuite.childAlignment = TextAnchor.MiddleRight;
-        hlgSuite.childControlWidth = false;
-        hlgSuite.childControlHeight = false;
-
-        btnAuto = BuildControlButton(ctrlSuite.transform, "Btn_Auto", "▶ Auto", spCtrlFront, spCtrlShadow, font);
-        btnSkip = BuildControlButton(ctrlSuite.transform, "Btn_Skip", "⏭ Skip", spCtrlFront, spCtrlShadow, font);
-        btnConfig = BuildControlButton(ctrlSuite.transform, "Btn_Config", "⚙ Config", spCtrlFront, spCtrlShadow, font);
-        btnBacklog = BuildControlButton(ctrlSuite.transform, "Btn_Backlog", "📋 Log", spCtrlFront, spCtrlShadow, font);
-
         return root;
     }
 
-    private static Button BuildControlButton(Transform parent, string name, string label, Sprite spFront, Sprite spShadow, TMP_FontAsset font)
+    public static GameObject CreateOrUpdateOptionPrefab(UIThemeEditor.FontSet F)
     {
-        GameObject root = CreateUIObject(name, parent);
-        RectTransform rt = root.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(170f, 48f);
+        GameObject root = new GameObject("Btn_DialogueOption_Prefab", typeof(RectTransform));
+        ((RectTransform)root.transform).sizeDelta = new Vector2(980f, 64f);
 
-        GameObject shadowGO = CreateUIObject("Img_Shadow", root.transform);
-        RectTransform rtSh = shadowGO.GetComponent<RectTransform>();
-        StretchFull(rtSh);
-        rtSh.anchoredPosition = new Vector2(3f, -3f);
-        Image imgSh = shadowGO.AddComponent<Image>();
-        imgSh.sprite = spShadow;
-        imgSh.type = Image.Type.Sliced;
-        imgSh.raycastTarget = false;
-
-        GameObject frontGO = CreateUIObject("Img_Front", root.transform);
-        StretchFull(frontGO.GetComponent<RectTransform>());
-        Image imgFront = frontGO.AddComponent<Image>();
-        imgFront.sprite = spFront;
-        imgFront.type = Image.Type.Sliced;
-        imgFront.raycastTarget = true;
-
+        Image img = UITheme.StyleRounded(root.AddComponent<Image>(), UITheme.Raised, 0.4f);
+        UITheme.SetOutline(root, UITheme.Line, 1f);
         Button btn = root.AddComponent<Button>();
-        btn.targetGraphic = imgFront;
+        btn.targetGraphic = img;
+        btn.transition = Selectable.Transition.None;
 
-        TextMeshProUGUI txt = CreateText("Txt_Label", frontGO.transform, label, 28, Color.white);
-        if (font != null) txt.font = font;
-        StretchFull(txt.rectTransform);
-        txt.alignment = TextAlignmentOptions.Center;
+        HorizontalLayoutGroup hlg = AddHorizontal(root, 16f, new RectOffset(18, 18, 14, 14));
+        hlg.childAlignment = TextAnchor.MiddleLeft;
 
-        return btn;
+        GameObject key = CreateUIObject("Img_Key", root.transform);
+        Image keyImg = UITheme.StyleRounded(key.AddComponent<Image>(), UITheme.Line, 0.6f);
+        keyImg.raycastTarget = false;
+        LayoutElement keyLe = key.AddComponent<LayoutElement>();
+        keyLe.preferredWidth = keyLe.minWidth = 32f;
+        keyLe.preferredHeight = keyLe.minHeight = 32f;
+        TextMeshProUGUI txtKey = Text("Txt_Key", key.transform, "1", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        StretchFull(txtKey.rectTransform);
+        txtKey.alignment = TextAlignmentOptions.Center;
+
+        TextMeshProUGUI txt = Text("Txt_OptionText", root.transform, "Opsi", F.bold, UITheme.SizeLabel, UITheme.Text);
+        txt.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        txt.alignment = TextAlignmentOptions.MidlineLeft;
+        txt.textWrappingMode = TextWrappingModes.Normal;
+
+        TextMeshProUGUI tone = Text("Txt_Tone", root.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        tone.alignment = TextAlignmentOptions.MidlineRight;
+        tone.gameObject.SetActive(false);
+
+        DialogueOptionButtonUI optUI = root.AddComponent<DialogueOptionButtonUI>();
+        optUI.imgBackground = img;
+        optUI.txtOption = txt;
+        optUI.txtKey = txtKey;
+        optUI.txtTone = tone;
+        optUI.imgKey = keyImg;
+
+        string dir = Path.GetDirectoryName(PREFAB_OPTION_PATH);
+        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+        GameObject saved1 = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_OPTION_PATH);
+        GameObject saved2 = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_OPTION_ALT_PATH);
+        Object.DestroyImmediate(root);
+        return saved1 != null ? saved1 : saved2;
     }
 
     // =========================================================================
-    // 5. UTILITY & TEXTURE IMPORTER HELPERS
+    // RENDER PRATINJAU (data contoh Hari 1 Siang & naskah Hari 0; tidak disimpan ke scene)
     // =========================================================================
+    private static void CapturePreviewRenders(Canvas canvas, Camera cam, HUDController hud, DialogueUIController dlg, Image bg)
+    {
+        // 1) Mode rencana: HUD tampil, kotak dialog disembunyikan
+        dlg.dialoguePanel.SetActive(false);
+        hud.txtDayBadge.text = "Senin, 14 Sep 2026";
+        hud.txtDateBadge.text = "Hari 1 dari 60 · " + HUDController.ExamCountdown(1, 30);
+        HUDController.RenderTimeChips(hud.timeChips, hud.timeChipLabels, (int)TimeBlock.Siang);
+        HUDController.RenderStat(hud.txtPhysicalHealth, hud.barPhysical, 90, null, false);
+        HUDController.RenderStat(hud.txtMentalHealth, hud.barMental, 60, null, false);
+        HUDController.RenderStat(hud.txtLanguage, hud.barLanguage, 5, "5 · HSK 0", false);
+        HUDController.RenderStat(hud.txtEtiquette, hud.barEtiquette, 10, null, false);
+        HUDController.RenderStat(hud.txtTheoretical, hud.barTheoretical, 30, null, false);
+        HUDController.RenderStat(hud.txtPractical, hud.barPractical, 20, null, false);
+        HUDController.RenderTarget(hud.targetTheory, 50);
+        HUDController.RenderTarget(hud.targetPractice, 45);
+        HUDController.RenderDelta(hud.statDeltaTexts[HUDController.STAT_PH], -5);
+        HUDController.RenderDelta(hud.statDeltaTexts[HUDController.STAT_MH], -10);
+        HUDController.RenderDelta(hud.statDeltaTexts[HUDController.STAT_LP], 5);
+        SetPreviewCaption(hud.statStatusTexts[HUDController.STAT_AT], "Target UTS 50");
+        SetPreviewCaption(hud.statStatusTexts[HUDController.STAT_AP], "Target UTS 45");
+
+        Transform list = DynamicActivityMenuUI.Instance != null ? DynamicActivityMenuUI.Instance.inlineListContent : null;
+        if (list == null) list = canvas.transform.Find("Panel_ActivityGrid/ScrollView_Activities/Viewport/Content");
+        var D = DynamicActivityMenuUI.RowState.Default;
+        DynamicActivityMenuUI.BuildGroupHeader(list, "Akademik");
+        DynamicActivityMenuUI.BuildRowVisual(list, "Belajar Mandiri / Tugas", "Pilih Teori atau Praktik", "Teori/Praktik +6", "Fisik −5 · Mental −10", D);
+        DynamicActivityMenuUI.BuildRowVisual(list, "Belajar Kosakata Mandarin", "Pakai 1 blok", "Bahasa +5", "Fisik −5 · Mental −10", DynamicActivityMenuUI.RowState.Focus);
+        DynamicActivityMenuUI.BuildRowVisual(list, "Praktikum Lab", "Bahasa di bawah 30: hasil ×0,5", "Praktik +10", "Fisik −15 · Mental −10", D);
+        DynamicActivityMenuUI.BuildGroupHeader(list, "Sosial");
+        DynamicActivityMenuUI.BuildRowVisual(list, "Makan Bersama", "Pilih teman", "Mental +10 · Guanxi +10", "Fisik −5", D);
+        DynamicActivityMenuUI.BuildRowVisual(list, "Belajar Bersama", "Pilih teman", "Teori/Praktik +5 · Guanxi +8", "Fisik −5 · Mental −5", D);
+        DynamicActivityMenuUI.BuildGroupHeader(list, "Pemulihan");
+        DynamicActivityMenuUI.BuildRowVisual(list, "Istirahat di Asrama", "Pakai 1 blok", "Fisik +15 · Mental +5", "Tanpa biaya", D);
+        DynamicActivityMenuUI.BuildRowVisual(list, "Tidur Lebih Awal", "Mengakhiri hari, sisa blok hangus", "Fisik +30 · Mental +20", "Tanpa biaya", D);
+        DynamicActivityMenuUI.BuildGroupHeader(list, "Urusan");
+        DynamicActivityMenuUI.BuildRowVisual(list, "Urus Administrasi", "Butuh Bahasa 45 atau pendamping Guanxi 30", "Bahasa +2", "Fisik −10 · Mental −10", DynamicActivityMenuUI.RowState.Locked);
+        CaptureScene1080p(canvas, cam, "test_render_ingame_1080p.png");
+
+        // 2) Mode dialog: HUD disembunyikan, latar lorong, sprite contoh di tengah
+        hud.panelTopStats.SetActive(false);
+        hud.panelActivityGrid.SetActive(false);
+        bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BG_HALLWAY_PATH);
+        GameObject chara = CreateUIObject("Img_Character", canvas.transform);
+        chara.transform.SetSiblingIndex(bg.transform.GetSiblingIndex() + 1);
+        RectTransform rtChara = (RectTransform)chara.transform;
+        rtChara.anchorMin = rtChara.anchorMax = rtChara.pivot = new Vector2(0.5f, 0f);
+        rtChara.sizeDelta = new Vector2(750f, 1050f);
+        Image charaImg = chara.AddComponent<Image>();
+        charaImg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CHARA_GIRL_PATH);
+        charaImg.preserveAspect = true;
+
+        dlg.dialoguePanel.SetActive(true);
+        dlg.txtSpeakerName.text = "Edelweiss";
+        dlg.txtDialogueContent.text = "\"Iya! Aku Edelweiss. Dosen bilang aku yang jemput kamu hari ini.\"";
+        dlg.nextIndicator.SetActive(true);
+        CaptureScene1080p(canvas, cam, "test_render_dialog_1080p.png");
+
+        // 3) Pilihan: peredup aktif, pertanyaan tetap terbaca, opsi 1 fokus
+        dlg.txtSpeakerName.text = "???";
+        dlg.txtDialogueContent.text = "\"Kamu Devano kan? Dari Indonesia?\"";
+        dlg.nextIndicator.SetActive(false);
+        dlg.btnAuto.gameObject.SetActive(false);
+        dlg.btnSkip.gameObject.SetActive(false);
+        DialogueUIController.PlaceBehind(dlg.choiceScrim.transform, dlg.dialoguePanel.transform);
+        dlg.choiceScrim.SetActive(true);
+        string[][] options =
+        {
+            new[] { "\"Iya, aku Devano. Kamu yang jemput aku, ya?\"", "Ramah" },
+            new[] { "\"Betul. Devano Baskara Pratama, peserta program pertukaran.\"", "Formal" },
+            new[] { "\"Iya. Yang kopernya barusan nyangkut di ubin itu.\"", "Bercanda" },
+        };
+        for (int i = 0; i < options.Length; i++)
+        {
+            GameObject opt = (GameObject)PrefabUtility.InstantiatePrefab(dlg.optionButtonPrefab, dlg.optionsContainer);
+            DialogueOptionButtonUI ui = opt.GetComponent<DialogueOptionButtonUI>();
+            ui.Setup(i + 1, options[i][0], options[i][1]);
+            ui.SetSelected(i == 0);
+        }
+        CaptureScene1080p(canvas, cam, "test_render_choices_1080p.png");
+    }
+
+    private static void SetPreviewCaption(TextMeshProUGUI t, string text)
+    {
+        if (t == null) return;
+        t.text = text;
+        t.gameObject.SetActive(true);
+    }
+
+    // =========================================================================
+    // UTILITY
+    // =========================================================================
+    private static GameObject CreatePanel(string name, Transform parent, Vector2 corner, Vector2 pos, float width, float height)
+    {
+        GameObject go = CreateUIObject(name, parent);
+        RectTransform rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = corner;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = new Vector2(width, height);
+        UITheme.StyleRounded(go.AddComponent<Image>(), UITheme.Base, 0.3f).raycastTarget = true;
+        UITheme.SetOutline(go, UITheme.Line, 1f);
+        return go;
+    }
+
+    private static VerticalLayoutGroup AddVertical(GameObject go, float spacing, RectOffset padding)
+    {
+        VerticalLayoutGroup v = go.AddComponent<VerticalLayoutGroup>();
+        v.spacing = spacing;
+        v.padding = padding;
+        v.childControlWidth = v.childControlHeight = true;
+        v.childForceExpandWidth = v.childForceExpandHeight = false;
+        return v;
+    }
+
+    private static HorizontalLayoutGroup AddHorizontal(GameObject go, float spacing, RectOffset padding)
+    {
+        HorizontalLayoutGroup h = go.AddComponent<HorizontalLayoutGroup>();
+        h.spacing = spacing;
+        h.padding = padding;
+        h.childAlignment = TextAnchor.MiddleLeft;
+        h.childControlWidth = h.childControlHeight = true;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+        return h;
+    }
+
+    private static TextMeshProUGUI Text(string name, Transform parent, string text, TMP_FontAsset font, float size, Color color)
+    {
+        GameObject go = CreateUIObject(name, parent);
+        TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+        if (font != null) t.font = font;
+        UITheme.Label(t, size, color, false);
+        t.text = text;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        return t;
+    }
+
+    /// <summary>Tombol teks tanpa latar (kontrol dialog & utilitas HUD). Area klik = Image transparan;
+    /// hover menebalkan teks lewat tint pada label (ColorTint di atas 1 = lebih terang).</summary>
+    private static Button TextButton(string name, Transform parent, string label, TMP_FontAsset font)
+    {
+        GameObject go = CreateUIObject(name, parent);
+        Image hit = go.AddComponent<Image>();
+        hit.color = new Color(0f, 0f, 0f, 0f);
+        hit.raycastTarget = true;
+        AddHorizontal(go, 0f, new RectOffset(12, 12, 8, 8));
+        TextMeshProUGUI txt = Text("Txt_Label", go.transform, label, font, UITheme.SizeCaption, UITheme.TextDim);
+        Button btn = go.AddComponent<Button>();
+        btn.targetGraphic = txt;
+        ColorBlock cb = btn.colors;
+        cb.normalColor = Color.white;
+        cb.highlightedColor = cb.selectedColor = new Color(1.4f, 1.4f, 1.4f, 1f);
+        cb.pressedColor = new Color(1.2f, 1.2f, 1.2f, 1f);
+        cb.disabledColor = new Color(1f, 1f, 1f, 0.45f);
+        cb.colorMultiplier = 1.5f;
+        btn.colors = cb;
+        return btn;
+    }
 
     private static GameObject CreateUIObject(string name, Transform parent)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
         return go;
-    }
-
-    private static TextMeshProUGUI CreateText(string name, Transform parent, string text, float fontSize, Color color, bool bold = false)
-    {
-        GameObject go = CreateUIObject(name, parent);
-        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-        tmp.text = text;
-        tmp.fontSize = fontSize;
-        tmp.color = color;
-        if (bold) tmp.fontStyle = FontStyles.Bold;
-        tmp.raycastTarget = false;
-        return tmp;
     }
 
     private static void StretchFull(RectTransform rt)
@@ -768,72 +664,37 @@ public static class IngameSceneBuilder
             if (cam == null) cam = camGO.AddComponent<Camera>();
             cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.965f, 0.973f, 1f, 1f);
+            cam.backgroundColor = UITheme.Base;
         }
         return cam;
     }
 
     private static void ConfigureAllTextures()
     {
-        ConfigureSpriteTexture(BG_BEDROOM_PATH, Vector4.zero);
-        ConfigureSpriteTexture(BG_HALLWAY_PATH, Vector4.zero);
-        ConfigureSpriteTexture(CHARA_GIRL_PATH, Vector4.zero);
-        ConfigureSpriteTexture("Assets/Character/Yang Mei/Yang Mei.png", Vector4.zero);
-        ConfigureSpriteTexture("Assets/Resources/Character/Yang Mei/Yang Mei.png", Vector4.zero);
-        ConfigureSpriteTexture("Assets/Character/Edelweiss/Edelweiss.png", Vector4.zero);
-        ConfigureSpriteTexture("Assets/Resources/Character/Edelweiss/Edelweiss.png", Vector4.zero);
-
-
-        ConfigureSpriteTexture(SPRITE_DIA_FRAME, new Vector4(26, 26, 26, 26));
-        ConfigureSpriteTexture(SPRITE_DIA_DARK, new Vector4(26, 26, 26, 26));
-        ConfigureSpriteTexture(SPRITE_NAME_TAG, new Vector4(12, 12, 12, 12));
-        ConfigureSpriteTexture(SPRITE_CTRL_FRONT, new Vector4(12, 12, 12, 12));
-        ConfigureSpriteTexture(SPRITE_CTRL_SHADOW, new Vector4(12, 12, 12, 12));
-        ConfigureSpriteTexture(SPRITE_VIG_TOP, Vector4.zero);
-        ConfigureSpriteTexture(SPRITE_VIG_BOT, Vector4.zero);
-
-        ConfigureSpriteTexture(SPRITE_CHOICE_NORMAL, new Vector4(16, 16, 16, 16));
-        ConfigureSpriteTexture(SPRITE_CHOICE_SELECTED, new Vector4(16, 16, 16, 16));
-        ConfigureSpriteTexture(SPRITE_POINTER_HAND, Vector4.zero);
+        ConfigureSpriteTexture(BG_BEDROOM_PATH);
+        ConfigureSpriteTexture(BG_HALLWAY_PATH);
+        ConfigureSpriteTexture(CHARA_GIRL_PATH);
+        ConfigureSpriteTexture("Assets/Character/Yang Mei/Yang Mei.png");
+        ConfigureSpriteTexture("Assets/Resources/Character/Yang Mei/Yang Mei.png");
+        ConfigureSpriteTexture("Assets/Character/Edelweiss/Edelweiss.png");
+        ConfigureSpriteTexture("Assets/Resources/Character/Edelweiss/Edelweiss.png");
     }
 
-    private static void ConfigureSpriteTexture(string path, Vector4 borders)
+    private static void ConfigureSpriteTexture(string path)
     {
         TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (ti != null)
-        {
-            bool changed = false;
-            if (ti.textureType != TextureImporterType.Sprite)
-            {
-                ti.textureType = TextureImporterType.Sprite;
-                changed = true;
-            }
-            if (ti.spriteImportMode != SpriteImportMode.Single)
-            {
-                ti.spriteImportMode = SpriteImportMode.Single;
-                changed = true;
-            }
-            if (ti.mipmapEnabled)
-            {
-                ti.mipmapEnabled = false;
-                changed = true;
-            }
-            if (borders != Vector4.zero && ti.spriteBorder != borders)
-            {
-                ti.spriteBorder = borders;
-                changed = true;
-            }
-            if (changed)
-            {
-                ti.SaveAndReimport();
-            }
-        }
+        if (ti == null) return;
+        bool changed = false;
+        if (ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; changed = true; }
+        if (ti.spriteImportMode != SpriteImportMode.Single) { ti.spriteImportMode = SpriteImportMode.Single; changed = true; }
+        if (ti.mipmapEnabled) { ti.mipmapEnabled = false; changed = true; }
+        if (changed) ti.SaveAndReimport();
     }
 
     // =========================================================================
-    // 6. 1080P SCREENSHOT CAPTURE HELPER
+    // 1080P SCREENSHOT CAPTURE HELPER
     // =========================================================================
-    public static void CaptureScene1080p(Canvas canvas, Camera cam, string filename)
+    public static void CaptureScene1080p(Canvas canvas, Camera cam, string filename, string folder = "Assets/Textures/UI_Ingame")
     {
         if (canvas == null || cam == null) return;
 
@@ -842,6 +703,13 @@ public static class IngameSceneBuilder
 
         canvas.renderMode = RenderMode.ScreenSpaceCamera;
         canvas.worldCamera = cam;
+
+        // Layout group + ContentSizeFitter bersarang butuh beberapa pass sebelum ukuran stabil
+        for (int i = 0; i < 3; i++)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)canvas.transform);
+        }
 
         RenderTexture rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32);
         RenderTexture prevActive = RenderTexture.active;
@@ -855,7 +723,7 @@ public static class IngameSceneBuilder
         tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
         tex.Apply();
 
-        string outPath = Path.Combine("Assets/Textures/UI_Ingame", filename);
+        string outPath = Path.Combine(folder, filename);
         File.WriteAllBytes(outPath, tex.EncodeToPNG());
 
         cam.targetTexture = prevTarget;

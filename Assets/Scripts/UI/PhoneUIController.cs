@@ -98,6 +98,15 @@ public class PhoneUIController : MonoBehaviour
     public Button btnNavHome;
     public Button btnNavClose;
 
+    [Header("Remodel: kalender, ujian berikutnya, aplikasi akhir pekan, sapa WeTalk")]
+    public Transform calendarGrid;
+    public TextMeshProUGUI txtNextExam;
+    public TextMeshProUGUI txtNextExamSub;
+    public Button btnAppOuting;
+    public TextMeshProUGUI txtOutingHint;
+    public Transform greetContainer;
+    public GameObject greetTemplate; // anak: Txt_Initial, Txt_Name, Txt_Sub, Btn_Sapa/Txt_Label
+
     [Header("State Runtime")]
     public int selectedNpcId = 0;
     private bool openedOnce = false;
@@ -168,21 +177,157 @@ public class PhoneUIController : MonoBehaviour
     public void UpdateStatusBar()
     {
         GameManager gm = GameManager.Instance;
-        if (gm != null)
+        if (gm == null) return;
+
+        DateTime today = gm.GetCalendarDate();
+        if (txtStatusBarTime != null) txtStatusBarTime.text = gm.GetClockText();
+        if (txtStatusBarDay != null) txtStatusBarDay.text = $"{gm.currentTimeBlock} · Hari {gm.currentDay}";
+        if (txtStatusBarBattery != null) txtStatusBarBattery.text = "";
+        if (txtHomeClock != null) txtHomeClock.text = gm.GetClockText();
+        if (txtHomeDay != null) txtHomeDay.text = gm.GetDayName();
+        if (txtHomeDate != null) txtHomeDate.text = $"{gm.GetDateText(true)} {today.Year}";
+
+        RenderCalendar(calendarGrid, today, gm.currentDay);
+        RenderNextExam(gm);
+
+        // Akhir Pekan hanya bisa dibuka Sabtu & Minggu; alasannya tertulis, bukan tombol mati tanpa penjelasan
+        bool workday = gm.IsWorkday();
+        if (btnAppOuting != null) btnAppOuting.interactable = !workday;
+        if (txtOutingHint != null) txtOutingHint.gameObject.SetActive(workday);
+    }
+
+    // =========================================================
+    // KALENDER & UJIAN BERIKUTNYA (layar Home)
+    // =========================================================
+    private static readonly string[] NamaHariSenin = { "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min" };
+    private static readonly string[] NamaHariPanjang = { "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu" };
+    private static readonly string[] NamaBulan3 = { "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des" };
+
+    private void RenderNextExam(GameManager gm)
+    {
+        if (txtNextExam == null) return;
+        var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        bool beforeUts = gm.currentDay <= cfg.CalUtsEnd;
+        int examDay = beforeUts ? cfg.CalUtsEnd : 60; // ponytail: hari evaluasi akhir literal, sama seperti GameManager
+        DateTime examDate = gm.GetCalendarDate().AddDays(examDay - gm.currentDay);
+        int dow = ((int)examDate.DayOfWeek + 6) % 7;
+
+        txtNextExam.text = $"{(beforeUts ? "UTS" : "Evaluasi akhir")} · {NamaHariPanjang[dow]}, {examDate.Day} {NamaBulan3[examDate.Month - 1]}";
+        if (txtNextExamSub != null)
         {
-            if (txtStatusBarTime != null) txtStatusBarTime.text = gm.GetClockText();
-            if (txtStatusBarDay != null)
-            {
-                string workdayStr = gm.IsWorkday() ? "Hari Kerja" : "Akhir Pekan";
-                txtStatusBarDay.text = $"Hari {gm.currentDay} ({workdayStr})";
-            }
-            if (txtHomeClock != null) txtHomeClock.text = gm.GetClockText();
-            if (txtHomeDay != null) txtHomeDay.text = gm.GetDayName();
-            if (txtHomeDate != null) txtHomeDate.text = $"{gm.GetDateText(true)}  ·  Hari {gm.currentDay}, {gm.currentTimeBlock}";
+            int left = examDay - gm.currentDay;
+            string when = left > 0 ? $"{left} hari lagi" : "Hari ini";
+            PlayerStats ps = PlayerStats.Instance;
+            txtNextExamSub.text = ps == null ? when
+                : $"{when} · Teori {ps.academicTheoretical}/{GameManager.PassTheoretical} · Praktik {ps.academicPractical}/{GameManager.PassPractical}";
         }
-        if (txtStatusBarBattery != null)
+    }
+
+    /// <summary>Kalender bulan berjalan (Senin di kiri). Hari sebelum kedatangan (Hari 0) redup, hari ini = aksen.
+    /// Statis agar PhoneSceneBuilder bisa merender pratinjau yang sama.</summary>
+    public static void RenderCalendar(Transform grid, DateTime today, int currentDay)
+    {
+        if (grid == null) return;
+        for (int i = grid.childCount - 1; i >= 0; i--)
         {
-            txtStatusBarBattery.text = "100% 5G";
+            GameObject child = grid.GetChild(i).gameObject;
+            if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
+        }
+
+        DateTime arrival = today.AddDays(-currentDay); // Hari 0
+        foreach (string h in NamaHariSenin) CalendarCell(grid, h, UITheme.TextDim, false);
+
+        DateTime first = new DateTime(today.Year, today.Month, 1);
+        int offset = ((int)first.DayOfWeek + 6) % 7;
+        for (int i = 0; i < offset; i++) CalendarCell(grid, "", UITheme.TextDim, false);
+        for (int d = 1; d <= DateTime.DaysInMonth(today.Year, today.Month); d++)
+        {
+            DateTime date = new DateTime(today.Year, today.Month, d);
+            bool isToday = d == today.Day;
+            Color c = isToday ? UITheme.OnAccent : (date < arrival ? UITheme.TextDim : UITheme.Text);
+            CalendarCell(grid, d.ToString(), c, isToday);
+        }
+    }
+
+    private static void CalendarCell(Transform grid, string label, Color color, bool highlight)
+    {
+        GameObject cell = new GameObject("Hari_" + label, typeof(RectTransform));
+        cell.transform.SetParent(grid, false);
+        Image bg = UITheme.StyleRounded(cell.AddComponent<Image>(), highlight ? UITheme.Accent : Color.clear, 0.6f);
+        bg.raycastTarget = false;
+
+        GameObject txtGO = new GameObject("Txt", typeof(RectTransform));
+        txtGO.transform.SetParent(cell.transform, false);
+        RectTransform rt = (RectTransform)txtGO.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
+        TextMeshProUGUI t = UITheme.Label(txtGO.AddComponent<TextMeshProUGUI>(), UITheme.SizeCaption, color, highlight);
+        t.text = label;
+        t.alignment = TextAlignmentOptions.Center;
+    }
+
+    // =========================================================
+    // SAPA DULUAN (SO-02) DARI WETALK
+    // =========================================================
+    private void RefreshGreetings()
+    {
+        if (greetContainer == null || greetTemplate == null) return;
+        for (int i = greetContainer.childCount - 1; i >= 0; i--)
+        {
+            GameObject child = greetContainer.GetChild(i).gameObject;
+            if (child != greetTemplate) Destroy(child);
+        }
+        if (SocialManager.Instance == null || ActivityExecutor.Instance == null) return;
+
+        foreach (var rel in SocialManager.Instance.relations)
+        {
+            if (rel.affectionState < 0) continue; // belum dikenal
+            int npcId = rel.npcId;
+            string npcName = ShortName(rel.npcName);
+            bool greeted = ActivityExecutor.Instance.HasGreetedNpcToday(npcId);
+            var avail = ActivityExecutor.Instance.CheckAvailability("SO-02", npcId);
+
+            GameObject row = Instantiate(greetTemplate, greetContainer);
+            row.SetActive(true);
+            SetChildText(row.transform, "Txt_Initial", npcName.Substring(0, 1));
+            SetChildText(row.transform, "Txt_Name", npcName);
+            SetChildText(row.transform, "Txt_Sub", greeted ? "Sudah disapa hari ini"
+                : avail.isAvailable ? $"Guanxi {rel.guanxiScore} · sapa = Guanxi +5" : avail.reason);
+
+            Button sapa = row.transform.Find("Btn_Sapa").GetComponent<Button>();
+            sapa.gameObject.SetActive(!greeted && avail.isAvailable);
+            sapa.onClick.RemoveAllListeners();
+            sapa.onClick.AddListener(() => GreetNpc(npcId));
+        }
+    }
+
+    private void GreetNpc(int npcId)
+    {
+        // Pesan ke dosen lewat penyusun pesan beretika (Q10); NPC lain langsung tersapa
+        if (npcId == 101 && WeChatComposerUI.Instance != null)
+        {
+            bool isNight = GameManager.Instance != null && GameManager.Instance.currentTimeBlock == TimeBlock.Malam;
+            WeChatComposerUI.Instance.Open(isNight, isIzin: false, wc =>
+            {
+                ActivityExecutor.Instance.TryExecute("SO-02", npcId: 101, choice: new Tokimemo.Simulation.ActivityChoice
+                {
+                    targetNpcId = 101,
+                    weChatChoices = wc
+                });
+                RefreshGreetings();
+            });
+            return;
+        }
+        ActivityExecutor.Instance.TryExecute("SO-02", npcId: npcId);
+        RefreshGreetings();
+    }
+
+    private static void SetChildText(Transform root, string name, string text)
+    {
+        foreach (TextMeshProUGUI t in root.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            if (t.name == name) { t.text = text; return; }
         }
     }
 
@@ -203,6 +348,7 @@ public class PhoneUIController : MonoBehaviour
         {
             if (panelChatList != null) panelChatList.SetActive(true);
             if (panelChatRoom != null) panelChatRoom.SetActive(false);
+            RefreshGreetings();
         }
         else if (newState == PhoneScreenState.WeTalk_Room)
         {

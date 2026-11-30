@@ -47,9 +47,10 @@ public class WeChatComposerUI : MonoBehaviour
     private bool _isIzin;
     private Action<WeChatMessageChoices> _onConfirm;
 
-    private static readonly Color COL_BG = new Color(0.08f, 0.10f, 0.18f, 0.96f);
-    private static readonly Color COL_BTN_OFF = new Color(0.18f, 0.22f, 0.34f, 1f);
-    private static readonly Color COL_BTN_ON = new Color(0.24f, 0.58f, 0.45f, 1f);
+    // Segmen terpilih = isi terang + teks navy; tidak terpilih = isi garis + teks terang (token UITheme)
+    private static readonly Color COL_BG = UITheme.Base;
+    private static readonly Color COL_BTN_OFF = UITheme.Line;
+    private static readonly Color COL_BTN_ON = UITheme.Text;
 
     void Awake()
     {
@@ -67,8 +68,8 @@ public class WeChatComposerUI : MonoBehaviour
         _choices = WeChatMessageChoices.PoliteDefault;
 
         _txtHeader.text = isIzin
-            ? "PENYUSUN PESAN WECHAT — IZIN SAKIT KE LAOSHI (IZ-01)"
-            : "PENYUSUN PESAN WECHAT — SAPA DOSEN XIANG BAI (SO-02)";
+            ? "Pesan WeChat: izin sakit ke Laoshi"
+            : "Pesan WeChat: sapa Dosen Xiang Bai";
 
         if (_rowTime != null) _rowTime.SetActive(isNightBlock);
 
@@ -107,10 +108,16 @@ public class WeChatComposerUI : MonoBehaviour
 
     private static void SetPairHighlight(Button left, Button right, bool leftSelected)
     {
-        if (left != null && left.targetGraphic != null)
-            left.targetGraphic.color = leftSelected ? COL_BTN_ON : COL_BTN_OFF;
-        if (right != null && right.targetGraphic != null)
-            right.targetGraphic.color = leftSelected ? COL_BTN_OFF : COL_BTN_ON;
+        PaintSegment(left, leftSelected);
+        PaintSegment(right, !leftSelected);
+    }
+
+    private static void PaintSegment(Button b, bool selected)
+    {
+        if (b == null || b.targetGraphic == null) return;
+        b.targetGraphic.color = selected ? COL_BTN_ON : COL_BTN_OFF;
+        TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
+        if (t != null) t.color = selected ? UITheme.OnAccent : UITheme.Text;
     }
 
     private void EnsureBuilt()
@@ -123,13 +130,14 @@ public class WeChatComposerUI : MonoBehaviour
         _modalRoot = CreateUI("Panel_WeChatComposerModal", parent);
         StretchFull(_modalRoot.GetComponent<RectTransform>());
         var dim = _modalRoot.AddComponent<Image>();
-        dim.color = new Color(0.02f, 0.03f, 0.06f, 0.78f);
+        dim.color = UITheme.Scrim;
 
         GameObject card = CreateUI("Card", _modalRoot.transform);
         var rtCard = card.GetComponent<RectTransform>();
         rtCard.anchorMin = rtCard.anchorMax = rtCard.pivot = new Vector2(0.5f, 0.5f);
-        rtCard.sizeDelta = new Vector2(780f, 560f);
-        card.AddComponent<Image>().color = COL_BG;
+        rtCard.sizeDelta = new Vector2(780f, 580f);
+        UITheme.StyleRounded(card.AddComponent<Image>(), COL_BG, 0.3f);
+        UITheme.SetOutline(card, UITheme.Line, 1f);
 
         var vlg = card.AddComponent<VerticalLayoutGroup>();
         vlg.padding = new RectOffset(28, 28, 24, 24);
@@ -138,25 +146,25 @@ public class WeChatComposerUI : MonoBehaviour
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
 
-        _txtHeader = CreateText("Txt_Header", card.transform, "PENYUSUN PESAN WECHAT", 22f, Color.white, true);
-        _txtHeader.rectTransform.sizeDelta = new Vector2(0f, 34f);
+        _txtHeader = CreateText("Txt_Header", card.transform, "Pesan WeChat", UITheme.SizeTitle, UITheme.Text, true);
+        _txtHeader.rectTransform.sizeDelta = new Vector2(0f, 40f);
 
-        _rowTime = BuildOptionRow(card.transform, "1. Waktu Kirim (Malam):", "Besok Pagi (Sopan)", "Sekarang (22.30)",
+        _rowTime = BuildOptionRow(card.transform, "Waktu kirim", "Besok pagi (sopan)", "Sekarang (22.30)",
             out _btnTimeEarly, out _btnTimeLate,
             () => { _choices.sendLateAtNight = false; RefreshVisuals(); },
             () => { _choices.sendLateAtNight = true; RefreshVisuals(); });
 
-        BuildOptionRow(card.transform, "2. Sapaan ke Dosen:", "您 (nín — Hormat)", "你 (nǐ — Kasual)",
+        BuildOptionRow(card.transform, "Sapaan", "您 nín · hormat", "你 nǐ · akrab",
             out _btnGreetNin, out _btnGreetNi,
             () => { _choices.useCasualNi = false; RefreshVisuals(); },
             () => { _choices.useCasualNi = true; RefreshVisuals(); });
 
-        BuildOptionRow(card.transform, "3. Pembuka Pesan:", "Salam + Nama + Kelas", "Langsung ke Inti",
+        BuildOptionRow(card.transform, "Pembuka", "Salam + perkenalan", "Langsung ke inti",
             out _btnOpenFormal, out _btnOpenDirect,
             () => { _choices.skipGreetingAndIdentity = false; RefreshVisuals(); },
             () => { _choices.skipGreetingAndIdentity = true; RefreshVisuals(); });
 
-        BuildOptionRow(card.transform, "4. Format Pesan:", "Pesan Teks", "Voice Note",
+        BuildOptionRow(card.transform, "Format", "Teks", "Voice note",
             out _btnFormatText, out _btnFormatVoice,
             () => { _choices.useVoiceNote = false; RefreshVisuals(); },
             () => { _choices.useVoiceNote = true; RefreshVisuals(); });
@@ -164,8 +172,8 @@ public class WeChatComposerUI : MonoBehaviour
         // Preview Box
         GameObject prevBox = CreateUI("PreviewBox", card.transform);
         prevBox.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 110f);
-        prevBox.AddComponent<Image>().color = new Color(0.05f, 0.07f, 0.12f, 0.9f);
-        _txtPreview = CreateText("Txt_Preview", prevBox.transform, "", 16f, new Color(0.86f, 0.93f, 1f), false);
+        UITheme.StyleRounded(prevBox.AddComponent<Image>(), UITheme.Raised, 0.35f);
+        _txtPreview = CreateText("Txt_Preview", prevBox.transform, "", UITheme.SizeBody, UITheme.Text, false);
         StretchFull(_txtPreview.rectTransform, 14f);
         _txtPreview.textWrappingMode = TextWrappingModes.Normal;
 
@@ -178,10 +186,12 @@ public class WeChatComposerUI : MonoBehaviour
         hlg.childControlHeight = true;
         hlg.childForceExpandWidth = true;
 
-        Button btnCancel = CreateButton("Btn_Cancel", footer.transform, "Batal", new Color(0.45f, 0.22f, 0.24f));
+        Button btnCancel = CreateButton("Btn_Cancel", footer.transform, "Batal", UITheme.Line);
         btnCancel.onClick.AddListener(Close);
 
-        Button btnSend = CreateButton("Btn_Send", footer.transform, "Kirim Pesan", new Color(0.20f, 0.56f, 0.78f));
+        // Kirim = satu-satunya aksen di modal (aksi yang mengunci pilihan etika)
+        Button btnSend = CreateButton("Btn_Send", footer.transform, "Kirim", UITheme.Accent);
+        btnSend.GetComponentInChildren<TextMeshProUGUI>().color = UITheme.OnAccent;
         btnSend.onClick.AddListener(() =>
         {
             var cb = _onConfirm;
@@ -205,7 +215,7 @@ public class WeChatComposerUI : MonoBehaviour
         hlg.childControlHeight = true;
         hlg.childForceExpandWidth = true;
 
-        var lbl = CreateText("Lbl", row.transform, label, 17f, new Color(0.92f, 0.94f, 1f), true);
+        var lbl = CreateText("Lbl", row.transform, label, UITheme.SizeLabel, UITheme.Text, true);
         lbl.alignment = TextAlignmentOptions.MidlineLeft;
 
         btnA = CreateButton("OptA", row.transform, optA, COL_BTN_ON);
@@ -248,12 +258,11 @@ public class WeChatComposerUI : MonoBehaviour
     private static Button CreateButton(string name, Transform parent, string label, Color bg)
     {
         GameObject go = CreateUI(name, parent);
-        var img = go.AddComponent<Image>();
-        img.color = bg;
+        var img = UITheme.StyleRounded(go.AddComponent<Image>(), bg, 0.35f);
         var btn = go.AddComponent<Button>();
         btn.targetGraphic = img;
 
-        var txt = CreateText("Txt", go.transform, label, 16f, Color.white, true);
+        var txt = CreateText("Txt", go.transform, label, UITheme.SizeBody, UITheme.Text, true);
         StretchFull(txt.rectTransform, 4f);
         txt.alignment = TextAlignmentOptions.Center;
         return btn;

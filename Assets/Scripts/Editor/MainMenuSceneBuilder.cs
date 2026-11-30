@@ -6,21 +6,21 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using TMPro;
 
+/// <summary>
+/// Membangun MainMenuScene sesuai remodel Figma: latar penuh, kolom kanan di atas scrim navy
+/// (judul, subjudul Mandarin, premis, daftar menu, petunjuk keyboard), modal Muat Cerita & Pengaturan.
+/// Fokus menu (hover/keyboard) memakai DialogueOptionButtonUI: satu-satunya aksen oranye di layar.
+/// </summary>
 public static class MainMenuSceneBuilder
 {
     private const string SCENE_PATH = "Assets/Scenes/MainMenuScene.unity";
     private const string PREFAB_PATH = "Assets/Prefabs/LoadSlotItemPrefab.prefab";
     private const string BG_TEXTURE_PATH = "Assets/Textures/main_menu_bg.jpg";
-
-    private const string GAME_TITLE = "Under the Same Sky";
-    private const string SPRITE_LEFT_SHADE ="Assets/Textures/UI_MainMenu/menu_left_shade.png";
-
-    private const string FONT_CAVEAT_SDF = "Assets/Fonts/CaveatBrush-Regular SDF.asset";
-    private const string FONT_POPPINS_SDF = "Assets/Fonts/Poppins-Bold SDF.asset";
+    private const string SPRITE_RIGHT_SCRIM = "Assets/Textures/UI_MainMenu/menu_right_scrim.png";
     private const string FONT_YAHEI_SDF = "Assets/Fonts/MicrosoftYaHei SDF.asset";
 
-    private static readonly Color COLOR_ACCENT = new Color(1f, 0.78f, 0.86f, 1f); // pink sakura
-    private const float MENU_ROW_HEIGHT = 62f;
+    private const string GAME_TITLE = "Under the Same Sky";
+    private const float COLUMN_WIDTH = 440f;
 
     [MenuItem("Game Debug/Build Main Menu Scene (Model 3)")]
     public static void BuildSceneMenu()
@@ -30,814 +30,404 @@ public static class MainMenuSceneBuilder
 
     public static void BuildMainMenuScene()
     {
-        Debug.Log("<color=cyan>=== MEMULAI PEMBANGUNAN MAIN MENU SCENE (MODEL 3) ===</color>");
+        Debug.Log("<color=cyan>=== MEMULAI PEMBANGUNAN MAIN MENU SCENE (REMODEL) ===</color>");
 
-        // 1. Pastikan seluruh sprite di-import dengan benar
-        ConfigureTextures();
-
-        // 2. Load Font Assets
-        TMP_FontAsset fontCaveat = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_CAVEAT_SDF);
-        TMP_FontAsset fontPoppins = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_POPPINS_SDF);
+        ConfigureSpriteTexture(BG_TEXTURE_PATH);
+        UIThemeEditor.FontSet F = UIThemeEditor.Fonts();
+        UITheme.RoundedSprite = UIThemeEditor.RoundedSprite();
         TMP_FontAsset fontYaHei = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FONT_YAHEI_SDF);
-        Material matCaveat = EnsureShadowMaterial(fontCaveat, "Assets/Fonts/CaveatBrush-Regular SDF - MenuShadow.mat");
-        Material matPoppins = EnsureShadowMaterial(fontPoppins, "Assets/Fonts/Poppins-Bold SDF - MenuShadow.mat");
-        Material matYaHei = EnsureShadowMaterial(fontYaHei, "Assets/Fonts/MicrosoftYaHei SDF - MenuShadow.mat");
-        Sprite spLeftShade = EnsureLeftShadeSprite();
+        Sprite spScrim = EnsureRightScrimSprite();
+        GameObject slotPrefab = CreateOrUpdateSlotPrefab(F);
 
-        // 3. Buat atau perbarui Prefab Item Slot Simpanan
-        GameObject slotPrefab = CreateOrUpdateSlotPrefab();
-
-        // 4. Buat Scene Baru
         var newScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        // 4b. Buat Main Camera
         GameObject camGO = new GameObject("Main Camera");
         Camera cam = camGO.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.965f, 0.973f, 1f, 1f);
+        cam.backgroundColor = UITheme.Base;
         cam.tag = "MainCamera";
         camGO.AddComponent<AudioListener>();
 
-        // 5. Buat EventSystem
         GameObject esGO = new GameObject("EventSystem");
-        esGO.AddComponent<UnityEngine.EventSystems.EventSystem>();
+        UnityEngine.EventSystems.EventSystem es = esGO.AddComponent<UnityEngine.EventSystems.EventSystem>();
 #if ENABLE_INPUT_SYSTEM
         esGO.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
 #else
         esGO.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
 #endif
 
-        // 6. Buat Canvas (1440 x 840 Reference)
         GameObject canvasGO = new GameObject("Canvas");
         Canvas canvas = canvasGO.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvasGO.AddComponent<GraphicRaycaster>();
-
         CanvasScaler scaler = canvasGO.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
 
-        // 7. Img_Background (Full Screen, envelope agar tidak gepeng di rasio layar lain)
+        // Latar penuh (envelope agar tidak gepeng di rasio layar lain)
         GameObject bgGO = CreateUIObject("Img_Background", canvasGO.transform);
-        StretchFull(bgGO.GetComponent<RectTransform>());
+        StretchFull((RectTransform)bgGO.transform);
         Image imgBg = bgGO.AddComponent<Image>();
         Sprite bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BG_TEXTURE_PATH);
+        imgBg.sprite = bgSprite;
+        imgBg.color = bgSprite != null ? Color.white : UITheme.Base;
+        imgBg.raycastTarget = false;
         if (bgSprite != null)
         {
-            imgBg.sprite = bgSprite;
-            imgBg.color = Color.white;
             AspectRatioFitter arf = bgGO.AddComponent<AspectRatioFitter>();
             arf.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             arf.aspectRatio = bgSprite.rect.width / bgSprite.rect.height;
         }
-        else
-        {
-            imgBg.color = new Color(0.95f, 0.95f, 1f, 1f);
-        }
-        imgBg.raycastTarget = false;
 
-        // 8. Bayangan navy lembut dari kiri agar judul & menu terbaca di atas langit terang
-        GameObject shadeGO = CreateUIObject("Img_LeftShade", canvasGO.transform);
-        RectTransform rtShade = shadeGO.GetComponent<RectTransform>();
-        rtShade.anchorMin = new Vector2(0f, 0f);
-        rtShade.anchorMax = new Vector2(0f, 1f);
-        rtShade.pivot = new Vector2(0f, 0.5f);
-        rtShade.anchoredPosition = Vector2.zero;
-        rtShade.sizeDelta = new Vector2(1250f, 0f);
-        Image imgShade = shadeGO.AddComponent<Image>();
-        imgShade.sprite = spLeftShade;
-        imgShade.raycastTarget = false;
+        // Scrim navy dari kanan: fungsi keterbacaan kolom menu, bukan dekorasi
+        GameObject scrimGO = CreateUIObject("Img_RightScrim", canvasGO.transform);
+        RectTransform rtScrim = (RectTransform)scrimGO.transform;
+        rtScrim.anchorMin = new Vector2(1f, 0f);
+        rtScrim.anchorMax = new Vector2(1f, 1f);
+        rtScrim.pivot = new Vector2(1f, 0.5f);
+        rtScrim.sizeDelta = new Vector2(1100f, 0f);
+        Image imgScrim = scrimGO.AddComponent<Image>();
+        imgScrim.sprite = spScrim;
+        imgScrim.raycastTarget = false;
 
-        // 9. Judul: "Under the" / "Same Sky" + subjudul Mandarin
-        GameObject titleGO = CreateUIObject("Container_Title", canvasGO.transform);
-        RectTransform rtTitle = titleGO.GetComponent<RectTransform>();
-        rtTitle.anchorMin = new Vector2(0f, 1f);
-        rtTitle.anchorMax = new Vector2(0f, 1f);
-        rtTitle.pivot = new Vector2(0f, 1f);
-        rtTitle.anchoredPosition = new Vector2(140f, -110f);
-        rtTitle.sizeDelta = new Vector2(1100f, 420f);
+        // Kolom kanan: judul + menu
+        GameObject col = CreateUIObject("Container_Column", canvasGO.transform);
+        RectTransform rtCol = (RectTransform)col.transform;
+        rtCol.anchorMin = rtCol.anchorMax = rtCol.pivot = new Vector2(1f, 1f);
+        rtCol.anchoredPosition = new Vector2(-180f, -130f);
+        rtCol.sizeDelta = new Vector2(COLUMN_WIDTH + 120f, 0f);
+        VerticalLayoutGroup vlgCol = AddVertical(col, 48f);
+        vlgCol.childForceExpandWidth = false;
+        col.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        CreateTitleText("Txt_TitleSmall", titleGO.transform, "Under the", fontCaveat, matCaveat, 104f, new Vector2(8f, 0f), 120f);
-        CreateTitleText("Txt_TitleMain", titleGO.transform, "Same Sky", fontCaveat, matCaveat, 230f, new Vector2(0f, -76f), 230f);
+        GameObject head = CreateUIObject("Container_Title", col.transform);
+        AddVertical(head, 6f);
+        TextMeshProUGUI title = Text("Txt_Title", head.transform, "Under the\nSame Sky", F.display, 112f, UITheme.Text);
+        title.lineSpacing = -22f;
+        TextMeshProUGUI titleCn = Text("Txt_TitleSub", head.transform, "同一片天空下", fontYaHei, 28f, UITheme.Text);
+        titleCn.characterSpacing = 20f;
+        Text("Txt_Premise", head.transform, "60 hari sebagai mahasiswa pertukaran di Tiongkok.", F.regular, UITheme.SizeBody, UITheme.TextDim);
 
-        GameObject accentGO = CreateUIObject("Img_TitleAccent", titleGO.transform);
-        RectTransform rtAccent = accentGO.GetComponent<RectTransform>();
-        rtAccent.anchorMin = new Vector2(0f, 1f);
-        rtAccent.anchorMax = new Vector2(0f, 1f);
-        rtAccent.pivot = new Vector2(0f, 0.5f);
-        rtAccent.anchoredPosition = new Vector2(14f, -338f);
-        rtAccent.sizeDelta = new Vector2(72f, 5f);
-        Image imgAccent = accentGO.AddComponent<Image>();
-        imgAccent.color = COLOR_ACCENT;
-        imgAccent.raycastTarget = false;
+        GameObject list = CreateUIObject("Container_ActionButtons", col.transform);
+        AddVertical(list, 12f);
+        Button btnNew = CreateMenuButton("Btn_NewStory", list.transform, "Cerita Baru", F, out _);
+        Button btnContinue = CreateMenuButton("Btn_Continue", list.transform, "Lanjutkan", F, out TextMeshProUGUI continueHint);
+        continueHint.text = "Belum ada data simpanan";
+        Button btnLoad = CreateMenuButton("Btn_LoadStory", list.transform, "Muat Cerita", F, out _);
+        Button btnConfig = CreateMenuButton("Btn_Config", list.transform, "Pengaturan", F, out _);
+        Button btnQuit = CreateMenuButton("Btn_Quit", list.transform, "Keluar", F, out _);
+        es.firstSelectedGameObject = btnNew.gameObject; // kursor keyboard mulai di Cerita Baru
 
-        TextMeshProUGUI txtTitleSub = CreateTitleText("Txt_TitleSub", titleGO.transform, "同一片天空下", fontYaHei, matYaHei, 34f, new Vector2(104f, -316f), 44f);
-        txtTitleSub.characterSpacing = 40f;
-        txtTitleSub.color = new Color(1f, 1f, 1f, 0.9f);
+        // Petunjuk keyboard + versi, menempel di bawah kolom
+        GameObject foot = CreateUIObject("Container_Footer", canvasGO.transform);
+        RectTransform rtFoot = (RectTransform)foot.transform;
+        rtFoot.anchorMin = rtFoot.anchorMax = rtFoot.pivot = new Vector2(1f, 0f);
+        rtFoot.anchoredPosition = new Vector2(-180f - 120f, 48f);
+        rtFoot.sizeDelta = new Vector2(COLUMN_WIDTH, 24f);
+        HorizontalLayoutGroup hlgFoot = foot.AddComponent<HorizontalLayoutGroup>();
+        hlgFoot.spacing = 32f;
+        hlgFoot.childControlWidth = hlgFoot.childControlHeight = true;
+        hlgFoot.childForceExpandWidth = false;
+        Text("Txt_KeyHint", foot.transform, "↑ ↓ pilih    Enter buka", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        Text("Txt_Version", foot.transform, "v" + Application.version, F.regular, UITheme.SizeCaption, UITheme.TextDim);
 
-        // 10. Menu aksi (kiri bawah, di bawah judul)
-        GameObject buttonsCont = CreateUIObject("Container_ActionButtons", canvasGO.transform);
-        RectTransform rtBtnsCont = buttonsCont.GetComponent<RectTransform>();
-        rtBtnsCont.anchorMin = new Vector2(0f, 0f);
-        rtBtnsCont.anchorMax = new Vector2(0f, 0f);
-        rtBtnsCont.pivot = new Vector2(0f, 0f);
-        rtBtnsCont.anchoredPosition = new Vector2(126f, 110f);
-        rtBtnsCont.sizeDelta = new Vector2(400f, 5 * MENU_ROW_HEIGHT + 4 * 6f);
+        GameObject modalLoadStory = BuildModalLoadStory(canvasGO.transform, F, out Button btnCloseLoad, out Transform slotsContent, out TextMeshProUGUI txtEmptySaves);
+        GameObject modalConfig = BuildModalConfig(canvasGO.transform, F, out Button btnCloseConfig, out Slider slBgm, out Slider slSfx, out Slider slTextSpeed);
 
-        VerticalLayoutGroup vlgMenu = buttonsCont.AddComponent<VerticalLayoutGroup>();
-        vlgMenu.spacing = 6f;
-        vlgMenu.childAlignment = TextAnchor.LowerLeft;
-        vlgMenu.childControlWidth = true;
-        vlgMenu.childControlHeight = true;
-        vlgMenu.childForceExpandWidth = true;
-        vlgMenu.childForceExpandHeight = false;
-
-        Sprite spRounded = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-        Button btnNew = CreateMenuButton("Btn_NewStory", buttonsCont.transform, "New Story", spRounded, fontPoppins, matPoppins);
-        Button btnContinue = CreateMenuButton("Btn_Continue", buttonsCont.transform, "Continue", spRounded, fontPoppins, matPoppins);
-        Button btnLoad = CreateMenuButton("Btn_LoadStory", buttonsCont.transform, "Load Story", spRounded, fontPoppins, matPoppins);
-        Button btnConfig = CreateMenuButton("Btn_Config", buttonsCont.transform, "Config", spRounded, fontPoppins, matPoppins);
-        Button btnQuit = CreateMenuButton("Btn_Quit", buttonsCont.transform, "Quit", spRounded, fontPoppins, matPoppins);
-
-        // 11. Label kaki kiri bawah (hak cipta + versi)
-        TextMeshProUGUI txtFooter = CreateText("Txt_FooterLabel", canvasGO.transform, "© 2026 Your Studio. All Rights Reserved.   v" + Application.version, 18, new Color(1f, 1f, 1f, 0.85f));
-        if (fontPoppins != null) txtFooter.font = fontPoppins;
-        if (matPoppins != null) txtFooter.fontSharedMaterial = matPoppins;
-        RectTransform rtFooter = txtFooter.GetComponent<RectTransform>();
-        rtFooter.anchorMin = new Vector2(0f, 0f);
-        rtFooter.anchorMax = new Vector2(0f, 0f);
-        rtFooter.pivot = new Vector2(0f, 0f);
-        rtFooter.anchoredPosition = new Vector2(146f, 40f);
-        rtFooter.sizeDelta = new Vector2(900f, 30f);
-        txtFooter.alignment = TextAlignmentOptions.BottomLeft;
-
-        // 16. Modal_LoadStory (Default Inactive)
-        Button btnCloseLoad = null;
-        Transform slotsContent = null;
-        TextMeshProUGUI txtEmptySaves = null;
-        GameObject modalLoadStory = BuildModalLoadStory(canvasGO.transform, out btnCloseLoad, out slotsContent, out txtEmptySaves);
-
-        // 17. Modal_Config (Default Inactive)
-        Button btnCloseConfig = null;
-        Slider slBgm = null, slSfx = null, slTextSpeed = null;
-        GameObject modalConfig = BuildModalConfig(canvasGO.transform, out btnCloseConfig, out slBgm, out slSfx, out slTextSpeed);
-
-        // 18. Modal_Extras (Default Inactive)
-        Button btnCloseExtras = null;
-        GameObject modalExtras = BuildModalExtras(canvasGO.transform, out btnCloseExtras);
-
-        // 19. GameController Object
         GameObject ctrlGO = new GameObject("GameController");
-        DatabaseManager dbMgr = ctrlGO.AddComponent<DatabaseManager>();
-        SaveManager saveMgr = ctrlGO.AddComponent<SaveManager>();
+        ctrlGO.AddComponent<DatabaseManager>();
+        ctrlGO.AddComponent<SaveManager>();
         MainMenuController menuCtrl = ctrlGO.AddComponent<MainMenuController>();
 
-        // Wire references ke MainMenuController
         menuCtrl.btnNewStory = btnNew;
         menuCtrl.btnContinue = btnContinue;
+        menuCtrl.txtContinueHint = continueHint;
         menuCtrl.btnLoadStory = btnLoad;
         menuCtrl.btnConfig = btnConfig;
-        menuCtrl.btnExtras = null;
+        menuCtrl.btnExtras = null; // modal Extras tidak punya tombol pembuka; tidak dibangun lagi
         menuCtrl.btnQuit = btnQuit;
-
         menuCtrl.modalLoadStory = modalLoadStory;
         menuCtrl.modalConfig = modalConfig;
-        menuCtrl.modalExtras = modalExtras;
-
+        menuCtrl.modalExtras = null;
         menuCtrl.slotsContainer = slotsContent;
         menuCtrl.slotItemPrefab = slotPrefab;
         menuCtrl.btnCloseLoadStory = btnCloseLoad;
         menuCtrl.txtEmptySaves = txtEmptySaves;
-
         menuCtrl.btnCloseConfig = btnCloseConfig;
         menuCtrl.sliderBgm = slBgm;
         menuCtrl.sliderSfx = slSfx;
         menuCtrl.sliderTextSpeed = slTextSpeed;
-
-        menuCtrl.btnCloseExtras = btnCloseExtras;
+        menuCtrl.btnCloseExtras = null;
         menuCtrl.gameplaySceneName = "SampleScene";
 
         EditorUtility.SetDirty(menuCtrl);
         EditorUtility.SetDirty(canvasGO);
-
-        // 20. Simpan Scene
         EditorSceneManager.SaveScene(newScene, SCENE_PATH);
         Debug.Log($"<color=green>[MainMenuSceneBuilder]</color> Scene berhasil disimpan ke: {SCENE_PATH}");
 
-        // 21. Konfigurasi Build Settings
         UpdateBuildSettings();
-
         AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
 
-        Debug.Log("<color=green>=== PEMBANGUNAN MAIN MENU SCENE MODEL 3 SELESAI ===</color>");
+        // Render pratinjau keadaan instalasi baru: belum ada simpanan, kursor di Cerita Baru
+        btnContinue.interactable = false;
+        btnContinue.GetComponent<CanvasGroup>().alpha = 0.65f;
+        continueHint.gameObject.SetActive(true);
+        btnNew.GetComponent<DialogueOptionButtonUI>().SetSelected(true);
+        IngameSceneBuilder.CaptureScene1080p(canvas, cam, "test_render_1080p.png", "Assets/Textures/UI_MainMenu");
+        EditorSceneManager.OpenScene(SCENE_PATH, OpenSceneMode.Single);
+
+        Debug.Log("<color=green>=== PEMBANGUNAN MAIN MENU SCENE (REMODEL) SELESAI ===</color>");
     }
 
-    private static TextMeshProUGUI CreateTitleText(string name, Transform parent, string text, TMP_FontAsset font, Material mat, float size, Vector2 pos, float height)
+    /// <summary>Default = permukaan naik + tepi garis; fokus = aksen (DialogueOptionButtonUI);
+    /// nonaktif = redup lewat CanvasGroup (MainMenuController) + keterangan alasan.</summary>
+    private static Button CreateMenuButton(string name, Transform parent, string label, UIThemeEditor.FontSet F, out TextMeshProUGUI caption)
     {
-        TextMeshProUGUI tmp = CreateText(name, parent, text, size, Color.white);
-        if (font != null) tmp.font = font;
-        if (mat != null) tmp.fontSharedMaterial = mat;
-        RectTransform rt = tmp.rectTransform;
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = pos;
-        rt.sizeDelta = new Vector2(1100f, height);
-        tmp.alignment = TextAlignmentOptions.TopLeft;
-        tmp.textWrappingMode = TextWrappingModes.NoWrap;
-        return tmp;
-    }
+        GameObject go = CreateUIObject(name, parent);
+        Image img = UITheme.StyleRounded(go.AddComponent<Image>(), UITheme.Raised, 0.35f);
+        img.raycastTarget = true;
+        UITheme.SetOutline(go, UITheme.Line, 1f);
+        LayoutElement le = go.AddComponent<LayoutElement>();
+        le.preferredWidth = COLUMN_WIDTH;
+        le.minHeight = 72f;
+        VerticalLayoutGroup v = AddVertical(go, 2f);
+        v.padding = new RectOffset(28, 28, 18, 18);
+        v.childAlignment = TextAnchor.MiddleLeft;
 
-    // Baris menu: pill putih transparan yang hanya muncul saat hover/pressed, label putih ber-bayangan.
-    private static Button CreateMenuButton(string name, Transform parent, string label, Sprite rounded, TMP_FontAsset font, Material mat)
-    {
-        GameObject btnRoot = CreateUIObject(name, parent);
-        LayoutElement le = btnRoot.AddComponent<LayoutElement>();
-        le.preferredHeight = MENU_ROW_HEIGHT;
+        TextMeshProUGUI txt = Text("Txt_Label", go.transform, label, F.bold, UITheme.SizeTitle, UITheme.Text);
+        caption = Text("Txt_Caption", go.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        caption.gameObject.SetActive(false);
 
-        Image imgHover = btnRoot.AddComponent<Image>();
-        imgHover.sprite = rounded;
-        imgHover.type = Image.Type.Sliced;
-        imgHover.pixelsPerUnitMultiplier = 0.35f; // sudut lebih bulat
-        imgHover.color = Color.white;
+        Button btn = go.AddComponent<Button>();
+        btn.targetGraphic = img;
+        btn.transition = Selectable.Transition.None;
+        Navigation nav = btn.navigation;
+        nav.mode = Navigation.Mode.Vertical;
+        btn.navigation = nav;
 
-        GameObject markGO = CreateUIObject("Img_Mark", btnRoot.transform);
-        RectTransform rtMark = markGO.GetComponent<RectTransform>();
-        rtMark.anchorMin = new Vector2(0f, 0.5f);
-        rtMark.anchorMax = new Vector2(0f, 0.5f);
-        rtMark.pivot = new Vector2(0f, 0.5f);
-        rtMark.anchoredPosition = new Vector2(20f, 0f);
-        rtMark.sizeDelta = new Vector2(4f, 22f);
-        Image imgMark = markGO.AddComponent<Image>();
-        imgMark.color = COLOR_ACCENT;
-        imgMark.raycastTarget = false;
+        DialogueOptionButtonUI focus = go.AddComponent<DialogueOptionButtonUI>();
+        focus.imgBackground = img;
+        focus.txtOption = txt;
+        focus.txtTone = caption;
 
-        TextMeshProUGUI txt = CreateText("Txt_Label", btnRoot.transform, label, 34, Color.white);
-        if (font != null) txt.font = font;
-        if (mat != null) txt.fontSharedMaterial = mat;
-        txt.characterSpacing = 3f;
-        RectTransform rtText = txt.rectTransform;
-        StretchFull(rtText);
-        rtText.offsetMin = new Vector2(44f, 0f);
-
-        Button btn = btnRoot.AddComponent<Button>();
-        btn.targetGraphic = imgHover;
-        ColorBlock cb = btn.colors;
-        cb.normalColor = new Color(1f, 1f, 1f, 0f);
-        cb.highlightedColor = new Color(1f, 1f, 1f, 0.24f);
-        cb.pressedColor = new Color(1f, 1f, 1f, 0.38f);
-        cb.selectedColor = new Color(1f, 1f, 1f, 0f); // jangan tertahan menyala setelah diklik
-        cb.disabledColor = new Color(1f, 1f, 1f, 0f);
-        cb.fadeDuration = 0.12f;
-        btn.colors = cb;
-
-        btnRoot.AddComponent<CanvasGroup>(); // MainMenuController meredupkan Continue lewat alpha ini
-
+        go.AddComponent<CanvasGroup>(); // MainMenuController meredupkan Lanjutkan lewat alpha ini
         return btn;
     }
 
-    // Preset material TMP dengan underlay (bayangan lembut navy), disimpan berdampingan dengan font-nya.
-    private static Material EnsureShadowMaterial(TMP_FontAsset font, string assetPath)
+    // Gradasi horizontal transparan -> navy (kiri ke kanan), digenerate sekali ke PNG lalu di-import sebagai sprite
+    private static Sprite EnsureRightScrimSprite()
     {
-        if (font == null) return null;
-
-        Material mat = new Material(font.material);
-        mat.name = Path.GetFileNameWithoutExtension(assetPath);
-        mat.EnableKeyword("UNDERLAY_ON");
-        mat.SetColor("_UnderlayColor", new Color(0.12f, 0.14f, 0.25f, 0.55f));
-        mat.SetFloat("_UnderlayOffsetX", 0.5f);
-        mat.SetFloat("_UnderlayOffsetY", -0.6f);
-        mat.SetFloat("_UnderlayDilate", 0.15f);
-        mat.SetFloat("_UnderlaySoftness", 0.55f);
-
-        Material existing = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
-        if (existing == null)
-        {
-            AssetDatabase.CreateAsset(mat, assetPath);
-            return mat;
-        }
-        EditorUtility.CopySerialized(mat, existing);
-        return existing;
-    }
-
-    // Gradasi horizontal navy -> transparan, digenerate sekali ke PNG lalu di-import sebagai sprite.
-    private static Sprite EnsureLeftShadeSprite()
-    {
-        if (!File.Exists(SPRITE_LEFT_SHADE))
+        if (!File.Exists(SPRITE_RIGHT_SCRIM))
         {
             const int w = 256;
             Texture2D tex = new Texture2D(w, 4, TextureFormat.RGBA32, false);
             for (int x = 0; x < w; x++)
             {
-                float a = 0.6f * (1f - Mathf.SmoothStep(0f, 1f, x / (w - 1f)));
-                Color c = new Color(0.12f, 0.14f, 0.25f, a);
+                float t = x / (w - 1f);
+                float a = t < 0.38f ? 0.93f * Mathf.SmoothStep(0f, 1f, t / 0.38f) : Mathf.Lerp(0.93f, 0.96f, (t - 0.38f) / 0.62f);
+                Color c = new Color(UITheme.Base.r, UITheme.Base.g, UITheme.Base.b, a);
                 for (int y = 0; y < 4; y++) tex.SetPixel(x, y, c);
             }
-            File.WriteAllBytes(SPRITE_LEFT_SHADE, tex.EncodeToPNG());
+            File.WriteAllBytes(SPRITE_RIGHT_SCRIM, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(SPRITE_LEFT_SHADE);
+            AssetDatabase.ImportAsset(SPRITE_RIGHT_SCRIM);
         }
 
-        ConfigureSpriteTexture(SPRITE_LEFT_SHADE);
-        TextureImporter ti = AssetImporter.GetAtPath(SPRITE_LEFT_SHADE) as TextureImporter;
+        ConfigureSpriteTexture(SPRITE_RIGHT_SCRIM);
+        TextureImporter ti = AssetImporter.GetAtPath(SPRITE_RIGHT_SCRIM) as TextureImporter;
         if (ti != null && ti.wrapMode != TextureWrapMode.Clamp)
         {
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.SaveAndReimport();
         }
-        return AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_LEFT_SHADE);
+        return AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_RIGHT_SCRIM);
     }
 
-    private static void ConfigureTextures()
+    // =========================================================================
+    // MODAL
+    // =========================================================================
+    private static GameObject BuildModalShell(string name, Transform parent, string title, string subtitle, Vector2 size,
+        UIThemeEditor.FontSet F, out GameObject window)
     {
-        ConfigureSpriteTexture(BG_TEXTURE_PATH);
-    }
+        GameObject modalGO = CreateUIObject(name, parent);
+        StretchFull((RectTransform)modalGO.transform);
+        modalGO.AddComponent<Image>().color = UITheme.Scrim;
 
-    private static void ConfigureSpriteTexture(string path)
-    {
-        TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
-        if (ti != null)
+        window = CreateUIObject("Panel_Window", modalGO.transform);
+        RectTransform rtWin = (RectTransform)window.transform;
+        rtWin.anchorMin = rtWin.anchorMax = rtWin.pivot = new Vector2(0.5f, 0.5f);
+        rtWin.sizeDelta = size;
+        UITheme.StyleRounded(window.AddComponent<Image>(), UITheme.Base, 0.3f);
+        UITheme.SetOutline(window, UITheme.Line, 1f);
+
+        TextMeshProUGUI txtTitle = Text("Txt_ModalTitle", window.transform, title, F.bold, UITheme.SizeTitle, UITheme.Text);
+        PlaceTop(txtTitle.rectTransform, -32f, size.x - 80f, 36f);
+        if (!string.IsNullOrEmpty(subtitle))
         {
-            bool changed = false;
-            if (ti.textureType != TextureImporterType.Sprite)
-            {
-                ti.textureType = TextureImporterType.Sprite;
-                changed = true;
-            }
-            if (ti.spriteImportMode != SpriteImportMode.Single)
-            {
-                ti.spriteImportMode = SpriteImportMode.Single;
-                changed = true;
-            }
-            if (ti.mipmapEnabled)
-            {
-                ti.mipmapEnabled = false;
-                changed = true;
-            }
-            if (changed)
-            {
-                ti.SaveAndReimport();
-            }
+            TextMeshProUGUI txtSub = Text("Txt_ModalSubtitle", window.transform, subtitle, F.regular, UITheme.SizeCaption, UITheme.TextDim);
+            PlaceTop(txtSub.rectTransform, -72f, size.x - 80f, 24f);
         }
+        return modalGO;
     }
 
-    private static Button CreatePillMenuButton(string name, Transform parent, string title, string subtitle, TMP_FontAsset subFont = null)
+    private static GameObject BuildModalLoadStory(Transform parent, UIThemeEditor.FontSet F, out Button btnClose, out Transform contentContainer, out TextMeshProUGUI txtEmpty)
     {
-        GameObject btnGO = CreateUIObject(name, parent);
-        RectTransform rt = btnGO.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(360f, 74f);
+        GameObject modalGO = BuildModalShell("Modal_LoadStory", parent, "Muat Cerita", "Pilih simpanan untuk melanjutkan studi dan relasi Devano.",
+            new Vector2(860f, 640f), F, out GameObject winGO);
 
-        LayoutElement le = btnGO.AddComponent<LayoutElement>();
-        le.preferredWidth = 360f;
-        le.preferredHeight = 74f;
-
-        Image img = btnGO.AddComponent<Image>();
-        img.color = new Color(1f, 0.94f, 0.96f, 0.96f);
-
-        Outline outline = btnGO.AddComponent<Outline>();
-        outline.effectColor = new Color(0.96f, 0.65f, 0.78f, 0.9f);
-        outline.effectDistance = new Vector2(2f, -2f);
-
-        Shadow shadow = btnGO.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0.4f, 0.15f, 0.25f, 0.25f);
-        shadow.effectDistance = new Vector2(3f, -4f);
-
-        Button btn = btnGO.AddComponent<Button>();
-        ColorBlock cb = btn.colors;
-        cb.normalColor = new Color(1f, 0.94f, 0.96f, 0.96f);
-        cb.highlightedColor = new Color(1f, 0.82f, 0.89f, 1f);
-        cb.pressedColor = new Color(0.94f, 0.68f, 0.80f, 1f);
-        cb.selectedColor = new Color(1f, 0.86f, 0.92f, 1f);
-        btn.colors = cb;
-
-        // Container vertikal untuk teks utama dan subteks
-        VerticalLayoutGroup vlg = btnGO.AddComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(20, 20, 10, 10);
-        vlg.spacing = 2;
-        vlg.childAlignment = TextAnchor.MiddleCenter;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = false;
-        vlg.childForceExpandWidth = true;
-        vlg.childForceExpandHeight = false;
-
-        TextMeshProUGUI txtTitle = CreateText("Txt_Title", btnGO.transform, title, 20, new Color(0.48f, 0.10f, 0.30f, 1f), true);
-        txtTitle.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtSub = CreateText("Txt_Sub", btnGO.transform, subtitle, 12, new Color(0.68f, 0.25f, 0.48f, 0.95f), true);
-        txtSub.alignment = TextAlignmentOptions.Center;
-        if (subFont != null) txtSub.font = subFont;
-
-        return btn;
-    }
-
-    private static GameObject BuildModalLoadStory(Transform parent, out Button btnClose, out Transform contentContainer, out TextMeshProUGUI txtEmpty)
-    {
-        GameObject modalGO = CreateUIObject("Modal_LoadStory", parent);
-        StretchFull(modalGO.GetComponent<RectTransform>());
-
-        // Dim background
-        Image dim = modalGO.AddComponent<Image>();
-        dim.color = new Color(0.08f, 0.04f, 0.10f, 0.76f);
-
-        // Panel Window
-        GameObject winGO = CreateUIObject("Panel_Window", modalGO.transform);
-        RectTransform rtWin = winGO.GetComponent<RectTransform>();
-        rtWin.anchorMin = new Vector2(0.5f, 0.5f);
-        rtWin.anchorMax = new Vector2(0.5f, 0.5f);
-        rtWin.pivot = new Vector2(0.5f, 0.5f);
-        rtWin.anchoredPosition = Vector2.zero;
-        rtWin.sizeDelta = new Vector2(860f, 640f);
-
-        Image imgWin = winGO.AddComponent<Image>();
-        imgWin.color = new Color(0.965f, 0.973f, 1f, 0.98f);
-        Outline outWin = winGO.AddComponent<Outline>();
-        outWin.effectColor = new Color(0.784f, 0.820f, 1f, 1f);
-        outWin.effectDistance = new Vector2(3f, -3f);
-
-        // Window Title
-        TextMeshProUGUI txtTitle = CreateText("Txt_ModalTitle", winGO.transform, "LOAD STORY", 26, new Color(0.12f, 0.14f, 0.25f, 1f), true);
-        RectTransform rtTitle = txtTitle.GetComponent<RectTransform>();
-        rtTitle.anchorMin = new Vector2(0.5f, 1f);
-        rtTitle.anchorMax = new Vector2(0.5f, 1f);
-        rtTitle.pivot = new Vector2(0.5f, 1f);
-        rtTitle.anchoredPosition = new Vector2(0f, -24f);
-        rtTitle.sizeDelta = new Vector2(600f, 36f);
-        txtTitle.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtSub = CreateText("Txt_ModalSubtitle", winGO.transform, "Pilih riwayat simpanan untuk melanjutkan studi & relasi Devano", 13, new Color(0.35f, 0.40f, 0.55f, 0.95f));
-        RectTransform rtSub = txtSub.GetComponent<RectTransform>();
-        rtSub.anchorMin = new Vector2(0.5f, 1f);
-        rtSub.anchorMax = new Vector2(0.5f, 1f);
-        rtSub.pivot = new Vector2(0.5f, 1f);
-        rtSub.anchoredPosition = new Vector2(0f, -62f);
-        rtSub.sizeDelta = new Vector2(600f, 24f);
-        txtSub.alignment = TextAlignmentOptions.Center;
-
-        // ScrollView
         GameObject scrollGO = CreateUIObject("ScrollView_Slots", winGO.transform);
-        RectTransform rtScroll = scrollGO.GetComponent<RectTransform>();
-        rtScroll.anchorMin = new Vector2(0.5f, 0.5f);
-        rtScroll.anchorMax = new Vector2(0.5f, 0.5f);
-        rtScroll.pivot = new Vector2(0.5f, 0.5f);
+        RectTransform rtScroll = (RectTransform)scrollGO.transform;
+        rtScroll.anchorMin = rtScroll.anchorMax = rtScroll.pivot = new Vector2(0.5f, 0.5f);
         rtScroll.anchoredPosition = new Vector2(0f, -10f);
         rtScroll.sizeDelta = new Vector2(790f, 440f);
-
         ScrollRect scrollRect = scrollGO.AddComponent<ScrollRect>();
         scrollRect.horizontal = false;
         scrollRect.vertical = true;
 
-        // Viewport
         GameObject viewportGO = CreateUIObject("Viewport", scrollGO.transform);
-        StretchFull(viewportGO.GetComponent<RectTransform>());
-        Image imgVP = viewportGO.AddComponent<Image>();
-        imgVP.color = new Color(0.90f, 0.92f, 0.98f, 0.5f);
-        Mask mask = viewportGO.AddComponent<Mask>();
-        mask.showMaskGraphic = false;
+        StretchFull((RectTransform)viewportGO.transform);
+        viewportGO.AddComponent<RectMask2D>();
 
-        // Content
         GameObject contentGO = CreateUIObject("Content", viewportGO.transform);
-        RectTransform rtContent = contentGO.GetComponent<RectTransform>();
+        RectTransform rtContent = (RectTransform)contentGO.transform;
         rtContent.anchorMin = new Vector2(0f, 1f);
         rtContent.anchorMax = new Vector2(1f, 1f);
         rtContent.pivot = new Vector2(0.5f, 1f);
-        rtContent.anchoredPosition = Vector2.zero;
         rtContent.sizeDelta = new Vector2(0f, 300f);
-
-        VerticalLayoutGroup vlgContent = contentGO.AddComponent<VerticalLayoutGroup>();
-        vlgContent.padding = new RectOffset(12, 12, 12, 12);
-        vlgContent.spacing = 12;
-        vlgContent.childAlignment = TextAnchor.UpperCenter;
-        vlgContent.childControlWidth = true;
-        vlgContent.childControlHeight = false;
-        vlgContent.childForceExpandWidth = true;
-        vlgContent.childForceExpandHeight = false;
-
-        ContentSizeFitter csf = contentGO.AddComponent<ContentSizeFitter>();
-        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        scrollRect.viewport = viewportGO.GetComponent<RectTransform>();
+        VerticalLayoutGroup vlg = AddVertical(contentGO, 12f);
+        vlg.padding = new RectOffset(12, 12, 12, 12);
+        vlg.childControlHeight = false;
+        vlg.childForceExpandWidth = true;
+        contentGO.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scrollRect.viewport = (RectTransform)viewportGO.transform;
         scrollRect.content = rtContent;
 
-        // Empty placeholder
-        txtEmpty = CreateText("Txt_EmptySaves", winGO.transform, "Belum ada file simpanan. Mulai cerita baru melalui 'NEW STORY'.", 15, new Color(0.45f, 0.48f, 0.60f, 0.9f));
-        RectTransform rtEmpty = txtEmpty.GetComponent<RectTransform>();
-        rtEmpty.anchorMin = new Vector2(0.5f, 0.5f);
-        rtEmpty.anchorMax = new Vector2(0.5f, 0.5f);
-        rtEmpty.pivot = new Vector2(0.5f, 0.5f);
-        rtEmpty.anchoredPosition = new Vector2(0f, -10f);
+        txtEmpty = Text("Txt_EmptySaves", winGO.transform, "Belum ada cerita tersimpan. Mulai lewat Cerita Baru.", F.regular, UITheme.SizeBody, UITheme.TextDim);
+        RectTransform rtEmpty = txtEmpty.rectTransform;
+        rtEmpty.anchorMin = rtEmpty.anchorMax = rtEmpty.pivot = new Vector2(0.5f, 0.5f);
         rtEmpty.sizeDelta = new Vector2(600f, 40f);
         txtEmpty.alignment = TextAlignmentOptions.Center;
         txtEmpty.gameObject.SetActive(false);
 
-        // Close Button
-        btnClose = CreateSimpleButton("Btn_CloseModal", winGO.transform, "✕ TUTUP", new Color(0.12f, 0.14f, 0.25f, 1f));
-        RectTransform rtClose = btnClose.GetComponent<RectTransform>();
-        rtClose.anchorMin = new Vector2(0.5f, 0f);
-        rtClose.anchorMax = new Vector2(0.5f, 0f);
-        rtClose.pivot = new Vector2(0.5f, 0f);
-        rtClose.anchoredPosition = new Vector2(0f, 18f);
-        rtClose.sizeDelta = new Vector2(180f, 44f);
+        btnClose = CreateSimpleButton("Btn_CloseModal", winGO.transform, "Tutup", F, false);
+        PlaceBottom((RectTransform)btnClose.transform, 24f, new Vector2(180f, 48f));
 
         contentContainer = contentGO.transform;
         modalGO.SetActive(false);
         return modalGO;
     }
 
-    private static GameObject BuildModalConfig(Transform parent, out Button btnClose, out Slider slBgm, out Slider slSfx, out Slider slSpeed)
+    private static GameObject BuildModalConfig(Transform parent, UIThemeEditor.FontSet F, out Button btnClose, out Slider slBgm, out Slider slSfx, out Slider slSpeed)
     {
-        GameObject modalGO = CreateUIObject("Modal_Config", parent);
-        StretchFull(modalGO.GetComponent<RectTransform>());
+        GameObject modalGO = BuildModalShell("Modal_Config", parent, "Pengaturan", null, new Vector2(720f, 520f), F, out GameObject winGO);
 
-        Image dim = modalGO.AddComponent<Image>();
-        dim.color = new Color(0.08f, 0.04f, 0.10f, 0.76f);
-
-        GameObject winGO = CreateUIObject("Panel_Window", modalGO.transform);
-        RectTransform rtWin = winGO.GetComponent<RectTransform>();
-        rtWin.anchorMin = new Vector2(0.5f, 0.5f);
-        rtWin.anchorMax = new Vector2(0.5f, 0.5f);
-        rtWin.pivot = new Vector2(0.5f, 0.5f);
-        rtWin.anchoredPosition = Vector2.zero;
-        rtWin.sizeDelta = new Vector2(720f, 540f);
-
-        Image imgWin = winGO.AddComponent<Image>();
-        imgWin.color = new Color(0.965f, 0.973f, 1f, 0.98f);
-        Outline outWin = winGO.AddComponent<Outline>();
-        outWin.effectColor = new Color(0.784f, 0.820f, 1f, 1f);
-        outWin.effectDistance = new Vector2(3f, -3f);
-
-        TextMeshProUGUI txtTitle = CreateText("Txt_ModalTitle", winGO.transform, "CONFIG / PENGATURAN", 24, new Color(0.12f, 0.14f, 0.25f, 1f), true);
-        RectTransform rtTitle = txtTitle.GetComponent<RectTransform>();
-        rtTitle.anchorMin = new Vector2(0.5f, 1f);
-        rtTitle.anchorMax = new Vector2(0.5f, 1f);
-        rtTitle.pivot = new Vector2(0.5f, 1f);
-        rtTitle.anchoredPosition = new Vector2(0f, -28f);
-        rtTitle.sizeDelta = new Vector2(500f, 36f);
-        txtTitle.alignment = TextAlignmentOptions.Center;
-
-        // Container Pengaturan
         GameObject settingsCont = CreateUIObject("SettingsContainer", winGO.transform);
-        RectTransform rtSettings = settingsCont.GetComponent<RectTransform>();
-        rtSettings.anchorMin = new Vector2(0.5f, 0.5f);
-        rtSettings.anchorMax = new Vector2(0.5f, 0.5f);
-        rtSettings.pivot = new Vector2(0.5f, 0.5f);
-        rtSettings.anchoredPosition = new Vector2(0f, 0f);
-        rtSettings.sizeDelta = new Vector2(600f, 320f);
-
-        VerticalLayoutGroup vlg = settingsCont.AddComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(20, 20, 15, 15);
-        vlg.spacing = 24;
+        RectTransform rtSettings = (RectTransform)settingsCont.transform;
+        rtSettings.anchorMin = rtSettings.anchorMax = rtSettings.pivot = new Vector2(0.5f, 0.5f);
+        rtSettings.sizeDelta = new Vector2(620f, 300f);
+        VerticalLayoutGroup vlg = AddVertical(settingsCont, 24f);
+        vlg.childControlHeight = false;
+        vlg.childForceExpandWidth = true;
         vlg.childAlignment = TextAnchor.MiddleCenter;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = false;
 
-        slBgm = CreateSettingSlider("Slider_BGM", settingsCont.transform, "Volume Musik Latar (BGM)", 0f, 1f, 0.8f);
-        slSfx = CreateSettingSlider("Slider_SFX", settingsCont.transform, "Volume Efek Suara (SFX)", 0f, 1f, 1.0f);
-        slSpeed = CreateSettingSlider("Slider_TextSpeed", settingsCont.transform, "Kecepatan Teks Dialog", 0.01f, 0.08f, 0.03f);
+        slBgm = CreateSettingSlider("Slider_BGM", settingsCont.transform, "Musik latar", 0f, 1f, 0.8f, F);
+        slSfx = CreateSettingSlider("Slider_SFX", settingsCont.transform, "Efek suara", 0f, 1f, 1.0f, F);
+        slSpeed = CreateSettingSlider("Slider_TextSpeed", settingsCont.transform, "Jeda ketik teks", 0.01f, 0.08f, 0.03f, F);
 
-        btnClose = CreateSimpleButton("Btn_CloseModal", winGO.transform, "✕ SIMPAN & TUTUP", new Color(0.12f, 0.14f, 0.25f, 1f));
-        RectTransform rtClose = btnClose.GetComponent<RectTransform>();
-        rtClose.anchorMin = new Vector2(0.5f, 0f);
-        rtClose.anchorMax = new Vector2(0.5f, 0f);
-        rtClose.pivot = new Vector2(0.5f, 0f);
-        rtClose.anchoredPosition = new Vector2(0f, 22f);
-        rtClose.sizeDelta = new Vector2(220f, 44f);
+        btnClose = CreateSimpleButton("Btn_CloseModal", winGO.transform, "Simpan & tutup", F, true);
+        PlaceBottom((RectTransform)btnClose.transform, 28f, new Vector2(220f, 48f));
 
         modalGO.SetActive(false);
         return modalGO;
     }
 
-    private static GameObject BuildModalExtras(Transform parent, out Button btnClose)
-    {
-        GameObject modalGO = CreateUIObject("Modal_Extras", parent);
-        StretchFull(modalGO.GetComponent<RectTransform>());
-
-        Image dim = modalGO.AddComponent<Image>();
-        dim.color = new Color(0.08f, 0.04f, 0.10f, 0.76f);
-
-        GameObject winGO = CreateUIObject("Panel_Window", modalGO.transform);
-        RectTransform rtWin = winGO.GetComponent<RectTransform>();
-        rtWin.anchorMin = new Vector2(0.5f, 0.5f);
-        rtWin.anchorMax = new Vector2(0.5f, 0.5f);
-        rtWin.pivot = new Vector2(0.5f, 0.5f);
-        rtWin.anchoredPosition = Vector2.zero;
-        rtWin.sizeDelta = new Vector2(980f, 640f);
-
-        Image imgWin = winGO.AddComponent<Image>();
-        imgWin.color = new Color(0.965f, 0.973f, 1f, 0.98f);
-        Outline outWin = winGO.AddComponent<Outline>();
-        outWin.effectColor = new Color(0.784f, 0.820f, 1f, 1f);
-        outWin.effectDistance = new Vector2(3f, -3f);
-
-        TextMeshProUGUI txtTitle = CreateText("Txt_ModalTitle", winGO.transform, "EXTRAS / BIODATA KARAKTER", 24, new Color(0.12f, 0.14f, 0.25f, 1f), true);
-        RectTransform rtTitle = txtTitle.GetComponent<RectTransform>();
-        rtTitle.anchorMin = new Vector2(0.5f, 1f);
-        rtTitle.anchorMax = new Vector2(0.5f, 1f);
-        rtTitle.pivot = new Vector2(0.5f, 1f);
-        rtTitle.anchoredPosition = new Vector2(0f, -24f);
-        rtTitle.sizeDelta = new Vector2(600f, 36f);
-        txtTitle.alignment = TextAlignmentOptions.Center;
-
-        // Container Biodata Grid
-        GameObject gridGO = CreateUIObject("Grid_Characters", winGO.transform);
-        RectTransform rtGrid = gridGO.GetComponent<RectTransform>();
-        rtGrid.anchorMin = new Vector2(0.5f, 0.5f);
-        rtGrid.anchorMax = new Vector2(0.5f, 0.5f);
-        rtGrid.pivot = new Vector2(0.5f, 0.5f);
-        rtGrid.anchoredPosition = new Vector2(0f, -10f);
-        rtGrid.sizeDelta = new Vector2(900f, 440f);
-
-        GridLayoutGroup glg = gridGO.AddComponent<GridLayoutGroup>();
-        glg.cellSize = new Vector2(170f, 420f);
-        glg.spacing = new Vector2(12f, 12f);
-        glg.childAlignment = TextAnchor.MiddleCenter;
-
-        // 5 Karakter
-        CreateCharacterCard(gridGO.transform, "Devano", "Protagonis", "Mahasiswa Pertukaran IT", "Tekad beradaptasi di kampus baru.", new Color(0.85f, 0.42f, 0.0f));
-        CreateCharacterCard(gridGO.transform, "Xiang Bai", "Dosen IT", "Pembimbing Akademik", "Menghargai ketepatan logika & tata krama.", new Color(0.11f, 0.16f, 0.28f));
-        CreateCharacterCard(gridGO.transform, "Li Haoran", "Senior Lab", "Spesialis Embedded System", "Fokus riset & dedikasi tinggi di lab.", new Color(0.09f, 0.63f, 0.52f));
-        CreateCharacterCard(gridGO.transform, "Yang Mei", "Mahasiswi Seni", "Fakultas Seni & Sains Terapan", "Penuh ekspresi & menyukai eksplorasi rasa.", new Color(0.75f, 0.22f, 0.17f));
-        CreateCharacterCard(gridGO.transform, "Edelweiss", "Double Degree", "Information Broker WeTalk", "Memiliki jaringan sosial luas di kampus.", new Color(0.784f, 0.820f, 1f));
-
-        btnClose = CreateSimpleButton("Btn_CloseModal", winGO.transform, "✕ TUTUP", new Color(0.12f, 0.14f, 0.25f, 1f));
-        RectTransform rtClose = btnClose.GetComponent<RectTransform>();
-        rtClose.anchorMin = new Vector2(0.5f, 0f);
-        rtClose.anchorMax = new Vector2(0.5f, 0f);
-        rtClose.pivot = new Vector2(0.5f, 0f);
-        rtClose.anchoredPosition = new Vector2(0f, 18f);
-        rtClose.sizeDelta = new Vector2(180f, 44f);
-
-        modalGO.SetActive(false);
-        return modalGO;
-    }
-
-    private static void CreateCharacterCard(Transform parent, string name, string role, string dept, string bio, Color themeColor)
-    {
-        GameObject cardGO = CreateUIObject("Card_" + name, parent);
-        Image img = cardGO.AddComponent<Image>();
-        img.color = new Color(1f, 0.98f, 1f, 0.98f);
-        Outline outline = cardGO.AddComponent<Outline>();
-        outline.effectColor = themeColor;
-        outline.effectDistance = new Vector2(2f, -2f);
-
-        VerticalLayoutGroup vlg = cardGO.AddComponent<VerticalLayoutGroup>();
-        vlg.padding = new RectOffset(10, 10, 14, 14);
-        vlg.spacing = 8;
-        vlg.childAlignment = TextAnchor.UpperCenter;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = false;
-
-        // Avatar placeholder
-        GameObject avatarGO = CreateUIObject("Avatar", cardGO.transform);
-        RectTransform rtAv = avatarGO.GetComponent<RectTransform>();
-        rtAv.sizeDelta = new Vector2(90f, 90f);
-        LayoutElement leAv = avatarGO.AddComponent<LayoutElement>();
-        leAv.preferredWidth = 90f;
-        leAv.preferredHeight = 90f;
-        Image imgAv = avatarGO.AddComponent<Image>();
-        imgAv.color = themeColor;
-
-        TextMeshProUGUI txtInitial = CreateText("Txt_Initial", avatarGO.transform, name.Substring(0, 1), 36, Color.white, true);
-        StretchFull(txtInitial.GetComponent<RectTransform>());
-        txtInitial.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtName = CreateText("Txt_Name", cardGO.transform, name, 16, themeColor, true);
-        txtName.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtRole = CreateText("Txt_Role", cardGO.transform, role, 12, new Color(0.4f, 0.35f, 0.45f, 1f), true);
-        txtRole.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtDept = CreateText("Txt_Dept", cardGO.transform, dept, 11, new Color(0.55f, 0.5f, 0.6f, 1f));
-        txtDept.alignment = TextAlignmentOptions.Center;
-
-        TextMeshProUGUI txtBio = CreateText("Txt_Bio", cardGO.transform, bio, 11, new Color(0.35f, 0.25f, 0.35f, 1f));
-        txtBio.alignment = TextAlignmentOptions.Center;
-    }
-
-    private static Slider CreateSettingSlider(string name, Transform parent, string label, float min, float max, float val)
+    private static Slider CreateSettingSlider(string name, Transform parent, string label, float min, float max, float val, UIThemeEditor.FontSet F)
     {
         GameObject rowGO = CreateUIObject(name + "_Row", parent);
         HorizontalLayoutGroup hlg = rowGO.AddComponent<HorizontalLayoutGroup>();
-        hlg.padding = new RectOffset(10, 10, 5, 5);
-        hlg.spacing = 20;
-        hlg.childAlignment = TextAnchor.MiddleCenter;
-        hlg.childControlWidth = true;
-        hlg.childControlHeight = true;
+        hlg.spacing = 24f;
+        hlg.childAlignment = TextAnchor.MiddleLeft;
+        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = false;
+        rowGO.AddComponent<LayoutElement>().preferredHeight = 46f;
 
-        LayoutElement leRow = rowGO.AddComponent<LayoutElement>();
-        leRow.preferredHeight = 46f;
-
-        TextMeshProUGUI txtLbl = CreateText("Label", rowGO.transform, label, 15, new Color(0.12f, 0.14f, 0.25f, 1f), true);
-        LayoutElement leLbl = txtLbl.gameObject.AddComponent<LayoutElement>();
-        leLbl.preferredWidth = 260f;
+        TextMeshProUGUI txtLbl = Text("Label", rowGO.transform, label, F.bold, UITheme.SizeLabel, UITheme.Text);
+        txtLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = 220f;
 
         GameObject sliderGO = CreateUIObject(name, rowGO.transform);
         LayoutElement leSlider = sliderGO.AddComponent<LayoutElement>();
         leSlider.flexibleWidth = 1f;
-        leSlider.preferredHeight = 24f;
+        leSlider.preferredHeight = 8f;
 
         Slider slider = sliderGO.AddComponent<Slider>();
         slider.minValue = min;
         slider.maxValue = max;
         slider.value = val;
 
-        // Background
         GameObject bgGO = CreateUIObject("Background", sliderGO.transform);
-        StretchFull(bgGO.GetComponent<RectTransform>());
-        Image imgBg = bgGO.AddComponent<Image>();
-        imgBg.color = new Color(0.85f, 0.88f, 0.96f, 1f);
+        StretchFull((RectTransform)bgGO.transform);
+        UITheme.StyleRounded(bgGO.AddComponent<Image>(), UITheme.Line, 2f);
 
-        // Fill Area
         GameObject fillArea = CreateUIObject("Fill Area", sliderGO.transform);
-        StretchFull(fillArea.GetComponent<RectTransform>());
+        StretchFull((RectTransform)fillArea.transform);
         GameObject fillGO = CreateUIObject("Fill", fillArea.transform);
-        StretchFull(fillGO.GetComponent<RectTransform>());
-        Image imgFill = fillGO.AddComponent<Image>();
-        imgFill.color = new Color(0.85f, 0.42f, 0.0f, 1f); // #D96B00 orange accent
+        StretchFull((RectTransform)fillGO.transform);
+        UITheme.StyleRounded(fillGO.AddComponent<Image>(), UITheme.Text, 2f);
+        slider.fillRect = (RectTransform)fillGO.transform;
 
-        slider.fillRect = fillGO.GetComponent<RectTransform>();
-        slider.targetGraphic = imgFill;
-
+        // Pegangan bulat agar slider bisa diseret & difokus keyboard
+        GameObject handleArea = CreateUIObject("Handle Slide Area", sliderGO.transform);
+        StretchFull((RectTransform)handleArea.transform);
+        GameObject handle = CreateUIObject("Handle", handleArea.transform);
+        ((RectTransform)handle.transform).sizeDelta = new Vector2(22f, 22f);
+        Image hImg = UITheme.StyleRounded(handle.AddComponent<Image>(), UITheme.Text, 0.3f);
+        slider.handleRect = (RectTransform)handle.transform;
+        slider.targetGraphic = hImg;
         return slider;
     }
 
-    public static GameObject CreateOrUpdateSlotPrefab()
+    // =========================================================================
+    // PREFAB SLOT SIMPANAN
+    // =========================================================================
+    public static GameObject CreateOrUpdateSlotPrefab(UIThemeEditor.FontSet F)
     {
-        string folder = "Assets/Prefabs";
-        if (!AssetDatabase.IsValidFolder(folder))
-        {
-            AssetDatabase.CreateFolder("Assets", "Prefabs");
-        }
+        if (!AssetDatabase.IsValidFolder("Assets/Prefabs")) AssetDatabase.CreateFolder("Assets", "Prefabs");
 
         GameObject itemGO = new GameObject("LoadSlotItemPrefab", typeof(RectTransform));
-        RectTransform rt = itemGO.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(760f, 96f);
-
+        ((RectTransform)itemGO.transform).sizeDelta = new Vector2(760f, 96f);
         LayoutElement le = itemGO.AddComponent<LayoutElement>();
         le.preferredWidth = 760f;
         le.preferredHeight = 96f;
-
-        Image imgBg = itemGO.AddComponent<Image>();
-        imgBg.color = new Color(0.965f, 0.973f, 1f, 0.98f);
-
-        Outline outline = itemGO.AddComponent<Outline>();
-        outline.effectColor = new Color(0.784f, 0.820f, 1f, 1f);
-        outline.effectDistance = new Vector2(2f, -2f);
+        UITheme.StyleRounded(itemGO.AddComponent<Image>(), UITheme.Raised, 0.35f);
 
         HorizontalLayoutGroup hlg = itemGO.AddComponent<HorizontalLayoutGroup>();
-        hlg.padding = new RectOffset(20, 20, 12, 12);
-        hlg.spacing = 16;
-        hlg.childAlignment = TextAnchor.MiddleCenter;
-        hlg.childControlWidth = false;
-        hlg.childControlHeight = true;
-        hlg.childForceExpandWidth = false;
-        hlg.childForceExpandHeight = true;
+        hlg.padding = new RectOffset(24, 20, 14, 14);
+        hlg.spacing = 16f;
+        hlg.childAlignment = TextAnchor.MiddleLeft;
+        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childForceExpandWidth = hlg.childForceExpandHeight = false;
 
-        // Bagian Kiri: Judul & Hari/Waktu
         GameObject leftCol = CreateUIObject("LeftColumn", itemGO.transform);
-        RectTransform rtLeft = leftCol.GetComponent<RectTransform>();
-        rtLeft.sizeDelta = new Vector2(380f, 72f);
-        LayoutElement leLeft = leftCol.AddComponent<LayoutElement>();
-        leLeft.preferredWidth = 380f;
+        AddVertical(leftCol, 4f);
+        leftCol.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        TextMeshProUGUI txtTitle = Text("Txt_SlotTitle", leftCol.transform, "Slot 1", F.bold, UITheme.SizeLabel, UITheme.Text);
+        TextMeshProUGUI txtDetails = Text("Txt_SlotDetails", leftCol.transform, "Hari 1 · Pagi", F.regular, UITheme.SizeCaption, UITheme.TextDim);
 
-        VerticalLayoutGroup vlgLeft = leftCol.AddComponent<VerticalLayoutGroup>();
-        vlgLeft.padding = new RectOffset(0, 0, 2, 2);
-        vlgLeft.spacing = 4;
-        vlgLeft.childAlignment = TextAnchor.MiddleLeft;
-        vlgLeft.childControlWidth = true;
-        vlgLeft.childControlHeight = false;
-
-        TextMeshProUGUI txtTitle = CreateText("Txt_SlotTitle", leftCol.transform, "[SLOT 1] Sesi Permainan", 17, new Color(0.12f, 0.14f, 0.25f, 1f), true);
-        TextMeshProUGUI txtDetails = CreateText("Txt_SlotDetails", leftCol.transform, "Hari 1 • Waktu: Pagi", 13, new Color(0.35f, 0.40f, 0.55f, 0.95f));
-
-        // Bagian Tengah: Info Stats & Tanggal Simpan
         GameObject midCol = CreateUIObject("MidColumn", itemGO.transform);
-        RectTransform rtMid = midCol.GetComponent<RectTransform>();
-        rtMid.sizeDelta = new Vector2(200f, 72f);
-        LayoutElement leMid = midCol.AddComponent<LayoutElement>();
-        leMid.preferredWidth = 200f;
+        VerticalLayoutGroup vMid = AddVertical(midCol, 4f);
+        vMid.childAlignment = TextAnchor.MiddleRight;
+        TextMeshProUGUI txtStats = Text("Txt_Stats", midCol.transform, "", F.regular, UITheme.SizeCaption, UITheme.Text);
+        txtStats.alignment = TextAlignmentOptions.Right;
+        TextMeshProUGUI txtDate = Text("Txt_Date", midCol.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        txtDate.alignment = TextAlignmentOptions.Right;
 
-        VerticalLayoutGroup vlgMid = midCol.AddComponent<VerticalLayoutGroup>();
-        vlgMid.padding = new RectOffset(0, 0, 4, 4);
-        vlgMid.spacing = 4;
-        vlgMid.childAlignment = TextAnchor.MiddleLeft;
-        vlgMid.childControlWidth = true;
-        vlgMid.childControlHeight = false;
-
-        TextMeshProUGUI txtStats = CreateText("Txt_Stats", midCol.transform, "PH: 100 | MH: 80", 13, new Color(0.15f, 0.50f, 0.35f, 1f), true);
-        TextMeshProUGUI txtDate = CreateText("Txt_Date", midCol.transform, "Simpan: 2026-09-13 18:00", 11, new Color(0.45f, 0.48f, 0.60f, 0.85f));
-
-        // Bagian Kanan: Tombol Load
-        Button btnLoad = CreateSimpleButton("Btn_Load", itemGO.transform, "MUAT ▶", new Color(0.85f, 0.42f, 0.0f, 1f));
-        RectTransform rtLoad = btnLoad.GetComponent<RectTransform>();
-        rtLoad.sizeDelta = new Vector2(110f, 50f);
+        Button btnLoad = CreateSimpleButton("Btn_Load", itemGO.transform, "Muat", F, true);
         LayoutElement leLoad = btnLoad.gameObject.AddComponent<LayoutElement>();
         leLoad.preferredWidth = 110f;
-        leLoad.preferredHeight = 50f;
+        leLoad.preferredHeight = 48f;
 
-        // Pasang Script LoadSlotItemUI
         LoadSlotItemUI itemUI = itemGO.AddComponent<LoadSlotItemUI>();
         itemUI.txtTitle = txtTitle;
         itemUI.txtDetails = txtDetails;
@@ -848,31 +438,77 @@ public static class MainMenuSceneBuilder
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(itemGO, PREFAB_PATH);
         Object.DestroyImmediate(itemGO);
         AssetDatabase.SaveAssets();
-
         return prefab;
     }
 
-    private static Button CreateSimpleButton(string name, Transform parent, string label, Color bgColor)
+    // =========================================================================
+    // UTIL
+    // =========================================================================
+    /// <summary>Primer = isi terang + teks navy; sekunder = isi garis + teks terang.</summary>
+    private static Button CreateSimpleButton(string name, Transform parent, string label, UIThemeEditor.FontSet F, bool primary)
     {
         GameObject btnGO = CreateUIObject(name, parent);
-        RectTransform rt = btnGO.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(140f, 44f);
-
-        Image img = btnGO.AddComponent<Image>();
-        img.color = bgColor;
+        ((RectTransform)btnGO.transform).sizeDelta = new Vector2(160f, 48f);
+        Image img = UITheme.StyleRounded(btnGO.AddComponent<Image>(), primary ? UITheme.Text : UITheme.Line, 0.35f);
 
         Button btn = btnGO.AddComponent<Button>();
+        btn.targetGraphic = img;
         ColorBlock cb = btn.colors;
-        cb.normalColor = bgColor;
-        cb.highlightedColor = bgColor * 1.15f;
-        cb.pressedColor = bgColor * 0.85f;
+        cb.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+        cb.pressedColor = new Color(0.88f, 0.88f, 0.88f, 1f);
+        cb.selectedColor = cb.highlightedColor;
         btn.colors = cb;
 
-        TextMeshProUGUI tmp = CreateText("Text (TMP)", btnGO.transform, label, 16, Color.white, true);
-        StretchFull(tmp.GetComponent<RectTransform>());
+        TextMeshProUGUI tmp = Text("Text (TMP)", btnGO.transform, label, F.bold, UITheme.SizeBody, primary ? UITheme.OnAccent : UITheme.Text);
+        StretchFull(tmp.rectTransform);
         tmp.alignment = TextAlignmentOptions.Center;
-
         return btn;
+    }
+
+    private static void PlaceTop(RectTransform rt, float y, float width, float height)
+    {
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, y);
+        rt.sizeDelta = new Vector2(width, height);
+    }
+
+    private static void PlaceBottom(RectTransform rt, float y, Vector2 size)
+    {
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, y);
+        rt.sizeDelta = size;
+    }
+
+    private static VerticalLayoutGroup AddVertical(GameObject go, float spacing)
+    {
+        VerticalLayoutGroup v = go.AddComponent<VerticalLayoutGroup>();
+        v.spacing = spacing;
+        v.childControlWidth = v.childControlHeight = true;
+        v.childForceExpandWidth = v.childForceExpandHeight = false;
+        return v;
+    }
+
+    private static TextMeshProUGUI Text(string name, Transform parent, string text, TMP_FontAsset font, float size, Color color)
+    {
+        GameObject go = CreateUIObject(name, parent);
+        TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+        if (font != null) t.font = font;
+        UITheme.Label(t, size, color, false);
+        t.text = text;
+        t.alignment = TextAlignmentOptions.TopLeft;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        return t;
+    }
+
+    private static void ConfigureSpriteTexture(string path)
+    {
+        TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (ti == null) return;
+        bool changed = false;
+        if (ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; changed = true; }
+        if (ti.spriteImportMode != SpriteImportMode.Single) { ti.spriteImportMode = SpriteImportMode.Single; changed = true; }
+        if (ti.mipmapEnabled) { ti.mipmapEnabled = false; changed = true; }
+        if (changed) ti.SaveAndReimport();
     }
 
     private static GameObject CreateUIObject(string name, Transform parent)
@@ -880,19 +516,6 @@ public static class MainMenuSceneBuilder
         GameObject go = new GameObject(name, typeof(RectTransform));
         go.transform.SetParent(parent, false);
         return go;
-    }
-
-    private static TextMeshProUGUI CreateText(string name, Transform parent, string text, float size, Color color, bool bold = false)
-    {
-        GameObject go = CreateUIObject(name, parent);
-        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-        tmp.text = text;
-        tmp.fontSize = size;
-        tmp.color = color;
-        if (bold) tmp.fontStyle = FontStyles.Bold;
-        tmp.alignment = TextAlignmentOptions.MidlineLeft;
-        tmp.raycastTarget = false;
-        return tmp;
     }
 
     private static void StretchFull(RectTransform rt)
@@ -906,16 +529,11 @@ public static class MainMenuSceneBuilder
 
     public static void UpdateBuildSettings()
     {
-        string mainMenuPath = "Assets/Scenes/MainMenuScene.unity";
-        string sampleScenePath = "Assets/Scenes/SampleScene.unity";
-
-        EditorBuildSettingsScene[] scenes = new EditorBuildSettingsScene[]
+        EditorBuildSettings.scenes = new[]
         {
-            new EditorBuildSettingsScene(mainMenuPath, true),
-            new EditorBuildSettingsScene(sampleScenePath, true)
+            new EditorBuildSettingsScene("Assets/Scenes/MainMenuScene.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/SampleScene.unity", true)
         };
-
-        EditorBuildSettings.scenes = scenes;
 
         // Nama produk = judul game (judul jendela build & folder persistentDataPath/PlayerPrefs)
         PlayerSettings.productName = GAME_TITLE;
