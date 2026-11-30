@@ -21,6 +21,8 @@ public class DialogueOption
     public int setFlagVal;
     public string nextDialogueCode;
     public string responseCode; // Q11: DECLINE_SOFT_PROMISE | DECLINE_BLUNT | DECLINE_PUBLIC_YES | DECLINE_SILENT
+    public string conditionExpr; // Ekspresi kondisi deklaratif (mis. "CE >= 15", "FLAG:d6_foto_yangmei")
+    public string actionCode;    // Aksi khusus opsi (mis. "FULFILL_PROMISE:104")
 
     public static DialogueOption FromDataRow(DataRow row)
     {
@@ -162,6 +164,16 @@ public class DialogueOption
             opt.responseCode = row["response_code"].ToString().Trim();
         else
             opt.responseCode = null;
+
+        if (row.Table.Columns.Contains("condition_expr") && row["condition_expr"] != DBNull.Value && !string.IsNullOrEmpty(row["condition_expr"].ToString()))
+            opt.conditionExpr = row["condition_expr"].ToString().Trim();
+        else
+            opt.conditionExpr = null;
+
+        if (row.Table.Columns.Contains("action_code") && row["action_code"] != DBNull.Value && !string.IsNullOrEmpty(row["action_code"].ToString()))
+            opt.actionCode = row["action_code"].ToString().Trim();
+        else
+            opt.actionCode = null;
 
         return opt;
     }

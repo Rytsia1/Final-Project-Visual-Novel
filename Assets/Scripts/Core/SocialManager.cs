@@ -302,6 +302,7 @@ public class SocialManager : MonoBehaviour
             rel.lonelinessMeter = Mathf.Max(0, rel.lonelinessMeter - nilaiDefuse);
             rel.rumorContribution = Mathf.Max(0, rel.rumorContribution - (nilaiDefuse / 2));
             rel.interactedToday = true;
+            RecordEarlyEdelweissGreetingIfApplicable(npcId);
 
             EvaluasiAffectionState(rel);
             Debug.Log($"<color=green>[Defuse Sukses]</color> Interaksi dengan {rel.npcName} berhasil. Loneliness berkurang -{nilaiDefuse}.");
@@ -316,6 +317,7 @@ public class SocialManager : MonoBehaviour
         {
             rel.guanxiScore = Mathf.Clamp(rel.guanxiScore + deltaGuanxi, 0, 100);
             rel.interactedToday = true;
+            RecordEarlyEdelweissGreetingIfApplicable(npcId);
             EvaluasiAffectionState(rel);
             Debug.Log($"<color=green>[Guanxi Modified]</color> {rel.npcName}: Guanxi {(deltaGuanxi >= 0 ? "+" : "")}{deltaGuanxi} (Total: {rel.guanxiScore}, State: {rel.affectionState})");
         }
@@ -342,9 +344,83 @@ public class SocialManager : MonoBehaviour
             rel.guanxiScore = Mathf.Clamp(rel.guanxiScore + penambahanGuanxi, 0, 100);
             rel.lonelinessMeter = Mathf.Max(0, rel.lonelinessMeter - reduksiLoneliness);
             rel.interactedToday = true;
+            RecordEarlyEdelweissGreetingIfApplicable(npcId);
 
             EvaluasiAffectionState(rel);
             Debug.Log($"<color=green>[Guanxi Naik]</color> {rel.npcName}: Guanxi +{penambahanGuanxi} (Total: {rel.guanxiScore}, State: {rel.affectionState})");
+        }
+    }
+
+    /// <summary>
+    /// Mencatat bahwa pemain sempat menyapa / berinteraksi dengan Edelweiss (104) pada Hari 1-3
+    /// untuk cabang dialog sapaan Hari 4 (day4_dua_wajah_v2.md).
+    /// </summary>
+    private void RecordEarlyEdelweissGreetingIfApplicable(int npcId)
+    {
+        if (npcId == 104 && GameManager.Instance != null &&
+            GameManager.Instance.currentDay >= 1 && GameManager.Instance.currentDay <= 3 &&
+            FlagManager.Instance != null && !FlagManager.Instance.HasFlag("d1_3_greeted_edelweiss", 1))
+        {
+            FlagManager.Instance.SetFlag("d1_3_greeted_edelweiss", 1, "Pemain menyapa Edelweiss pada Hari 1-3");
+        }
+    }
+
+    /// <summary>
+    /// Memastikan baris relasi NPC tersedia di SQLite & memori dengan nilai awal tertentu
+    /// (dipakai saat perkenalan pertama Yang Mei di Hari 4: guanxi_score = 10, loneliness = 0, DS = 0).
+    /// </summary>
+    public void EnsureOrInitNpcRelation(int npcId, int initialGuanxi, int initialLoneliness = 0, int initialDs = 0, bool markInteractedToday = true)
+    {
+        int aff = initialGuanxi >= 80 ? 3 : (initialGuanxi >= 60 ? 2 : (initialGuanxi >= 30 ? 1 : 0));
+        int interFlag = markInteractedToday ? 1 : 0;
+
+        if (DatabaseManager.Instance != null)
+        {
+            DataTable dtCheck = DatabaseManager.Instance.ExecuteQuery(
+                $"SELECT COUNT(*) AS cnt FROM tbl_npc_relations WHERE player_id = {playerId} AND npc_id = {npcId};");
+            bool exists = dtCheck != null && dtCheck.Rows.Count > 0 && Convert.ToInt32(dtCheck.Rows[0]["cnt"]) > 0;
+
+            if (exists)
+            {
+                DatabaseManager.Instance.ExecuteNonQuery(
+                    $"UPDATE tbl_npc_relations SET guanxi_score = {initialGuanxi}, loneliness_meter = {initialLoneliness}, " +
+                    $"days_since_last_interaction = {initialDs}, affection_state = {aff}, interacted_today = {interFlag} " +
+                    $"WHERE player_id = {playerId} AND npc_id = {npcId};");
+            }
+            else
+            {
+                DatabaseManager.Instance.ExecuteNonQuery(
+                    $"INSERT INTO tbl_npc_relations (player_id, npc_id, guanxi_score, loneliness_meter, rumor_contribution, days_since_last_interaction, affection_state, interacted_today) " +
+                    $"VALUES ({playerId}, {npcId}, {initialGuanxi}, {initialLoneliness}, 0, {initialDs}, {aff}, {interFlag});");
+            }
+            MuatRelasiDariDatabase();
+        }
+        else
+        {
+            var existing = relations.Find(x => x.npcId == npcId);
+            if (existing != null)
+            {
+                existing.guanxiScore = initialGuanxi;
+                existing.lonelinessMeter = initialLoneliness;
+                existing.daysSinceLastInteract = initialDs;
+                existing.affectionState = aff;
+                existing.interactedToday = markInteractedToday;
+            }
+            else
+            {
+                relations.Add(new NPCRelationData
+                {
+                    npcId = npcId,
+                    npcName = npcId == 103 ? "Yang Mei (杨梅)" : $"NPC {npcId}",
+                    baseDecayRate = 5,
+                    guanxiScore = initialGuanxi,
+                    lonelinessMeter = initialLoneliness,
+                    rumorContribution = 0,
+                    daysSinceLastInteract = initialDs,
+                    affectionState = aff,
+                    interactedToday = markInteractedToday
+                });
+            }
         }
     }
 

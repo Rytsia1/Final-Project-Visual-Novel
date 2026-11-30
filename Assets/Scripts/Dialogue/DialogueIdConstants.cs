@@ -55,6 +55,18 @@ public static class DialogueIdConstants
     public const int PROLOGUE_START = 9000;
     public const int PROLOGUE_END   = 9999;
 
+    // =========================================================
+    // 12001 - 12999: Event Cerita Hari 4 (Dua Wajah) — Seeds/day4_dua_wajah.sql
+    // =========================================================
+    public const int DAY4_DUA_WAJAH_START = 12001;
+    public const int DAY4_DUA_WAJAH_END   = 12999;
+
+    // =========================================================
+    // 13001 - 13999: Event Cerita Hari 6 (Kota Lama) — Seeds/day6_kota_lama.sql
+    // =========================================================
+    public const int DAY6_KOTA_LAMA_START = 13001;
+    public const int DAY6_KOTA_LAMA_END   = 13999;
+
     /// <summary>
     /// Mengembalikan nama kategori/konteks berdasarkan rentang ID dialog.
     /// </summary>
@@ -76,6 +88,10 @@ public static class DialogueIdConstants
             return "Interaksi Yang Mei";
         if (dialogueId >= PROLOGUE_START && dialogueId <= PROLOGUE_END)
             return "Prolog Hari 0 (Kedatangan)";
+        if (dialogueId >= DAY4_DUA_WAJAH_START && dialogueId <= DAY4_DUA_WAJAH_END)
+            return "Event Cerita Hari 4 (Dua Wajah)";
+        if (dialogueId >= DAY6_KOTA_LAMA_START && dialogueId <= DAY6_KOTA_LAMA_END)
+            return "Event Cerita Hari 6 (Kota Lama)";
 
         return "Kategori Tidak Dikenal";
     }

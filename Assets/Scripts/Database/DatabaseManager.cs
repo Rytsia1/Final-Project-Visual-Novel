@@ -399,7 +399,12 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_player_profile",     "snack_stock INTEGER DEFAULT 5" },
         { "tbl_player_profile",     "apps_learned TEXT DEFAULT ''" },
         { "tbl_npc_relations",      "interacted_today INTEGER DEFAULT 0" },
+        { "tbl_dialogue_nodes",     "condition_expr TEXT DEFAULT ''" },
+        { "tbl_dialogue_nodes",     "alt_next_node_id INTEGER DEFAULT 0" },
+        { "tbl_dialogue_nodes",     "bg_texture TEXT DEFAULT ''" },
         { "tbl_dialogue_options",   "response_code TEXT DEFAULT NULL" },
+        { "tbl_dialogue_options",   "condition_expr TEXT DEFAULT ''" },
+        { "tbl_dialogue_options",   "action_code TEXT DEFAULT ''" },
         { "tbl_telemetry_snapshots","active_statuses TEXT DEFAULT ''" },
         { "tbl_telemetry_snapshots","calendar_modifiers TEXT DEFAULT ''" },
         // Tabel slot save: state simulasi yang sebelumnya tidak ikut tersimpan.

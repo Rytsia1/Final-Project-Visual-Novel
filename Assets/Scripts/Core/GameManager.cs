@@ -234,6 +234,36 @@ public class GameManager : MonoBehaviour
         SetBackgroundTexture("Textures/ingame_bedroom_bg");
     }
 
+    public void SetCustomBackground(string resPath)
+    {
+        if (!string.IsNullOrEmpty(resPath))
+        {
+            SetBackgroundTexture(resPath);
+        }
+    }
+
+    /// <summary>
+    /// Menggeser blok waktu langsung ke Malam (dipakai event 2-slot seperti Hari 6 Kota Lama / SO-07)
+    /// tanpa memicu evaluasi event ulang atau rutinitas pagi.
+    /// </summary>
+    public void AdvanceDirectlyToEvening()
+    {
+        currentTimeBlock = TimeBlock.Malam;
+        SetBedroomBackground();
+        SaveGameState();
+
+        if (TelemetryLogger.Instance != null)
+        {
+            TelemetryLogger.Instance.LogActionSnapshot("Transisi Waktu: Malam (Event 2-Slot)");
+        }
+
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.SetHUDVisible(true);
+            HUDController.Instance.UpdateHUD();
+        }
+    }
+
     // Latar dimuat hanya lewat Resources (Assets/Resources/Textures) supaya jalurnya identik
     // di Editor dan di build; jalur AssetDatabase lama membuat latar hanya berganti di Editor.
     private void SetBackgroundTexture(string resPath)
@@ -478,6 +508,18 @@ public class GameManager : MonoBehaviour
             HUDController.Instance.UpdateHUD();
         }
 
+        // Aturan Burnout Hari 4 (day4_dua_wajah_v2.md): jika Burnout aktif saat transisi Siang -> Malam Hari 4,
+        // pasang flag d4_ditunda agar event 104 mundur ke transisi Siang -> Malam non-Burnout berikutnya.
+        if (currentDay == 4 && currentTimeBlock == TimeBlock.Malam &&
+            PlayerStats.Instance != null && PlayerStats.Instance.isBurnedOut &&
+            EventManager.Instance != null && !EventManager.Instance.IsEventCompleted(104))
+        {
+            if (FlagManager.Instance != null)
+            {
+                FlagManager.Instance.SetFlag("d4_ditunda", 1, "Event Hari 4 (Dua Wajah) ditunda karena status Burnout");
+            }
+        }
+
         // Evaluasi Data-Driven Event Condition Engine saat memasuki blok waktu baru
         if (EventManager.Instance != null && EventManager.Instance.TryTriggerEligibleEvent())
         {
@@ -554,6 +596,16 @@ public class GameManager : MonoBehaviour
             : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
 
         // 0. Evaluasi kondisi sebelum SocialManager.ProsesAkhirHari() me-reset flag interactedToday:
+        //    Jika Hari 4 berakhir sebelum Event 104 (Dua Wajah) sempat berjalan (mis. tidur darurat Burnout di Pagi/Siang),
+        //    tandai d4_ditunda = 1 agar dipicu pada transisi Siang -> Malam non-Burnout berikutnya.
+        if (currentDay == 4 && EventManager.Instance != null && !EventManager.Instance.IsEventCompleted(104))
+        {
+            if (FlagManager.Instance != null && !FlagManager.Instance.HasFlag("d4_ditunda", 1))
+            {
+                FlagManager.Instance.SetFlag("d4_ditunda", 1, "Event Hari 4 (Dua Wajah) ditunda karena hari berakhir sebelum transisi Siang->Malam");
+            }
+        }
+
         //    a) Hari tanpa interaksi sosial apa pun -> MH -5 (Q6 beban konstan)
         if (SocialManager.Instance != null && !SocialManager.Instance.HasInteractedTodayWithAnyone())
         {

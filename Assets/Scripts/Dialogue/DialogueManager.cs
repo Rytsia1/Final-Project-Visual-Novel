@@ -128,17 +128,67 @@ public class DialogueManager : MonoBehaviour
     // Menarik teks dan nama pembicara dari tbl_dialogue_nodes
     public void RenderCurrentNode()
     {
-        string query = $"SELECT * FROM tbl_dialogue_nodes WHERE node_id = {currentNodeId};";
-        DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
+        const int MAX_ROUTER_HOPS = 32;
+        DialogueConditionContext condCtx = null;
 
-        if (dt != null && dt.Rows.Count > 0)
+        for (int hop = 0; hop < MAX_ROUTER_HOPS; hop++)
         {
-            currentNpcId = dt.Columns.Contains("npc_id") && dt.Rows[0]["npc_id"] != DBNull.Value
-                ? Convert.ToInt32(dt.Rows[0]["npc_id"]) : 0;
-            string speaker = dt.Rows[0]["speaker_name"].ToString();
-            string text = dt.Rows[0]["dialogue_text"].ToString();
-            string spritePath = dt.Columns.Contains("character_sprite_path") && dt.Rows[0]["character_sprite_path"] != DBNull.Value
-                ? dt.Rows[0]["character_sprite_path"].ToString() : null;
+            if (currentNodeId <= 0)
+            {
+                EndDialogue();
+                return;
+            }
+
+            string query = $"SELECT * FROM tbl_dialogue_nodes WHERE node_id = {currentNodeId};";
+            DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
+
+            if (dt == null || dt.Rows.Count == 0)
+            {
+                EndDialogue();
+                return;
+            }
+
+            DataRow row = dt.Rows[0];
+            currentNpcId = dt.Columns.Contains("npc_id") && row["npc_id"] != DBNull.Value
+                ? Convert.ToInt32(row["npc_id"]) : 0;
+            string speaker = row["speaker_name"] != DBNull.Value ? row["speaker_name"].ToString() : "";
+            string text = row["dialogue_text"] != DBNull.Value ? row["dialogue_text"].ToString() : "";
+            string spritePath = dt.Columns.Contains("character_sprite_path") && row["character_sprite_path"] != DBNull.Value
+                ? row["character_sprite_path"].ToString() : null;
+            int hasOptions = dt.Columns.Contains("has_options") && row["has_options"] != DBNull.Value
+                ? Convert.ToInt32(row["has_options"]) : 0;
+            int nextDiagId = dt.Columns.Contains("next_dialogue_id") && row["next_dialogue_id"] != DBNull.Value
+                ? Convert.ToInt32(row["next_dialogue_id"]) : 0;
+            int altNextId = dt.Columns.Contains("alt_next_node_id") && row["alt_next_node_id"] != DBNull.Value
+                ? Convert.ToInt32(row["alt_next_node_id"]) : 0;
+            string condExpr = dt.Columns.Contains("condition_expr") && row["condition_expr"] != DBNull.Value
+                ? row["condition_expr"].ToString().Trim() : "";
+            string bgTexture = dt.Columns.Contains("bg_texture") && row["bg_texture"] != DBNull.Value
+                ? row["bg_texture"].ToString().Trim() : "";
+
+            // Evaluasi node router (tanpa teks & tanpa opsi) atau baris kondisional ([JIKA ...])
+            if (!string.IsNullOrEmpty(condExpr))
+            {
+                if (condCtx == null) condCtx = DialogueConditionContext.CreateFromRuntime();
+                bool condPassed = DialogueConditionEvaluator.Evaluate(condExpr, condCtx);
+                bool isRouterNode = string.IsNullOrEmpty(speaker) && string.IsNullOrEmpty(text) && hasOptions == 0;
+
+                if (isRouterNode)
+                {
+                    currentNodeId = condPassed ? nextDiagId : altNextId;
+                    continue;
+                }
+                if (!condPassed)
+                {
+                    currentNodeId = altNextId > 0 ? altNextId : nextDiagId;
+                    continue;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(bgTexture) && GameManager.Instance != null)
+            {
+                GameManager.Instance.SetCustomBackground(bgTexture);
+            }
 
             Debug.Log($"<color=cyan>[DIALOG]</color> <b>{speaker}</b>: \"{text}\" (Sprite: {spritePath})");
 
@@ -148,25 +198,43 @@ public class DialogueManager : MonoBehaviour
             }
 
             LoadDialogueOptions(currentNodeId);
+            return;
         }
-        else
-        {
-            EndDialogue();
-        }
+
+        Debug.LogError($"<color=red>[DialogueManager]</color> Melebihi batas {MAX_ROUTER_HOPS} hop router di node {currentNodeId}. Menghentikan dialog.");
+        EndDialogue();
     }
 
     // Memuat daftar opsi respon dari tbl_dialogue_options
     private void LoadDialogueOptions(int nodeId)
     {
-        string query = $"SELECT option_id, option_text FROM tbl_dialogue_options WHERE node_id = {nodeId};";
+        string query = $"SELECT * FROM tbl_dialogue_options WHERE node_id = {nodeId} ORDER BY option_id ASC;";
         DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
 
+        int shownOptions = 0;
         if (dt != null && dt.Rows.Count > 0)
         {
+            DialogueConditionContext condCtx = null;
+            bool hasCondCol = dt.Columns.Contains("condition_expr");
+
             foreach (DataRow row in dt.Rows)
             {
+                if (hasCondCol && row["condition_expr"] != DBNull.Value)
+                {
+                    string condExpr = row["condition_expr"].ToString().Trim();
+                    if (!string.IsNullOrEmpty(condExpr))
+                    {
+                        if (condCtx == null) condCtx = DialogueConditionContext.CreateFromRuntime();
+                        if (!DialogueConditionEvaluator.Evaluate(condExpr, condCtx))
+                        {
+                            continue;
+                        }
+                    }
+                }
+
                 int optId = Convert.ToInt32(row["option_id"]);
                 string optText = row["option_text"].ToString();
+                shownOptions++;
 
                 if (DialogueUIController.Instance != null)
                 {
@@ -174,7 +242,8 @@ public class DialogueManager : MonoBehaviour
                 }
             }
         }
-        else
+
+        if (shownOptions == 0)
         {
             // Cek apakah node ini memiliki alur linear (next_dialogue_id / next_node_id di tbl_dialogue_nodes)
             int nextNodeId = 0;
@@ -326,6 +395,12 @@ public class DialogueManager : MonoBehaviour
             FlagManager.Instance.SetFlag(opt.setFlagName, opt.setFlagVal, $"Dihasilkan dari pilihan ID {opt.optionId}");
         }
 
+        // 5b. Eksekusi action_code khusus opsi (mis. FULFILL_PROMISE:104 pada Hari 6 Adegan 4)
+        if (!string.IsNullOrEmpty(opt.actionCode))
+        {
+            ExecuteOptionActionCode(opt.actionCode);
+        }
+
         // 6. Catat Telemetri Analitik
         if (TelemetryLogger.Instance != null)
         {
@@ -390,6 +465,43 @@ public class DialogueManager : MonoBehaviour
         }
 
         SelectOption(opt);
+    }
+
+    private void ExecuteOptionActionCode(string actionCode)
+    {
+        string[] parts = actionCode.Split(';');
+        foreach (string raw in parts)
+        {
+            string cmd = raw.Trim();
+            if (cmd.StartsWith("FULFILL_PROMISE:", StringComparison.OrdinalIgnoreCase))
+            {
+                string idStr = cmd.Substring("FULFILL_PROMISE:".Length).Trim();
+                if (int.TryParse(idStr, out int npcId))
+                {
+                    int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                    int fulfilled = PromiseManager.Instance != null
+                        ? PromiseManager.Instance.FulfillPromisesForNpc(npcId, curDay)
+                        : 0;
+
+                    // Fallback jika janji EV-02d dipicu lewat flag tanpa baris tbl_promises
+                    if (fulfilled == 0 && FlagManager.Instance != null && FlagManager.Instance.HasFlag("ev02d_traktir_aktif", 1))
+                    {
+                        var cfg = ActivityCatalog.Instance != null
+                            ? ActivityCatalog.Instance.Config
+                            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+                        if (SocialManager.Instance != null)
+                        {
+                            SocialManager.Instance.ModifyGuanxi(npcId, cfg.PromiseKeptGx);
+                        }
+                    }
+
+                    if (npcId == 104 && FlagManager.Instance != null && FlagManager.Instance.HasFlag("ev02d_traktir_aktif", 1))
+                    {
+                        FlagManager.Instance.SetFlag("ev02d_traktir_aktif", 0, "Janji traktir Edelweiss (EV-02d) ditepati di Hari 6");
+                    }
+                }
+            }
+        }
     }
 
     public void EndDialogue()

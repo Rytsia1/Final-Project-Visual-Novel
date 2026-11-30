@@ -275,7 +275,9 @@ public class DatabaseMigrationEditor : Editor
         {
             Path.Combine(seedsDir, "activities_v1.sql"),
             Path.Combine(seedsDir, "balance_config_v1.sql"),
-            Path.Combine(seedsDir, "survey_events_placeholders_v1.sql")
+            Path.Combine(seedsDir, "survey_events_placeholders_v1.sql"),
+            Path.Combine(seedsDir, "day4_dua_wajah.sql"),
+            Path.Combine(seedsDir, "day6_kota_lama.sql")
         };
 
         string[] dbPaths = new string[] { streamingDb, persistentDb };
@@ -297,6 +299,33 @@ public class DatabaseMigrationEditor : Editor
         if (ActivityCatalog.Instance != null)
         {
             ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+    }
+
+    [MenuItem("Game Database/Terapkan Seed Cerita Hari 4 & Hari 6")]
+    public static void ApplyDay4AndDay6StorySeeds()
+    {
+        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
+        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
+        string[] seedFiles = new string[]
+        {
+            Path.Combine(seedsDir, "day4_dua_wajah.sql"),
+            Path.Combine(seedsDir, "day6_kota_lama.sql")
+        };
+
+        foreach (string dbPath in new[] { streamingDb, persistentDb })
+        {
+            if (!File.Exists(dbPath)) continue;
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
+                Debug.Log($"<color=green>[Seed Cerita Hari 4 & 6]</color> Berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Seed Cerita Hari 4 & 6 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
         }
     }
 

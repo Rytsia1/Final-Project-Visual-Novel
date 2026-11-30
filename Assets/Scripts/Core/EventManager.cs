@@ -276,6 +276,30 @@ public class EventManager : MonoBehaviour
             }
         }
 
+        // 9. Aturan khusus Event Cerita Hari 4 (104: Dua Wajah) & Hari 6 (106: Kota Lama)
+        // Hari 4 ditunda jika status Burnout sedang aktif (d4_ditunda)
+        if (e.eventId == 104 && ctx.isBurnedOut)
+        {
+            return false;
+        }
+
+        // Hari 6 Kota Lama hanya terpicu jika pemain menerima ajakan EV-02g (d6_outing_accepted)
+        // atau fallback flag event Hari 5 (weekend_outing_accepted)
+        if (e.eventId == 106)
+        {
+            bool accepted =
+                (ctx.flags.TryGetValue("d6_outing_accepted", out int v1) && v1 >= 1) ||
+                (ctx.flags.TryGetValue("weekend_outing_accepted", out int v2) && v2 >= 1);
+
+            if (!accepted && FlagManager.Instance != null && ctx.flags.Count == 0)
+            {
+                accepted = FlagManager.Instance.HasFlag("d6_outing_accepted", 1) ||
+                           FlagManager.Instance.HasFlag("weekend_outing_accepted", 1);
+            }
+
+            if (!accepted) return false;
+        }
+
         return true;
     }
 
@@ -336,15 +360,16 @@ public class EventManager : MonoBehaviour
             SocialManager.Instance.globalRumorLevel = 2;
         }
 
-        // Kasus khusus Hari 6: Skenario Akhir Pekan (Outing vs Belajar Mandiri)
-        if (e.eventId == 106 && FlagManager.Instance != null)
+        // Kasus khusus Hari 4 (Dua Wajah): inisialisasi Yang Mei GX=10, capture DS Edelweiss, reset decay Edelweiss
+        if (e.eventId == 104)
         {
-            int outingAccepted = FlagManager.Instance.GetFlag("weekend_outing_accepted", 0);
-            int targetNode = outingAccepted == 1 ? 10602 : 10603;
-            if (DatabaseManager.Instance != null)
-            {
-                DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_nodes SET next_dialogue_id = {targetNode} WHERE node_id = 10601;");
-            }
+            PrepareDay4DuaWajahEvent();
+        }
+
+        // Kasus khusus Hari 6 (Kota Lama): set latar luar ruangan sebelum masuk Adegan 1
+        if (e.eventId == 106 && GameManager.Instance != null)
+        {
+            GameManager.Instance.SetPrologueBackground();
         }
 
         // Kasus khusus Hari 7: Evaluasi Kuis/Ujian Mingguan AcademicEvaluationSystem
@@ -415,6 +440,26 @@ public class EventManager : MonoBehaviour
 
         OnEventCompleted?.Invoke(e);
 
+        // Penutupan khusus Hari 4 (Dua Wajah): kembalikan latar kamar, tetap di blok Malam
+        if (e.eventId == 104 && GameManager.Instance != null)
+        {
+            GameManager.Instance.SetBedroomBackground();
+            if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+            return;
+        }
+
+        // Penutupan khusus Hari 6 (Kota Lama): terapkan 2-slot SO-07 (Pagi+Siang) untuk party {103, 104}
+        // lalu geser langsung ke awal Malam (Adegan 7 Galeri tidak memakai slot Malam).
+        if (e.eventId == 106)
+        {
+            ApplyDay6OutingSlotEffects();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.AdvanceDirectlyToEvening();
+            }
+            return;
+        }
+
         // Jika event terjadi di blok Pagi, lanjutkan alur rutin pagi (kelas wajib / otonomi)
         if (GameManager.Instance != null && GameManager.Instance.currentTimeBlock == TimeBlock.Pagi)
         {
@@ -424,6 +469,123 @@ public class EventManager : MonoBehaviour
         {
             HUDController.Instance.UpdateHUD();
         }
+    }
+
+    private void PrepareDay4DuaWajahEvent()
+    {
+        if (SocialManager.Instance != null)
+        {
+            var edel = SocialManager.Instance.relations.Find(x => x.npcId == 104);
+            bool greetedBefore =
+                (FlagManager.Instance != null && FlagManager.Instance.HasFlag("d1_3_greeted_edelweiss", 1)) ||
+                (edel != null && edel.interactedToday);
+
+            if (FlagManager.Instance != null)
+            {
+                FlagManager.Instance.SetFlag("d4_edelweiss_chat", greetedBefore ? 1 : 0,
+                    "Snapshot apakah pemain sempat menyapa Edelweiss sebelum Hari 4");
+            }
+
+            // Reset decay Edelweiss (104) saat event mulai
+            if (edel != null)
+            {
+                edel.daysSinceLastInteract = 0;
+                edel.interactedToday = true;
+                SocialManager.Instance.EvaluasiAffectionState(edel);
+            }
+
+            // Inisialisasi baris Yang Mei (103) dengan Guanxi awal 10 sesuai day4_dua_wajah_v2.md
+            bool alreadyMet = FlagManager.Instance != null && FlagManager.Instance.HasFlag("d4_yangmei_met", 1);
+            if (!alreadyMet)
+            {
+                SocialManager.Instance.EnsureOrInitNpcRelation(103, initialGuanxi: 10, initialLoneliness: 0, initialDs: 0, markInteractedToday: true);
+                if (FlagManager.Instance != null)
+                {
+                    FlagManager.Instance.SetFlag("d4_yangmei_met", 1, "Perkenalan pertama Yang Mei pada Hari 4");
+                }
+            }
+        }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetPrologueBackground();
+        }
+    }
+
+    private void ApplyDay6OutingSlotEffects()
+    {
+        if (ActivityCatalog.Instance == null || ActivityExecutor.Instance == null) return;
+
+        var def = ActivityCatalog.Instance.Get("SO-07");
+        if (def == null) return;
+
+        var state = ActivityExecutor.Instance.BuildRuntimeState();
+        var cfg = ActivityCatalog.Instance.Config;
+        var choice = new Tokimemo.Simulation.ActivityChoice
+        {
+            partyNpcIds = new List<int> { 103, 104 }
+        };
+
+        var outcome = Tokimemo.Simulation.ActivityRules.Resolve(def, state, cfg, choice);
+        int dPh, dMh, dLang, dEtiq, dTheory, dPractice;
+        if (outcome.valid)
+        {
+            dPh = outcome.dPh;
+            dMh = outcome.dMh;
+            dLang = outcome.dLang;
+            dEtiq = outcome.dEtiq;
+            dTheory = outcome.dTheory;
+            dPractice = outcome.dPractice;
+        }
+        else
+        {
+            // Fallback bila status sementara (mis. Withdrawn) memblokir Check(): outing sudah dijalankan,
+            // tetap terapkan efek dasar SO-07 dari tbl_activities dengan modifier kalender aktif.
+            var cal = Tokimemo.Simulation.CalendarModifiers.For(state.day, cfg);
+            dPh = def.deltaPh < 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(def.deltaPh, cal.phAllMult) : def.deltaPh;
+            dMh = def.deltaMh < 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(def.deltaMh, cal.GetEffectiveMhMult(def.category)) : def.deltaMh;
+            dLang = def.deltaLang;
+            dEtiq = def.deltaEtiq;
+            dTheory = def.deltaTheory;
+            dPractice = def.deltaPractice;
+        }
+
+        if (PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.ModifyStats(
+                dLanguage: dLang,
+                dEtiquette: dEtiq,
+                dMental: dMh,
+                dPhysical: dPh,
+                dTheoretical: dTheory,
+                dPractical: dPractice
+            );
+        }
+
+        // Terapkan Guanxi & reduksi kesepian SO-07 ke Yang Mei (103) & Edelweiss (104)
+        // Catatan: pemenuhan janji traktir Edelweiss (EV-02d) dikelola eksplisit oleh Pilihan 4a/4b di Adegan 4.
+        if (SocialManager.Instance != null)
+        {
+            if (outcome.valid && outcome.npcDeltas.Count > 0)
+            {
+                foreach (var nd in outcome.npcDeltas)
+                {
+                    SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
+                }
+            }
+            else
+            {
+                SocialManager.Instance.TambahGuanxi(103, def.deltaGuanxi, def.lonelinessReduction);
+                SocialManager.Instance.TambahGuanxi(104, def.deltaGuanxi, def.lonelinessReduction);
+            }
+        }
+
+        if (TelemetryLogger.Instance != null)
+        {
+            TelemetryLogger.Instance.LogActionSnapshot("SO-07 (Hari 6 Kota Lama)", 106);
+        }
+
+        Debug.Log($"<color=green>[Hari 6 Kota Lama]</color> Efek 2-slot SO-07 diterapkan: PH {dPh}, MH {dMh}, LP {dLang}, CE {dEtiq}.");
     }
 
     // =========================================================================
@@ -530,6 +692,7 @@ public class EventEvaluationContext
     public int physicalHealth = 50;
     public int academicTheoretical = 50;
     public int academicPractical = 50;
+    public bool isBurnedOut = false;
 
     public int globalRumorLevel = 1;
     public Dictionary<int, (int guanxi, int affection)> npcRelations = new Dictionary<int, (int, int)>();
@@ -557,6 +720,7 @@ public class EventEvaluationContext
             ctx.physicalHealth = PlayerStats.Instance.physicalHealth;
             ctx.academicTheoretical = PlayerStats.Instance.academicTheoretical;
             ctx.academicPractical = PlayerStats.Instance.academicPractical;
+            ctx.isBurnedOut = PlayerStats.Instance.isBurnedOut;
         }
 
         if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
