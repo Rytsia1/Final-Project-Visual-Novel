@@ -43,30 +43,12 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id
+    fail_language_node_id, fail_mianzi_node_id
 ) VALUES (
     1101, 'Pengingat Izin Tinggal (UR-01)', 104, 2, 7, 'Pagi', 'Workday',
     0, 0, 0, 100, 0, 100, 0, 0,
     0, 0, 0, NULL,
     NULL, 1, 55, 11001, 0, 0,
-    'EVT_UR01_WEEK1_REMINDER', 2, 7, 'Morning', 1,
-    0, 0, NULL, 1,
-    11001, 0, 0
+    0, 0
 );
 
--- Cermin kompatibilitas ke tbl_game_events (legacy mirror untuk SaveManager)
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block
-) VALUES (
-    1101, 'EVT_UR01_WEEK1_REMINDER', 'Pengingat Izin Tinggal (UR-01)', 55, 2, 7, 'Pagi', 1,
-    104, 0, 0, 0, 100,
-    0, 100, 0, 0,
-    0, 0, -1, NULL, 'ur01_reminded',
-    11001, 0, 0, 0, 0
-);

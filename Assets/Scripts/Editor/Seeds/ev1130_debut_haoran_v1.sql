@@ -115,26 +115,22 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1: Kalimat Terakhir (node 15032)
-(15001, 15032, 15032, '[Jujur] "Honestly? I got 学习通. That''s it."', 15033, 15033, 102, 102, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
-(15002, 15032, 15032, '[Mengangguk] "Yeah, I got it."', 15036, 15036, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_angguk', 'd8_hr_angguk', 1, 1, '', ''),
-(15003, 15032, 15032, '[Mencoba dalam Mandarin] "老师说……周三？" (Lǎoshī shuō… zhōusān?)', 15038, 15038, 102, 102, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_mandarin', 'd8_hr_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
+(15001, 15032, 15032, '[Jujur] "Honestly? I got 学习通. That''s it."', 15033, 15033, 102, 3, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
+(15002, 15032, 15032, '[Mengangguk] "Yeah, I got it."', 15036, 15036, 102, 0, 0, 0, 0, 'd8_hr_angguk', 'd8_hr_angguk', 1, 1, '', ''),
+(15003, 15032, 15032, '[Mencoba dalam Mandarin] "老师说……周三？" (Lǎoshī shuō… zhōusān?)', 15038, 15038, 102, 4, 0, 0, 0, 'd8_hr_mandarin', 'd8_hr_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
 
 -- Pilihan 2: Kancing (node 15048)
-(15011, 15048, 15048, '[Bilang pelan, hanya ke dia] "Hey. Your shirt. It''s off by one button."', 15049, 15049, 102, 102, 3, 3, 3, 1, 1, 1, 0, 0, 0, 0, 0, 'd8_hr_kancing_pelan', 'd8_hr_kancing_pelan', 1, 1, '', ''),
-(15012, 15048, 15048, '[Bercanda keras] "Nice look. Is that a Qingdao thing or an American thing?"', 15053, 15053, 102, 102, -2, -2, -2, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_kancing_keras', 'd8_hr_kancing_keras', 1, 1, '', ''),
-(15013, 15048, 15048, '[Diam saja]', 15057, 15057, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_kancing_diam', 'd8_hr_kancing_diam', 1, 1, '', ''),
+(15011, 15048, 15048, '[Bilang pelan, hanya ke dia] "Hey. Your shirt. It''s off by one button."', 15049, 15049, 102, 3, 1, 0, 0, 'd8_hr_kancing_pelan', 'd8_hr_kancing_pelan', 1, 1, '', ''),
+(15012, 15048, 15048, '[Bercanda keras] "Nice look. Is that a Qingdao thing or an American thing?"', 15053, 15053, 102, -2, 0, 0, 0, 'd8_hr_kancing_keras', 'd8_hr_kancing_keras', 1, 1, '', ''),
+(15013, 15048, 15048, '[Diam saja]', 15057, 15057, 102, 0, 0, 0, 0, 'd8_hr_kancing_diam', 'd8_hr_kancing_diam', 1, 1, '', ''),
 
 -- Pilihan 3: Tawaran (node 15066)
-(15021, 15066, 15066, '[Terima] "That''d help a lot. 谢谢."', 15067, 15067, 102, 102, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_tawaran_terima', 'd8_hr_tawaran_terima', 1, 1, '', ''),
-(15022, 15066, 15066, '[Menolak sopan] "No, it''s fine. I don''t want to take your time."', 15069, 15069, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_tawaran_tolak', 'd8_hr_tawaran_tolak', 1, 1, '', ''),
-(15023, 15066, 15066, '[Balas dengan tawaran] "Only if I get to buy the coffee next time."', 15072, 15072, 102, 102, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'd8_hr_tawaran_kopi', 'd8_hr_tawaran_kopi', 1, 1, '', 'CREATE_PROMISE:102');
+(15021, 15066, 15066, '[Terima] "That''d help a lot. 谢谢."', 15067, 15067, 102, 2, 0, 0, 0, 'd8_hr_tawaran_terima', 'd8_hr_tawaran_terima', 1, 1, '', ''),
+(15022, 15066, 15066, '[Menolak sopan] "No, it''s fine. I don''t want to take your time."', 15069, 15069, 102, 0, 0, 0, 0, 'd8_hr_tawaran_tolak', 'd8_hr_tawaran_tolak', 1, 1, '', ''),
+(15023, 15066, 15066, '[Balas dengan tawaran] "Only if I get to buy the coffee next time."', 15072, 15072, 102, 2, 0, 0, 0, 'd8_hr_tawaran_kopi', 'd8_hr_tawaran_kopi', 1, 1, '', 'CREATE_PROMISE:102');
 
 -- ==================== REGISTRASI EVENT 1130 DI tbl_events ====================
 -- Catatan: npc_id = NULL pada tbl_events karena 102 masih affection_state = -1 sebelum event ini;
@@ -144,9 +140,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -155,31 +149,10 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 85, 15000, 0, 0,
- 'EV1130_DEBUT_HAORAN', 8, 12, 'Morning', 1,
- 0, 0, NULL, 1,
- 15000, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'AK-01', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  'INIT_NPC:102:10; SET_FLAG:npc_known_102=1',
  'SET_FLAG:d8_wechat_haoran=1; IF:FLAG:residence_late => SET_FLAG:d8_hr_singkat=1',
  1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1130, 'EV1130_DEBUT_HAORAN', 'Debut Li Haoran', 85, 8, 12, 'Any', 1,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, 'npc_known_102',
- 15000, 0, 0, 0, 0,
- 'AFTER_ACTIVITY', 'AK-01', 'ONCE', 0, NULL,
- NULL, '', 0, '',
- 'INIT_NPC:102:10; SET_FLAG:npc_known_102=1',
- 'SET_FLAG:d8_wechat_haoran=1; IF:FLAG:residence_late => SET_FLAG:d8_hr_singkat=1',
- 1);

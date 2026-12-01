@@ -78,36 +78,32 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- EV-02c Pilihan Grup Kelas (node 14524)
-(14521, 14524, 14524, 'Tanya Edelweiss lewat chat pribadi', 14525, 14525, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'ev02c_tanya_edelweiss', 'ev02c_tanya_edelweiss', 1, 1, '', '', 'APPLY_ACTIVITY:SO-02:npc=104'),
-(14522, 14524, 14524, 'Pakai fitur terjemahan WeChat', 14526, 14526, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'AL >= 1', ''),
-(14523, 14524, 14524, 'Biarkan, baca besok saja', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'missed_lab_report', 'missed_lab_report', 1, 1, '', '', ''),
+(14521, 14524, 14524, 'Tanya Edelweiss lewat chat pribadi', 14525, 14525, 104, 0, 0, 0, 0, 'ev02c_tanya_edelweiss', 'ev02c_tanya_edelweiss', 1, 1, '', '', 'APPLY_ACTIVITY:SO-02:npc=104'),
+(14522, 14524, 14524, 'Pakai fitur terjemahan WeChat', 14526, 14526, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'AL >= 1', ''),
+(14523, 14524, 14524, 'Biarkan, baca besok saja', 0, 0, 0, 0, 0, 0, 0, 'missed_lab_report', 'missed_lab_report', 1, 1, '', '', ''),
 
 -- EV-02d Konfirmasi cabang otomatis (nodes 14545, 14546, 14547)
-(14541, 14545, 14545, 'Lanjutkan', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, '', '', 1, 1, '', '', ''),
-(14542, 14546, 14546, 'Lanjutkan', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'ev02d_traktir_aktif', 'ev02d_traktir_aktif', 1, 1, '', '', 'CREATE_PROMISE:104'),
-(14543, 14547, 14547, 'Lanjutkan', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -5, '', '', 1, 1, '', '', ''),
+(14541, 14545, 14545, 'Lanjutkan', 0, 0, 0, 0, 0, 0, 3, '', '', 1, 1, '', '', ''),
+(14542, 14546, 14546, 'Lanjutkan', 0, 0, 104, 0, 0, 0, 0, 'ev02d_traktir_aktif', 'ev02d_traktir_aktif', 1, 1, '', '', 'CREATE_PROMISE:104'),
+(14543, 14547, 14547, 'Lanjutkan', 0, 0, 0, 0, 0, 0, -5, '', '', 1, 1, '', '', ''),
 
 -- EV-02e Buka WeChat Composer (node 14573)
-(14571, 14573, 14573, 'Susun pesan WeChat ke Dosen Xiang Bai', 14575, 14575, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:14575:14576'),
+(14571, 14573, 14573, 'Susun pesan WeChat ke Dosen Xiang Bai', 14575, 14575, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:14575:14576'),
 
 -- EV-02f Pilihan Rindu Rumah (node 14592)
-(14591, 14592, 14592, 'Buka satu sekarang', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, '', '', 1, 1, '', '', 'ADD_SNACK:-1'),
-(14592, 14592, 14592, 'Simpan untuk dibagi', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
-(14593, 14592, 14592, 'Video call keluarga', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'STATUS:Homesick', 'APPLY_ACTIVITY:PU-04'),
+(14591, 14592, 14592, 'Buka satu sekarang', 0, 0, 0, 0, 0, 0, 5, '', '', 1, 1, '', '', 'ADD_SNACK:-1'),
+(14592, 14592, 14592, 'Simpan untuk dibagi', 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
+(14593, 14592, 14592, 'Video call keluarga', 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'STATUS:Homesick', 'APPLY_ACTIVITY:PU-04'),
 
 -- EV-02g Pilihan Ajakan Edelweiss (node 14563, mekanik Q11)
-(14601, 14563, 14563, 'Ikut!', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_outing_accepted', 'd6_outing_accepted', 1, 1, '', '', ''),
-(14602, 14563, 14563, 'Besok aku mau beres-beres kamar dulu, minggu depan aku ikut ya.', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(14603, 14563, 14563, 'Nggak dulu, capek.', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
-(14604, 14563, 14563, 'Tidak dibalas', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', '');
+(14601, 14563, 14563, 'Ikut!', 0, 0, 104, 0, 0, 0, 0, 'd6_outing_accepted', 'd6_outing_accepted', 1, 1, '', '', ''),
+(14602, 14563, 14563, 'Besok aku mau beres-beres kamar dulu, minggu depan aku ikut ya.', 0, 0, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(14603, 14563, 14563, 'Nggak dulu, capek.', 0, 0, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
+(14604, 14563, 14563, 'Tidak dibalas', 0, 0, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', '');
 
 -- ==================== REGISTRASI EVENT 1120-1127 DI tbl_events ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -115,9 +111,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -126,9 +120,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 96, 14500, 0, 0,
- 'EV02A_PEMBUKA', 1, 1, 'Morning', 1,
- 0, 0, NULL, 1,
- 14500, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  'HUD_STATUS:ADAPT:on', '', 1),
@@ -137,9 +129,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 62, 14510, 0, 0,
- 'EV02B_TOILET', 1, 1, 'Afternoon', 1,
- 0, 0, NULL, 1,
- 14510, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', 'SET_FLAG:seen_toilet=1', 1),
@@ -148,9 +138,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 64, 14520, 0, 0,
- 'EV02C_GRUP_KELAS', 2, 2, 'Evening', 1,
- 0, 0, NULL, 1,
- 14520, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', '', 1),
@@ -159,9 +147,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 66, 14540, 0, 0,
- 'EV02D_KASIR_QR', 3, 7, 'Afternoon', 1,
- 0, 0, NULL, 1,
- 14540, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'SO-01,UR-02', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', '', 1),
@@ -170,9 +156,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 64, 14570, 0, 0,
- 'EV02E_CHAT_LAOSHI', 3, 3, 'Evening', 1,
- 0, 0, NULL, 1,
- 14570, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', '', 1),
@@ -181,9 +165,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 64, 14590, 0, 0,
- 'EV02F_RINDU_RUMAH', 5, 5, 'Evening', 1,
- 0, 0, NULL, 1,
- 14590, 0, 0,
+ 0, 0,
  'END_OF_DAY', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', '', 1),
@@ -192,9 +174,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 63, 14560, 0, 0,
- 'EV02G_AJAKAN_EDELWEISS', 5, 5, 'Evening', 1,
- 0, 0, NULL, 1,
- 14560, 0, 0,
+ 0, 0,
  'END_OF_DAY', '', 'ONCE', 0, NULL,
  1125, '', 0, '',
  '', '', 1),
@@ -203,60 +183,8 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 64, 14610, 0, 0,
- 'EV02H_PENUTUP', 7, 7, 'Evening', 0,
- 0, 0, NULL, 1,
- 14610, 0, 0,
+ 0, 0,
  'END_OF_DAY', '', 'ONCE', 0, NULL,
  NULL, '', 0, '',
  '', 'HUD_STATUS:ADAPT:off', 1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1120, 'EV02A_PEMBUKA', 'EV-02a Pembuka Culture Shock', 96, 1, 1, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14500, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, '', 'HUD_STATUS:ADAPT:on', '', 1),
-
-(1121, 'EV02B_TOILET', 'EV-02b Toilet Kampus', 62, 1, 1, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, 'seen_toilet',
- 14510, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, '', '', 'SET_FLAG:seen_toilet=1', 1),
-
-(1122, 'EV02C_GRUP_KELAS', 'EV-02c Grup Kelas', 64, 2, 2, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14520, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, '', '', '', 1),
-
-(1123, 'EV02D_KASIR_QR', 'EV-02d Kasir QR', 66, 3, 7, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14540, 0, 0, 0, 0,
- 'AFTER_ACTIVITY', 'SO-01,UR-02', 'ONCE', 0, NULL, NULL, '', 0, '', '', '', 1),
-
-(1124, 'EV02E_CHAT_LAOSHI', 'EV-02e Chat ke Laoshi', 64, 3, 3, 'Malam', 0,
- 101, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14570, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, '', '', '', 1),
-
-(1125, 'EV02F_RINDU_RUMAH', 'EV-02f Rindu Rumah', 64, 5, 5, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14590, 0, 0, 0, 0,
- 'END_OF_DAY', '', 'ONCE', 0, NULL, NULL, '', 0, '', '', '', 1),
-
-(1126, 'EV02G_AJAKAN_EDELWEISS', 'EV-02g Ajakan Edelweiss', 63, 5, 5, 'Any', 0,
- 104, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, 'd6_outing_accepted',
- 14560, 0, 0, 0, 0,
- 'END_OF_DAY', '', 'ONCE', 0, NULL, 1125, '', 0, '', '', '', 1),
-
-(1127, 'EV02H_PENUTUP', 'EV-02h Penutup Minggu Adaptasi', 64, 7, 7, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14610, 0, 0, 0, 0,
- 'END_OF_DAY', '', 'ONCE', 0, NULL, NULL, '', 0, '', '', 'HUD_STATUS:ADAPT:off', 1);

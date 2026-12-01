@@ -100,42 +100,38 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- 1460 Pilihan 1 (node 15907)
-(15901, 15907, 15907, '[Mandi air dingin saja]', 15908, 15908, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn9_dingin', 'mn9_dingin', 1, 1, '', '', ''),
-(15902, 15907, 15907, '[Foto jadwal itu, mandi besok]', 15909, 15909, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn9_tahu_jadwal', 'mn9_tahu_jadwal', 1, 1, '', '', ''),
+(15901, 15907, 15907, '[Mandi air dingin saja]', 15908, 15908, NULL, 0, 0, 0, 0, 'mn9_dingin', 'mn9_dingin', 1, 1, '', '', ''),
+(15902, 15907, 15907, '[Foto jadwal itu, mandi besok]', 15909, 15909, NULL, 0, 0, 0, 0, 'mn9_tahu_jadwal', 'mn9_tahu_jadwal', 1, 1, '', '', ''),
 
 -- 1461 Pilihan 1 (node 15913)
-(15911, 15913, 15913, '[Matikan suara dan tidur]', 15914, 15914, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn_wuxiu_ikut', 'mn_wuxiu_ikut', 1, 1, '', '', ''),
-(15912, 15913, 15913, '[Pakai headphone dan lanjut menonton]', 15915, 15915, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn_wuxiu_abaikan', 'mn_wuxiu_abaikan', 1, 1, '', '', ''),
+(15911, 15913, 15913, '[Matikan suara dan tidur]', 15914, 15914, NULL, 0, 0, 0, 0, 'mn_wuxiu_ikut', 'mn_wuxiu_ikut', 1, 1, '', '', ''),
+(15912, 15913, 15913, '[Pakai headphone dan lanjut menonton]', 15915, 15915, NULL, 0, 0, 0, 0, 'mn_wuxiu_abaikan', 'mn_wuxiu_abaikan', 1, 1, '', '', ''),
 
 -- 1462 Pilihan 1 (node 15923)
-(15921, 15923, 15923, '[Pindai kode dan naik]', 15925, 15925, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn16_sepeda', 'mn16_sepeda', 1, 1, '', '', ''),
-(15922, 15923, 15923, '[Jalan kaki saja]', 15926, 15926, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn16_jalan', 'mn16_jalan', 1, 1, '', '', ''),
+(15921, 15923, 15923, '[Pindai kode dan naik]', 15925, 15925, NULL, 0, 0, 0, 0, 'mn16_sepeda', 'mn16_sepeda', 1, 1, '', '', ''),
+(15922, 15923, 15923, '[Jalan kaki saja]', 15926, 15926, NULL, 0, 0, 0, 0, 'mn16_jalan', 'mn16_jalan', 1, 1, '', '', ''),
 
 -- 1463 Pilihan 1 (node 15941)
-(15931, 15941, 15941, '[Beli bekal di minimarket gerbang]', 15942, 15942, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb17_bekal', 'lb17_bekal', 1, 1, '', '', ''),
-(15932, 15941, 15941, '[Tidak usah, nanti saja]', 15943, 15943, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb17_abaikan', 'lb17_abaikan', 1, 1, '', '', ''),
+(15931, 15941, 15941, '[Beli bekal di minimarket gerbang]', 15942, 15942, NULL, 0, 0, 0, 0, 'lb17_bekal', 'lb17_bekal', 1, 1, '', '', ''),
+(15932, 15941, 15941, '[Tidak usah, nanti saja]', 15943, 15943, NULL, 0, 0, 0, 0, 'lb17_abaikan', 'lb17_abaikan', 1, 1, '', '', ''),
 
 -- 1464 Pilihan 1 (node 15955)
-(15951, 15955, 15955, '[Tanya teman setelah kelas]', 15956, 15956, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'uts_info_lengkap', 'uts_info_lengkap', 1, 1, '', 'KNOWN:104 || KNOWN:102', ''),
-(15952, 15955, 15955, '[Terjemahkan foto papan tulis]', 15957, 15957, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'uts_info_sebagian', 'uts_info_sebagian', 1, 1, '', '', ''),
-(15953, 15955, 15955, '[Abaikan]', 15958, 15958, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'uts_info_lewat', 'uts_info_lewat', 1, 1, '', '', ''),
+(15951, 15955, 15955, '[Tanya teman setelah kelas]', 15956, 15956, NULL, 0, 0, 0, 0, 'uts_info_lengkap', 'uts_info_lengkap', 1, 1, '', 'KNOWN:104 || KNOWN:102', ''),
+(15952, 15955, 15955, '[Terjemahkan foto papan tulis]', 15957, 15957, NULL, 0, 0, 0, 0, 'uts_info_sebagian', 'uts_info_sebagian', 1, 1, '', '', ''),
+(15953, 15955, 15955, '[Abaikan]', 15958, 15958, NULL, 0, 0, 0, 0, 'uts_info_lewat', 'uts_info_lewat', 1, 1, '', '', ''),
 
 -- 1465 Pilihan 1 (node 15974)
-(15971, 15974, 15974, '[Ikut masuk dan belajar]', 15975, 15975, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'IF:GX:104 >= @companion_min_guanxi => SET_FLAG:mn28_kursi_edel=1; APPLY_ACTIVITY:AK-03:bypass=1:focus=AT; CONSUME_SLOT_ON_COMPLETE'),
-(15972, 15974, 15974, '[Tidur lebih lama, belajar nanti]', 15978, 15978, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn28_tidur', 'mn28_tidur', 1, 1, '', '', ''),
+(15971, 15974, 15974, '[Ikut masuk dan belajar]', 15975, 15975, NULL, 0, 0, 0, 0, '', '', 1, 1, '', '', 'IF:GX:104 >= @companion_min_guanxi => SET_FLAG:mn28_kursi_edel=1; APPLY_ACTIVITY:AK-03:bypass=1:focus=AT; CONSUME_SLOT_ON_COMPLETE'),
+(15972, 15974, 15974, '[Tidur lebih lama, belajar nanti]', 15978, 15978, NULL, 0, 0, 0, 0, 'mn28_tidur', 'mn28_tidur', 1, 1, '', '', ''),
 
 -- 1466 Pilihan 1 (node 15994)
-(15981, 15994, 15994, '[Balas Edelweiss]', 15995, 15995, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:104:15995:15996:sapa:SET_FLAG:mn29_balas_edel; APPLY_ACTIVITY:SO-02:npc=104'),
-(15982, 15994, 15994, '[Balas Yang Mei]', 15997, 15997, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:103 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:103:15997:15998:sapa:SET_FLAG:mn29_balas_yangmei; APPLY_ACTIVITY:SO-02:npc=103'),
-(15983, 15994, 15994, '[Letakkan ponsel]', 15999, 15999, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn29_diam', 'mn29_diam', 1, 1, '', '', '');
+(15981, 15994, 15994, '[Balas Edelweiss]', 15995, 15995, 104, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:104:15995:15996:sapa:SET_FLAG:mn29_balas_edel; APPLY_ACTIVITY:SO-02:npc=104'),
+(15982, 15994, 15994, '[Balas Yang Mei]', 15997, 15997, 103, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:103 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:103:15997:15998:sapa:SET_FLAG:mn29_balas_yangmei; APPLY_ACTIVITY:SO-02:npc=103'),
+(15983, 15994, 15994, '[Letakkan ponsel]', 15999, 15999, NULL, 0, 0, 0, 0, 'mn29_diam', 'mn29_diam', 1, 1, '', '', '');
 
 -- ==================== REGISTRASI EVENT 1460-1466 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -143,88 +139,46 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1460, 'Minor: Air Panas Asrama', NULL, 9, 9, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 45, 15900, 0, 0,
- 'EV1460_AIR_PANAS', 9, 9, 'Evening', 0, 0, 0, NULL, 1, 15900, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 9', '', '', 1),
 
 (1461, 'Minor: Wuxiu Jam Tenang Siang', NULL, 8, 40, 'Any', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 45, 15910, 0, 0,
- 'EV1461_WUXIU_SIANG', 8, 40, 'Any', 0, 0, 0, NULL, 1, 15910, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'PU-02', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 8 && DAY <= 40', '', '', 1),
 
 (1462, 'Minor: Sepeda Bersama', NULL, 16, 16, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 15920, 0, 0,
- 'EV1462_SEPEDA_BERSAMA', 16, 16, 'Afternoon', 0, 0, 0, NULL, 1, 15920, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 16', '',
  'IF:!(APP:WECHATPAY || APP:ALIPAY) => SET_FLAG:mn16_jalan=1', 1),
 
 (1463, 'Minor: Besok Libur', NULL, 17, 17, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 62, 15930, 0, 0,
- 'EV1463_BESOK_LIBUR', 17, 17, 'Afternoon', 0, 0, 0, NULL, 1, 15930, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 17', '',
  'IF:KNOWN:104 => SET_FLAG:lb17_edel=1', 1),
 
 (1464, 'Minor: Kembali ke Kelas', NULL, 25, 25, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 60, 15950, 0, 0,
- 'EV1464_KEMBALI_KELAS', 25, 25, 'Morning', 0, 0, 0, NULL, 1, 15950, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 25', '',
  'IF:LP >= @lp_tier1 => SET_FLAG:uts_info_lengkap=1', 1),
 
 (1465, 'Minor: Rebutan Kursi Perpustakaan', NULL, 28, 28, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 55, 15970, 0, 0,
- 'EV1465_REBUTAN_KURSI', 28, 28, 'Morning', 0, 0, 0, NULL, 1, 15970, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 28', '', '', 1),
 
 (1466, 'Minor: Malam Sebelum UTS', NULL, 29, 29, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 70, 15985, 0, 0,
- 'EV1466_MALAM_UTS', 29, 29, 'Evening', 0, 0, 0, NULL, 1, 15985, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 29', '', '', 1);
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1460, 'EV1460_AIR_PANAS', 'Minor: Air Panas Asrama', 45, 9, 9, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15900, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 9', '', '', 1),
-
-(1461, 'EV1461_WUXIU_SIANG', 'Minor: Wuxiu Jam Tenang Siang', 45, 8, 40, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15910, 0, 0, 0, 0,
- 'AFTER_ACTIVITY', 'PU-02', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 8 && DAY <= 40', '', '', 1),
-
-(1462, 'EV1462_SEPEDA_BERSAMA', 'Minor: Sepeda Bersama', 48, 16, 16, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15920, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 16', '',
- 'IF:!(APP:WECHATPAY || APP:ALIPAY) => SET_FLAG:mn16_jalan=1', 1),
-
-(1463, 'EV1463_BESOK_LIBUR', 'Minor: Besok Libur', 62, 17, 17, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15930, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 17', '',
- 'IF:KNOWN:104 => SET_FLAG:lb17_edel=1', 1),
-
-(1464, 'EV1464_KEMBALI_KELAS', 'Minor: Kembali ke Kelas', 60, 25, 25, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15950, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 25', '',
- 'IF:LP >= @lp_tier1 => SET_FLAG:uts_info_lengkap=1', 1),
-
-(1465, 'EV1465_REBUTAN_KURSI', 'Minor: Rebutan Kursi Perpustakaan', 55, 28, 28, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15970, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 28', '', '', 1),
-
-(1466, 'EV1466_MALAM_UTS', 'Minor: Malam Sebelum UTS', 70, 29, 29, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15985, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 29', '', '', 1);

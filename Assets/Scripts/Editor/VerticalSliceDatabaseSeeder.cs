@@ -244,19 +244,9 @@ public static class VerticalSliceDatabaseSeeder
     /// </summary>
     private static void EnsureTableColumns(SqliteConnection conn)
     {
-        // tbl_events
+        // tbl_events (kolom ganda lama event_name/day_trigger/time_slot/required_*/... dibuang di Fase B)
         string[] eventCols = new string[]
         {
-            "event_name TEXT DEFAULT ''",
-            "day_trigger INTEGER DEFAULT 1",
-            "day_end INTEGER DEFAULT 60",
-            "time_slot TEXT DEFAULT 'Any'",
-            "is_workday INTEGER DEFAULT 1",
-            "required_language INTEGER DEFAULT 0",
-            "required_etiquette INTEGER DEFAULT 0",
-            "required_flag_key TEXT DEFAULT NULL",
-            "required_flag_value INTEGER DEFAULT 1",
-            "start_dialogue_id INTEGER DEFAULT 0",
             "fail_language_node_id INTEGER DEFAULT 0",
             "fail_mianzi_node_id INTEGER DEFAULT 0"
         };
@@ -286,14 +276,6 @@ public static class VerticalSliceDatabaseSeeder
             "dialogue_code TEXT DEFAULT ''",
             "next_dialogue_id INTEGER DEFAULT 0",
             "next_dialogue_code TEXT DEFAULT ''",
-            "stat_cost_ph INTEGER DEFAULT 0",
-            "stat_cost_mh INTEGER DEFAULT 0",
-            "stat_gain_theory INTEGER DEFAULT 0",
-            "stat_gain_practice INTEGER DEFAULT 0",
-            "stat_gain_language INTEGER DEFAULT 0",
-            "stat_gain_etiquette INTEGER DEFAULT 0",
-            "stat_gain_guanxi_npc_id INTEGER DEFAULT 0",
-            "stat_gain_guanxi_amount INTEGER DEFAULT 0",
             "set_flag_key TEXT DEFAULT NULL",
             "set_flag_value INTEGER DEFAULT 1"
         };
@@ -370,18 +352,18 @@ public static class VerticalSliceDatabaseSeeder
         // 107: Hari 7 (Minggu Siang) - Evaluasi Kuis/Ujian Mingguan Dosen
         cmd.CommandText = @"
             INSERT OR REPLACE INTO tbl_events 
-            (event_id, event_name, event_title, npc_id, day_trigger, day_end, min_day, max_day, 
-             time_slot, time_block, is_workday, day_type, required_language, min_lang, required_etiquette, min_etiq, 
-             required_flag_key, req_flag_name, required_flag_value, req_flag_val, 
-             start_dialogue_id, start_node_id, fail_language_node_id, fail_mianzi_node_id, priority, is_repeatable, is_completed)
+            (event_id, event_title, npc_id, min_day, max_day, 
+             time_block, day_type, min_lang, min_etiq, 
+             req_flag_name, req_flag_val, 
+             start_node_id, fail_language_node_id, fail_mianzi_node_id, priority, is_repeatable, is_completed)
             VALUES
-            (101, 'EVT_DAY1_MEET_YANGMEI', 'Pertemuan Pertama Yang Mei', 103, 1, 1, 1, 1, 'Morning', 'Pagi', 1, 'Workday', 0, 0, 0, 0, NULL, NULL, 1, 1, 10101, 10101, 0, 0, 85, 0, 0),
-            (102, 'EVT_DAY2_CANTEEN_ORDER', 'Memesan Makanan di Kantin Kampus', NULL, 2, 2, 2, 2, 'Afternoon', 'Siang', 1, 'Workday', 25, 25, 0, 0, NULL, NULL, 1, 1, 10201, 10201, 10203, 0, 80, 0, 0),
-            (103, 'EVT_DAY3_DOSEN_MIANZI', 'Konsultasi Lab & Uji Etika Mianzi', 101, 3, 3, 3, 3, 'Morning', 'Pagi', 1, 'Workday', 0, 0, 20, 20, NULL, NULL, 1, 1, 10301, 10301, 0, 10303, 80, 0, 0),
-            (104, 'EVT_DAY4_ROOMMATE_CHAT', 'Obrolan Malam WeTalk Yang Mei', 103, 4, 4, 4, 4, 'Night', 'Malam', 1, 'Workday', 0, 0, 0, 0, NULL, NULL, 1, 1, 10401, 10401, 0, 0, 75, 0, 0),
-            (105, 'EVT_DAY5_WEEKEND_INVITE', 'Ajakan Akhir Pekan Yang Mei', 103, 5, 5, 5, 5, 'Afternoon', 'Siang', 1, 'Workday', 0, 0, 0, 0, NULL, NULL, 1, 1, 10501, 10501, 0, 0, 80, 0, 0),
-            (106, 'EVT_DAY6_OUTING_EXECUTE', 'Eksekusi Pilihan Akhir Pekan', 103, 6, 6, 6, 6, 'Afternoon', 'Siang', 0, 'Weekend', 0, 0, 0, 0, NULL, NULL, 1, 1, 10601, 10601, 0, 0, 80, 0, 0),
-            (107, 'EVT_DAY7_WEEKLY_EXAM', 'Review & Evaluasi Akademik Mingguan', 101, 7, 7, 7, 7, 'Afternoon', 'Siang', 0, 'Weekend', 0, 0, 0, 0, NULL, NULL, 1, 1, 10701, 10701, 0, 0, 90, 0, 0);
+            (101, 'Pertemuan Pertama Yang Mei', 103, 1, 1, 'Pagi', 'Workday', 0, 0, NULL, 1, 10101, 0, 0, 85, 0, 0),
+            (102, 'Memesan Makanan di Kantin Kampus', NULL, 2, 2, 'Siang', 'Workday', 25, 0, NULL, 1, 10201, 10203, 0, 80, 0, 0),
+            (103, 'Konsultasi Lab & Uji Etika Mianzi', 101, 3, 3, 'Pagi', 'Workday', 0, 20, NULL, 1, 10301, 0, 10303, 80, 0, 0),
+            (104, 'Obrolan Malam WeTalk Yang Mei', 103, 4, 4, 'Malam', 'Workday', 0, 0, NULL, 1, 10401, 0, 0, 75, 0, 0),
+            (105, 'Ajakan Akhir Pekan Yang Mei', 103, 5, 5, 'Siang', 'Workday', 0, 0, NULL, 1, 10501, 0, 0, 80, 0, 0),
+            (106, 'Eksekusi Pilihan Akhir Pekan', 103, 6, 6, 'Siang', 'Weekend', 0, 0, NULL, 1, 10601, 0, 0, 80, 0, 0),
+            (107, 'Review & Evaluasi Akademik Mingguan', 101, 7, 7, 'Siang', 'Weekend', 0, 0, NULL, 1, 10701, 0, 0, 90, 0, 0);
         ";
         cmd.ExecuteNonQuery();
     }
@@ -441,38 +423,38 @@ public static class VerticalSliceDatabaseSeeder
         cmd.CommandText = @"
             INSERT OR REPLACE INTO tbl_dialogue_options
             (option_id, dialogue_id, dialogue_code, node_id, option_text, next_dialogue_id, next_dialogue_code, next_node_id, 
-             stat_cost_ph, delta_ph, stat_cost_mh, delta_mh, 
-             stat_gain_theory, delta_theory, stat_gain_practice, delta_practice, 
-             stat_gain_language, delta_lang, stat_gain_etiquette, delta_etiq, 
-             stat_gain_guanxi_npc_id, target_npc_id, stat_gain_guanxi_amount, delta_guanxi, delta_loneliness, delta_rumor, 
+             delta_ph, delta_mh, 
+             delta_theory, delta_practice, 
+             delta_lang, delta_etiq, 
+             target_npc_id, delta_guanxi, delta_loneliness, delta_rumor, 
              set_flag_key, set_flag_name, set_flag_value, set_flag_val, 
              min_lang, min_etiq, fail_language_node_id, fail_mianzi_node_id)
             VALUES
             -- HARI 1: PILIHAN INTERAKSI YANG MEI
-            (1011, 10101, 'D_DAY1_01', 10101, 'Terima kasih banyak, mohon bantuannya!', 10102, 'D_DAY1_02', 10102, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 103, 103, 5, 5, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
-            (1012, 10101, 'D_DAY1_01', 10101, 'Saya bisa sendiri, terima kasih.', 10103, 'D_DAY1_03', 10103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 103, 103, -2, -2, 0, 0, 'independence_flag', 'independence_flag', 1, 1, 0, 0, 0, 0),
+            (1011, 10101, 'D_DAY1_01', 10101, 'Terima kasih banyak, mohon bantuannya!', 10102, 'D_DAY1_02', 10102, 0, 5, 0, 0, 0, 0, 103, 5, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
+            (1012, 10101, 'D_DAY1_01', 10101, 'Saya bisa sendiri, terima kasih.', 10103, 'D_DAY1_03', 10103, 0, 0, 0, 0, 0, 0, 103, -2, 0, 0, 'independence_flag', 'independence_flag', 1, 1, 0, 0, 0, 0),
 
             -- HARI 2: PILIHAN ORDER KANTIN (UJI BAHASA: min_lang 25)
-            (1021, 10201, 'D_CANTEEN_ORDER', 10201, 'Pesan semangkuk mie daging sapi (Niurou Mian) dengan pelafalan Mandarin yang tepat.', 10202, 'D_CANTEEN_SUCCESS', 10202, 0, 10, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL, NULL, 1, 1, 25, 0, 10203, 0),
-            (1022, 10201, 'D_CANTEEN_ORDER', 10201, 'Tunjuk menu secara ragu-ragu menggunakan gestur tangan.', 10203, 'D_CANTEEN_FAIL', 10203, 0, 5, 10, -10, 0, 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
+            (1021, 10201, 'D_CANTEEN_ORDER', 10201, 'Pesan semangkuk mie daging sapi (Niurou Mian) dengan pelafalan Mandarin yang tepat.', 10202, 'D_CANTEEN_SUCCESS', 10202, 10, 0, 0, 0, 2, 0, NULL, 0, 0, 0, NULL, NULL, 1, 1, 25, 0, 10203, 0),
+            (1022, 10201, 'D_CANTEEN_ORDER', 10201, 'Tunjuk menu secara ragu-ragu menggunakan gestur tangan.', 10203, 'D_CANTEEN_FAIL', 10203, 5, -10, 0, 0, 0, 0, NULL, 0, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
 
             -- HARI 3: PILIHAN BIMBINGAN LAB (UJI MIANZI: min_etiq 20)
-            (1031, 10301, 'D_DOSEN_START', 10301, 'Sapa formal (Nin) dan dengarkan bimbingan revisi dosen dengan penuh hormat.', 10302, 'D_DOSEN_SUCCESS', 10302, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 101, 101, 5, 5, 0, 0, NULL, NULL, 1, 1, 0, 20, 0, 10303),
-            (1032, 10301, 'D_DOSEN_START', 10301, 'Bantah koreksi dosen secara lantang di depan mahasiswa lain: ""Metode saya lebih modern, Pak!""', 10303, 'D_DOSEN_FAIL_MIANZI', 10303, 0, 0, 15, -15, 0, 0, 0, 0, 0, 0, 0, 0, 101, 101, -15, -15, 0, 10, 'dosen_teguran', 'dosen_teguran', 1, 1, 0, 0, 0, 0),
+            (1031, 10301, 'D_DOSEN_START', 10301, 'Sapa formal (Nin) dan dengarkan bimbingan revisi dosen dengan penuh hormat.', 10302, 'D_DOSEN_SUCCESS', 10302, 0, 0, 5, 0, 0, 0, 101, 5, 0, 0, NULL, NULL, 1, 1, 0, 20, 0, 10303),
+            (1032, 10301, 'D_DOSEN_START', 10301, 'Bantah koreksi dosen secara lantang di depan mahasiswa lain: ""Metode saya lebih modern, Pak!""', 10303, 'D_DOSEN_FAIL_MIANZI', 10303, 0, -15, 0, 0, 0, 0, 101, -15, 0, 10, 'dosen_teguran', 'dosen_teguran', 1, 1, 0, 0, 0, 0),
 
             -- HARI 4: PILIHAN WETALK CHAT
-            (1041, 10401, 'D_CHAT_01', 10401, 'Balas pesan dengan ceria dan bertukar cerita tentang adaptasi di kampus.', 10402, 'D_CHAT_02', 10402, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 103, 103, 4, 4, -15, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
+            (1041, 10401, 'D_CHAT_01', 10401, 'Balas pesan dengan ceria dan bertukar cerita tentang adaptasi di kampus.', 10402, 'D_CHAT_02', 10402, 0, 5, 0, 0, 0, 0, 103, 4, -15, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
 
             -- HARI 5: PILIHAN AJAKAN AKHIR PEKAN (OPPORTUNITY COST)
-            (1051, 10501, 'D_INVITE_01', 10501, 'Terima ajakan: ""Boleh sekali! Aku sangat ingin menjelajahi pasar malam bersamamu.""', 10502, 'D_INVITE_YES', 10502, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 103, 103, 5, 5, 0, 0, 'weekend_outing_accepted', 'weekend_outing_accepted', 1, 1, 0, 0, 0, 0),
-            (1052, 10501, 'D_INVITE_01', 10501, 'Tolak demi belajar di lab: ""Maaf Yang Mei, aku harus memprioritaskan belajar di lab.""', 10503, 'D_INVITE_NO', 10503, 0, 0, 5, -5, 0, 0, 0, 0, 0, 0, 0, 0, 103, 103, -5, -5, 0, 0, 'weekend_outing_accepted', 'weekend_outing_accepted', 0, 0, 0, 0, 0, 0),
+            (1051, 10501, 'D_INVITE_01', 10501, 'Terima ajakan: ""Boleh sekali! Aku sangat ingin menjelajahi pasar malam bersamamu.""', 10502, 'D_INVITE_YES', 10502, 0, 5, 0, 0, 0, 0, 103, 5, 0, 0, 'weekend_outing_accepted', 'weekend_outing_accepted', 1, 1, 0, 0, 0, 0),
+            (1052, 10501, 'D_INVITE_01', 10501, 'Tolak demi belajar di lab: ""Maaf Yang Mei, aku harus memprioritaskan belajar di lab.""', 10503, 'D_INVITE_NO', 10503, 0, -5, 0, 0, 0, 0, 103, -5, 0, 0, 'weekend_outing_accepted', 'weekend_outing_accepted', 0, 0, 0, 0, 0, 0),
 
             -- HARI 6: PILIHAN SABTU SIANG (OUTING vs BELAJAR MANDIRI)
-            (1061, 10601, 'D_OUTING_DECIDE', 10601, '[Pilihan Outing] Pergi ke Pasar Malam & Toko Buku bersama Yang Mei.', 10602, 'D_OUTING_EXECUTE', 10602, 15, -15, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 103, 103, 10, 10, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
-            (1062, 10601, 'D_OUTING_DECIDE', 10601, '[Pilihan Belajar] Menetap di Lab Komputer untuk membedah teori & latihan praktikum.', 10603, 'D_STUDY_EXECUTE', 10603, 10, -10, 0, 0, 10, 10, 5, 5, 0, 0, 0, 0, NULL, NULL, 0, 0, 10, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
+            (1061, 10601, 'D_OUTING_DECIDE', 10601, '[Pilihan Outing] Pergi ke Pasar Malam & Toko Buku bersama Yang Mei.', 10602, 'D_OUTING_EXECUTE', 10602, -15, 0, 0, 0, 0, 5, 103, 10, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
+            (1062, 10601, 'D_OUTING_DECIDE', 10601, '[Pilihan Belajar] Menetap di Lab Komputer untuk membedah teori & latihan praktikum.', 10603, 'D_STUDY_EXECUTE', 10603, -10, 0, 10, 5, 0, 0, NULL, 0, 10, 0, NULL, NULL, 1, 1, 0, 0, 0, 0),
 
             -- HARI 7: EVALUASI MINGGUAN (DIARAHKAN OTOMATIS OLEH AcademicEvaluationSystem)
-            (1071, 10701, 'D_EXAM_START', 10701, 'Dengarkan pengumuman hasil evaluasi mingguan dari Dosen Xiang Bai.', 10702, 'D_EXAM_PASS', 10702, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 101, 101, 0, 0, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0);
+            (1071, 10701, 'D_EXAM_START', 10701, 'Dengarkan pengumuman hasil evaluasi mingguan dari Dosen Xiang Bai.', 10702, 'D_EXAM_PASS', 10702, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, NULL, NULL, 1, 1, 0, 0, 0, 0);
         ";
         cmd.ExecuteNonQuery();
     }

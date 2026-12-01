@@ -76,25 +76,21 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1203 Sakit (node 15105)
-(15101, 15105, 15105, 'Minum obat dari rumah, langsung tidur', 15106, 15106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1203_obat_rumah', 's1203_obat_rumah', 1, 1, '', ''),
-(15102, 15105, 15105, 'Cari tahu cara izin kuliah besok', 15108, 15108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1203_cari_izin', 's1203_cari_izin', 1, 1, '', ''),
-(15103, 15105, 15105, 'Kabari Edelweiss', 15111, 15111, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1203_kabari_edelweiss', 's1203_kabari_edelweiss', 1, 1, 'GX:104 >= @companion_min_guanxi', 'RESET_DS:104'),
+(15101, 15105, 15105, 'Minum obat dari rumah, langsung tidur', 15106, 15106, 0, 0, 0, 0, 0, 's1203_obat_rumah', 's1203_obat_rumah', 1, 1, '', ''),
+(15102, 15105, 15105, 'Cari tahu cara izin kuliah besok', 15108, 15108, 0, 0, 0, 0, 0, 's1203_cari_izin', 's1203_cari_izin', 1, 1, '', ''),
+(15103, 15105, 15105, 'Kabari Edelweiss', 15111, 15111, 104, 0, 0, 0, 0, 's1203_kabari_edelweiss', 's1203_kabari_edelweiss', 1, 1, 'GX:104 >= @companion_min_guanxi', 'RESET_DS:104'),
 
 -- Pilihan 1201 Homesick (node 15125)
-(15121, 15125, 15125, 'Video call sekarang', 15126, 15126, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1201_videocall', 's1201_videocall', 1, 1, '', 'APPLY_ACTIVITY:PU-04'),
-(15122, 15125, 15125, 'Balas teks', 15130, 15130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1201_teks', 's1201_teks', 1, 1, '', ''),
-(15123, 15125, 15125, 'Taruh ponsel', 15133, 15133, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1201_diam', 's1201_diam', 1, 1, '', ''),
+(15121, 15125, 15125, 'Video call sekarang', 15126, 15126, 0, 0, 0, 0, 0, 's1201_videocall', 's1201_videocall', 1, 1, '', 'APPLY_ACTIVITY:PU-04'),
+(15122, 15125, 15125, 'Balas teks', 15130, 15130, 0, 0, 0, 0, 0, 's1201_teks', 's1201_teks', 1, 1, '', ''),
+(15123, 15125, 15125, 'Taruh ponsel', 15133, 15133, 0, 0, 0, 0, 0, 's1201_diam', 's1201_diam', 1, 1, '', ''),
 
 -- Pilihan 1202 Menarik Diri (node 15151)
-(15141, 15151, 15151, 'Balas satu pesan', 15152, 15152, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1202_balas', 's1202_balas', 1, 1, '', 'APPLY_ACTIVITY:SO-02:npc=TOP_KNOWN_PEER'),
-(15142, 15151, 15151, 'Balikkan ponsel', 15155, 15155, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1202_balik', 's1202_balik', 1, 1, '', '');
+(15141, 15151, 15151, 'Balas satu pesan', 15152, 15152, 0, 0, 0, 0, 0, 's1202_balas', 's1202_balas', 1, 1, '', 'APPLY_ACTIVITY:SO-02:npc=TOP_KNOWN_PEER'),
+(15142, 15151, 15151, 'Balikkan ponsel', 15155, 15155, 0, 0, 0, 0, 0, 's1202_balik', 's1202_balik', 1, 1, '', '');
 
 -- ==================== REGISTRASI EVENT 1201-1203 DI tbl_events ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -102,9 +98,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -113,9 +107,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 75, 15100, 1, 0,
- 'EV1203_ONSET_SAKIT', 1, 60, 'Any', 0,
- 0, 0, NULL, 1,
- 15100, 0, 0,
+ 0, 0,
  'STATUS_ONSET', 'Sick', 'FIRST_FULL_THEN_TOAST', 0,
  'Badanmu drop lagi (Sakit). Besok pagi pilih cara izin kuliah, atau berobat ke klinik.',
  NULL, '', 0, 'STATUS:Sick',
@@ -125,9 +117,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 74, 15120, 1, 0,
- 'EV1201_ONSET_HOMESICK', 1, 60, 'Evening', 0,
- 0, 0, NULL, 1,
- 15120, 0, 0,
+ 0, 0,
  'STATUS_ONSET', 'Homesick', 'FIRST_FULL_THEN_TOAST', 0,
  'Rindu rumah (Homesick). Video Call Keluarga bisa memulihkan Mental malam ini.',
  NULL, '', 0, 'DAY != 5 && STATUS:Homesick',
@@ -137,42 +127,9 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 73, 15140, 1, 0,
- 'EV1202_ONSET_WITHDRAWN', 1, 60, 'Any', 0,
- 0, 0, NULL, 1,
- 15140, 0, 0,
+ 0, 0,
  'STATUS_ONSET', 'Withdrawn', 'FIRST_FULL_THEN_TOAST', 0,
  'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.',
  NULL, '', 0, 'STATUS:Withdrawn',
  '', '', 1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1203, 'EV1203_ONSET_SAKIT', 'Status Onset: Sakit', 75, 1, 60, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15100, 0, 1, 0, 0,
- 'STATUS_ONSET', 'Sick', 'FIRST_FULL_THEN_TOAST', 0,
- 'Badanmu drop lagi (Sakit). Besok pagi pilih cara izin kuliah, atau berobat ke klinik.',
- NULL, '', 0, 'STATUS:Sick', '', '', 1),
-
-(1201, 'EV1201_ONSET_HOMESICK', 'Status Onset: Homesick', 74, 1, 60, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15120, 0, 1, 0, 0,
- 'STATUS_ONSET', 'Homesick', 'FIRST_FULL_THEN_TOAST', 0,
- 'Rindu rumah (Homesick). Video Call Keluarga bisa memulihkan Mental malam ini.',
- NULL, '', 0, 'DAY != 5 && STATUS:Homesick', '', '', 1),
-
-(1202, 'EV1202_ONSET_WITHDRAWN', 'Status Onset: Menarik Diri', 73, 1, 60, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15140, 0, 1, 0, 0,
- 'STATUS_ONSET', 'Withdrawn', 'FIRST_FULL_THEN_TOAST', 0,
- 'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.',
- NULL, '', 0, 'STATUS:Withdrawn', '', '', 1);

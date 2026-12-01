@@ -71,4 +71,3 @@ INSERT OR REPLACE INTO tbl_calendar_days (day, date, weekday, is_workday, day_ki
 -- Event 107 (Hari 7 Siang) sebelumnya memakai day_type = 'Weekend'.
 -- Karena Hari 7 kini menjadi hari masuk pengganti (is_workday = 1), ubah ke 'Any'.
 UPDATE tbl_events SET day_type = 'Any' WHERE event_id = 107;
-UPDATE tbl_game_events SET day_type = 0 WHERE event_id = 107;

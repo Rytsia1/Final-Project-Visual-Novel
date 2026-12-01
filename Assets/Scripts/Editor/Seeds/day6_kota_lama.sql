@@ -258,49 +258,44 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     condition_expr, action_code
 ) VALUES
-(13001, 13006, 13006, '[Mandarin] "早上好。" (Zǎoshang hǎo.)', 13075, 13075, 103, 103, 2, 2, 2, 0, 0, 0, 1, 1, 1, 'd6_sapa_mandarin', 'd6_sapa_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
-(13002, 13006, 13006, '[Inggris] "Morning. Sorry, have you been waiting long?"', 13078, 13078, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd6_sapa_inggris', 'd6_sapa_inggris', 1, 1, '', ''),
-(13003, 13006, 13006, '[Bahasa Indonesia, iseng] "Pagi, Mei."', 13080, 13080, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd6_sapa_indo', 'd6_sapa_indo', 1, 1, '', ''),
-(13004, 13022, 13022, '[Angkat kamera]', 13091, 13091, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_foto_yangmei', 'd6_foto_yangmei', 1, 1, '', ''),
-(13005, 13022, 13022, '[Biarkan]', 13096, 13096, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_biarkan_momen', 'd6_biarkan_momen', 1, 1, '', ''),
-(13006, 13029, 13029, '[Minta izin dulu]', 13098, 13098, 103, 103, 2, 2, 2, 1, 1, 1, 0, 0, 0, 'd6_catur_izin', 'd6_catur_izin', 1, 1, '', ''),
-(13007, 13116, 13116, '[Hapus di depannya]', 13119, 13119, 103, 103, 2, 2, 2, 1, 1, 1, 0, 0, 0, 'd6_catur_hapus', 'd6_catur_hapus', 1, 1, '', ''),
-(13008, 13116, 13116, '[Simpan]', 13125, 13125, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_catur_simpan', 'd6_catur_simpan', 1, 1, '', ''),
-(13009, 13029, 13029, '[Foto diam-diam]', 13108, 13108, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd6_catur_diam', 'd6_catur_diam', 1, 1, '', ''),
-(13010, 13029, 13029, '[Foto dari jauh, tanpa wajah]', 13127, 13127, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd6_catur_tangan', 'd6_catur_tangan', 1, 1, '', ''),
-(13011, 13139, 13139, '[Bersikeras] "Udah dibilang aku. Minggir."', 13140, 13140, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_traktir_tepati', 'd6_traktir_tepati', 1, 1, '', 'FULFILL_PROMISE:104'),
-(13012, 13139, 13139, '[Mengalah] "Oke deh, lain kali."', 13144, 13144, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_traktir_mengalah', 'd6_traktir_mengalah', 1, 1, '', ''),
-(13013, 13135, 13135, '[Mendahului ke kasir] "Eh, eh, aku. Utang kemarin."', 13136, 13136, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 1, 1, '', ''),
-(13014, 13135, 13135, '[Diam saja]', 13146, 13146, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_traktir_diam', 'd6_traktir_diam', 1, 1, '', ''),
-(13015, 13156, 13156, '[Mengucapkannya] "Dài… Wén… nuò."', 13162, 13162, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd6_nama_ucap', 'd6_nama_ucap', 1, 1, '', ''),
-(13016, 13156, 13156, '[Bertanya kenapa "janji"] "Kenapa nuò?"', 13166, 13166, 103, 103, 3, 3, 3, 1, 1, 1, 0, 0, 0, 'd6_nama_tanya', 'd6_nama_tanya', 1, 1, '', ''),
-(13017, 13156, 13156, '[Bercanda] "Berat juga ya, nama ini. Harus nepatin janji terus."', 13172, 13172, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd6_nama_canda', 'd6_nama_canda', 1, 1, '', ''),
-(13018, 13156, 13156, '[Menerima kertasnya dengan dua tangan]', 13175, 13175, 103, 103, 4, 4, 4, 1, 1, 1, 0, 0, 0, 'd6_nama_duatangan', 'd6_nama_duatangan', 1, 1, 'CE >= @gate_d6_ce_high', ''),
-(13019, 13179, 13179, '[Mengungkitnya duluan] "Mei. Soal nama waktu itu… aku nolak bukan karena nggak mau."', 13180, 13180, 103, 103, 4, 4, 4, 0, 0, 0, 0, 0, 0, 'd6_nama_perbaiki', 'd6_nama_perbaiki', 1, 1, '', ''),
-(13020, 13179, 13179, '[Diam]', 13187, 13187, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_nama_diam', 'd6_nama_diam', 1, 1, '', ''),
-(13021, 13061, 13061, '[Minta maaf] "Soal waktu itu, di tangga asrama. Aku nolak bukan karena nggak butuh."', 13190, 13190, 104, 104, 5, 5, 5, 0, 0, 0, 0, 0, 0, 'd6_maaf', 'd6_maaf', 1, 1, '', ''),
-(13022, 13061, 13061, '[Bertanya langsung] "Kemarin di minimarket. Kamu lihat jariku. Kenapa nggak bilang apa-apa?"', 13195, 13195, 104, 104, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd6_tanya', 'd6_tanya', 1, 1, '', ''),
-(13023, 13061, 13061, '[Diam, lalu minta izin memotret] "Boleh aku foto kamu di situ?"', 13200, 13200, 104, 104, 4, 4, 4, 0, 0, 0, 0, 0, 0, 'd6_foto_edelweiss', 'd6_foto_edelweiss', 1, 1, '', ''),
-(13024, 13070, 13070, '[Papan catur]', 13204, 13204, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_galeri_catur', 'd6_galeri_catur', 1, 1, '', ''),
-(13025, 13070, 13070, '[Yang Mei di kereta]', 13211, 13211, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_galeri_yangmei', 'd6_galeri_yangmei', 1, 1, 'FLAG:d6_foto_yangmei', ''),
-(13026, 13070, 13070, '[Edelweiss di tangga]', 13213, 13213, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_galeri_edelweiss', 'd6_galeri_edelweiss', 1, 1, 'FLAG:d6_foto_edelweiss', ''),
-(13027, 13070, 13070, '[Atap-atap dari tangga]', 13215, 13215, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_galeri_atap', 'd6_galeri_atap', 1, 1, '!FLAG:d6_foto_edelweiss', '');
+(13001, 13006, 13006, '[Mandarin] "早上好。" (Zǎoshang hǎo.)', 13075, 13075, 103, 2, 0, 1, 'd6_sapa_mandarin', 'd6_sapa_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
+(13002, 13006, 13006, '[Inggris] "Morning. Sorry, have you been waiting long?"', 13078, 13078, 103, 1, 0, 0, 'd6_sapa_inggris', 'd6_sapa_inggris', 1, 1, '', ''),
+(13003, 13006, 13006, '[Bahasa Indonesia, iseng] "Pagi, Mei."', 13080, 13080, 103, 2, 0, 0, 'd6_sapa_indo', 'd6_sapa_indo', 1, 1, '', ''),
+(13004, 13022, 13022, '[Angkat kamera]', 13091, 13091, NULL, 0, 0, 0, 'd6_foto_yangmei', 'd6_foto_yangmei', 1, 1, '', ''),
+(13005, 13022, 13022, '[Biarkan]', 13096, 13096, NULL, 0, 0, 0, 'd6_biarkan_momen', 'd6_biarkan_momen', 1, 1, '', ''),
+(13006, 13029, 13029, '[Minta izin dulu]', 13098, 13098, 103, 2, 1, 0, 'd6_catur_izin', 'd6_catur_izin', 1, 1, '', ''),
+(13007, 13116, 13116, '[Hapus di depannya]', 13119, 13119, 103, 2, 1, 0, 'd6_catur_hapus', 'd6_catur_hapus', 1, 1, '', ''),
+(13008, 13116, 13116, '[Simpan]', 13125, 13125, NULL, 0, 0, 0, 'd6_catur_simpan', 'd6_catur_simpan', 1, 1, '', ''),
+(13009, 13029, 13029, '[Foto diam-diam]', 13108, 13108, 103, -2, 0, 0, 'd6_catur_diam', 'd6_catur_diam', 1, 1, '', ''),
+(13010, 13029, 13029, '[Foto dari jauh, tanpa wajah]', 13127, 13127, 103, 1, 0, 0, 'd6_catur_tangan', 'd6_catur_tangan', 1, 1, '', ''),
+(13011, 13139, 13139, '[Bersikeras] "Udah dibilang aku. Minggir."', 13140, 13140, NULL, 0, 0, 0, 'd6_traktir_tepati', 'd6_traktir_tepati', 1, 1, '', 'FULFILL_PROMISE:104'),
+(13012, 13139, 13139, '[Mengalah] "Oke deh, lain kali."', 13144, 13144, NULL, 0, 0, 0, 'd6_traktir_mengalah', 'd6_traktir_mengalah', 1, 1, '', ''),
+(13013, 13135, 13135, '[Mendahului ke kasir] "Eh, eh, aku. Utang kemarin."', 13136, 13136, NULL, 0, 0, 0, NULL, NULL, 1, 1, '', ''),
+(13014, 13135, 13135, '[Diam saja]', 13146, 13146, NULL, 0, 0, 0, 'd6_traktir_diam', 'd6_traktir_diam', 1, 1, '', ''),
+(13015, 13156, 13156, '[Mengucapkannya] "Dài… Wén… nuò."', 13162, 13162, 103, 3, 0, 0, 'd6_nama_ucap', 'd6_nama_ucap', 1, 1, '', ''),
+(13016, 13156, 13156, '[Bertanya kenapa "janji"] "Kenapa nuò?"', 13166, 13166, 103, 3, 1, 0, 'd6_nama_tanya', 'd6_nama_tanya', 1, 1, '', ''),
+(13017, 13156, 13156, '[Bercanda] "Berat juga ya, nama ini. Harus nepatin janji terus."', 13172, 13172, 103, 2, 0, 0, 'd6_nama_canda', 'd6_nama_canda', 1, 1, '', ''),
+(13018, 13156, 13156, '[Menerima kertasnya dengan dua tangan]', 13175, 13175, 103, 4, 1, 0, 'd6_nama_duatangan', 'd6_nama_duatangan', 1, 1, 'CE >= @gate_d6_ce_high', ''),
+(13019, 13179, 13179, '[Mengungkitnya duluan] "Mei. Soal nama waktu itu… aku nolak bukan karena nggak mau."', 13180, 13180, 103, 4, 0, 0, 'd6_nama_perbaiki', 'd6_nama_perbaiki', 1, 1, '', ''),
+(13020, 13179, 13179, '[Diam]', 13187, 13187, NULL, 0, 0, 0, 'd6_nama_diam', 'd6_nama_diam', 1, 1, '', ''),
+(13021, 13061, 13061, '[Minta maaf] "Soal waktu itu, di tangga asrama. Aku nolak bukan karena nggak butuh."', 13190, 13190, 104, 5, 0, 0, 'd6_maaf', 'd6_maaf', 1, 1, '', ''),
+(13022, 13061, 13061, '[Bertanya langsung] "Kemarin di minimarket. Kamu lihat jariku. Kenapa nggak bilang apa-apa?"', 13195, 13195, 104, 3, 0, 0, 'd6_tanya', 'd6_tanya', 1, 1, '', ''),
+(13023, 13061, 13061, '[Diam, lalu minta izin memotret] "Boleh aku foto kamu di situ?"', 13200, 13200, 104, 4, 0, 0, 'd6_foto_edelweiss', 'd6_foto_edelweiss', 1, 1, '', ''),
+(13024, 13070, 13070, '[Papan catur]', 13204, 13204, NULL, 0, 0, 0, 'd6_galeri_catur', 'd6_galeri_catur', 1, 1, '', ''),
+(13025, 13070, 13070, '[Yang Mei di kereta]', 13211, 13211, NULL, 0, 0, 0, 'd6_galeri_yangmei', 'd6_galeri_yangmei', 1, 1, 'FLAG:d6_foto_yangmei', ''),
+(13026, 13070, 13070, '[Edelweiss di tangga]', 13213, 13213, NULL, 0, 0, 0, 'd6_galeri_edelweiss', 'd6_galeri_edelweiss', 1, 1, 'FLAG:d6_foto_edelweiss', ''),
+(13027, 13070, 13070, '[Atap-atap dari tangga]', 13215, 13215, NULL, 0, 0, 0, 'd6_galeri_atap', 'd6_galeri_atap', 1, 1, '!FLAG:d6_foto_edelweiss', '');
 
--- Registrasi Event 106 (Hari 6: Kota Lama) di tbl_events (otoritatif) dan cermin tbl_game_events
+-- Registrasi Event 106 (Hari 6: Kota Lama) di tbl_events
 INSERT OR REPLACE INTO tbl_events (
     event_id, event_title, npc_id, min_day, max_day, time_block, day_type,
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
     blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
@@ -308,27 +303,8 @@ INSERT OR REPLACE INTO tbl_events (
     0, 0, 0, 100, 0, 100, 0, 0,
     0, 0, 0, NULL,
     NULL, 1, 88, 13001, 0, 0,
-    'EVT_DAY6_KOTA_LAMA', 6, 6, 'Morning', 0,
-    0, 0, NULL, 1,
-    13001, 0, 0,
+    0, 0,
     'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
     NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
 );
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
-    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
-) VALUES (
-    106, 'EVT_DAY6_KOTA_LAMA', 'Hari 6: Kota Lama', 88, 6, 6, 'Pagi', 0,
-    NULL, 0, 0, 0, 100,
-    0, 100, 0, 0,
-    0, 0, -1, NULL, NULL,
-    13001, 0, 0, 0, 0,
-    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
-    NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
-);

@@ -146,73 +146,69 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- 1470 (node 16002)
-(16001, 16002, 16002, '[Lari saja]', 16003, 16003, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn33_lari', 'mn33_lari', 1, 1, '', '', ''),
-(16002, 16002, 16002, '[Kirim pesan ke Edelweiss]', 16004, 16004, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn33_payung_edel', 'mn33_payung_edel', 1, 1, '', 'KNOWN:104', ''),
-(16003, 16002, 16002, '[Tunggu sampai reda]', 16006, 16006, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn33_tunggu', 'mn33_tunggu', 1, 1, '', '', ''),
+(16001, 16002, 16002, '[Lari saja]', 16003, 16003, NULL, 0, 0, 0, 0, 'mn33_lari', 'mn33_lari', 1, 1, '', '', ''),
+(16002, 16002, 16002, '[Kirim pesan ke Edelweiss]', 16004, 16004, 104, 0, 0, 0, 0, 'mn33_payung_edel', 'mn33_payung_edel', 1, 1, '', 'KNOWN:104', ''),
+(16003, 16002, 16002, '[Tunggu sampai reda]', 16006, 16006, NULL, 0, 0, 0, 0, 'mn33_tunggu', 'mn33_tunggu', 1, 1, '', '', ''),
 
 -- 1471 (node 16019)
-(16015, 16019, 16019, '[Tunjuk gambar di menu]', 16020, 16020, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn38_tunjuk', 'mn38_tunjuk', 1, 1, '', '', ''),
-(16016, 16019, 16019, '[Cari teman di antrean]', 16021, 16021, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn38_dibantu', 'mn38_dibantu', 1, 1, '', 'KNOWN:104 || KNOWN:102', ''),
-(16017, 16019, 16019, '[Pergi, beli roti di minimarket]', 16022, 16022, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn38_menyerah', 'mn38_menyerah', 1, 1, '', '', ''),
+(16015, 16019, 16019, '[Tunjuk gambar di menu]', 16020, 16020, NULL, 0, 0, 0, 0, 'mn38_tunjuk', 'mn38_tunjuk', 1, 1, '', '', ''),
+(16016, 16019, 16019, '[Cari teman di antrean]', 16021, 16021, NULL, 0, 0, 0, 0, 'mn38_dibantu', 'mn38_dibantu', 1, 1, '', 'KNOWN:104 || KNOWN:102', ''),
+(16017, 16019, 16019, '[Pergi, beli roti di minimarket]', 16022, 16022, NULL, 0, 0, 0, 0, 'mn38_menyerah', 'mn38_menyerah', 1, 1, '', '', ''),
 
 -- 1472 (node 16032)
-(16031, 16032, 16032, '[Tumpuk di rak bersama, rapat-rapat]', 16033, 16033, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn44_rak', 'mn44_rak', 1, 1, '', '', ''),
-(16032, 16032, 16032, '[Gantung di jendela kamar, pakai kipas]', 16034, 16034, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn44_kipas', 'mn44_kipas', 1, 1, '', '', ''),
+(16031, 16032, 16032, '[Tumpuk di rak bersama, rapat-rapat]', 16033, 16033, NULL, 0, 0, 0, 0, 'mn44_rak', 'mn44_rak', 1, 1, '', '', ''),
+(16032, 16032, 16032, '[Gantung di jendela kamar, pakai kipas]', 16034, 16034, NULL, 0, 0, 0, 0, 'mn44_kipas', 'mn44_kipas', 1, 1, '', '', ''),
 
 -- 1473 (node 16050)
-(16045, 16050, 16050, '[Sapa bibi asrama]', 16051, 16051, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn49_sapa', 'mn49_sapa', 1, 1, '', '', ''),
-(16046, 16050, 16050, '[Lewat saja dengan hati-hati]', 16052, 16052, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn49_lewat', 'mn49_lewat', 1, 1, '', '', ''),
+(16045, 16050, 16050, '[Sapa bibi asrama]', 16051, 16051, NULL, 0, 0, 0, 0, 'mn49_sapa', 'mn49_sapa', 1, 1, '', '', ''),
+(16046, 16050, 16050, '[Lewat saja dengan hati-hati]', 16052, 16052, NULL, 0, 0, 0, 0, 'mn49_lewat', 'mn49_lewat', 1, 1, '', '', ''),
 
 -- 1474 (node 16065)
-(16061, 16065, 16065, '[Terima payung Haoran]', 16066, 16066, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn53_payung_haoran', 'mn53_payung_haoran', 1, 1, '', 'KNOWN:102 && DONE:1130', ''),
-(16062, 16065, 16065, '[Beli payung murah di toko kampus]', 16067, 16067, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn53_beli', 'mn53_beli', 1, 1, '', '', ''),
-(16063, 16065, 16065, '[Berlari ke halte]', 16068, 16068, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn53_lari', 'mn53_lari', 1, 1, '', '', ''),
+(16061, 16065, 16065, '[Terima payung Haoran]', 16066, 16066, 102, 0, 0, 0, 0, 'mn53_payung_haoran', 'mn53_payung_haoran', 1, 1, '', 'KNOWN:102 && DONE:1130', ''),
+(16062, 16065, 16065, '[Beli payung murah di toko kampus]', 16067, 16067, NULL, 0, 0, 0, 0, 'mn53_beli', 'mn53_beli', 1, 1, '', '', ''),
+(16063, 16065, 16065, '[Berlari ke halte]', 16068, 16068, NULL, 0, 0, 0, 0, 'mn53_lari', 'mn53_lari', 1, 1, '', '', ''),
 
 -- 1475 (node 16080)
-(16075, 16080, 16080, '[Balas Yang Mei]', 16081, 16081, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:103 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:103:16081:16083:sapa:SET_FLAG:mn57_balas_yangmei; APPLY_ACTIVITY:SO-02:npc=103'),
-(16076, 16080, 16080, '[Tidak membalas, biarkan dia]', 16084, 16084, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn57_diam', 'mn57_diam', 1, 1, '', '', ''),
-(16077, 16080, 16080, '[Tutup jendela, pakai headphone]', 16085, 16085, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn57_headphone', 'mn57_headphone', 1, 1, '', '!(GX:103 >= @companion_min_guanxi)', ''),
+(16075, 16080, 16080, '[Balas Yang Mei]', 16081, 16081, 103, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:103 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:103:16081:16083:sapa:SET_FLAG:mn57_balas_yangmei; APPLY_ACTIVITY:SO-02:npc=103'),
+(16076, 16080, 16080, '[Tidak membalas, biarkan dia]', 16084, 16084, NULL, 0, 0, 0, 0, 'mn57_diam', 'mn57_diam', 1, 1, '', '', ''),
+(16077, 16080, 16080, '[Tutup jendela, pakai headphone]', 16085, 16085, NULL, 0, 0, 0, 0, 'mn57_headphone', 'mn57_headphone', 1, 1, '', '!(GX:103 >= @companion_min_guanxi)', ''),
 
 -- 1476 (node 16093)
-(16091, 16093, 16093, '[Beli jaket tebal di toko sekitar kampus]', 16094, 16094, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn46_jaket', 'mn46_jaket', 1, 1, '', '', ''),
-(16092, 16093, 16093, '[Pakai dua lapis saja]', 16095, 16095, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn46_dua_lapis', 'mn46_dua_lapis', 1, 1, '', '', ''),
+(16091, 16093, 16093, '[Beli jaket tebal di toko sekitar kampus]', 16094, 16094, NULL, 0, 0, 0, 0, 'mn46_jaket', 'mn46_jaket', 1, 1, '', '', ''),
+(16092, 16093, 16093, '[Pakai dua lapis saja]', 16095, 16095, NULL, 0, 0, 0, 0, 'mn46_dua_lapis', 'mn46_dua_lapis', 1, 1, '', '', ''),
 
 -- 1477 (node 16108)
-(16105, 16108, 16108, '[Pakai kaus kaki ganda dan minum air hangat]', 16109, 16109, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn56_hangat', 'mn56_hangat', 1, 1, '', '', ''),
-(16106, 16108, 16108, '[Tanya Edelweiss bagaimana dia bertahan]', 16110, 16110, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn56_tips_edel', 'mn56_tips_edel', 1, 1, '', 'KNOWN:104', ''),
+(16105, 16108, 16108, '[Pakai kaus kaki ganda dan minum air hangat]', 16109, 16109, NULL, 0, 0, 0, 0, 'mn56_hangat', 'mn56_hangat', 1, 1, '', '', ''),
+(16106, 16108, 16108, '[Tanya Edelweiss bagaimana dia bertahan]', 16110, 16110, 104, 0, 0, 0, 0, 'mn56_tips_edel', 'mn56_tips_edel', 1, 1, '', 'KNOWN:104', ''),
 
 -- 1478 (node 16123)
-(16121, 16123, 16123, '[Tanya orang di halte]', 16124, 16124, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn35_tanya', 'mn35_tanya', 1, 1, '', '', ''),
-(16122, 16123, 16123, '[Kembali ke asrama]', 16125, 16125, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn35_pulang', 'mn35_pulang', 1, 1, '', '', ''),
+(16121, 16123, 16123, '[Tanya orang di halte]', 16124, 16124, NULL, 0, 0, 0, 0, 'mn35_tanya', 'mn35_tanya', 1, 1, '', '', ''),
+(16122, 16123, 16123, '[Kembali ke asrama]', 16125, 16125, NULL, 0, 0, 0, 0, 'mn35_pulang', 'mn35_pulang', 1, 1, '', '', ''),
 
 -- 1479 (node 16138)
-(16135, 16138, 16138, '[Turun menjemput]', 16139, 16139, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn41_jemput', 'mn41_jemput', 1, 1, '', '', ''),
-(16136, 16138, 16138, '[Balas dengan pesan teks]', 16140, 16140, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn41_pesan', 'mn41_pesan', 1, 1, '', '', ''),
+(16135, 16138, 16138, '[Turun menjemput]', 16139, 16139, NULL, 0, 0, 0, 0, 'mn41_jemput', 'mn41_jemput', 1, 1, '', '', ''),
+(16136, 16138, 16138, '[Balas dengan pesan teks]', 16140, 16140, NULL, 0, 0, 0, 0, 'mn41_pesan', 'mn41_pesan', 1, 1, '', '', ''),
 
 -- 1480 (node 16154)
-(16151, 16154, 16154, '[Pindai kode dan ambil sendiri]', 16155, 16155, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn47_ambil_sendiri', 'mn47_ambil_sendiri', 1, 1, '', '', ''),
-(16152, 16154, 16154, '[Tanya penjaga]', 16156, 16156, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn47_tanya_penjaga', 'mn47_tanya_penjaga', 1, 1, '', '', ''),
+(16151, 16154, 16154, '[Pindai kode dan ambil sendiri]', 16155, 16155, NULL, 0, 0, 0, 0, 'mn47_ambil_sendiri', 'mn47_ambil_sendiri', 1, 1, '', '', ''),
+(16152, 16154, 16154, '[Tanya penjaga]', 16156, 16156, NULL, 0, 0, 0, 0, 'mn47_tanya_penjaga', 'mn47_tanya_penjaga', 1, 1, '', '', ''),
 
 -- 1481 (node 16168)
-(16165, 16168, 16168, '[Pindai dan bayar]', 16169, 16169, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn51_qr', 'mn51_qr', 1, 1, '', '', ''),
-(16166, 16168, 16168, '[Tunjuk, lalu keluarkan uang tunai]', 16170, 16170, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn51_tunai', 'mn51_tunai', 1, 1, '', '', ''),
+(16165, 16168, 16168, '[Pindai dan bayar]', 16169, 16169, NULL, 0, 0, 0, 0, 'mn51_qr', 'mn51_qr', 1, 1, '', '', ''),
+(16166, 16168, 16168, '[Tunjuk, lalu keluarkan uang tunai]', 16170, 16170, NULL, 0, 0, 0, 0, 'mn51_tunai', 'mn51_tunai', 1, 1, '', '', ''),
 
 -- 1482 (node 16183)
-(16181, 16183, 16183, '[Ikut lihat-lihat keranjang]', 16184, 16184, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn55_keranjang', 'mn55_keranjang', 1, 1, '', '', ''),
-(16182, 16183, 16183, '[Abaikan, fokus belajar]', 16185, 16185, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn55_abaikan', 'mn55_abaikan', 1, 1, '', '', ''),
+(16181, 16183, 16183, '[Ikut lihat-lihat keranjang]', 16184, 16184, NULL, 0, 0, 0, 0, 'mn55_keranjang', 'mn55_keranjang', 1, 1, '', '', ''),
+(16182, 16183, 16183, '[Abaikan, fokus belajar]', 16185, 16185, NULL, 0, 0, 0, 0, 'mn55_abaikan', 'mn55_abaikan', 1, 1, '', '', ''),
 
 -- 1483 (node 16201)
-(16195, 16201, 16201, '[Bantu Edelweiss membawa paketnya]', 16202, 16202, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn59_bantu_edel', 'mn59_bantu_edel', 1, 1, '', 'KNOWN:104', ''),
-(16196, 16201, 16201, '[Ambil paket sendiri lalu pergi]', 16203, 16203, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn59_ambil', 'mn59_ambil', 1, 1, '', '', ''),
-(16197, 16201, 16201, '[Tidak ada paketku, hanya melihat]', 16204, 16204, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'mn59_lihat', 'mn59_lihat', 1, 1, '', '', '');
+(16195, 16201, 16201, '[Bantu Edelweiss membawa paketnya]', 16202, 16202, 104, 0, 0, 0, 0, 'mn59_bantu_edel', 'mn59_bantu_edel', 1, 1, '', 'KNOWN:104', ''),
+(16196, 16201, 16201, '[Ambil paket sendiri lalu pergi]', 16203, 16203, NULL, 0, 0, 0, 0, 'mn59_ambil', 'mn59_ambil', 1, 1, '', '', ''),
+(16197, 16201, 16201, '[Tidak ada paketku, hanya melihat]', 16204, 16204, NULL, 0, 0, 0, 0, 'mn59_lihat', 'mn59_lihat', 1, 1, '', '', '');
 
 -- ==================== REGISTRASI EVENT 1470-1483 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -220,155 +216,83 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1470, 'Minor: Hujan Sebelum Kuliah', NULL, 33, 33, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 52, 16000, 0, 0,
- 'EV1470_HUJAN_KULIAH', 33, 33, 'Morning', 0, 0, 0, NULL, 1, 16000, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 33', '', '', 1),
 
 (1471, 'Minor: Kantin Penuh Karena Hujan', NULL, 38, 38, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16015, 0, 0,
- 'EV1471_KANTIN_PENUH', 38, 38, 'Afternoon', 0, 0, 0, NULL, 1, 16015, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 38', '',
  'IF:LP >= @lp_tier1 => SET_FLAG:mn38_lancar=1', 1),
 
 (1472, 'Minor: Cucian Tidak Kering', NULL, 44, 44, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16030, 0, 0,
- 'EV1472_CUCIAN_BASAH', 44, 44, 'Evening', 0, 0, 0, NULL, 1, 16030, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 44', '', '', 1),
 
 (1473, 'Minor: Minggu Hujan, Lantai Licin', NULL, 49, 49, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16045, 0, 0,
- 'EV1473_MINGGU_HUJAN', 49, 49, 'Morning', 0, 0, 0, NULL, 1, 16045, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 49', '', '', 1),
 
 (1474, 'Minor: Payung Hilang', NULL, 53, 53, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 52, 16060, 0, 0,
- 'EV1474_PAYUNG_HILANG', 53, 53, 'Afternoon', 0, 0, 0, NULL, 1, 16060, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 53', '', '', 1),
 
 (1475, 'Minor: Petir Malam Hari', NULL, 57, 57, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 58, 16075, 0, 0,
- 'EV1475_PETIR_MALAM', 57, 57, 'Evening', 0, 0, 0, NULL, 1, 16075, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 57', '', '', 1),
 
 (1476, 'Minor: Pagi Mulai Dingin', NULL, 46, 46, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16090, 0, 0,
- 'EV1476_PAGI_DINGIN', 46, 46, 'Morning', 0, 0, 0, NULL, 1, 16090, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 46', '', '', 1),
 
 (1477, 'Minor: Pemanas Belum Menyala', NULL, 56, 56, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 52, 16105, 0, 0,
- 'EV1477_PEMANAS_DINGIN', 56, 56, 'Evening', 0, 0, 0, NULL, 1, 16105, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 56', '', '', 1),
 
 (1478, 'Minor: Peta Baidu', NULL, 35, 35, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16120, 0, 0,
- 'EV1478_PETA_BAIDU', 35, 35, 'Afternoon', 0, 0, 0, NULL, 1, 16120, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 35', '',
  'IF:APP:BAIDUMAP => SET_FLAG:mn35_peta_baidu=1', 1),
 
 (1479, 'Minor: Pesan Antar', NULL, 41, 41, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16135, 0, 0,
- 'EV1479_PESAN_ANTAR', 41, 41, 'Afternoon', 0, 0, 0, NULL, 1, 16135, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 41', '',
  'IF:!(APP:ALIPAY || APP:WECHATPAY) => SET_FLAG:mn41_batal=1', 1),
 
 (1480, 'Minor: Paket Pertama di Yizhan', NULL, 47, 47, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16150, 0, 0,
- 'EV1480_PAKET_YIZHAN', 47, 47, 'Afternoon', 0, 0, 0, NULL, 1, 16150, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 47', '',
  'SET_FLAG:mn47_paket=1', 1),
 
 (1481, 'Minor: Bayar QR', NULL, 51, 51, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16165, 0, 0,
- 'EV1481_BAYAR_QR', 51, 51, 'Afternoon', 0, 0, 0, NULL, 1, 16165, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 51', '',
  'IF:!(APP:ALIPAY || APP:WECHATPAY) => SET_FLAG:mn51_dibayari=1', 1),
 
 (1482, 'Minor: Heboh Shuangshiyi', NULL, 55, 55, 'Any', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 55, 16180, 0, 0,
- 'EV1482_HEBOH_SHUANGSHIYI', 55, 55, 'Afternoon', 0, 0, 0, NULL, 1, 16180, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 55 && !BLOCK:Pagi', '', '', 1),
 
 (1483, 'Minor: Shuangshiyi Tiba', NULL, 59, 59, 'Any', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 59, 16195, 0, 0,
- 'EV1483_SHUANGSHIYI_TIBA', 59, 59, 'Afternoon', 0, 0, 0, NULL, 1, 16195, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 59 && !BLOCK:Pagi', '', '', 1);
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1470, 'EV1470_HUJAN_KULIAH', 'Minor: Hujan Sebelum Kuliah', 52, 33, 33, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16000, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 33', '', '', 1),
-
-(1471, 'EV1471_KANTIN_PENUH', 'Minor: Kantin Penuh Karena Hujan', 50, 38, 38, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16015, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 38', '',
- 'IF:LP >= @lp_tier1 => SET_FLAG:mn38_lancar=1', 1),
-
-(1472, 'EV1472_CUCIAN_BASAH', 'Minor: Cucian Tidak Kering', 50, 44, 44, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16030, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 44', '', '', 1),
-
-(1473, 'EV1473_MINGGU_HUJAN', 'Minor: Minggu Hujan, Lantai Licin', 48, 49, 49, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16045, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 49', '', '', 1),
-
-(1474, 'EV1474_PAYUNG_HILANG', 'Minor: Payung Hilang', 52, 53, 53, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16060, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 53', '', '', 1),
-
-(1475, 'EV1475_PETIR_MALAM', 'Minor: Petir Malam Hari', 58, 57, 57, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16075, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 57', '', '', 1),
-
-(1476, 'EV1476_PAGI_DINGIN', 'Minor: Pagi Mulai Dingin', 50, 46, 46, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16090, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 46', '', '', 1),
-
-(1477, 'EV1477_PEMANAS_DINGIN', 'Minor: Pemanas Belum Menyala', 52, 56, 56, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16105, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 56', '', '', 1),
-
-(1478, 'EV1478_PETA_BAIDU', 'Minor: Peta Baidu', 48, 35, 35, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16120, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 35', '',
- 'IF:APP:BAIDUMAP => SET_FLAG:mn35_peta_baidu=1', 1),
-
-(1479, 'EV1479_PESAN_ANTAR', 'Minor: Pesan Antar', 48, 41, 41, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16135, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 41', '',
- 'IF:!(APP:ALIPAY || APP:WECHATPAY) => SET_FLAG:mn41_batal=1', 1),
-
-(1480, 'EV1480_PAKET_YIZHAN', 'Minor: Paket Pertama di Yizhan', 50, 47, 47, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16150, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 47', '',
- 'SET_FLAG:mn47_paket=1', 1),
-
-(1481, 'EV1481_BAYAR_QR', 'Minor: Bayar QR', 48, 51, 51, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16165, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 51', '',
- 'IF:!(APP:ALIPAY || APP:WECHATPAY) => SET_FLAG:mn51_dibayari=1', 1),
-
-(1482, 'EV1482_HEBOH_SHUANGSHIYI', 'Minor: Heboh Shuangshiyi', 55, 55, 55, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16180, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 55 && !BLOCK:Pagi', '', '', 1),
-
-(1483, 'EV1483_SHUANGSHIYI_TIBA', 'Minor: Shuangshiyi Tiba', 59, 59, 59, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 16195, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 59 && !BLOCK:Pagi', '', '', 1);

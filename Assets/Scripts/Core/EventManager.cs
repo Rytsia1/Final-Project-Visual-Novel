@@ -658,7 +658,6 @@ public class EventManager : MonoBehaviour
         {
             e.isCompleted = true;
             DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_events SET is_completed = 1 WHERE event_id = {e.eventId};");
-            DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_game_events SET is_completed = 1 WHERE event_id = {e.eventId};");
         }
 
         if (_activeEvent == e)
@@ -844,7 +843,6 @@ public class EventManager : MonoBehaviour
     {
         if (DatabaseManager.Instance == null) return;
         DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_events SET is_completed = 0 WHERE event_id = {eventId};");
-        DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_game_events SET is_completed = 0 WHERE event_id = {eventId};");
         DatabaseManager.Instance.ExecuteNonQuery($"DELETE FROM tbl_event_log WHERE event_id = {eventId};");
     }
 

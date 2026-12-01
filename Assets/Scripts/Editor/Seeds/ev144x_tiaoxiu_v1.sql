@@ -64,26 +64,22 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- 1440 Cabang B P1 (node 15666)
-(15661, 15666, 15666, '[Lari ke kelas]', 15667, 15667, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx7_terlambat', 'tx7_terlambat', 1, 1, '', '', 'APPLY_ACTIVITY:AK-01:late=1; CONSUME_SLOT_ON_COMPLETE'),
-(15662, 15666, 15666, '[Kirim pesan izin ke Xiang Bai]', 15668, 15668, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx7_izin', 'tx7_izin', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15668:15669; CONSUME_SLOT_ON_COMPLETE'),
-(15663, 15666, 15666, '[Tidak masuk, tidak memberi kabar]', 15671, 15671, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx7_bolos', 'tx7_bolos', 1, 1, '', '', 'APPLY_ACTIVITY:IZ-03; CONSUME_SLOT_ON_COMPLETE'),
+(15661, 15666, 15666, '[Lari ke kelas]', 15667, 15667, 101, 0, 0, 0, 0, 'tx7_terlambat', 'tx7_terlambat', 1, 1, '', '', 'APPLY_ACTIVITY:AK-01:late=1; CONSUME_SLOT_ON_COMPLETE'),
+(15662, 15666, 15666, '[Kirim pesan izin ke Xiang Bai]', 15668, 15668, 101, 0, 0, 0, 0, 'tx7_izin', 'tx7_izin', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15668:15669; CONSUME_SLOT_ON_COMPLETE'),
+(15663, 15666, 15666, '[Tidak masuk, tidak memberi kabar]', 15671, 15671, 101, 0, 0, 0, 0, 'tx7_bolos', 'tx7_bolos', 1, 1, '', '', 'APPLY_ACTIVITY:IZ-03; CONSUME_SLOT_ON_COMPLETE'),
 
 -- 1440 Cabang B P2 (node 15673)
-(15671, 15673, 15673, '[Pin grup kelas dan nyalakan notifikasinya]', 15674, 15674, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx_cek_grup', 'tx_cek_grup', 1, 1, '', '', ''),
-(15672, 15673, 15673, '[Biarkan]', 15675, 15675, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx7_biarkan', 'tx7_biarkan', 1, 1, '', '', ''),
+(15671, 15673, 15673, '[Pin grup kelas dan nyalakan notifikasinya]', 15674, 15674, NULL, 0, 0, 0, 0, 'tx_cek_grup', 'tx_cek_grup', 1, 1, '', '', ''),
+(15672, 15673, 15673, '[Biarkan]', 15675, 15675, NULL, 0, 0, 0, 0, 'tx7_biarkan', 'tx7_biarkan', 1, 1, '', '', ''),
 
 -- 1441 Cabang B (node 15713)
-(15711, 15713, 15713, '[Lari ke kelas]', 15714, 15714, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx27_terlambat', 'tx27_terlambat', 1, 1, '', '', 'APPLY_ACTIVITY:AK-01:late=1; CONSUME_SLOT_ON_COMPLETE'),
-(15712, 15713, 15713, '[Kirim pesan izin ke Xiang Bai]', 15715, 15715, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx27_izin', 'tx27_izin', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15715:15715; CONSUME_SLOT_ON_COMPLETE'),
-(15713, 15713, 15713, '[Tidak masuk, tidak memberi kabar]', 15716, 15716, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'tx27_bolos', 'tx27_bolos', 1, 1, '', '', 'APPLY_ACTIVITY:IZ-03; CONSUME_SLOT_ON_COMPLETE');
+(15711, 15713, 15713, '[Lari ke kelas]', 15714, 15714, 101, 0, 0, 0, 0, 'tx27_terlambat', 'tx27_terlambat', 1, 1, '', '', 'APPLY_ACTIVITY:AK-01:late=1; CONSUME_SLOT_ON_COMPLETE'),
+(15712, 15713, 15713, '[Kirim pesan izin ke Xiang Bai]', 15715, 15715, 101, 0, 0, 0, 0, 'tx27_izin', 'tx27_izin', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15715:15715; CONSUME_SLOT_ON_COMPLETE'),
+(15713, 15713, 15713, '[Tidak masuk, tidak memberi kabar]', 15716, 15716, 101, 0, 0, 0, 0, 'tx27_bolos', 'tx27_bolos', 1, 1, '', '', 'APPLY_ACTIVITY:IZ-03; CONSUME_SLOT_ON_COMPLETE');
 
 -- ==================== REGISTRASI EVENT 1440-1441 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -91,41 +87,20 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1440, '调休: Minggu yang Bukan Minggu', NULL, 7, 7, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 93, 15650, 0, 0,
- 'EV1440_TIAOXIU_H7', 7, 7, 'Morning', 1, 0, 0, NULL, 1, 15650, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 7', '',
  'IF:TAHU_INFO_GRUP => SET_FLAG:tx7_tahu=1', 1),
 
 (1441, '调休: Sabtu yang Bukan Sabtu', NULL, 27, 27, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 93, 15700, 0, 0,
- 'EV1441_TIAOXIU_H27', 27, 27, 'Morning', 1, 0, 0, NULL, 1, 15700, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 27', '',
  'IF:TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca => SET_FLAG:tx27_tahu=1', 1);
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1440, 'EV1440_TIAOXIU_H7', '调休: Minggu yang Bukan Minggu', 93, 7, 7, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15650, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 7', '',
- 'IF:TAHU_INFO_GRUP => SET_FLAG:tx7_tahu=1', 1),
-
-(1441, 'EV1441_TIAOXIU_H27', '调休: Sabtu yang Bukan Sabtu', 93, 27, 27, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15700, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 27', '',
- 'IF:TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca => SET_FLAG:tx27_tahu=1', 1);
