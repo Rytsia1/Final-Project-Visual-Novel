@@ -16,6 +16,7 @@ namespace Tokimemo.Simulation
         public int at;
         public int ap;
         public int al;
+        public int snackStock;
         public int day = 1;
         public string timeBlock = "Pagi";
         public bool isBurnedOut;
@@ -72,11 +73,18 @@ namespace Tokimemo.Simulation
         {
             if (string.IsNullOrWhiteSpace(expression)) return true;
             if (ctx == null) ctx = new SimConditionData();
+            return EvaluateOrClause(expression, ctx, out _);
+        }
 
-            string[] orClauses = expression.Split(new[] { "||" }, StringSplitOptions.None);
-            for (int i = 0; i < orClauses.Length; i++)
+        private static bool EvaluateOrClause(string expression, SimConditionData ctx, out bool configMissing)
+        {
+            configMissing = false;
+            List<string> orClauses = SplitTopLevel(expression, "||");
+            for (int i = 0; i < orClauses.Count; i++)
             {
-                if (EvaluateAndClause(orClauses[i], ctx))
+                bool clauseOk = EvaluateAndClause(orClauses[i], ctx, out bool clauseMissing);
+                if (clauseMissing) configMissing = true;
+                if (!clauseMissing && clauseOk)
                 {
                     return true;
                 }
@@ -84,12 +92,19 @@ namespace Tokimemo.Simulation
             return false;
         }
 
-        private static bool EvaluateAndClause(string clause, SimConditionData ctx)
+        private static bool EvaluateAndClause(string clause, SimConditionData ctx, out bool configMissing)
         {
-            string[] andParts = clause.Split(new[] { "&&" }, StringSplitOptions.None);
-            for (int i = 0; i < andParts.Length; i++)
+            configMissing = false;
+            List<string> andParts = SplitTopLevel(clause, "&&");
+            for (int i = 0; i < andParts.Count; i++)
             {
-                if (!EvaluateAtom(andParts[i], ctx))
+                bool atomOk = EvaluateAtom(andParts[i], ctx, out bool atomMissing);
+                if (atomMissing)
+                {
+                    configMissing = true;
+                    return false;
+                }
+                if (!atomOk)
                 {
                     return false;
                 }
@@ -97,8 +112,36 @@ namespace Tokimemo.Simulation
             return true;
         }
 
-        private static bool EvaluateAtom(string rawAtom, SimConditionData ctx)
+        private static List<string> SplitTopLevel(string input, string op)
         {
+            var result = new List<string>();
+            if (string.IsNullOrEmpty(input))
+            {
+                result.Add(string.Empty);
+                return result;
+            }
+
+            int depth = 0;
+            int lastStart = 0;
+            for (int i = 0; i <= input.Length - op.Length; i++)
+            {
+                char c = input[i];
+                if (c == '(') depth++;
+                else if (c == ')' && depth > 0) depth--;
+                else if (depth == 0 && string.Compare(input, i, op, 0, op.Length, StringComparison.Ordinal) == 0)
+                {
+                    result.Add(input.Substring(lastStart, i - lastStart));
+                    lastStart = i + op.Length;
+                    i += op.Length - 1;
+                }
+            }
+            result.Add(input.Substring(lastStart));
+            return result;
+        }
+
+        private static bool EvaluateAtom(string rawAtom, SimConditionData ctx, out bool configMissing)
+        {
+            configMissing = false;
             string token = rawAtom.Trim();
             if (string.IsNullOrEmpty(token)) return true;
 
@@ -109,9 +152,40 @@ namespace Tokimemo.Simulation
                 token = token.Substring(1).Trim();
             }
 
-            bool result = EvaluatePositiveAtom(token, ctx, out bool configMissing);
+            bool result;
+            if (IsWrappedInBalancedParens(token))
+            {
+                string inner = token.Substring(1, token.Length - 2);
+                result = EvaluateOrClause(inner, ctx, out configMissing);
+            }
+            else
+            {
+                result = EvaluatePositiveAtom(token, ctx, out configMissing);
+            }
+
             if (configMissing) return false;
             return negate ? !result : result;
+        }
+
+        private static bool IsWrappedInBalancedParens(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length < 2 || s[0] != '(' || s[s.Length - 1] != ')')
+                return false;
+
+            int depth = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] == '(') depth++;
+                else if (s[i] == ')')
+                {
+                    depth--;
+                    if (depth == 0 && i < s.Length - 1)
+                        return false;
+                    if (depth < 0)
+                        return false;
+                }
+            }
+            return depth == 0;
         }
 
         private static bool EvaluatePositiveAtom(string token, SimConditionData ctx, out bool configMissing)
@@ -160,6 +234,11 @@ namespace Tokimemo.Simulation
             if (string.Equals(token, "BURNOUT", StringComparison.OrdinalIgnoreCase))
             {
                 return ctx.isBurnedOut || (ctx.activeStatuses & StatusFlag.Burnout) != 0;
+            }
+
+            if (string.Equals(token, "TAHU_INFO_GRUP", StringComparison.OrdinalIgnoreCase))
+            {
+                return Evaluate("LP >= @lp_tier1 || AL >= 1 || FLAG:tx_cek_grup || GX:104 >= @companion_min_guanxi", ctx);
             }
 
             for (int i = 0; i < ComparisonOperators.Length; i++)
@@ -262,6 +341,8 @@ namespace Tokimemo.Simulation
                 case "AT":  value = ctx.at;  return true;
                 case "AP":  value = ctx.ap;  return true;
                 case "AL":  value = ctx.al;  return true;
+                case "SNACK":
+                case "SNACK_STOCK": value = ctx.snackStock; return true;
                 case "DAY": value = ctx.day; return true;
                 default: return false;
             }

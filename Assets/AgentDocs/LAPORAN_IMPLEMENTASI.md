@@ -406,3 +406,52 @@ Terdapat **4 node placeholder legacy** yang masih memuat tag `[TODO-NARASI]` (se
 - Node `11003` (`Sistem` — fallback kegagalan UR-01 lama; digantikan Event `1111` EV-01b).
 - Node `11020` (`Xiang Bai (WeChat)` — fallback placeholder konfirmasi WeChat lama; digantikan naskah penuh EV-02e `14570–14589` & `1401` `15300–15335`).
 
+---
+
+## 13. Fase 7g: Kalender Libur Nasional & 调休 (`tbl_calendar_days`), Zhongqiu (`1430–1432`), & 调休 (`1440–1441`)
+
+Seluruh mekanika kalender dinamis, seed naskah `ev143x_zhongqiu.md` (`1430–1432`), `ev144x_tiaoxiu.md` (`1440–1441`), serta simulasi ulang balancing 60 hari untuk **40 hari kerja** telah diimplementasikan dan diverifikasi penuh.
+
+### 13.1 Implementasi `tbl_calendar_days` & Kalender Dinamis (`40` Hari Kerja)
+- **Skema & Seed Kalender:** Tabel baru `tbl_calendar_days (day_number PRIMARY KEY, real_date, weekday_index, is_workday, day_kind, label)` ditambahkan pada `SaveSchemaTables` (`Assets/Scripts/Database/DatabaseManager.cs`) dan diisi lewat `Assets/Scripts/Editor/Seeds/calendar_days_v1.sql` untuk Hari `1–60` (`2026-09-14` s.d. `2026-11-12`):
+  - **Libur Nasional (`is_workday = 0`, `day_kind = 'Holiday'`):** Hari `12` (*Zhongqiu*, Jum 25 Sep) dan Hari `18–24` (*Guoqing*, Kam 1 Okt – Rab 7 Okt; berimpit dengan akhir pekan).
+  - **Masuk Pengganti 调休 (`is_workday = 1`, `day_kind = 'MakeupWorkday'`):** Hari `7` (Min 20 Sep) dan Hari `27` (Sab 10 Okt). Total hari kerja bersih menjadi **40 hari** (sebelumnya 44 hari).
+  - **Event `107`:** `day_type` diperbarui dari `'Weekend'` menjadi `'Any'` pada `tbl_events` agar tetap berjalan di Hari `7` yang kini menjadi hari kerja.
+- **Helper Murni C# & Sinkronisasi Runtime:** `Assets/Scripts/Core/Simulation/CalendarDays.cs` menggantikan rumus `(day - 1) % 7 < 5` pada `SimState.IsWorkday`, `GameManager.IsWorkday()`, serta `ActivityRules.ComputeCardDueDay` dan `ActivityRules.ComputeCardOverdueDay`. `SimEventDatasetLoader.SyncCalendarDaysFromDefault()` / `SyncCalendarDaysFromSqliteFile()` menyinkronkan data `tbl_calendar_days` saat startup dan saat `ActivityCatalog` dimuat ulang.
+- **Jendela `UR-06` (`ComputeCardDueDay` / `ComputeCardOverdueDay`):** Tanggal ambil kartu izin tinggal otomatis melompati akhir pekan dan hari libur nasional (`ComputeCardDueDay(5, 14) = 25`, `ComputeCardOverdueDay(25) = 31`), serta `ActivityRules.Check` mengizinkan `UR-06` diambil pada Siang hari kerja ketika kartu siap meskipun bertepatan hari lab Selasa/Kamis.
+
+### 13.2 Perluasan Evaluator, Aksi, & Aturan Aktivitas
+- **Konfigurasi Non-Survei Baru (`balance_config_v1.sql` & `BalanceConfig.cs`):**
+  - `late_class_gain_mult = 0.5` (`is_survey_derived = 0`): pengali gain AT kuliah terlambat pada Event `1440`/`1441`.
+  - `late_class_gx_penalty = -3` (`is_survey_derived = 0`): penalti Guanxi ke Dosen Xiang Bai (`101`) saat terlambat masuk kelas pengganti.
+- **Evaluator (`SimConditionEvaluator.cs` & `DialogueConditionEvaluator.cs`):**
+  - Penambahan atom `SNACK` / `SNACK_STOCK` serta makro `TAHU_INFO_GRUP` (`LP >= @lp_tier1 || AL >= 1 || GX:104 >= @companion_min_guanxi || FLAG:tx_cek_grup`).
+  - Pembaruan parser ekspresi boolean agar mendukung pengelompokan tanda kurung `(...)` bersarang (`DONE:106 && (FLAG:zq_iyakan || FLAG:zq_simpan_diam)` maupun `!(LP >= @lp_tier1)`) sambil menjaga invarian keamanan bahwa negasi terhadap kunci `@config` yang hilang tetap bernilai `false`.
+- **Aksi & Aktivitas (`EventEngineModels.cs`, `ActivityRules.cs`, `SimEventRunner.cs`, `EventActionRunner.cs`):**
+  - Dukungan `APPLY_ACTIVITY:AK-01:late=1` (melalui `ActivityChoice.isLateClass`), `APPLY_ACTIVITY:SO-01:party=104,103`, serta `bypassReqChecks` bagi `IZ-01` / `IZ-03` dari Event `1440`/`1441` pada hari non-Sick (hanya memberi bonus `sick_izin_ph_recover` bila status `Sick` aktif).
+  - Penyelarasan `SO-01` `guanxiTarget = 'chosen'` agar tetap menerapkan `partyNpcIds` saat diinisiasi melalui `1432` opsi `15631`.
+
+### 13.3 Seed Event `1430–1432` & `1440–1441` (Graf `15550–15749`)
+- `Assets/Scripts/Editor/Seeds/ev143x_zhongqiu_v1.sql`: Mengisi Event `1430` (Pagi Libur), `1431` (Kue Bulan — V1 Yang Mei `DONE:106` beserta alur `P1`/`P2` langsung & WeChat serta janji `DECLINE_SOFT_PROMISE`, maupun V2 Tetangga dengan balas camilan `SNACK >= 1` / `ADD_SNACK:-1`), dan `1432` (Malam Zhongqiu — opsi `15631` `SO-01:party`, `15632` foto bulan, `15633` `PU-04` saat Homesick). Rentang `15550–15649` terverifikasi 0 broken links.
+- `Assets/Scripts/Editor/Seeds/ev144x_tiaoxiu_v1.sql`: Mengisi Event `1440` (Hari 7 — Minggu pengganti) dan Event `1441` (Hari 27 — Sabtu pengganti, cabang A tahu vs cabang B terlambat; opsi `late=1`, WeChat `IZ-01`, dan `IZ-03`). Rentang `15650–15749` terverifikasi 0 broken links.
+- Keduanya didaftarkan di `DatabaseMigrationEditor.cs` dan terverifikasi idempoten 2× pada `Assets/StreamingAssets/game_database.db` (backup tersimpan di `Assets/StreamingAssets/game_database.backup_20261201_143x144x.db`).
+
+### 13.4 Penyesuaian Simulasi 60 Hari (40 Hari Kerja) & Keputusan Desain (`T1–T3`)
+- **Keputusan T1–T3 (`ev144x_tiaoxiu.md` Lampiran F):**
+  - `T1`: `cal_uts_start = 24` dipertahankan.
+  - `T2`: Hari `18–24` bebas kuliah wajib (`is_workday = 0`) tanpa event cerita baru tambahan.
+  - `T3`: Hari libur nasional dianggap hari non-kerja/akhir pekan bagi ketersediaan aktivitas (`SO-07`, `AK-05`, `PU-03`).
+- **Kebijakan Simulator & Janji (`SimEventRunner.cs` & `HeadlessSimulationRunner.cs`):**
+  - Seluruh angka konstanta survei (`BalanceConfig` & `tbl_activities`, termasuk `pass_theory = 54` dan `pass_practice = 52`) **tidak diubah** dan seluruh **7+1 invarian metodologi** tetap utuh.
+  - Penyesuaian dilakukan pada kebijakan agen arketipe di `HeadlessSimulationRunner.cs` & `SimEventRunner.cs` agar realistis terhadap 6 hari libur nasional tengah semester (`12`, `18–24`): (1) `PickSocialTarget` memprioritaskan peer dengan janji aktif (`status == 0`, mis. `1431 P2-A` ke Yang Mei pada Hari `13–14`); (2) pada hari libur nasional hari kerja (`!IsWorkday && DayOfWeekIndex < 5`), `Balanced` memilih pemulihan `PU-03`/`PU-01` alih-alih mengulang `AK-04`, `PureSocial` memilih outing `SO-07` (`0 LP`) & menolak halus+janji saat ajakan `1410` berbenturan jadwal praktikum Selasa/Kamis, sedangkan `Penyendiri` memanfaatkan hari libur nasional dengan riset/belajar mandiri (`AK-05`/`AK-03`) sepanjang PH/MH aman agar jam persiapan UTS & durasi BrainFog tetap proporsional.
+
+**Hasil Simulasi 60 Hari Final (`Analytics/balancing_60d_summary.txt`, 40 hari kerja):**
+- **`Balanced`:** Burnout `0` (`MH:0, PH:0`), BrainFog `1d` (`win:1d`), Sakit `0`, UTS **LULUS** (`AT 60/54, AP 59/52`), H60 LP `40` (`HSK 1-2`), AT `100`, AP `100`, AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`PureAcademic`:** Burnout `41` (`MH:23, PH:18`), BrainFog `49d` (`win:14d`), Sakit `31`, UTS **LULUS** (`AT 74/54, AP 88/52`), H60 LP `53` (`HSK 3-4`), AT `89`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+- **`PureSocial`:** Burnout `39` (`MH:0, PH:39`), BrainFog `4d` (`win:4d`), Sakit `49`, UTS **GAGAL** (`AT 16/54, AP 36/52`), H60 LP `36` (`HSK 1-2`), AT `0`, AP `68`, AvgGX `97.5`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`Penyendiri`:** Burnout `1` (`MH:1, PH:0`), BrainFog `18d` (`win:10d`), Sakit `0`, UTS **LULUS** (`AT 78/54, AP 83/52`), H60 LP `34` (`HSK 1-2`), AT `91`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+
+### 13.5 Hasil Verifikasi EditMode & BVA Fase 7g (`148 / 148 PASSED`)
+Seluruh 12 test fixture EditMode berjalan lewat `unity recompile` (`0` errors, `0` warnings) dan `unity command run_tests --mode editor` dengan hasil **148 / 148 PASSED (`18.98s`)**, mencakup `Fase7gZhongqiuTiaoxiuBvaTests` (`2 / 2` — 11 kasus BVA `ev143x` + 11 kasus BVA `ev144x`, total 22 kasus BVA), `EventScheduleTests` (`8 / 8`, jangkauan tautan graf `14000–15749` & kalender `ComputeCardDueDay`/`Overdue`), `BalancingTargetVerificationTests` (`2 / 2`), `Fase7eScriptBvaTests` (`4 / 4`), `Fase7fT10BvaTests` (`2 / 2`), `EventEngineAndDeterminismTests` (`10 / 10`), `EventManagerConditionTests` (`69 / 69`), `PriorityFixes08Tests` (`15 / 15`), `Day4AndDay6NarrativeTests` (`6 / 6`), `SurveyActivitySimulationTests` (`10 / 10`), `DatabaseRefreshTests` (`3 / 3`), dan `RuntimeResourcesTests` (`17 / 17`). Pengecekan statik `Random.` di `Assets/Scripts` (kecuali `Editor/`) menghasilkan **0 kecocokan**.
+
+

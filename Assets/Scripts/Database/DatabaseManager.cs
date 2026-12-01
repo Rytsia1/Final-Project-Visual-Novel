@@ -411,6 +411,15 @@ public class DatabaseManager : MonoBehaviour
         @"CREATE TABLE IF NOT EXISTS tbl_weather_calendar (
             day INTEGER PRIMARY KEY,
             weather TEXT NOT NULL
+        );",
+        // Kalender hari kerja/libur nasional/masuk pengganti 60 hari (ev144x_tiaoxiu)
+        @"CREATE TABLE IF NOT EXISTS tbl_calendar_days (
+            day INTEGER PRIMARY KEY,
+            date TEXT NOT NULL,
+            weekday TEXT NOT NULL,
+            is_workday INTEGER NOT NULL,
+            day_kind TEXT NOT NULL,
+            note TEXT
         );"
     };
 

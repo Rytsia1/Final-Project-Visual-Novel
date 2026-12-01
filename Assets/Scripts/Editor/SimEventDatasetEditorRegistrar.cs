@@ -16,6 +16,7 @@ public static class SimEventDatasetEditorRegistrar
 
     public static void EnsureRegistered()
     {
+        SimEventDatasetLoader.SyncCalendarDaysFromSqliteFile(SimEventDatasetLoader.DefaultDatabasePath);
         if (HeadlessSimulationRunner.DefaultEventDatasetProvider == null)
         {
             HeadlessSimulationRunner.DefaultEventDatasetProvider = () => SimEventDatasetLoader.LoadDefault();

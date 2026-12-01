@@ -126,6 +126,7 @@ public class ActivityCatalog : MonoBehaviour
 
         // Ikat katalog ke BalanceConfig agar gerbang turunan (gate_d4_lp, gate_d4_ce) dihitung dari rumus
         Config.BindActivityCatalog(_activities);
+        SimEventDatasetLoader.SyncCalendarDaysFromDefault();
         if (HeadlessSimulationRunner.DefaultEventDatasetProvider == null)
         {
             HeadlessSimulationRunner.DefaultEventDatasetProvider = () => SimEventDatasetLoader.LoadDefault();

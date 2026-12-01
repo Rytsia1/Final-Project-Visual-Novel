@@ -91,7 +91,7 @@ namespace Tokimemo.Simulation
 
         // 0 = Senin ... 4 = Jumat, 5 = Sabtu, 6 = Minggu
         public int DayOfWeekIndex => ((day - 1) % 7 + 7) % 7;
-        public bool IsWorkday => DayOfWeekIndex < 5;
+        public bool IsWorkday => CalendarDays.IsWorkday(day);
         public bool IsTuesdayOrThursday => DayOfWeekIndex == 1 || DayOfWeekIndex == 3;
         public string BlockName => timeBlock.ToString();
 

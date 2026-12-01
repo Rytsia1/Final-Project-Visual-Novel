@@ -904,6 +904,7 @@ public class EventEvaluationContext
     public int academicTheoretical = 50;
     public int academicPractical = 50;
     public int appLiteracy = 0;
+    public int snackStock = 0;
     public bool isBurnedOut = false;
 
     public StatusFlag activeStatuses = StatusFlag.None;
@@ -936,6 +937,7 @@ public class EventEvaluationContext
             at = academicTheoretical,
             ap = academicPractical,
             al = appLiteracy,
+            snackStock = snackStock,
             day = currentDay,
             timeBlock = currentTimeBlock.ToString(),
             isBurnedOut = isBurnedOut,
@@ -982,6 +984,7 @@ public class EventEvaluationContext
             ctx.academicTheoretical = PlayerStats.Instance.academicTheoretical;
             ctx.academicPractical = PlayerStats.Instance.academicPractical;
             ctx.appLiteracy = PlayerStats.Instance.appLiteracy;
+            ctx.snackStock = PlayerStats.Instance.snackStock;
             ctx.isBurnedOut = PlayerStats.Instance.isBurnedOut;
             ctx.activeStatuses = PlayerStats.Instance.GetActiveStatuses();
         }

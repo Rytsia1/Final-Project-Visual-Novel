@@ -17,6 +17,7 @@ public class DialogueConditionContext
     public int at;
     public int ap;
     public int al;
+    public int snackStock;
     public int day = 1;
     public string timeBlock = "Pagi";
     public bool isBurnedOut;
@@ -45,6 +46,7 @@ public class DialogueConditionContext
             at = at,
             ap = ap,
             al = al,
+            snackStock = snackStock,
             day = day,
             timeBlock = timeBlock,
             isBurnedOut = isBurnedOut,
@@ -110,6 +112,7 @@ public class DialogueConditionContext
             ctx.at = PlayerStats.Instance.academicTheoretical;
             ctx.ap = PlayerStats.Instance.academicPractical;
             ctx.al = PlayerStats.Instance.appLiteracy;
+            ctx.snackStock = PlayerStats.Instance.snackStock;
             ctx.isBurnedOut = PlayerStats.Instance.isBurnedOut;
             ctx.activeStatuses = PlayerStats.Instance.GetActiveStatuses();
         }

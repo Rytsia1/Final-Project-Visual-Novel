@@ -724,22 +724,24 @@ public class EventScheduleTests
         Assert.AreEqual(-1, fresh.FindRelation(102).affectionState, "Li Haoran (102) wajib mulai dengan affectionState = -1 sampai Hari 8.");
         Assert.AreEqual(0, fresh.FindRelation(104).affectionState, "Edelweiss (104) wajib dikenal sejak Hari 1.");
 
-        // 2. UR-06 jendela 5 hari kerja + geser akhir pekan ke Senin
-        // Pengajuan Jumat (hari 5): 5 + 14 = 19 (Jumat), overdue = hari kerja ke-6 (26 = Jumat? cek: 19=Jum(1), 22=Sen(2), 23=Sel(3), 24=Rab(4), 25=Kam(5), 26=Jum(6))
-        Assert.AreEqual(19, ActivityRules.ComputeCardDueDay(5, 14));
-        // Pengajuan Sabtu (hari 6): 6 + 14 = 20 (Sabtu) -> geser Senin (22)
-        Assert.AreEqual(22, ActivityRules.ComputeCardDueDay(6, 14));
-        Assert.AreEqual(26, ActivityRules.ComputeCardOverdueDay(19));
+        // 2. UR-06 jendela 5 hari kerja + geser akhir pekan & libur nasional ke hari kerja berikutnya
+        // Pengajuan Senin (hari 1): 1 + 14 = 15 (Senin kerja)
+        Assert.AreEqual(15, ActivityRules.ComputeCardDueDay(1, 14));
+        // Pengajuan Jumat/Sabtu (hari 5/6): +14 jatuh di libur Guoqing (19/20) -> geser ke hari kerja pertama setelah libur (25 = Kam 8 Okt)
+        Assert.AreEqual(25, ActivityRules.ComputeCardDueDay(5, 14));
+        Assert.AreEqual(25, ActivityRules.ComputeCardDueDay(6, 14));
+        // Overdue dari 25: 25(Kam #1), 26(Jum #2), 27(Sab tiaoxiu #3), 28(Min libur), 29(Sen #4), 30(Sel #5) -> hari kerja ke-6 = 31 (Rab)
+        Assert.AreEqual(31, ActivityRules.ComputeCardOverdueDay(25));
 
         fresh.ur01Completed = true;
-        fresh.cardDueDay = 19;
+        fresh.cardDueDay = 25;
         fresh.cardCollected = false;
         fresh.timeBlock = SimTimeBlock.Siang;
-        fresh.day = 18;
+        fresh.day = 24;
         Assert.IsFalse(ActivityRules.Check(catalog["UR-06"], fresh, cfg).isAvailable, "UR-06 tidak boleh muncul sebelum card_due_day.");
-        fresh.day = 19;
+        fresh.day = 25;
         Assert.IsTrue(ActivityRules.Check(catalog["UR-06"], fresh, cfg).isAvailable, "UR-06 wajib muncul di card_due_day Siang hari kerja.");
-        fresh.day = 26;
+        fresh.day = 31;
         Assert.IsFalse(ActivityRules.Check(catalog["UR-06"], fresh, cfg).isAvailable, "UR-06 tidak boleh muncul di menu setelah jendela 5 hari kerja lewat.");
 
         // 3. Verifikasi DB: event nonaktif, event 4/2/3, R01 bersih, graf 14000-15299 utuh
@@ -776,7 +778,7 @@ public class EventScheduleTests
                 Assert.AreEqual(0L, Convert.ToInt64(cmd.ExecuteScalar()));
             }
 
-            // Integritas tautan graf node 14000-15549 + 11010-11012
+            // Integritas tautan graf node 14000-15749 + 11010-11012
             var allNodeIds = new HashSet<int>();
             using (var cmd = conn.CreateCommand())
             {
@@ -789,7 +791,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 15549) OR node_id IN (11010, 11011, 11012);";
+                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 15749) OR node_id IN (11010, 11011, 11012);";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -805,7 +807,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 15549;";
+                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 15749;";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())

@@ -12,6 +12,8 @@ namespace Tokimemo.Simulation
         public WeChatMessageChoices? weChatChoices;
         public List<int> partyNpcIds;
         public bool forceSuccess; // true untuk jalur paksa FORCE_ACTIVITY_NEXT_BLOCK (UR-01/UR-06)
+        public bool bypassReqChecks; // true untuk eksekusi deklaratif APPLY_ACTIVITY dari naskah event
+        public bool isLateClass;     // true untuk AK-01 varian terlambat 调休 (gain AT x @late_class_gain_mult, GX 101)
     }
 
     public struct ActivityAvailability
@@ -97,14 +99,15 @@ namespace Tokimemo.Simulation
 
         /// <summary>
         /// Menghitung card_due_day = hari UR-01 selesai + card_due_offset_days (14),
-        /// digeser ke Senin berikutnya bila jatuh di Sabtu (index 5) atau Minggu (index 6).
+        /// digeser ke hari kerja berikutnya bila jatuh di akhir pekan atau libur nasional (CalendarDays).
         /// </summary>
         public static int ComputeCardDueDay(int completedDay, int offsetDays = 14)
         {
             int target = completedDay + offsetDays;
-            int dow = ((target - 1) % 7 + 7) % 7;
-            if (dow == 5) target += 2; // Sabtu -> Senin
-            else if (dow == 6) target += 1; // Minggu -> Senin
+            while (target <= 60 && !CalendarDays.IsWorkday(target))
+            {
+                target++;
+            }
             return target;
         }
 
@@ -119,8 +122,7 @@ namespace Tokimemo.Simulation
             int d = cardDueDay;
             while (d <= 200)
             {
-                int dow = ((d - 1) % 7 + 7) % 7;
-                if (dow < 5)
+                if (CalendarDays.IsWorkday(d))
                 {
                     workdaysSeen++;
                     if (workdaysSeen == 6) return d;
@@ -240,7 +242,9 @@ namespace Tokimemo.Simulation
                 }
                 else if (string.Equals(activeLock, "tue_thu_siang", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (def.slotsUsed > 0)
+                    bool allowCardPickup = string.Equals(def.activityCode, "UR-06", StringComparison.OrdinalIgnoreCase)
+                        && state.ur01Completed && !state.cardCollected && state.cardDueDay > 0 && state.day >= state.cardDueDay;
+                    if (def.slotsUsed > 0 && !allowCardPickup)
                         return ActivityAvailability.Locked("Siang Selasa & Kamis terkunci ke Praktikum Lab Wajib (AK-02).");
                 }
             }
@@ -376,7 +380,9 @@ namespace Tokimemo.Simulation
             choice = choice ?? new ActivityChoice();
 
             int targetNpcId = choice.targetNpcId > 0 ? choice.targetNpcId : def.GetFixedTargetNpcId();
-            var avail = Check(def, state, cfg, targetNpcId);
+            var avail = choice.bypassReqChecks
+                ? ActivityAvailability.Ok("Dieksekusi oleh aksi event.")
+                : Check(def, state, cfg, targetNpcId);
             // Jalur paksa FORCE_ACTIVITY_NEXT_BLOCK (UR-01 / UR-06) melewati kunci jendela/slot selama tidak Burnout
             if (!avail.isAvailable && choice.forceSuccess &&
                 (string.Equals(def.activityCode, "UR-01", StringComparison.OrdinalIgnoreCase) ||
@@ -439,7 +445,7 @@ namespace Tokimemo.Simulation
             }
             else if (code == "IZ-01" || code == "IZ-02" || code == "IZ-03")
             {
-                dPh = cfg.SickIzinPhRecover;
+                dPh = (statuses & StatusFlag.Sick) != 0 ? cfg.SickIzinPhRecover : 0;
                 if (code == "IZ-03")
                 {
                     dTheory = cfg.BolosAtPenalty;
@@ -453,6 +459,12 @@ namespace Tokimemo.Simulation
             {
                 if (choice.choosePractical) dTheory = 0;
                 else dPractice = 0;
+            }
+
+            // Kuliah pengganti 调休 varian terlambat (Event 1440/1441): gain AT x @late_class_gain_mult
+            if (choice.isLateClass && code == "AK-01" && dTheory > 0)
+            {
+                dTheory = BalanceConfig.FloorGainMin1(dTheory, cfg.LateClassGainMult);
             }
 
             // 2. Cek gerbang urusan harian (UR-01, UR-02, UR-03, UR-04)
@@ -568,6 +580,17 @@ namespace Tokimemo.Simulation
             }
 
             // 10. Delta relasi NPC (dengan Brain Fog & Canggung >= 60 pada gain GX positif)
+            if (choice.isLateClass && code == "AK-01" && cfg.LateClassGxPenalty != 0)
+            {
+                outcome.npcDeltas.Add(new NpcRelationDelta
+                {
+                    npcId = LECTURER_NPC_ID,
+                    deltaGuanxi = cfg.LateClassGxPenalty,
+                    lonelinessReduction = 0,
+                    markInteractedToday = true
+                });
+            }
+
             if (string.Equals(def.guanxiTarget, "party", StringComparison.OrdinalIgnoreCase))
             {
                 List<int> party = (choice.partyNpcIds != null && choice.partyNpcIds.Count > 0)
@@ -575,6 +598,13 @@ namespace Tokimemo.Simulation
                     : (targetNpcId > 0 ? new List<int> { targetNpcId } : GetAllPeerNpcIds(state));
 
                 foreach (int id in party)
+                {
+                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+                }
+            }
+            else if (choice.partyNpcIds != null && choice.partyNpcIds.Count > 0)
+            {
+                foreach (int id in choice.partyNpcIds)
                 {
                     outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
                 }

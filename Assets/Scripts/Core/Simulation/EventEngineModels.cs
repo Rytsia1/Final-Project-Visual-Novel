@@ -506,6 +506,14 @@ namespace Tokimemo.Simulation
                                 action.arg2 = npcVal;
                             }
                         }
+                        else if (opt.StartsWith("late=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string lateVal = opt.Substring("late=".Length).Trim();
+                            if (lateVal == "1" || string.Equals(lateVal, "true", StringComparison.OrdinalIgnoreCase))
+                            {
+                                action.arg2 = "LATE";
+                            }
+                        }
                     }
                     break;
                 }

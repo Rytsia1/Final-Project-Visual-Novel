@@ -399,12 +399,19 @@ public static class EventActionRunner
             return;
         }
 
+        bool isLateClass = string.Equals(action.arg2, "LATE", StringComparison.OrdinalIgnoreCase);
+        bool bypassReq = isLateClass
+            || string.Equals(code, "IZ-01", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(code, "IZ-03", StringComparison.OrdinalIgnoreCase);
+
         var choice = new ActivityChoice
         {
             targetNpcId = resolvedNpcId,
             partyNpcIds = action.partyNpcIds != null && action.partyNpcIds.Count > 0
                 ? new List<int>(action.partyNpcIds)
-                : null
+                : null,
+            bypassReqChecks = bypassReq,
+            isLateClass = isLateClass
         };
 
         var outcome = ActivityRules.Resolve(def, state, cfg, choice);
@@ -459,9 +466,14 @@ public static class EventActionRunner
         {
             if (outcome.valid && outcome.npcDeltas.Count > 0)
             {
+                int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
                 foreach (var nd in outcome.npcDeltas)
                 {
                     SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
+                    if (outcome.isSocialSlot && PromiseManager.Instance != null)
+                    {
+                        PromiseManager.Instance.FulfillPromisesForNpc(nd.npcId, curDay);
+                    }
                 }
             }
             else if (action.partyNpcIds != null && action.partyNpcIds.Count > 0)
@@ -474,6 +486,11 @@ public static class EventActionRunner
             else if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
             {
                 SocialManager.Instance.TambahGuanxi(resolvedNpcId, def.deltaGuanxi, def.lonelinessReduction);
+            }
+
+            if (outcome.valid && outcome.globalRumorAdd > 0)
+            {
+                SocialManager.Instance.TambahRumor(outcome.globalRumorAdd);
             }
         }
 

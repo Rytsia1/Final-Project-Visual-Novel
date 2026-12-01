@@ -422,8 +422,9 @@ namespace Tokimemo.Simulation
                     }
                     else
                     {
-                        // Akhir Pekan Pagi (Sabtu = 5, Minggu = 6)
+                        // Akhir Pekan / Libur Nasional Pagi (Sabtu = 5, Minggu = 6, Libur Nasional Hari Kerja < 5)
                         bool isSaturday = state.DayOfWeekIndex == 5;
+                        bool isNationalHoliday = state.DayOfWeekIndex < 5;
                         switch (archetype)
                         {
                             case SurveyArchetype.Balanced:
@@ -434,7 +435,7 @@ namespace Tokimemo.Simulation
                                 }
                                 else
                                 {
-                                    // Minggu Pagi: PU-03
+                                    // Minggu / Libur Nasional Pagi: PU-03
                                     DoAct("PU-03");
                                 }
                                 break;
@@ -444,7 +445,7 @@ namespace Tokimemo.Simulation
                                 break;
 
                             case SurveyArchetype.PureSocial:
-                                if (isSaturday)
+                                if (isSaturday || isNationalHoliday)
                                 {
                                     DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
                                 }
@@ -461,8 +462,11 @@ namespace Tokimemo.Simulation
                                 break;
 
                             case SurveyArchetype.Penyendiri:
-                                // Seperti Balanced tanpa sosial: Sabtu PU-03, Minggu PU-03
-                                DoAct("PU-03");
+                                // Sabtu/Minggu: PU-03; Libur Nasional: lembur lab AK-05 bila kondisi aman, selainnya PU-03
+                                if (isNationalHoliday && state.ph >= 45 && state.mh >= 30)
+                                    DoAct("AK-05");
+                                else
+                                    DoAct("PU-03");
                                 break;
                         }
                     }
@@ -585,11 +589,13 @@ namespace Tokimemo.Simulation
                         }
                         else
                         {
-                            // Akhir Pekan Siang (jika tidak terpakai SO-07)
+                            // Akhir Pekan / Libur Nasional Siang (jika tidak terpakai SO-07)
+                            bool isNationalHoliday = state.DayOfWeekIndex < 5;
                             switch (archetype)
                             {
                                 case SurveyArchetype.Balanced:
-                                    DoAct("AK-04");
+                                    if (isNationalHoliday) DoAct("PU-03");
+                                    else DoAct("AK-04");
                                     break;
                                 case SurveyArchetype.PureAcademic:
                                     DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
@@ -600,9 +606,18 @@ namespace Tokimemo.Simulation
                                         DoAct("PU-03");
                                     break;
                                 case SurveyArchetype.Penyendiri:
-                                    // Sabtu Siang: PU-03 (menjaga dua slot istirahat akhir pekan), Minggu Siang: AK-04
-                                    if (state.DayOfWeekIndex == 5) DoAct("PU-03");
-                                    else DoAct("AK-04");
+                                    // Sabtu: PU-03; Minggu: AK-04; Libur Nasional: AK-03 jika fisik/mental cukup, selainnya PU-03
+                                    if (state.DayOfWeekIndex == 5)
+                                        DoAct("PU-03");
+                                    else if (isNationalHoliday)
+                                    {
+                                        if (state.ph >= 35 && state.mh >= 25)
+                                            DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
+                                        else
+                                            DoAct("PU-03");
+                                    }
+                                    else
+                                        DoAct("AK-04");
                                     break;
                             }
                         }
@@ -655,12 +670,18 @@ namespace Tokimemo.Simulation
                         }
                         else if (!state.IsWorkday)
                         {
-                            // Akhir Pekan Malam
+                            // Akhir Pekan / Libur Nasional Malam
+                            bool isNationalHoliday = state.DayOfWeekIndex < 5;
                             switch (archetype)
                             {
                                 case SurveyArchetype.Balanced:
-                                case SurveyArchetype.Penyendiri:
                                     DoAct("PU-01");
+                                    break;
+                                case SurveyArchetype.Penyendiri:
+                                    if (isNationalHoliday && state.ph >= 35 && state.mh >= 20)
+                                        DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
+                                    else
+                                        DoAct("PU-01");
                                     break;
                                 case SurveyArchetype.PureAcademic:
                                     DoAct("AK-04");
@@ -988,15 +1009,35 @@ namespace Tokimemo.Simulation
 
         private static int PickSocialTarget(SimState state)
         {
+            SimNpcRelation bestPromisePeer = null;
             SimNpcRelation best = null;
             foreach (var r in state.relations)
             {
                 if (r.IsLecturer || r.affectionState < 0) continue; // Prioritaskan peer yang sudah dikenal
+
+                bool hasActivePromise = false;
+                if (state.promises != null)
+                {
+                    foreach (var p in state.promises)
+                    {
+                        if (p.npcId == r.npcId && p.status == 0)
+                        {
+                            hasActivePromise = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasActivePromise && (bestPromisePeer == null || r.lonelinessMeter > bestPromisePeer.lonelinessMeter))
+                {
+                    bestPromisePeer = r;
+                }
+
                 if (best == null || r.lonelinessMeter > best.lonelinessMeter)
                 {
                     best = r;
                 }
             }
+            if (bestPromisePeer != null) return bestPromisePeer.npcId;
             return best != null ? best.npcId : 104;
         }
 

@@ -174,6 +174,7 @@ namespace Tokimemo.Simulation
                 at = state.at,
                 ap = state.ap,
                 al = state.appLiteracy,
+                snackStock = state.snackStock,
                 day = state.day,
                 timeBlock = state.timeBlock.ToString(),
                 isBurnedOut = state.isBurnedOut,
@@ -564,6 +565,26 @@ namespace Tokimemo.Simulation
             // Menarik Diri 1202: balas satu pesan
             if (eventId == 1202)
                 return FindByFlag(visible, "s1202_balas") ?? visible[0];
+            // 1431 Zhongqiu Kue Bulan
+            if (eventId == 1431)
+            {
+                if (nodeId == 15566) return FindFirstId(visible, 15563, 15562) ?? visible[0];
+                if (nodeId == 15586) return FindFirstId(visible, 15571) ?? visible[0];
+                if (nodeId == 15595 || nodeId == 15602)
+                    return visible.Find(o => string.Equals(o.responseCode, "DECLINE_SOFT_PROMISE", StringComparison.OrdinalIgnoreCase)) ?? visible[0];
+                if (nodeId == 15621) return FindFirstId(visible, 15601, 15602) ?? visible[0];
+            }
+            // 1432 Zhongqiu Bulan
+            if (eventId == 1432)
+                return FindFirstId(visible, 15631, 15632) ?? visible[0];
+            // 1440 & 1441 调休
+            if (eventId == 1440)
+            {
+                if (nodeId == 15666) return FindFirstId(visible, 15661, 15662) ?? visible[0];
+                if (nodeId == 15673) return FindFirstId(visible, 15671) ?? visible[0];
+            }
+            if (eventId == 1441 && nodeId == 15713)
+                return FindFirstId(visible, 15711, 15712) ?? visible[0];
             // Event 107 / 6 / 7 / 8 / 9 / 10 / 104 / 106 / 1130: pilih opsi pertama (aman & kooperatif)
             return visible[0];
         }
@@ -595,6 +616,23 @@ namespace Tokimemo.Simulation
                 return visible[visible.Count - 1];
             if (eventId == 1410 || eventId == 1411 || eventId == 1412)
                 return visible.Find(o => string.Equals(o.responseCode, "DECLINE_BLUNT", StringComparison.OrdinalIgnoreCase)) ?? visible[visible.Count - 1];
+            if (eventId == 1431)
+            {
+                if (nodeId == 15566) return FindFirstId(visible, 15562, 15563) ?? visible[0];
+                if (nodeId == 15586) return FindFirstId(visible, 15572) ?? visible[visible.Count - 1];
+                if (nodeId == 15595 || nodeId == 15602)
+                    return visible.Find(o => string.Equals(o.responseCode, "DECLINE_BLUNT", StringComparison.OrdinalIgnoreCase)) ?? visible[0];
+                if (nodeId == 15621) return FindFirstId(visible, 15602, 15603) ?? visible[0];
+            }
+            if (eventId == 1432)
+                return FindFirstId(visible, 15632) ?? visible[0];
+            if (eventId == 1440)
+            {
+                if (nodeId == 15666) return FindFirstId(visible, 15661) ?? visible[0];
+                if (nodeId == 15673) return FindFirstId(visible, 15671) ?? visible[0];
+            }
+            if (eventId == 1441 && nodeId == 15713)
+                return FindFirstId(visible, 15711) ?? visible[0];
             return visible[0];
         }
 
@@ -614,10 +652,31 @@ namespace Tokimemo.Simulation
                 return FindByFlag(visible, "s1202_balas") ?? visible[0];
             if (eventId == 1401)
                 return FindByFlag(visible, "e1401_lewat_haoran") ?? visible[0];
-            if (eventId == 1410) // Edelweiss Siang (SO-01) -> terima
+            if (eventId == 1410) // Edelweiss Siang (SO-01): terima di hari bebas; bila hari Selasa/Kamis praktikum, tolak halus+janji agar tidak menumpuk LP
+            {
+                if (rt?.state != null && rt.state.IsWorkday && (rt.state.DayOfWeekIndex == 1 || rt.state.DayOfWeekIndex == 3))
+                    return visible.Find(o => string.Equals(o.responseCode, "DECLINE_SOFT_PROMISE", StringComparison.OrdinalIgnoreCase)) ?? visible[0];
                 return visible[0];
+            }
             if (eventId == 1411 || eventId == 1412) // Malam sudah ada rotasi SO-05/06 -> terima
                 return visible[0];
+            if (eventId == 1431)
+            {
+                if (nodeId == 15566) return FindFirstId(visible, 15563, 15562) ?? visible[0];
+                if (nodeId == 15586) return FindFirstId(visible, 15571) ?? visible[0];
+                if (nodeId == 15595 || nodeId == 15602)
+                    return visible.Find(o => string.Equals(o.responseCode, "DECLINE_SOFT_PROMISE", StringComparison.OrdinalIgnoreCase)) ?? visible[0];
+                if (nodeId == 15621) return FindFirstId(visible, 15601, 15602) ?? visible[0];
+            }
+            if (eventId == 1432)
+                return FindFirstId(visible, 15631, 15633, 15632) ?? visible[0];
+            if (eventId == 1440)
+            {
+                if (nodeId == 15666) return FindFirstId(visible, 15661, 15662) ?? visible[0];
+                if (nodeId == 15673) return FindFirstId(visible, 15671) ?? visible[0];
+            }
+            if (eventId == 1441 && nodeId == 15713)
+                return FindFirstId(visible, 15711, 15712) ?? visible[0];
             return visible[0];
         }
 
@@ -645,6 +704,23 @@ namespace Tokimemo.Simulation
                 return FindByFlag(visible, "e1401_diam_perbaiki") ?? visible[0];
             if (eventId == 8 || eventId == 9 || eventId == 10 || eventId == 1050)
                 return visible[visible.Count - 1];
+            if (eventId == 1431)
+            {
+                if (nodeId == 15566) return FindFirstId(visible, 15561) ?? visible[0];
+                if (nodeId == 15586) return FindFirstId(visible, 15572) ?? visible[visible.Count - 1];
+                if (nodeId == 15595 || nodeId == 15602)
+                    return visible.Find(o => string.Equals(o.responseCode, "DECLINE_BLUNT", StringComparison.OrdinalIgnoreCase)) ?? visible[0];
+                if (nodeId == 15621) return FindFirstId(visible, 15603, 15602) ?? visible[visible.Count - 1];
+            }
+            if (eventId == 1432)
+                return FindFirstId(visible, 15632) ?? visible[0];
+            if (eventId == 1440)
+            {
+                if (nodeId == 15666) return FindFirstId(visible, 15661) ?? visible[0];
+                if (nodeId == 15673) return FindFirstId(visible, 15672) ?? visible[visible.Count - 1];
+            }
+            if (eventId == 1441 && nodeId == 15713)
+                return FindFirstId(visible, 15711) ?? visible[0];
             // Di Hari 4 (104), opsi netral / tidak menerima pujian berlebih: tetap aman & tidak merusak CE/MH
             return visible[0];
         }
@@ -1049,10 +1125,17 @@ namespace Tokimemo.Simulation
                 return;
             }
 
+            bool isLateClass = string.Equals(a.arg2, "LATE", StringComparison.OrdinalIgnoreCase);
+            bool bypassReq = isLateClass
+                || string.Equals(a.arg1, "IZ-01", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(a.arg1, "IZ-03", StringComparison.OrdinalIgnoreCase);
+
             var ch = new ActivityChoice
             {
                 targetNpcId = resolvedNpcId,
-                partyNpcIds = a.partyNpcIds != null && a.partyNpcIds.Count > 0 ? new List<int>(a.partyNpcIds) : null
+                partyNpcIds = a.partyNpcIds != null && a.partyNpcIds.Count > 0 ? new List<int>(a.partyNpcIds) : null,
+                bypassReqChecks = bypassReq,
+                isLateClass = isLateClass
             };
             var outcome = ActivityRules.Resolve(def, s, cfg, ch);
             if (outcome.valid)

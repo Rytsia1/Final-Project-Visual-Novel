@@ -129,4 +129,6 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('card_late_gx_penalty', -5, '07_EVENT.md 5.1 (Naskah EV-01d)', 'Penalti Guanxi saat terlambat ambil kartu izin tinggal'),
 ('card_due_offset_days', 14, '07_EVENT.md 5.1 (Naskah EV-01d)', 'Jarak hari dari UR-01 selesai hingga jadwal ambil kartu izin'),
 ('event_max_per_trigger', 2, '07_EVENT.md 3.2', 'Maksimal jumlah event VN berantai dalam satu titik cek'),
-('ev_status_cooldown_days', 0, '07_EVENT.md 5.1', 'Jeda minimal hari antar pemicu ulang event STATUS_ONSET');
+('ev_status_cooldown_days', 0, '07_EVENT.md 5.1', 'Jeda minimal hari antar pemicu ulang event STATUS_ONSET'),
+('late_class_gain_mult', 0.5, 'Desain (bukan survei, is_survey_derived = 0)', 'Pengali gain AT saat terlambat hadir kuliah pengganti 调休 (Event 1440/1441)'),
+('late_class_gx_penalty', -3, 'Desain (bukan survei, is_survey_derived = 0)', 'Penalti Guanxi Dosen Xiang Bai saat terlambat hadir kuliah pengganti 调休');

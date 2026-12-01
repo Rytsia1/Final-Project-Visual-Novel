@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
 using System.IO;
@@ -21,6 +22,53 @@ public static class SimEventDatasetLoader
             return LoadFromDatabaseManager(DatabaseManager.Instance);
         }
         return LoadFromSqliteFile(DefaultDatabasePath);
+    }
+
+    public static void SyncCalendarDaysFromDefault()
+    {
+        if (Application.isPlaying && DatabaseManager.Instance != null)
+        {
+            try
+            {
+                DataTable dtCal = DatabaseManager.Instance.ExecuteQuery("SELECT day, is_workday FROM tbl_calendar_days ORDER BY day ASC;");
+                ApplyCalendarTable(dtCal);
+                return;
+            }
+            catch { }
+        }
+        SyncCalendarDaysFromSqliteFile(DefaultDatabasePath);
+    }
+
+    public static void SyncCalendarDaysFromSqliteFile(string dbPath)
+    {
+        if (string.IsNullOrEmpty(dbPath) || !File.Exists(dbPath)) return;
+        try
+        {
+            using (var conn = new SQLiteConnection($"URI=file:{dbPath};Read Only=True;"))
+            {
+                conn.Open();
+                DataTable dtCal = QueryToTable(conn, "SELECT day, is_workday FROM tbl_calendar_days ORDER BY day ASC;");
+                ApplyCalendarTable(dtCal);
+            }
+        }
+        catch { }
+    }
+
+    private static void ApplyCalendarTable(DataTable dtCal)
+    {
+        if (dtCal == null || dtCal.Rows.Count == 0) return;
+        var map = new Dictionary<int, bool>(dtCal.Rows.Count);
+        foreach (DataRow row in dtCal.Rows)
+        {
+            if (row["day"] == DBNull.Value || row["is_workday"] == DBNull.Value) continue;
+            int d = Convert.ToInt32(row["day"]);
+            bool w = Convert.ToInt32(row["is_workday"]) == 1;
+            map[d] = w;
+        }
+        if (map.Count > 0)
+        {
+            CalendarDays.SetCalendarOverride(map);
+        }
     }
 
     public static SimEventDataset LoadFromDatabaseManager(DatabaseManager db)

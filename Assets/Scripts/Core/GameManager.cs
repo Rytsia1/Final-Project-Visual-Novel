@@ -467,11 +467,10 @@ public class GameManager : MonoBehaviour
         return $"HARI {dayPadded} - {GetDayName().ToUpper()}";
     }
 
-    // Evaluasi kalender: Hari 1-5 adalah Workday (Senin-Jumat), Hari 6-7 adalah Weekend (Sabtu-Minggu)
+    // Evaluasi kalender berdasarkan tbl_calendar_days (mencakup hari libur nasional & 调休)
     public bool IsWorkday()
     {
-        int dayOfWeek = (currentDay - 1) % 7; // 0 = Senin ... 4 = Jumat, 5 = Sabtu, 6 = Minggu
-        return dayOfWeek < 5;
+        return Tokimemo.Simulation.CalendarDays.IsWorkday(currentDay, warnLogger: msg => Debug.LogWarning(msg));
     }
 
     // Sistem cuaca harian deterministik berbasis tbl_weather_calendar (Fase 7c).

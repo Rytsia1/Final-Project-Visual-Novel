@@ -1,5 +1,5 @@
 ﻿=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) ===
-[Balanced] Burnout=0 (MH:0,PH:0) | BrainFog=2d (win:2d) | Sakit=0 | UTS=LULUS (AT:68/54, AP:64/52) | H60 LP=44 (HSK 1-2) | AT=100, AP=100 | AvgGX=100.0 | LN>=75=0 | MaxRumor=0 | UR01<=H7=True | Softlock=0
-[PureAcademic] Burnout=40 (MH:27,PH:16) | BrainFog=50d (win:14d) | Sakit=31 | UTS=LULUS (AT:70/54, AP:71/52) | H60 LP=50 (HSK 3-4) | AT=89, AP=91 | AvgGX=0.0 | LN>=75=4 | MaxRumor=3 | UR01<=H7=False | Softlock=0
-[PureSocial] Burnout=30 (MH:0,PH:30) | BrainFog=4d (win:4d) | Sakit=49 | UTS=GAGAL (AT:17/54, AP:40/52) | H60 LP=37 (HSK 1-2) | AT=1, AP=76 | AvgGX=87.8 | LN>=75=0 | MaxRumor=0 | UR01<=H7=True | Softlock=0
-[Penyendiri] Burnout=1 (MH:1,PH:0) | BrainFog=19d (win:11d) | Sakit=0 | UTS=LULUS (AT:56/54, AP:55/52) | H60 LP=40 (HSK 1-2) | AT=91, AP=91 | AvgGX=0.0 | LN>=75=4 | MaxRumor=3 | UR01<=H7=False | Softlock=0
+[Balanced] Burnout=0 (MH:0,PH:0) | BrainFog=1d (win:1d) | Sakit=0 | UTS=LULUS (AT:60/54, AP:59/52) | H60 LP=40 (HSK 1-2) | AT=100, AP=100 | AvgGX=100.0 | LN>=75=0 | MaxRumor=0 | UR01<=H7=True | Softlock=0
+[PureAcademic] Burnout=41 (MH:23,PH:18) | BrainFog=49d (win:14d) | Sakit=31 | UTS=LULUS (AT:74/54, AP:88/52) | H60 LP=53 (HSK 3-4) | AT=89, AP=91 | AvgGX=0.0 | LN>=75=4 | MaxRumor=3 | UR01<=H7=False | Softlock=0
+[PureSocial] Burnout=39 (MH:0,PH:39) | BrainFog=4d (win:4d) | Sakit=49 | UTS=GAGAL (AT:16/54, AP:36/52) | H60 LP=36 (HSK 1-2) | AT=0, AP=68 | AvgGX=97.5 | LN>=75=0 | MaxRumor=0 | UR01<=H7=True | Softlock=0
+[Penyendiri] Burnout=1 (MH:1,PH:0) | BrainFog=18d (win:10d) | Sakit=0 | UTS=LULUS (AT:78/54, AP:83/52) | H60 LP=34 (HSK 1-2) | AT=91, AP=91 | AvgGX=0.0 | LN>=75=4 | MaxRumor=3 | UR01<=H7=False | Softlock=0

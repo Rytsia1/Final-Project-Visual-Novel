@@ -369,6 +369,8 @@ namespace Tokimemo.Simulation
         public int CardDueOffsetDays => GetInt("card_due_offset_days", 14);
         public int EventMaxPerTrigger => Math.Max(1, GetInt("event_max_per_trigger", 2));
         public int EvStatusCooldownDays => Math.Max(0, GetInt("ev_status_cooldown_days", 0));
+        public double LateClassGainMult => GetDouble("late_class_gain_mult", 0.5);
+        public int LateClassGxPenalty => GetInt("late_class_gx_penalty", -3);
 
         public static readonly Dictionary<string, double> DefaultSeedValues = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
@@ -414,7 +416,8 @@ namespace Tokimemo.Simulation
             ["gate_d4_lp"] = 9, ["gate_d4_ce"] = 15, ["gate_d4_ce_high"] = 25, ["gate_d6_ce_high"] = 25,
             ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
             ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,
-            ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0
+            ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0,
+            ["late_class_gain_mult"] = 0.5, ["late_class_gx_penalty"] = -3
         };
     }
 }
