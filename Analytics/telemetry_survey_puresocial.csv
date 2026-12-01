@@ -7,7 +7,7 @@ PureSocial,5,Jumat,37,44,8,24,28,23,0,32.00,0,0,0,"Normal","Awal Kedatangan (MH 
 PureSocial,6,Sabtu,20,85,8,31,28,23,0,43.00,0,0,0,"Sakit","Awal Kedatangan (MH semua x1.47)","SO-02 -> EVT-106 -> SO-05 -> EVT-1203"
 PureSocial,7,Minggu,60,100,9,32,28,23,0,48.75,3,0,1,"Burnout","Awal Kedatangan (MH semua x1.47)","SO-02 -> EVT-1440 -> AK-01 -> EVT-107 -> SO-01 -> SO-06 -> EVT-2 -> EVT-1127"
 PureSocial,8,Senin,43,100,10,38,30,23,0,56.25,2,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1130 -> EVT-1410 -> EVT-1411 -> SO-06"
-PureSocial,9,Selasa,16,96,10,41,32,28,0,62.00,3,0,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-1490 -> EVT-10 -> AK-02 -> EVT-1460 -> SO-05"
+PureSocial,9,Selasa,16,96,10,41,32,28,0,62.00,3,0,0,"Sakit","Normal","SO-02 -> EVT-1500 -> AK-01 -> EVT-1490 -> EVT-10 -> AK-02 -> EVT-1460 -> SO-05"
 PureSocial,10,Rabu,25,100,11,41,32,28,0,65.00,5,0,1,"Burnout|Sakit","Normal","SO-02 -> EVT-4 -> AK-01 -> SO-01 -> EVT-1401 -> SO-06"
 PureSocial,11,Kamis,25,100,11,37,33,32,0,68.25,10,0,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1412 -> EVT-8 -> AK-02"
 PureSocial,12,Jumat,25,100,12,42,31,32,0,76.25,2,0,1,"Burnout|Sakit","Normal","SO-02 -> EVT-1430 -> SO-07 -> EVT-1432"

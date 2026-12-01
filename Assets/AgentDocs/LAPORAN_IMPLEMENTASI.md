@@ -602,4 +602,31 @@ Seluruh spesifikasi `Assets/AgentDocs/events/ev148x_pintu_arc.md` telah diimplem
 - **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **159 / 159 PASSED (`17,95` detik), 0 Failed, 0 Skipped** di seluruh 15 fixture (`Fase7jPintuArcBvaTests` **3/3**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, `BalancingTargetVerificationTests` **2/2**, `Fase7iMinorEventsBvaTests` **4/4**, dsb.).
 - **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 19. Fase 7k: Main Story `ST-MS1: Penugasan` (`event_id = 1500`) & HUD Tugas Proyek Bimbingan
+
+Seluruh spesifikasi `Assets/AgentDocs/events/st_ms1_penugasan.md` telah diimplementasikan sesuai keputusan Lampiran E (`S1–S6`).
+
+### 19.1 Seed, Penonaktifan Event `9`, & Migrasi Database
+- **`Assets/Scripts/Editor/Seeds/st_ms1_penugasan_v1.sql`:**
+  - Menyuntikkan Main Story `ST-MS1: Penugasan` (`event_id = 1500`, `71` node pada `16400–16477`, `2` opsi `16401–16402`, `ONCE`, prioritas `88`, `0` perubahan angka).
+  - Kondisi jendela & Burnout (`T1`, `T2`, `S3`): `min_day = 9`, `max_day = 14`, `time_block = 'Pagi'`, `day_type = 'Any'`, `condition_expr = '((DAY >= 9 && DAY <= 11) && !BURNOUT) || (DAY == 13 && !BURNOUT) || DAY == 14'` — melewati libur Zhongqiu Hari `12`, menunda saat Burnout, dan memaksa jalan pada batas keras Hari `14` Pagi.
+  - Penutup menyetel `ms_proyek_aktif = 1`, `ms1_aturan_bantuan = 1`, dan `HUD_STATUS:PROYEK:on`; Cabang 2B menyetel `ms1_tanya_privat = 1` + `ms1_teh = 1`; Cabang 2A menyetel `ms1_tanya_publik = 1`.
+  - Menonaktifkan Event `9` (`Tawaran Riset Dosen Xiang Bai`, `is_enabled = 0`) sesuai `S2` & `T12`.
+- **`Assets/Scripts/Editor/DatabaseMigrationEditor.cs`:** Mendaftarkan `st_ms1_penugasan_v1.sql` pada `ApplySurveyActivitiesMigrationV1` dan `ApplyEventEngineMigrationPhase7a`.
+- **Migrasi Idempoten 2× (`Assets/StreamingAssets/game_database.db`):** Cadangan di `DbBackups/game_database.backup_20261202_st_ms1.db`; 2× migrasi exit code `0`, `PRAGMA integrity_check = ok`.
+
+### 19.2 HUD Tugas "Proyek Bimbingan" (`T9` & `T16`)
+- **`Assets/Scripts/Core/EventActionRunner.cs`:** Menambahkan konstanta `PROYEK_BIMBINGAN_LABEL` (`"Proyek Bimbingan"`), `PROYEK_BIMBINGAN_TITLE` (`"Churn Early-Warning Context Graph with Evidence-Cited AI Answers"`), serta pemetaan `HudBadgeLabels["PROYEK"]`.
+- **`Assets/Scripts/UI/HUDController.cs`:** Menambahkan kartu tugas HUD dinamis `Panel_ProjectTaskCard` (`EnsureProjectTaskCard`, `UpdateProjectTaskCard`, `FormatProjectTaskDisplay`, `ConfigureProjectTaskLabel`) yang tampil otomatis saat `ms_proyek_aktif >= 1` dengan `TextWrappingModes.Normal`, `TextOverflowModes.Overflow`, dan `ContentSizeFitter` vertikal agar judul 64 karakter (Latin & CJK) tampil utuh tanpa terpotong.
+
+### 19.3 Verifikasi BVA (`T1–T16`), Integritas Graf, & Simulasi 60 Hari
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang integritas tautan graf diperluas hingga `14000–16499`.
+- **`Assets/Scripts/Editor/Fase7kStMs1PenugasanBvaTests.cs`:** Menguji seluruh **16 kasus BVA (`T1–T16`)**, `0` perubahan stat dari `ST-MS1`, `0` kemunculan Event `9`, `Softlock = 0`, serta label HUD wrap-safe.
+- **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **162 / 162 PASSED (`18,80` detik), 0 Failed, 0 Skipped** di seluruh 16 fixture (`Fase7kStMs1PenugasanBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
+- **Simulasi 60 Hari (`Analytics/balancing_60d_summary.txt`):** Seluruh target `05` lulus & `Softlock = 0` (`Balanced` UTS `LULUS AT:58/54, AP:59/52` akibat penonaktifan Event `9` sesuai `S2`; H60 `LP=41, AT=100, AP=100, AvgGX=100.0`; tiga arketipe lain identik penuh; `ST-MS1` sendiri `0` drift stat).
+- **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 

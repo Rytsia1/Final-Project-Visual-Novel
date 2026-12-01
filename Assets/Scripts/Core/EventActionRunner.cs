@@ -25,6 +25,8 @@ public static class EventActionRunner
     public const string FORCED_CANCEL_NODE_FLAG = "forced_activity_cancel_node";
     public const string DEFERRED_DIALOGUE_FLAG = "deferred_dialogue_next_block";
     public const string HUD_BADGE_FLAG_PREFIX = "hud_badge_";
+    public const string PROYEK_BIMBINGAN_LABEL = "Proyek Bimbingan";
+    public const string PROYEK_BIMBINGAN_TITLE = "Churn Early-Warning Context Graph with Evidence-Cited AI Answers";
 
     private static readonly Dictionary<string, string> HudBadgeLabels =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -32,7 +34,8 @@ public static class EventActionRunner
             { "ADAPT", "Masa Adaptasi" },
             { "UTS", "Minggu UTS" },
             { "UAS", "Minggu UAS" },
-            { "WINTER", "Musim Dingin" }
+            { "WINTER", "Musim Dingin" },
+            { "PROYEK", PROYEK_BIMBINGAN_LABEL }
         };
 
     public static EventActionExecutionResult Run(string actionExpr, GameEvent sourceEvent = null)

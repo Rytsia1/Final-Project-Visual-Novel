@@ -89,6 +89,11 @@ public class HUDController : MonoBehaviour
     public TextMeshProUGUI txtStatusBadges;
     public TextMeshProUGUI txtInventoryMeta;
 
+    [Header("HUD Tugas Proyek Bimbingan (ST-MS1)")]
+    public GameObject panelProjectTaskCard;
+    public TextMeshProUGUI txtProjectTaskHeader;
+    public TextMeshProUGUI txtProjectTaskTitle;
+
     private bool _isHUDLockedHidden = false;
 
     void Awake()
@@ -348,6 +353,110 @@ public class HUDController : MonoBehaviour
         {
             txtInventoryMeta.text = $"Aplikasi lokal {ps.appLiteracy}/4 · Camilan {ps.snackStock}";
         }
+
+        UpdateProjectTaskCard();
+    }
+
+    public static bool FormatProjectTaskDisplay(bool isProjectActive, out string header, out string title)
+    {
+        if (!isProjectActive)
+        {
+            header = string.Empty;
+            title = string.Empty;
+            return false;
+        }
+        header = EventActionRunner.PROYEK_BIMBINGAN_LABEL;
+        title = EventActionRunner.PROYEK_BIMBINGAN_TITLE;
+        return true;
+    }
+
+    public static void ConfigureProjectTaskLabel(TextMeshProUGUI tmp)
+    {
+        if (tmp == null) return;
+        tmp.textWrappingMode = TextWrappingModes.Normal;
+        tmp.overflowMode = TextOverflowModes.Overflow;
+        tmp.enableAutoSizing = false;
+    }
+
+    private void UpdateProjectTaskCard()
+    {
+        bool isActive = FlagManager.Instance != null &&
+            (FlagManager.Instance.GetFlag("ms_proyek_aktif", 0) >= 1 ||
+             FlagManager.Instance.GetFlag(EventActionRunner.HUD_BADGE_FLAG_PREFIX + "PROYEK", 0) >= 1);
+
+        if (!isActive || _isHUDLockedHidden)
+        {
+            if (panelProjectTaskCard != null) panelProjectTaskCard.SetActive(false);
+            return;
+        }
+
+        if (panelProjectTaskCard == null)
+        {
+            EnsureProjectTaskCard();
+        }
+
+        if (panelProjectTaskCard != null && FormatProjectTaskDisplay(true, out string header, out string title))
+        {
+            if (txtProjectTaskHeader != null) txtProjectTaskHeader.text = $"Tugas · {header}";
+            if (txtProjectTaskTitle != null)
+            {
+                ConfigureProjectTaskLabel(txtProjectTaskTitle);
+                txtProjectTaskTitle.text = title;
+            }
+            panelProjectTaskCard.SetActive(true);
+        }
+    }
+
+    private void EnsureProjectTaskCard()
+    {
+        Transform existing = transform.Find("Panel_ProjectTaskCard");
+        if (existing != null)
+        {
+            panelProjectTaskCard = existing.gameObject;
+            var texts = panelProjectTaskCard.GetComponentsInChildren<TextMeshProUGUI>(true);
+            if (texts.Length > 0) txtProjectTaskHeader = texts[0];
+            if (texts.Length > 1) txtProjectTaskTitle = texts[1];
+            return;
+        }
+
+        GameObject card = new GameObject("Panel_ProjectTaskCard", typeof(RectTransform));
+        card.transform.SetParent(transform, false);
+
+        RectTransform rt = (RectTransform)card.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(-24f, -152f);
+        rt.sizeDelta = new Vector2(360f, 0f);
+
+        Image bg = UITheme.StyleRounded(card.AddComponent<Image>(), UITheme.Base, 0.92f);
+        bg.raycastTarget = false;
+        UITheme.SetOutline(card, UITheme.Line, 1f);
+
+        VerticalLayoutGroup vlg = card.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(14, 14, 10, 10);
+        vlg.spacing = 4f;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+
+        ContentSizeFitter csf = card.AddComponent<ContentSizeFitter>();
+        csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        GameObject headerObj = new GameObject("Txt_ProjectTaskHeader", typeof(RectTransform));
+        headerObj.transform.SetParent(card.transform, false);
+        TextMeshProUGUI tmpHeader = UITheme.Label(headerObj.AddComponent<TextMeshProUGUI>(), UITheme.SizeCaption, UITheme.Accent, true);
+        ConfigureProjectTaskLabel(tmpHeader);
+
+        GameObject titleObj = new GameObject("Txt_ProjectTaskTitle", typeof(RectTransform));
+        titleObj.transform.SetParent(card.transform, false);
+        TextMeshProUGUI tmpTitle = UITheme.Label(titleObj.AddComponent<TextMeshProUGUI>(), UITheme.SizeCaption, UITheme.Text, false);
+        ConfigureProjectTaskLabel(tmpTitle);
+
+        panelProjectTaskCard = card;
+        txtProjectTaskHeader = tmpHeader;
+        txtProjectTaskTitle = tmpTitle;
+        panelProjectTaskCard.SetActive(false);
     }
 
     /// <summary>
@@ -370,6 +479,11 @@ public class HUDController : MonoBehaviour
         if (!isUtsWeek && FlagManager.Instance != null && FlagManager.Instance.GetFlag(EventActionRunner.HUD_BADGE_FLAG_PREFIX + "UTS", 0) >= 1)
         {
             tips.Add(CalendarModifiers.GetHudBadgeTooltip("UTS", cfg));
+        }
+
+        if (FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms_proyek_aktif", 0) >= 1)
+        {
+            tips.Add($"{EventActionRunner.PROYEK_BIMBINGAN_LABEL}: {EventActionRunner.PROYEK_BIMBINGAN_TITLE}");
         }
 
         return tips.Count > 0 ? string.Join(" | ", tips) : string.Empty;
@@ -430,6 +544,7 @@ public class HUDController : MonoBehaviour
         if (panelTopStats != null) panelTopStats.SetActive(visible);
         if (panelCalendar != null) panelCalendar.SetActive(visible);
         if (panelActivityGrid != null) panelActivityGrid.SetActive(visible);
+        if (panelProjectTaskCard != null && !visible) panelProjectTaskCard.SetActive(false);
         if (btnHome != null) btnHome.gameObject.SetActive(visible);
         if (btnOpenPhone != null) btnOpenPhone.gameObject.SetActive(visible);
         if (btnOpenSocialWindow != null) btnOpenSocialWindow.gameObject.SetActive(visible);
