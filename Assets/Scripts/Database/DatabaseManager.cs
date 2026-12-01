@@ -420,6 +420,15 @@ public class DatabaseManager : MonoBehaviour
             is_workday INTEGER NOT NULL,
             day_kind TEXT NOT NULL,
             note TEXT
+        );",
+        // Kehadiran NPC (pulang kampung / AWAY) selama libur (ev145x_libur_nasional)
+        @"CREATE TABLE IF NOT EXISTS tbl_npc_presence (
+            npc_id INTEGER NOT NULL,
+            day_from INTEGER NOT NULL,
+            day_to INTEGER NOT NULL,
+            state TEXT NOT NULL,
+            note TEXT,
+            PRIMARY KEY (npc_id, day_from)
         );"
     };
 

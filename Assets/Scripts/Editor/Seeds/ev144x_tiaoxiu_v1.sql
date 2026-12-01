@@ -43,7 +43,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15675, 15675, 'EV1440_B_P2B', '', 'Grupnya terlalu ramai. Kalau semua notifikasi dinyalakan, ponselku tidak akan berhenti bergetar.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1441 HARI 27: SABTU YANG BUKAN SABTU (15700-15749) ====================
-(15700, 15700, 'EV1441_R1', '', '', '', 15701, 0, 0, 0, 0, 10, 'TAHU_INFO_GRUP || FLAG:tx7_izin', 15710, ''),
+(15700, 15700, 'EV1441_R1', '', '', '', 15701, 0, 0, 0, 0, 10, 'TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca', 15710, ''),
 
 -- Cabang A: Tahu Hari 27
 (15701, 15701, 'EV1441_A_R1', '', '', '', 15702, 0, 0, 0, 0, 10, 'FLAG:tx7_terlambat || FLAG:tx7_bolos || FLAG:tx7_izin', 15703, ''),
@@ -108,7 +108,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 93, 15700, 0, 0,
  'EV1441_TIAOXIU_H27', 27, 27, 'Morning', 1, 0, 0, NULL, 1, 15700, 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 27', '',
- 'IF:TAHU_INFO_GRUP || FLAG:tx7_izin => SET_FLAG:tx27_tahu=1', 1);
+ 'IF:TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca => SET_FLAG:tx27_tahu=1', 1);
 
 INSERT OR REPLACE INTO tbl_game_events (
     event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
@@ -128,4 +128,4 @@ INSERT OR REPLACE INTO tbl_game_events (
 (1441, 'EV1441_TIAOXIU_H27', '调休: Sabtu yang Bukan Sabtu', 93, 27, 27, 'Pagi', 0,
  0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15700, 0, 0, 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout,Sick', 0, 'DAY == 27', '',
- 'IF:TAHU_INFO_GRUP || FLAG:tx7_izin => SET_FLAG:tx27_tahu=1', 1);
+ 'IF:TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca => SET_FLAG:tx27_tahu=1', 1);

@@ -90,19 +90,19 @@ SET req_npc_id = 104,
     on_complete_action = 'SET_FLAG:edelweiss_warning_given=1'
 WHERE event_id = 4;
 
--- 4b. Event 1002 (Baozi Hangat & Debugging Lab): ganti flag yatim intro_haoran_done -> KNOWN:102
+-- 4b. Event 1002 (Baozi Hangat & Debugging Lab): ganti flag yatim intro_haoran_done -> KNOWN:102 && !AWAY:102
 UPDATE tbl_events
 SET req_flag_name = NULL,
     required_flag_key = NULL,
-    condition_expr = 'KNOWN:102'
+    condition_expr = 'KNOWN:102 && !AWAY:102'
 WHERE event_id = 1002;
 
 UPDATE tbl_game_events
 SET req_flags = NULL,
-    condition_expr = 'KNOWN:102'
+    condition_expr = 'KNOWN:102 && !AWAY:102'
 WHERE event_id = 1002;
 
--- 5. Remap prioritas event kalender & cuaca lama (07_EVENT.md 6.5): 6, 7 -> P=65; 1003 -> P=60
+-- 5. Remap prioritas event kalender & cuaca lama (07_EVENT.md 6.5): 6, 7 -> P=65; 1003 -> P=60 (+ !AWAY:103, 8 -> !AWAY:102, 10 -> !AWAY:103)
 UPDATE tbl_events
 SET priority = 65
 WHERE event_id IN (6, 7);
@@ -112,12 +112,19 @@ SET priority = 65
 WHERE event_id IN (6, 7);
 
 UPDATE tbl_events
-SET priority = 60
+SET priority = 60,
+    condition_expr = '!AWAY:103'
 WHERE event_id = 1003;
 
 UPDATE tbl_game_events
-SET priority = 60
+SET priority = 60,
+    condition_expr = '!AWAY:103'
 WHERE event_id = 1003;
+
+UPDATE tbl_events SET condition_expr = '!AWAY:102' WHERE event_id = 8;
+UPDATE tbl_game_events SET condition_expr = '!AWAY:102' WHERE event_id = 8;
+UPDATE tbl_events SET condition_expr = '!AWAY:103' WHERE event_id = 10;
+UPDATE tbl_game_events SET condition_expr = '!AWAY:103' WHERE event_id = 10;
 
 -- 6. Nonaktifkan event lama yang bentrok dengan naskah EV-01/EV-02/Hari 4 (07_EVENT.md 6.6, K1-K4)
 --    Baris tidak dihapus sesuai aturan README, hanya is_enabled = 0.

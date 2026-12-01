@@ -328,6 +328,11 @@ public class HUDController : MonoBehaviour
         if (txtStatusBadges != null)
         {
             var customBadges = EventActionRunner.GetActiveHudStatusBadges();
+            if (string.Equals(CalendarDays.GetDayKind(GameManager.Instance.currentDay), "libur_nasional", System.StringComparison.OrdinalIgnoreCase) &&
+                !customBadges.Contains("Libur Hari Nasional"))
+            {
+                customBadges.Add("Libur Hari Nasional");
+            }
             string customSuffix = customBadges.Count > 0 ? $" · {string.Join(" · ", customBadges)}" : "";
 
             // Status yang menimpa Fisik/Mental sudah tampil di barisnya; di sini cukup ringkasan + periode kalender + HUD_STATUS
@@ -355,6 +360,8 @@ public class HUDController : MonoBehaviour
         var tips = new System.Collections.Generic.List<string>();
 
         bool isUtsWeek = day >= cfg.CalUtsStart && day <= cfg.CalUtsEnd;
+        if (string.Equals(CalendarDays.GetDayKind(day), "libur_nasional", System.StringComparison.OrdinalIgnoreCase))
+            tips.Add("Libur Hari Nasional (1–7 Okt): tidak ada kuliah wajib; sebagian NPC lokal pulang kampung.");
         if (day >= cfg.CalArrivalStart && day <= cfg.CalArrivalEnd) tips.Add(CalendarModifiers.GetHudBadgeTooltip("ADAPT", cfg));
         if (isUtsWeek) tips.Add(CalendarModifiers.GetHudBadgeTooltip("UTS", cfg));
         if (day >= cfg.CalUasStart && day <= cfg.CalUasEnd) tips.Add(CalendarModifiers.GetHudBadgeTooltip("UAS", cfg));

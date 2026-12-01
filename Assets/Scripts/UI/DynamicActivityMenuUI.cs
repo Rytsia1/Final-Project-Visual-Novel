@@ -445,8 +445,12 @@ public class DynamicActivityMenuUI : MonoBehaviour
                     continue;
                 }
 
+                int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                bool isAwayForMeet = !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase) &&
+                    NpcPresence.IsAway(npcId, curDay);
+                string awayTag = isAwayForMeet ? " · sedang pulang kampung" : "";
                 string awkwardTag = rel.lonelinessMeter >= cfg.LnAwkward ? " · canggung, hasil ×0,5" : "";
-                string label = $"{rel.npcName} (Guanxi {rel.guanxiScore}){awkwardTag}";
+                string label = $"{rel.npcName} (Guanxi {rel.guanxiScore}){awkwardTag}{awayTag}";
 
                 items.Add((label, () =>
                 {

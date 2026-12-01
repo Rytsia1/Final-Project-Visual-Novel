@@ -109,6 +109,18 @@ public class PhoneOutingManager : MonoBehaviour
             return;
         }
 
+        int checkDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        if (Tokimemo.Simulation.NpcPresence.IsAway(npcId, checkDay))
+        {
+            if (DialogueUIController.Instance != null)
+            {
+                DialogueUIController.Instance.DisplayDialogue("Sistem", "Dia sedang pulang kampung.");
+                DialogueUIController.Instance.ShowCloseButton();
+            }
+            Debug.LogWarning($"[PhoneOutingManager] Gagal mengajak hangout: NPC {npcId} sedang pulang kampung (Hari {checkDay}).");
+            return;
+        }
+
         // Cek data preferensi NPC
         string query = $"SELECT favorite_venue_id, hated_venue_id FROM tbl_npc_preferences WHERE npc_id = {npcId};";
         DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);

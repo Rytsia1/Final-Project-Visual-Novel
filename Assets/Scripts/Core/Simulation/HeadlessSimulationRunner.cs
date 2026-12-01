@@ -993,18 +993,25 @@ namespace Tokimemo.Simulation
                     return 102;
             }
 
-            // Setelah itu pilih NPC dikenal dengan loneliness tertinggi agar tidak ada yang menyentuh >= 75
+            // Setelah itu pilih NPC dikenal yang hadir dengan loneliness tertinggi; bila semua tersisa AWAY, boleh sapa WeChat (SO-02)
             SimNpcRelation best = null;
+            SimNpcRelation bestAway = null;
             foreach (var r in state.relations)
             {
                 if (r.affectionState < 0) continue;
                 if (state.wechatGreetedNpcIdsToday.Contains(r.npcId)) continue;
+                if (NpcPresence.IsAway(r.npcId, day))
+                {
+                    if (bestAway == null || r.lonelinessMeter > bestAway.lonelinessMeter) bestAway = r;
+                    continue;
+                }
                 if (best == null || r.lonelinessMeter > best.lonelinessMeter)
                 {
                     best = r;
                 }
             }
-            return best != null ? best.npcId : 104;
+            if (best != null) return best.npcId;
+            return bestAway != null ? bestAway.npcId : 104;
         }
 
         private static int PickSocialTarget(SimState state)
@@ -1013,7 +1020,7 @@ namespace Tokimemo.Simulation
             SimNpcRelation best = null;
             foreach (var r in state.relations)
             {
-                if (r.IsLecturer || r.affectionState < 0) continue; // Prioritaskan peer yang sudah dikenal
+                if (r.IsLecturer || r.affectionState < 0 || NpcPresence.IsAway(r.npcId, state.day)) continue; // Hanya peer dikenal yang hadir
 
                 bool hasActivePromise = false;
                 if (state.promises != null)
@@ -1045,7 +1052,7 @@ namespace Tokimemo.Simulation
         {
             foreach (var r in state.relations)
             {
-                if (r.IsPeer && r.affectionState >= 0 && r.guanxiScore >= cfg.CompanionMinGuanxi)
+                if (r.IsPeer && r.affectionState >= 0 && !NpcPresence.IsAway(r.npcId, state.day) && r.guanxiScore >= cfg.CompanionMinGuanxi)
                     return r.npcId;
             }
             return 0;

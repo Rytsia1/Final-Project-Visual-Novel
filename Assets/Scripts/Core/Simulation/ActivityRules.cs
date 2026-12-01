@@ -300,13 +300,25 @@ namespace Tokimemo.Simulation
                     return ActivityAvailability.Locked("Jendela pengambilan mandiri sudah lewat; ikuti arahan dosen.");
             }
 
-            // 11c. NPC target belum dikenal (affection_state < 0, mis. Yang Mei sebelum Hari 4)
+            // 11c. NPC target belum dikenal (affection_state < 0) atau sedang pulang kampung (AWAY)
             if (targetNpcId > 0)
             {
                 var targetRel = state.FindRelation(targetNpcId);
                 if (targetRel != null && targetRel.affectionState < 0)
                 {
                     return ActivityAvailability.Locked("Belum mengenal NPC ini.");
+                }
+
+                bool requiresPhysicalPresence =
+                    string.Equals(def.activityCode, "SO-01", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-03", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-04", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-05", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-06", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-07", StringComparison.OrdinalIgnoreCase);
+                if (requiresPhysicalPresence && NpcPresence.IsAway(targetNpcId, state.day))
+                {
+                    return ActivityAvailability.Locked("Sedang pulang kampung.");
                 }
             }
 
@@ -694,7 +706,10 @@ namespace Tokimemo.Simulation
             var ids = new List<int>();
             foreach (var r in state.relations)
             {
-                if (r.IsPeer && r.affectionState >= 0) ids.Add(r.npcId);
+                if (r.IsPeer && r.affectionState >= 0 && !NpcPresence.IsAway(r.npcId, state.day))
+                {
+                    ids.Add(r.npcId);
+                }
             }
             return ids;
         }
@@ -867,7 +882,7 @@ namespace Tokimemo.Simulation
                 eod.withdrawnExtraLoneliness = cfg.WithdrawnExtraLoneliness;
                 foreach (var rel in state.relations)
                 {
-                    if (rel.affectionState < 0) continue;
+                    if (rel.affectionState < 0 || NpcPresence.IsAway(rel.npcId, state.day)) continue;
                     rel.lonelinessMeter = Clamp(rel.lonelinessMeter + cfg.WithdrawnExtraLoneliness, 0, 100);
                 }
             }
@@ -899,6 +914,13 @@ namespace Tokimemo.Simulation
             {
                 // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
                 if (rel.affectionState < 0) continue;
+
+                // Bekukan kenaikan loneliness saat NPC sedang AWAY (pulang kampung Hari 18-24)
+                if (NpcPresence.IsAway(rel.npcId, state.day))
+                {
+                    rel.interactedToday = false;
+                    continue;
+                }
 
                 if (!rel.interactedToday)
                 {

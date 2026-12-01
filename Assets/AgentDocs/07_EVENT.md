@@ -319,6 +319,9 @@ di baris **R10**. Ganti R01 → R10 di kedua tempat.
 | 1421 | Penanda musim dingin | BLOCK_START | H`cal_winter_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:WINTER:on` |
 | 1422 | Penanda minggu UAS | BLOCK_START | H`cal_uas_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:UAS:on` |
 | 1430–1432 | Zhongqiu: pagi libur, kue bulan, bulan (event terjadwal tersembunyi) | BLOCK_START | H12 Pagi / Siang / Malam | lihat file | 90 / 80 / 80 | ONCE | DOC `events/ev143x_zhongqiu.md`. Butuh `tbl_calendar_days` |
+| 1450–1455 | Libur Hari Nasional H18–24: kampus kosong, kantin tutup, petir di asrama, perpustakaan, Haoran lupa kartu, semua pulang | BLOCK_START | H18 Pagi/Siang, H19 Malam, H20 Siang, H22 Siang, H24 Malam | lihat file | 92 / 80 / 80 / 70 / 60 / 85 | ONCE | DOC `events/ev145x_libur_nasional.md`. Butuh `tbl_npc_presence` (NPC AWAY), `cal_uts_start = 25`, dan badai Hari 12 dipindah ke Hari 11 |
+| 1460–1466 | Minor event H9–29: air panas, 午休, sepeda bersama, besok libur, kembali ke kelas, rebutan kursi, malam sebelum UTS | BLOCK_START (kecuali 1461: AFTER_ACTIVITY `PU-02`) | H9 Malam, H8–40 (setelah PU-02), H16 Siang, H17 Siang, H25 Pagi, H28 Pagi, H29 Malam | lihat file | 45 / 45 / 48 / 62 / 60 / 55 / 70 | ONCE | DOC `events/ev146x_minor_hari01_30.md`. Hanya flag; satu `AK-03` dan dua `SO-02` lewat composer. Butuh atom `APP:` |
+| 1470–1483 | Minor event H31–60: hujan (6), dingin (2), aplikasi lokal (4), 双十一 (2) | BLOCK_START | H33, 38, 44, 49, 53, 57 (hujan); H46, 56 (dingin); H35, 41, 47, 51 (aplikasi); H55, 59 (双十一) | lihat file | 48–59 | ONCE | DOC `events/ev147x_minor_hari31_60.md`. Hanya flag; satu `SO-02` lewat composer (1475). Butuh atom `APP:` |
 | 1440–1441 | 调休: kuliah di hari Minggu (H7) dan Sabtu (H27) | BLOCK_START | H7 Pagi, H27 Pagi | lihat file | 93 | ONCE | DOC `events/ev144x_tiaoxiu.md`. Berisi spesifikasi `tbl_calendar_days` (libur nasional + hari masuk pengganti) dan kunci `late_class_*` |
 | 1 | Ledakan rumor kampus | BLOCK_START | H1–H60 | `min_rumor_level 3` | 90 | ONCE_PER_ONSET | ADA (node 3001) |
 | 4 | Peringatan dini Edelweiss | BLOCK_START | H10–H20 Pagi | **perbaiki `npc_id` 101 → 104** (judulnya Edelweiss, NPC 101 = Xiang Bai) | 80→78 | ONCE | ADA |
@@ -362,7 +365,7 @@ Flag dari naskah yang **sudah dibaca** kode/node lain dan harus diset oleh event
 
 Naskah event lain ada di `AgentDocs/events/` (ditulis 1 Des 2026): `ev1130_debut_haoran.md`,
 `ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md`, `ev143x_zhongqiu.md`,
-`ev144x_tiaoxiu.md`. Setiap file punya metadata,
+`ev144x_tiaoxiu.md`, `ev145x_libur_nasional.md`, `ev146x_minor_hari01_30.md`, `ev147x_minor_hari31_60.md`. Setiap file punya metadata,
 naskah, daftar flag, matriks efek, dan kasus uji. Salin teksnya apa adanya. Kasus uji di file-file itu masuk T10.
 
 ---
@@ -414,7 +417,7 @@ Kerjakan per subfase, laporkan, berhenti bila subfase merusak alur lama.
 
 | Subfase | Isi | Selesai bila |
 |---|---|---|
-| 7a | Skema: kolom baru `tbl_events`/`tbl_game_events` (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`), `tbl_event_log` + save, `tbl_weather_calendar`, kunci config bagian 5.1, `tbl_calendar_days` (spesifikasi di `events/ev144x_tiaoxiu.md` bagian 0; `IsWorkday()` membaca tabel ini) | Migrasi idempoten 2× berturut-turut |
+| 7a | Skema: kolom baru `tbl_events`/`tbl_game_events` (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`), `tbl_event_log` + save, `tbl_weather_calendar`, kunci config bagian 5.1, `tbl_calendar_days` (spesifikasi di `events/ev144x_tiaoxiu.md` bagian 0; `IsWorkday()` membaca tabel ini), `tbl_npc_presence` + atom `AWAY:`/`PRESENT:` (spesifikasi di `events/ev145x_libur_nasional.md` bagian 0) | Migrasi idempoten 2× berturut-turut |
 | 7b | Engine: titik cek, rantai, repeat mode, `@kunci` & atom baru di evaluator, `EventActionRunner`, pindahkan kasus khusus `if eventId` ke kolom aksi. | T7, T9 lulus; perilaku Hari 4/6/7/30 tidak berubah |
 | 7c | Determinisme (bagian 7). | T5 lulus |
 | 7d | Seed: remap prioritas, nonaktifkan/perbaiki event lama (6.6), event EV-01/EV-02 dari `events/*.md`, status onset, gagal bahasa, perbaikan R01 → R10, aktivitas UR-06. Ganti angka mati di `condition_expr` dengan `@kunci`. | T1–T4, T6, T8 lulus |
@@ -441,3 +444,5 @@ yang diubah, hasil T1–T10, perubahan angka balancing, dan daftar `[TODO-NARASI
 | K8 | Debut Li Haoran | Hari 8 setelah kelas pagi; naskah di `events/ev1130_debut_haoran.md`. Haoran diperlakukan "belum dikenal" sampai event ini, sama seperti Yang Mei |
 | K9 | Event 103 lab Mianzi dengan gerbang CE 20 di Hari 3 | Dipertahankan; Dio memutuskan apakah gerbang diturunkan atau jalur gagal memang disengaja |
 | K10 | Brain Fog | Tanpa adegan VN, cukup badge + toast |
+| K11 | Libur Hari Nasional H18–24 | Naskah di `events/ev145x_libur_nasional.md`; keputusan L1–L6 ada di Lampiran F file itu (UTS mulai H25, badai H12 pindah ke H11, Yang Mei dan Haoran pulang, tanpa penalti sunyi) |
+| K12 | Minor event H9–60 | Naskah di `events/ev146x_minor_hari01_30.md` (1460–1466) dan `events/ev147x_minor_hari31_60.md` (1470–1483). Tanpa angka baru; hanya flag dan callback teks, sehingga balancing tidak perlu diulang. Butuh atom `APP:<kode>` (`WECHATPAY`, `ALIPAY`, `TAOBAO`, `BAIDUMAP`) |

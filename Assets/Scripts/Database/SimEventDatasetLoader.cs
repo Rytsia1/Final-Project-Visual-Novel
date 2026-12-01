@@ -30,7 +30,7 @@ public static class SimEventDatasetLoader
         {
             try
             {
-                DataTable dtCal = DatabaseManager.Instance.ExecuteQuery("SELECT day, is_workday FROM tbl_calendar_days ORDER BY day ASC;");
+                DataTable dtCal = DatabaseManager.Instance.ExecuteQuery("SELECT day, is_workday, day_kind FROM tbl_calendar_days ORDER BY day ASC;");
                 ApplyCalendarTable(dtCal);
                 return;
             }
@@ -47,7 +47,7 @@ public static class SimEventDatasetLoader
             using (var conn = new SQLiteConnection($"URI=file:{dbPath};Read Only=True;"))
             {
                 conn.Open();
-                DataTable dtCal = QueryToTable(conn, "SELECT day, is_workday FROM tbl_calendar_days ORDER BY day ASC;");
+                DataTable dtCal = QueryToTable(conn, "SELECT day, is_workday, day_kind FROM tbl_calendar_days ORDER BY day ASC;");
                 ApplyCalendarTable(dtCal);
             }
         }
@@ -58,16 +58,74 @@ public static class SimEventDatasetLoader
     {
         if (dtCal == null || dtCal.Rows.Count == 0) return;
         var map = new Dictionary<int, bool>(dtCal.Rows.Count);
+        var kindMap = new Dictionary<int, string>(dtCal.Rows.Count);
+        bool hasKind = dtCal.Columns.Contains("day_kind");
         foreach (DataRow row in dtCal.Rows)
         {
             if (row["day"] == DBNull.Value || row["is_workday"] == DBNull.Value) continue;
             int d = Convert.ToInt32(row["day"]);
             bool w = Convert.ToInt32(row["is_workday"]) == 1;
             map[d] = w;
+            if (hasKind && row["day_kind"] != DBNull.Value)
+            {
+                kindMap[d] = row["day_kind"].ToString().Trim();
+            }
         }
         if (map.Count > 0)
         {
-            CalendarDays.SetCalendarOverride(map);
+            CalendarDays.SetCalendarOverride(map, kindMap.Count > 0 ? kindMap : null);
+        }
+    }
+
+    public static void SyncNpcPresenceFromDefault()
+    {
+        if (Application.isPlaying && DatabaseManager.Instance != null)
+        {
+            try
+            {
+                DataTable dtPres = DatabaseManager.Instance.ExecuteQuery("SELECT npc_id, day_from, day_to, state FROM tbl_npc_presence;");
+                ApplyNpcPresenceTable(dtPres);
+                return;
+            }
+            catch { }
+        }
+        SyncNpcPresenceFromSqliteFile(DefaultDatabasePath);
+    }
+
+    public static void SyncNpcPresenceFromSqliteFile(string dbPath)
+    {
+        if (string.IsNullOrEmpty(dbPath) || !File.Exists(dbPath)) return;
+        try
+        {
+            using (var conn = new SQLiteConnection($"URI=file:{dbPath};Read Only=True;"))
+            {
+                conn.Open();
+                DataTable dtPres = QueryToTable(conn, "SELECT npc_id, day_from, day_to, state FROM tbl_npc_presence;");
+                ApplyNpcPresenceTable(dtPres);
+            }
+        }
+        catch { }
+    }
+
+    private static void ApplyNpcPresenceTable(DataTable dtPres)
+    {
+        if (dtPres == null || dtPres.Rows.Count == 0) return;
+        var list = new List<NpcAbsenceRange>(dtPres.Rows.Count);
+        foreach (DataRow row in dtPres.Rows)
+        {
+            if (row["npc_id"] == DBNull.Value || row["day_from"] == DBNull.Value || row["day_to"] == DBNull.Value || row["state"] == DBNull.Value)
+                continue;
+            list.Add(new NpcAbsenceRange
+            {
+                npcId = Convert.ToInt32(row["npc_id"]),
+                dayFrom = Convert.ToInt32(row["day_from"]),
+                dayTo = Convert.ToInt32(row["day_to"]),
+                state = row["state"].ToString().Trim()
+            });
+        }
+        if (list.Count > 0)
+        {
+            NpcPresence.SetOverride(list);
         }
     }
 

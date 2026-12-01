@@ -167,13 +167,14 @@ public class SocialManager : MonoBehaviour
     public void ApplyWithdrawnExtraLoneliness(int extraAmount)
     {
         if (extraAmount <= 0) return;
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
         foreach (var rel in relations)
         {
-            if (rel.affectionState < 0) continue;
+            if (rel.affectionState < 0 || Tokimemo.Simulation.NpcPresence.IsAway(rel.npcId, curDay)) continue;
             rel.lonelinessMeter = Mathf.Clamp(rel.lonelinessMeter + extraAmount, 0, 100);
             SimpanRelasiKeDatabase(rel);
         }
-        Debug.LogWarning($"<color=orange>[Menarik Diri]</color> Loneliness seluruh NPC dikenal bertambah +{extraAmount} karena status Menarik Diri.");
+        Debug.LogWarning($"<color=orange>[Menarik Diri]</color> Loneliness seluruh NPC dikenal (yang hadir) bertambah +{extraAmount} karena status Menarik Diri.");
     }
 
     /// <summary>
@@ -216,10 +217,18 @@ public class SocialManager : MonoBehaviour
         bool triggerLevel3Explosion = false;
         int highestRumorFound = 0;
 
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
         foreach (var rel in relations)
         {
             // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
             if (rel.affectionState < 0) continue;
+
+            // Bekukan kenaikan loneliness saat NPC sedang AWAY (ev145x 0.1)
+            if (Tokimemo.Simulation.NpcPresence.IsAway(rel.npcId, curDay))
+            {
+                rel.interactedToday = false;
+                continue;
+            }
 
             if (!rel.interactedToday)
             {

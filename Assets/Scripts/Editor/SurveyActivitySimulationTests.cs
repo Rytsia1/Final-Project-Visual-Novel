@@ -79,10 +79,15 @@ public class SurveyActivitySimulationTests
         Assert.AreEqual(1.0, d8.mhAcadMult, 1e-6);
         Assert.AreEqual(1.0, d8.phAllMult, 1e-6);
 
-        // Hari 24 & 30: UTS (MH Akademik x1.3125)
+        // Hari 24 (libur nasional terakhir, sebelum cal_uts_start=25): Normal (1.0)
         var d24 = CalendarModifiers.For(24, _cfg);
-        Assert.AreEqual(1.3125, d24.mhAcadMult, 1e-6);
+        Assert.AreEqual(1.0, d24.mhAcadMult, 1e-6);
         Assert.AreEqual(1.0, d24.mhAllMult, 1e-6);
+
+        // Hari 25 & 30: UTS (MH Akademik x1.3125)
+        var d25 = CalendarModifiers.For(25, _cfg);
+        Assert.AreEqual(1.3125, d25.mhAcadMult, 1e-6);
+        Assert.AreEqual(1.0, d25.mhAllMult, 1e-6);
 
         var d30 = CalendarModifiers.For(30, _cfg);
         Assert.AreEqual(1.3125, d30.mhAcadMult, 1e-6);

@@ -54,9 +54,8 @@ ditulis; untuk sekarang hari-hari itu cukup tanpa kuliah wajib.
 **Dampak yang wajib diperiksa agent:**
 - Event lama 107 (evaluasi mingguan, Hari 7 Siang) memakai `day_type = 'Weekend'`. Hari 7 sekarang hari kerja,
   jadi ubah ke `'Any'`. Kalau tidak, event 107 tidak akan pernah jalan.
-- Minggu UTS di config mulai Hari 24 (`cal_uts_start`), yang sekarang hari libur terakhir. Default:
-  biarkan, karena pengali UTS hanya berlaku untuk biaya aktivitas akademik yang memang dilakukan. Lihat
-  keputusan T1.
+- Minggu UTS di config mulai Hari 24 (`cal_uts_start`), yang sekarang hari libur terakhir. **Diputuskan
+  menjadi 25** (keputusan T1; rincian di `ev145x_libur_nasional.md` bagian 0.3).
 - Enam hari kerja hilang (12, 18, 19, 22, 23, 24) dan dua hari libur menjadi hari kerja (7, 27). Hitungan
   bersih: dari 44 hari kerja menjadi 40. Jalankan ulang balancing 60 hari dan laporkan perubahan target `05`.
 - SO-07 Outing (`day_type Weekend`) tidak tersedia di Hari 7 dan 27, dan tersedia di hari libur nasional bila
@@ -170,16 +169,17 @@ Siangnya, aku membuka grup kelas lagi. Pengumuman soal hari Minggu itu ada di sa
 Ini ujian dari Hari 7. Gerbangnya `TAHU_INFO_GRUP` yang sama, ditambah satu sumber: kalau Devano sudah
 mengalami Hari 7 dengan cara yang membuatnya belajar.
 
-`TAHU_HARI_27` = `TAHU_INFO_GRUP || FLAG:tx7_izin`
+`TAHU_HARI_27` = `TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca`
 
 `tx7_izin` ikut dihitung karena di cabang itu Devano mencari arti 调休 dan membaca soal libur Hari Nasional
-sampai habis. `tx7_terlambat` dan `tx7_bolos` tidak otomatis dihitung. Pemain yang memilih P2-B
+sampai habis. `lb18_baca` ikut dihitung karena pengumuman libur Hari 18 (event 1450 di
+`ev145x_libur_nasional.md`) memuat juga kuliah Sabtu 10 Oktober; yang menerjemahkannya sampai habis sudah tahu. `tx7_terlambat` dan `tx7_bolos` tidak otomatis dihitung. Pemain yang memilih P2-B
 ("biarkan") di Hari 7 bisa kena lagi.
 
 ### CABANG A — [JIKA TAHU_HARI_27]
 
 **[JIKA flag `tx7_terlambat` atau `tx7_bolos` atau `tx7_izin`]**
-> Sabtu, tanggal 10. Kali ini alarmku sudah menyala sejak semalam. Pengumumannya sudah kubaca hari Rabu, lalu kubaca sekali lagi hari Jumat, untuk jaga-jaga.
+> Sabtu, tanggal 10. Kali ini alarmku sudah menyala sejak semalam. Pengumumannya sudah kubaca di pagi pertama libur, lalu kubaca sekali lagi hari Jumat, untuk jaga-jaga.
 
 **[JIKA flag `tx7_tahu`]**
 > Sabtu, tanggal 10. Hari masuk kedua. Yang ini tidak mengejutkan lagi.
@@ -218,6 +218,7 @@ Flag: `tx27_terlambat` · `tx27_izin` · `tx27_bolos`. Tanpa P2. Pelajarannya su
 |---|---|
 | 1440 | `tx7_tahu` · `tx7_terlambat` · `tx7_izin` · `tx7_bolos` · `tx_cek_grup` · `tx7_biarkan` |
 | 1441 | `tx27_tahu` · `tx27_terlambat` · `tx27_izin` · `tx27_bolos` |
+| dibaca dari 1450 | `lb18_baca` (lihat `TAHU_HARI_27`) |
 
 `tx_cek_grup` juga dibaca oleh `ev143x_zhongqiu.md` lewat `TAHU_INFO_GRUP`.
 
@@ -263,12 +264,13 @@ Tandai keduanya `is_survey_derived = 0` di kolom `source` supaya tidak ikut inva
 | 8 | Hari 7 P2-A, lalu Hari 27 dengan LP rendah | Hari 27 cabang A |
 | 9 | Hari 7 opsi B (izin) + P2-B, lalu Hari 27 dengan LP rendah | Hari 27 cabang A (lewat `tx7_izin`) |
 | 10 | Hari 7 opsi A + P2-B, lalu Hari 27 dengan LP rendah | Hari 27 cabang B |
+| 10b | Sama seperti 10, tapi `lb18_baca` ada | Hari 27 cabang A |
 | 11 | Simulasi 60 hari, semua arketipe | Jumlah hari kerja 40; target `05` dilaporkan ulang |
 
 ## LAMPIRAN F — KEPUTUSAN DIO
 
 | # | Hal | Default |
 |---|---|---|
-| T1 | Minggu UTS mulai Hari 24 yang sekarang libur | Biarkan `cal_uts_start = 24`. Alternatif: geser ke 25 |
-| T2 | Isi cerita minggu libur Hari Nasional (Hari 18–24) | Belum ada event; hari-hari itu hanya tanpa kuliah wajib. Bisa ditulis nanti sebagai event "kampus kosong" (usulan nomor 3) |
+| T1 | Minggu UTS mulai Hari 24 yang sekarang libur | **Diputuskan: geser ke `cal_uts_start = 25`** (lihat `ev145x_libur_nasional.md` bagian 0.3 dan keputusan L1) |
+| T2 | Isi cerita minggu libur Hari Nasional (Hari 18–24) | **Sudah ditulis**: `events/ev145x_libur_nasional.md` (event 1450–1455) |
 | T3 | Hari libur nasional dianggap akhir pekan untuk aktivitas (SO-07, AK-05, PU-03) | Ya |

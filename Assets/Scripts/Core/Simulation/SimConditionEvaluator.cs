@@ -231,6 +231,18 @@ namespace Tokimemo.Simulation
                     && aff >= 0;
             }
 
+            if (token.StartsWith("AWAY:", StringComparison.OrdinalIgnoreCase))
+            {
+                string idStr = token.Substring(5).Trim();
+                return int.TryParse(idStr, out int npcId) && NpcPresence.IsAway(npcId, ctx.day);
+            }
+
+            if (token.StartsWith("PRESENT:", StringComparison.OrdinalIgnoreCase))
+            {
+                string idStr = token.Substring(8).Trim();
+                return int.TryParse(idStr, out int npcId) && NpcPresence.IsPresent(npcId, ctx.day);
+            }
+
             if (string.Equals(token, "BURNOUT", StringComparison.OrdinalIgnoreCase))
             {
                 return ctx.isBurnedOut || (ctx.activeStatuses & StatusFlag.Burnout) != 0;

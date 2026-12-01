@@ -15,6 +15,7 @@ namespace Tokimemo.Simulation
         private readonly Action<string> _warnLogger;
         private int? _ak04DeltaLang;
         private int? _so01DeltaEtiq;
+        private int? _ur02FailMh;
 
         public bool SuppressMissingWarnings { get; set; }
 
@@ -49,12 +50,17 @@ namespace Tokimemo.Simulation
             {
                 _so01DeltaEtiq = so01.deltaEtiq;
             }
+            if (catalog.TryGetValue("UR-02", out var ur02) && ur02 != null)
+            {
+                _ur02FailMh = ur02.failDeltaMh;
+            }
         }
 
-        public void BindActivityDeltas(int ak04DeltaLang, int so01DeltaEtiq)
+        public void BindActivityDeltas(int ak04DeltaLang, int so01DeltaEtiq, int? ur02FailMh = null)
         {
             _ak04DeltaLang = ak04DeltaLang;
             _so01DeltaEtiq = so01DeltaEtiq;
+            if (ur02FailMh.HasValue) _ur02FailMh = ur02FailMh;
         }
 
         public void LoadFromDataTable(DataTable dt)
@@ -120,6 +126,9 @@ namespace Tokimemo.Simulation
                         return true;
                     }
                     break;
+                case "ur02_fail_mh":
+                    value = Ur02FailMh;
+                    return true;
                 case "gate_d6_ce_high":
                     if (_values.TryGetValue("gate_d6_ce_high", out double d6High))
                     {
@@ -295,7 +304,7 @@ namespace Tokimemo.Simulation
         public int CalUasEnd => GetInt("cal_uas_end", 60);
         public int CalArrivalStart => GetInt("cal_arrival_start", 1);
         public int CalArrivalEnd => GetInt("cal_arrival_end", 7);
-        public int CalUtsStart => GetInt("cal_uts_start", 24);
+        public int CalUtsStart => GetInt("cal_uts_start", 25);
         public int CalUtsEnd => GetInt("cal_uts_end", 30);
         public int CalWinterStart => GetInt("cal_winter_start", 50);
         public int CalWinterEnd => GetInt("cal_winter_end", 60);
@@ -371,6 +380,8 @@ namespace Tokimemo.Simulation
         public int EvStatusCooldownDays => Math.Max(0, GetInt("ev_status_cooldown_days", 0));
         public double LateClassGainMult => GetDouble("late_class_gain_mult", 0.5);
         public int LateClassGxPenalty => GetInt("late_class_gx_penalty", -3);
+        public int LibCandyGx => GetInt("lib_candy_gx", 3);
+        public int Ur02FailMh => _ur02FailMh ?? -5;
 
         public static readonly Dictionary<string, double> DefaultSeedValues = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
@@ -385,7 +396,7 @@ namespace Tokimemo.Simulation
             ["no_social_day_mh_penalty"] = -5,
             ["cal_uas_pct"] = 0.6875, ["cal_uas_start"] = 54, ["cal_uas_end"] = 60,
             ["cal_arrival_pct"] = 0.46875, ["cal_arrival_start"] = 1, ["cal_arrival_end"] = 7,
-            ["cal_uts_pct"] = 0.3125, ["cal_uts_start"] = 24, ["cal_uts_end"] = 30,
+            ["cal_uts_pct"] = 0.3125, ["cal_uts_start"] = 25, ["cal_uts_end"] = 30,
             ["cal_winter_pct"] = 0.21875, ["cal_winter_start"] = 50, ["cal_winter_end"] = 60,
             ["brainfog_mh_below"] = 40, ["homesick_mh_below"] = 25,
             ["withdrawn_mh_below"] = 15, ["sick_ph_below"] = 15,
@@ -417,7 +428,7 @@ namespace Tokimemo.Simulation
             ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
             ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,
             ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0,
-            ["late_class_gain_mult"] = 0.5, ["late_class_gx_penalty"] = -3
+            ["late_class_gain_mult"] = 0.5, ["late_class_gx_penalty"] = -3, ["lib_candy_gx"] = 3
         };
     }
 }

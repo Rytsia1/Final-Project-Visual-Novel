@@ -2,7 +2,8 @@
 -- Seed Kalender Cuaca Tetap 60 Hari (tbl_weather_calendar) — Fase 7a / 7c
 -- Proporsi 60% Cerah (36) / 25% Berawan (15) / 15% HujanBadai (9).
 -- Penempatan mengikuti 07_EVENT.md bagian 7 & 08_PERBAIKAN_PRIORITAS.md P1.1:
---   - Hari 1-11 tanpa HujanBadai (minggu 1 padat & sebelum Yang Mei dikenal)
+--   - Hari 1-10 tanpa HujanBadai (minggu 1 padat & sebelum Yang Mei dikenal)
+--   - Badai Hari 12 dipindahkan ke Hari 11 agar Zhongqiu Hari 12 cerah dan tidak bentrok 1003 (ev145x)
 --   - Hari 6 Berawan (cocok dengan adegan mendung/hujan akhir outing Kota Lama)
 --   - Hari 15 (festival) dan Hari 45 (open house) Cerah
 -- Idempoten: menggunakan INSERT OR REPLACE.
@@ -19,8 +20,8 @@ INSERT OR REPLACE INTO tbl_weather_calendar (day, weather) VALUES
 (8,  'Cerah'),
 (9,  'Berawan'),
 (10, 'Cerah'),
-(11, 'Cerah'),
-(12, 'HujanBadai'),
+(11, 'HujanBadai'),
+(12, 'Cerah'),
 (13, 'Cerah'),
 (14, 'Berawan'),
 (15, 'Cerah'),

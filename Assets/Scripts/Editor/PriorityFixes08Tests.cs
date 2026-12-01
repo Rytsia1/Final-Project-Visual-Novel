@@ -168,7 +168,7 @@ public class PriorityFixes08Tests
         Assert.AreEqual(15, berawan, "Jumlah hari Berawan harus 15 (25%).");
         Assert.AreEqual(9, badai, "Jumlah hari HujanBadai harus 9 (15%).");
 
-        int[] expectedStorms = { 12, 19, 23, 33, 38, 44, 49, 53, 57 };
+        int[] expectedStorms = { 11, 19, 23, 33, 38, 44, 49, 53, 57 };
         CollectionAssert.AreEquivalent(expectedStorms, stormDays, "Hari badai wajib cocok dengan daftar P1.1.");
     }
 

@@ -13,7 +13,7 @@ public static class WeatherSystem
 
     private static readonly HashSet<int> DefaultStormDays = new HashSet<int>
     {
-        12, 19, 23, 33, 38, 44, 49, 53, 57
+        11, 19, 23, 33, 38, 44, 49, 53, 57
     };
 
     private static readonly HashSet<int> DefaultCloudyDays = new HashSet<int>

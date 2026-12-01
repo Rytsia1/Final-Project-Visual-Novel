@@ -270,13 +270,16 @@ public static class EventActionRunner
                 int.TryParse(action.arg2, out failNode);
                 int npcId = action.targetNpcId > 0 ? action.targetNpcId : 101;
                 bool isNight = GameManager.Instance == null || GameManager.Instance.currentTimeBlock == TimeBlock.Malam;
+                bool isIzin = !string.Equals(action.arg3, "sapa", StringComparison.OrdinalIgnoreCase) &&
+                              !string.Equals(action.arg3, "SO-02", StringComparison.OrdinalIgnoreCase);
+                string passFlag = action.passFlagName;
 
                 if (WeChatComposerUI.Instance != null)
                 {
                     handledDialogueNavigation = true;
-                    WeChatComposerUI.Instance.Open(isNight, isIzin: true, wc =>
+                    WeChatComposerUI.Instance.Open(isNight, isIzin, wc =>
                     {
-                        var wcEval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin: true, cfg);
+                        var wcEval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin, cfg);
                         if (SocialManager.Instance != null && wcEval.totalGuanxiPenalty != 0)
                         {
                             SocialManager.Instance.ModifyGuanxi(npcId, wcEval.totalGuanxiPenalty);
@@ -284,6 +287,10 @@ public static class EventActionRunner
                         if (PlayerStats.Instance != null && wcEval.bonusEtiquette != 0)
                         {
                             PlayerStats.Instance.ModifyStats(dEtiquette: wcEval.bonusEtiquette);
+                        }
+                        if (wcEval.passedAll && !string.IsNullOrEmpty(passFlag) && FlagManager.Instance != null)
+                        {
+                            FlagManager.Instance.SetFlag(passFlag, 1, "WeChat composer lolos seluruh cek etika");
                         }
                         if (DialogueManager.Instance != null)
                         {

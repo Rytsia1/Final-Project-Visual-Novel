@@ -40,7 +40,7 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('cal_arrival_start', 1, '03_MODIFIER_DAN_ATURAN.md', 'Hari mulai jendela kedatangan'),
 ('cal_arrival_end', 7, '03_MODIFIER_DAN_ATURAN.md', 'Hari selesai jendela kedatangan'),
 ('cal_uts_pct', 0.3125, 'Q6 UTS 10/32', 'Persentase responden menyebut UTS'),
-('cal_uts_start', 24, '03_MODIFIER_DAN_ATURAN.md', 'Hari mulai jendela UTS'),
+('cal_uts_start', 25, '03_MODIFIER_DAN_ATURAN.md / ev145x 0.3(b)', 'Hari mulai jendela UTS (Kamis 8 Okt pasca Libur Hari Nasional)'),
 ('cal_uts_end', 30, '03_MODIFIER_DAN_ATURAN.md', 'Hari selesai jendela UTS'),
 ('cal_winter_pct', 0.21875, 'Q6 Musim dingin 7/32', 'Persentase responden menyebut musim dingin/cuaca ekstrem'),
 ('cal_winter_start', 50, '03_MODIFIER_DAN_ATURAN.md', 'Hari mulai jendela musim dingin'),
@@ -131,4 +131,5 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('event_max_per_trigger', 2, '07_EVENT.md 3.2', 'Maksimal jumlah event VN berantai dalam satu titik cek'),
 ('ev_status_cooldown_days', 0, '07_EVENT.md 5.1', 'Jeda minimal hari antar pemicu ulang event STATUS_ONSET'),
 ('late_class_gain_mult', 0.5, 'Desain (bukan survei, is_survey_derived = 0)', 'Pengali gain AT saat terlambat hadir kuliah pengganti 调休 (Event 1440/1441)'),
-('late_class_gx_penalty', -3, 'Desain (bukan survei, is_survey_derived = 0)', 'Penalti Guanxi Dosen Xiang Bai saat terlambat hadir kuliah pengganti 调休');
+('late_class_gx_penalty', -3, 'Desain (bukan survei, is_survey_derived = 0)', 'Penalti Guanxi Dosen Xiang Bai saat terlambat hadir kuliah pengganti 调休'),
+('lib_candy_gx', 3, 'Desain (bukan survei, is_survey_derived = 0)', 'Hadiah kecil permen Edelweiss pada 1453 cabang belum akrab');

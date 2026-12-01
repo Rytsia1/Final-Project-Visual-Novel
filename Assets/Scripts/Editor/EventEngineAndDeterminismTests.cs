@@ -142,11 +142,14 @@ public class EventEngineAndDeterminismTests
                 Assert.AreEqual(15, map.Values.Count(v => v == "Berawan"), "Proporsi Berawan harus 15 hari (25%).");
                 Assert.AreEqual(9, map.Values.Count(v => v == "HujanBadai"), "Proporsi HujanBadai harus 9 hari (15%).");
 
-                // Penempatan khusus (08 P1.1)
-                for (int d = 1; d <= 11; d++)
+                // Penempatan khusus (ev145x 0.3a: badai Hari 12 dipindahkan ke Hari 11; Hari 1-10 bebas badai)
+                for (int d = 1; d <= 10; d++)
                 {
                     Assert.AreNotEqual("HujanBadai", map[d], $"Hari {d} tidak boleh HujanBadai.");
                 }
+                Assert.AreEqual("HujanBadai", map[11], "Hari 11 harus HujanBadai (dipindah dari Hari 12).");
+                Assert.AreEqual("Cerah", map[12], "Hari 12 (Zhongqiu) harus Cerah.");
+                Assert.AreEqual("HujanBadai", map[19], "Hari 19 harus HujanBadai (Event 1452).");
                 Assert.AreEqual("Berawan", map[6], "Hari 6 (Kota Lama) harus Berawan.");
                 Assert.AreEqual("Cerah", map[15], "Hari 15 (Festival) harus Cerah.");
                 Assert.AreEqual("Cerah", map[45], "Hari 45 (Open House) harus Cerah.");
@@ -493,7 +496,8 @@ public class EventEngineAndDeterminismTests
         var cal = WeatherSystem.CreateDefaultCalendar();
         var warnings = new List<string>();
         Assert.AreEqual(WeatherState.Berawan, WeatherSystem.GetWeatherForDay(6, cal, warnings.Add));
-        Assert.AreEqual(WeatherState.HujanBadai, WeatherSystem.GetWeatherForDay(12, cal, warnings.Add));
+        Assert.AreEqual(WeatherState.HujanBadai, WeatherSystem.GetWeatherForDay(11, cal, warnings.Add));
+        Assert.AreEqual(WeatherState.Cerah, WeatherSystem.GetWeatherForDay(12, cal, warnings.Add));
         Assert.AreEqual(WeatherState.Cerah, WeatherSystem.GetWeatherForDay(15, cal, warnings.Add));
         Assert.AreEqual(0, warnings.Count);
 

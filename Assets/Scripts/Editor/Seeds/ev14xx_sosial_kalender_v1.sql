@@ -219,7 +219,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, NULL, 1,
  15400, 0, 0,
  'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL,
- NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi',
+ NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi && !AWAY:103',
  '', '', 1),
 
 (1412, 'Ajakan WeChat Li Haoran (Q11)', 102, 8, 59, 'Siang', 'Any',
@@ -230,7 +230,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, NULL, 1,
  15450, 0, 0,
  'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL,
- NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi',
+ NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi && !AWAY:102',
  '', '', 1),
 
 (1420, 'Penanda Kalender: Minggu UTS', NULL, 1, 60, 'Pagi', 'Any',
@@ -290,12 +290,12 @@ INSERT OR REPLACE INTO tbl_game_events (
 (1411, 'EV1411_AJAKAN_YANGMEI', 'Ajakan WeChat Yang Mei (Q11)', 50, 8, 59, 'Siang', 0,
  103, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
  15400, 0, 1, 0, 0,
- 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi', '', '', 1),
+ 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi && !AWAY:103', '', '', 1),
 
 (1412, 'EV1412_AJAKAN_HAORAN', 'Ajakan WeChat Li Haoran (Q11)', 50, 8, 59, 'Siang', 0,
  102, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
  15450, 0, 1, 0, 0,
- 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi', '', '', 1),
+ 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi && !AWAY:102', '', '', 1),
 
 (1420, 'EV1420_CAL_UTS', 'Penanda Kalender: Minggu UTS', 66, 1, 60, 'Pagi', 0,
  0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,

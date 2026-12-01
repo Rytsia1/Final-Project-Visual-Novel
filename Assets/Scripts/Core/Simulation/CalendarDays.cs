@@ -13,11 +13,13 @@ namespace Tokimemo.Simulation
     {
         public const int TotalSeededDays = 60;
 
-        // Libur nasional pada hari yang normalnya Senin-Jumat (Hari 12 = Zhongqiu 25 Sep;
-        // Hari 18, 19, 22, 23, 24 = Libur Hari Nasional 1-7 Okt [20 & 21 sudah Sabtu-Minggu]).
+        // Libur tersembunyi Zhongqiu (Hari 12) agar tidak tertukar dengan lencana HUD Hari Nasional (Hari 18-24)
+        private const int ZhongqiuHolidayDay = 12;
+
+        // Hari Libur Nasional (1-7 Okt) yang tampil dengan lencana HUD 'Libur Hari Nasional'
         private static readonly HashSet<int> NationalHolidayDays = new HashSet<int>
         {
-            12, 18, 19, 20, 21, 22, 23, 24
+            18, 19, 20, 21, 22, 23, 24
         };
 
         // Hari masuk pengganti (调休) di akhir pekan: Hari 7 (Minggu 20 Sep) & Hari 27 (Sabtu 10 Okt).
@@ -27,6 +29,7 @@ namespace Tokimemo.Simulation
         };
 
         private static Dictionary<int, bool> _overrideWorkdays;
+        private static Dictionary<int, string> _overrideDayKinds;
 
         public static Dictionary<int, bool> CreateDefaultCalendar()
         {
@@ -38,24 +41,53 @@ namespace Tokimemo.Simulation
             return map;
         }
 
-        public static void SetCalendarOverride(IReadOnlyDictionary<int, bool> calendarMap)
+        public static void SetCalendarOverride(IReadOnlyDictionary<int, bool> calendarMap, IReadOnlyDictionary<int, string> dayKindMap = null)
         {
             if (calendarMap == null || calendarMap.Count == 0)
             {
                 _overrideWorkdays = null;
-                return;
             }
-            var copy = new Dictionary<int, bool>(calendarMap.Count);
-            foreach (var kv in calendarMap)
+            else
             {
-                copy[kv.Key] = kv.Value;
+                var copy = new Dictionary<int, bool>(calendarMap.Count);
+                foreach (var kv in calendarMap)
+                {
+                    copy[kv.Key] = kv.Value;
+                }
+                _overrideWorkdays = copy;
             }
-            _overrideWorkdays = copy;
+
+            if (dayKindMap == null || dayKindMap.Count == 0)
+            {
+                _overrideDayKinds = null;
+            }
+            else
+            {
+                var kindsCopy = new Dictionary<int, string>(dayKindMap.Count);
+                foreach (var kv in dayKindMap)
+                {
+                    kindsCopy[kv.Key] = kv.Value ?? "normal";
+                }
+                _overrideDayKinds = kindsCopy;
+            }
         }
 
         public static void ResetToDefault()
         {
             _overrideWorkdays = null;
+            _overrideDayKinds = null;
+        }
+
+        public static string GetDayKind(int day)
+        {
+            if (_overrideDayKinds != null && _overrideDayKinds.TryGetValue(day, out string kind) && !string.IsNullOrEmpty(kind))
+            {
+                return kind;
+            }
+            if (MakeupWorkdays.Contains(day)) return "masuk_pengganti";
+            if (NationalHolidayDays.Contains(day)) return "libur_nasional";
+            if (day == ZhongqiuHolidayDay) return "libur_zhongqiu";
+            return "normal";
         }
 
         public static bool IsWorkday(
@@ -96,7 +128,7 @@ namespace Tokimemo.Simulation
         private static bool ComputeDefaultIsWorkday(int day)
         {
             if (MakeupWorkdays.Contains(day)) return true;
-            if (NationalHolidayDays.Contains(day)) return false;
+            if (day == ZhongqiuHolidayDay || NationalHolidayDays.Contains(day)) return false;
             int dow = ((day - 1) % 7 + 7) % 7;
             return dow < 5;
         }

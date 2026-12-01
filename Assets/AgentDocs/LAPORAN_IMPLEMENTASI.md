@@ -454,4 +454,40 @@ Seluruh mekanika kalender dinamis, seed naskah `ev143x_zhongqiu.md` (`1430–143
 ### 13.5 Hasil Verifikasi EditMode & BVA Fase 7g (`148 / 148 PASSED`)
 Seluruh 12 test fixture EditMode berjalan lewat `unity recompile` (`0` errors, `0` warnings) dan `unity command run_tests --mode editor` dengan hasil **148 / 148 PASSED (`18.98s`)**, mencakup `Fase7gZhongqiuTiaoxiuBvaTests` (`2 / 2` — 11 kasus BVA `ev143x` + 11 kasus BVA `ev144x`, total 22 kasus BVA), `EventScheduleTests` (`8 / 8`, jangkauan tautan graf `14000–15749` & kalender `ComputeCardDueDay`/`Overdue`), `BalancingTargetVerificationTests` (`2 / 2`), `Fase7eScriptBvaTests` (`4 / 4`), `Fase7fT10BvaTests` (`2 / 2`), `EventEngineAndDeterminismTests` (`10 / 10`), `EventManagerConditionTests` (`69 / 69`), `PriorityFixes08Tests` (`15 / 15`), `Day4AndDay6NarrativeTests` (`6 / 6`), `SurveyActivitySimulationTests` (`10 / 10`), `DatabaseRefreshTests` (`3 / 3`), dan `RuntimeResourcesTests` (`17 / 17`). Pengecekan statik `Random.` di `Assets/Scripts` (kecuali `Editor/`) menghasilkan **0 kecocokan**.
 
+---
+
+## 14. Fase 7h: `ev145x_libur_nasional` (`1450–1455`), `tbl_npc_presence` (`AWAY`/`PRESENT`), Cuaca `12→11`, & `cal_uts_start = 25`
+
+Seluruh fitur minggu Libur Hari Nasional Hari `18–24` dari `Assets/AgentDocs/Events/ev145x_libur_nasional.md` (Event `1450–1455`, node/opsi `15750–15899`), sistem kehadiran NPC (`tbl_npc_presence`), pemindahan badai Hari `12→11`, pergeseran `cal_uts_start = 25`, lencana HUD Hari Nasional, dan simulasi ulang balancing 60 hari telah selesai diterapkan.
+
+### 14.1 Kehadiran NPC (`tbl_npc_presence` & `NpcPresence.cs`)
+- **Skema & Seed:** Tabel konten `tbl_npc_presence (npc_id, day_from, day_to, state, note, PRIMARY KEY (npc_id, day_from))` ditambahkan ke `SaveSchemaTables` (`Assets/Scripts/Database/DatabaseManager.cs`) dan diisi lewat `Assets/Scripts/Editor/Seeds/npc_presence_v1.sql` (`103` Yang Mei `AWAY` Hari `18–24`; `102` Li Haoran `AWAY` Hari `18–21`; `104` Edelweiss tetap hadir). Sinkronisasi runtime/Editor berjalan via `SimEventDatasetLoader.SyncNpcPresenceFromDefault()` / `SyncNpcPresenceFromSqliteFile()` dan `Assets/Scripts/Core/Simulation/NpcPresence.cs`.
+- **Evaluator & Guard Aktivitas:**
+  - `SimConditionEvaluator.cs` mendukung atom `AWAY:<npcId>` dan `PRESENT:<npcId>`.
+  - `ActivityRules.Check`: menolak aktivitas tatap muka (`SO-01`, `SO-03`, `SO-04`, `SO-05`, `SO-06`, `SO-07`) bila NPC target sedang `AWAY` (*"Sedang pulang kampung."*), sementara `SO-02` WeChat tetap diizinkan. `SO-07` party mengecualikan NPC `AWAY` saat membangun daftar rekan hadir. UI `DynamicActivityMenuUI.cs` dan `PhoneOutingManager.cs` turut menampilkan/menolak target yang sedang pulang kampung.
+- **Pembekuan Loneliness & Event NPC `AWAY`:**
+  - `ActivityRules.AdvanceEndOfDay` dan `SocialManager.ProsesAkhirHari` / `ApplyWithdrawnExtraLoneliness` membekukan kenaikan loneliness (termasuk penalti ekstra `Withdrawn`) saat NPC `AWAY`, lalu melanjutkan normal saat kembali.
+  - Guard eksplisit `!AWAY:103` ditambahkan pada `condition_expr` Event `1411`, `1003`, `10` dan `!AWAY:102` pada `1412`, `1002`, `8` (`ev14xx_sosial_kalender_v1.sql`, `event_engine_v1.sql`), sehingga event kenangan `1050` (`npc_id = 102`) tetap dapat berjalan sesuai ketentuan `0.1`.
+
+### 14.2 Kalender, Cuaca `12→11`, `cal_uts_start = 25`, HUD Badge, & `TAHU_HARI_27`
+- **Badai Hari `12 → 11`:** `weather_calendar_v1.sql` dan `WeatherSystem.cs` memindahkan badai Hari `12` ke Hari `11` (`HujanBadai`), menjaga Hari `12` tetap `Cerah` untuk Zhongqiu serta Hari `19` tetap `HujanBadai` untuk Event `1452` (proporsi tetap `36/15/9`).
+- **Mulai UTS (`cal_uts_start = 25`):** Diperbarui di `balance_config_v1.sql` & `BalanceConfig.cs` agar UTS dimulai pada Kamis `8 Okt` (hari masuk pertama pasca libur), dan `1420` menyalakan `HUD_STATUS:UTS:on` pada Hari `25`.
+- **HUD Libur Hari Nasional & `day_kind`:** `calendar_days_v1.sql` membedakan Hari `12` sebagai `libur_zhongqiu` sehingga `day_kind = 'libur_nasional'` eksklusif bagi Hari `18–24`; `CalendarDays.GetDayKind(day)` & `HUDController.cs` menampilkan lencana *"Libur Hari Nasional"* secara otomatis di Hari `18–24`.
+- **`lib_candy_gx = 3` & `@ur02_fail_mh`:** Kunci non-survei `lib_candy_gx = 3` (`is_survey_derived = 0`) ditambahkan ke `balance_config_v1.sql` & `BalanceConfig.cs`, sedangkan `@ur02_fail_mh` diturunkan langsung dari `UR-02.fail_delta_mh` untuk opsi `1451-D`.
+- **`TAHU_HARI_27`:** Router `15700` dan `on_complete_action` Event `1441` (`ev144x_tiaoxiu_v1.sql`) diperbarui menjadi `TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca`.
+
+### 14.3 Seed Event `1450–1455` (`15750–15899`) & WeChat Mode `sapa`
+- `EventEngineModels.cs`, `EventActionRunner.cs`, & `SimEventRunner.cs` mendukung parameter mode `sapa` (`isIzin = false`) serta `:SET_FLAG:<flag>` pada `OPEN_WECHAT_COMPOSER` untuk opsi `1452-A` (`OPEN_WECHAT_COMPOSER:104:15811:15813:sapa:SET_FLAG:lb19_edel_ajak; APPLY_ACTIVITY:SO-02:npc=104`).
+- `Assets/Scripts/Editor/Seeds/ev145x_libur_nasional_v1.sql` didaftarkan ke `DatabaseMigrationEditor.cs` dan dimigrasikan idempoten 2× pada `Assets/StreamingAssets/game_database.db` (backup: `Assets/StreamingAssets/game_database.backup_20261201_145x.db`) dengan `0` broken links (`14000–15899`).
+
+### 14.4 Simulasi Ulang 60 Hari & Hasil Uji Akhir (`150 / 150 PASSED`)
+- `HeadlessSimulationRunner.cs` (`PickSocialTarget`, `PickWeChatTarget`, `FindValidCompanion`) serta kebijakan `1450–1455` pada `SimEventRunner.cs` diperbarui agar arketipe sosial mengecualikan NPC yang `AWAY` (beralih ke Edelweiss `104`, dan Haoran setelah Hari `22`). Seluruh konstanta survei (`05`) & **7+1 invarian** tidak diubah.
+- **Hasil Simulasi 60 Hari Final (`Analytics/balancing_60d_summary.txt`, 40 hari kerja):**
+  - **`Balanced`:** Burnout `0` (`MH:0, PH:0`), BrainFog `1d` (`win:1d`), Sakit `0`, UTS **LULUS** (`AT 60/54, AP 61/52`), H60 LP `41`, AT `100`, AP `100`, AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+  - **`PureAcademic`:** Burnout `41` (`MH:23, PH:18`), BrainFog `49d` (`win:13d`), Sakit `32`, UTS **LULUS** (`AT 77/54, AP 89/52`), H60 LP `53`, AT `89`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+  - **`PureSocial`:** Burnout `38` (`MH:0, PH:38`), BrainFog `4d` (`win:4d`), Sakit `46`, UTS **GAGAL** (`AT 21/54, AP 36/52`), H60 LP `36`, AT `12`, AP `68`, AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+  - **`Penyendiri`:** Burnout `1` (`MH:0, PH:0`), BrainFog `21d` (`win:13d`), Sakit `0`, UTS **LULUS** (`AT 78/54, AP 78/52`), H60 LP `34`, AT `91`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+- **Verifikasi EditMode (`unity test . --mode EditMode`):** **150 / 150 PASSED (`11.75s`), 0 Failed, 0 Skipped** di seluruh 13 fixture (`Fase7hLiburNasionalBvaTests` **2/2** mencakup seluruh 26 kasus BVA `T1–T26`, `BalancingTargetVerificationTests` **2/2**, `EventEngineAndDeterminismTests` **10/10**, `PriorityFixes08Tests` **15/15**, `SurveyActivitySimulationTests` **10/10**, `EventScheduleTests` **8/8**, `Fase7gZhongqiuTiaoxiuBvaTests` **2/2**, `Fase7fT10BvaTests` **2/2**, `Fase7eScriptBvaTests` **4/4**, `EventManagerConditionTests` **69/69**, `Day4AndDay6NarrativeTests` **6/6**, `DatabaseRefreshTests` **3/3**, `RuntimeResourcesTests` **17/17**). Pengecekan statik `Random.` di luar `Editor/` = **0 kecocokan**.
+
+
 

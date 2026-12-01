@@ -18,7 +18,7 @@ INSERT OR REPLACE INTO tbl_calendar_days (day, date, weekday, is_workday, day_ki
 (9,  '2026-09-22', 'Selasa', 1, 'normal', ''),
 (10, '2026-09-23', 'Rabu',   1, 'normal', ''),
 (11, '2026-09-24', 'Kamis',  1, 'normal', ''),
-(12, '2026-09-25', 'Jumat',  0, 'libur_nasional', 'Zhongqiu: libur 25-27 Sep'),
+(12, '2026-09-25', 'Jumat',  0, 'libur_zhongqiu', 'Zhongqiu: libur tersembunyi 25-27 Sep'),
 (13, '2026-09-26', 'Sabtu',  0, 'normal', 'Akhir pekan Zhongqiu'),
 (14, '2026-09-27', 'Minggu', 0, 'normal', 'Akhir pekan Zhongqiu'),
 (15, '2026-09-28', 'Senin',  1, 'normal', ''),

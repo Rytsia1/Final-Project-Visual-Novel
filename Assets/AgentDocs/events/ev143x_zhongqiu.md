@@ -17,6 +17,10 @@ pemberinya kehilangan muka.
 
 Gerbang bersama `TAHU_INFO_GRUP` didefinisikan di `ev144x_tiaoxiu.md`.
 
+**Cuaca Hari 12 harus `Cerah`.** Seed cuaca lama menandai Hari 12 sebagai `HujanBadai`, yang membuat Event
+1003 (Badai di Perpustakaan) terpicu di hari libur ini dan membuat adegan menatap bulan (1432) jatuh di malam
+badai. Badai dipindah ke Hari 11 (`ev145x_libur_nasional.md` bagian 0.3, keputusan L2).
+
 Node: 15550–15649.
 
 ---
@@ -311,3 +315,4 @@ akhirnya ketahuan (1432).
 | 9 | 1432, GX:104 = @companion_min_guanxi − 1 | Opsi A tidak muncul; tidak ada pesan Edelweiss |
 | 10 | 1432 opsi A dengan `DONE:106` dan `zq_iyakan` | Baris "Did you try the mooncakes?" |
 | 11 | Hari 12 Malam, 1401 juga memenuhi syarat | 1432 jalan; 1401 tidak (jendela 1401 masih Hari 13–15) |
+| 12 | Seed cuaca Hari 12 | `Cerah`; Event 1003 tidak terpicu di Hari 12 |

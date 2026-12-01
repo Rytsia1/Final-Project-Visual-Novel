@@ -340,6 +340,8 @@ namespace Tokimemo.Simulation
         public string conditionExpr; // opsional: IF:<condExpr> => <aksi>
         public string arg1;      // path / kode aktivitas / nama flag / nama stat / block / kode HUD / npcId
         public string arg2;      // nilai / @kunci / on|off / target stat / cancelNodeId
+        public string arg3;      // mode opsional (mis. "sapa" / "SO-02" untuk WeChat composer non-izin)
+        public string passFlagName; // opsional: flag yg diset saat cek composer lolos (OPEN_WECHAT_COMPOSER:...:SET_FLAG:<nama>)
         public int targetNpcId;  // untuk ADD_GX, APPLY_ACTIVITY:npc=, FORCE_ACTIVITY_NEXT_BLOCK:companion=
         public List<int> partyNpcIds = new List<int>();
     }
@@ -514,6 +516,10 @@ namespace Tokimemo.Simulation
                                 action.arg2 = "LATE";
                             }
                         }
+                        else if (action.targetNpcId <= 0 && int.TryParse(opt, out int bareNpc))
+                        {
+                            action.targetNpcId = bareNpc;
+                        }
                     }
                     break;
                 }
@@ -603,6 +609,11 @@ namespace Tokimemo.Simulation
                     if (sub.Length >= 1) int.TryParse(sub[0].Trim(), out action.targetNpcId);
                     if (sub.Length >= 2) action.arg1 = sub[1].Trim(); // passNodeId
                     if (sub.Length >= 3) action.arg2 = sub[2].Trim(); // failNodeId
+                    if (sub.Length >= 4) action.arg3 = sub[3].Trim(); // mode ("izin" | "sapa")
+                    if (sub.Length >= 6 && string.Equals(sub[4].Trim(), "SET_FLAG", StringComparison.OrdinalIgnoreCase))
+                    {
+                        action.passFlagName = sub[5].Trim();
+                    }
                     break;
                 }
             }

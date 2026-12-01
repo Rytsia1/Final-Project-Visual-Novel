@@ -585,6 +585,23 @@ namespace Tokimemo.Simulation
             }
             if (eventId == 1441 && nodeId == 15713)
                 return FindFirstId(visible, 15711, 15712) ?? visible[0];
+            // 1450-1454 Libur Hari Nasional
+            if (eventId == 1450)
+                return FindFirstId(visible, 15771) ?? visible[0];
+            if (eventId == 1451)
+                return FindFirstId(visible, 15783, 15781, 15782) ?? visible[0];
+            if (eventId == 1452)
+                return FindFirstId(visible, 15801, 15802, 15803) ?? visible[0];
+            if (eventId == 1453)
+            {
+                if (nodeId == 15831) return FindFirstId(visible, 15831) ?? visible[0];
+                if (nodeId == 15838) return FindFirstId(visible, 15841, 15842) ?? visible[0];
+            }
+            if (eventId == 1454)
+            {
+                if (nodeId == 15862) return FindFirstId(visible, 15861) ?? visible[0];
+                if (nodeId == 15867) return FindFirstId(visible, 15871, 15872) ?? visible[0];
+            }
             // Event 107 / 6 / 7 / 8 / 9 / 10 / 104 / 106 / 1130: pilih opsi pertama (aman & kooperatif)
             return visible[0];
         }
@@ -633,6 +650,16 @@ namespace Tokimemo.Simulation
             }
             if (eventId == 1441 && nodeId == 15713)
                 return FindFirstId(visible, 15711) ?? visible[0];
+            if (eventId == 1450)
+                return FindFirstId(visible, 15771) ?? visible[0];
+            if (eventId == 1451)
+                return FindFirstId(visible, 15781, 15782, 15784) ?? visible[0];
+            if (eventId == 1452)
+                return FindFirstId(visible, 15803) ?? visible[visible.Count - 1];
+            if (eventId == 1453 && nodeId == 15831)
+                return FindFirstId(visible, 15832) ?? visible[visible.Count - 1];
+            if (eventId == 1454 && nodeId == 15862)
+                return FindFirstId(visible, 15862) ?? visible[visible.Count - 1];
             return visible[0];
         }
 
@@ -677,6 +704,22 @@ namespace Tokimemo.Simulation
             }
             if (eventId == 1441 && nodeId == 15713)
                 return FindFirstId(visible, 15711, 15712) ?? visible[0];
+            if (eventId == 1450)
+                return FindFirstId(visible, 15771) ?? visible[0];
+            if (eventId == 1451)
+                return FindFirstId(visible, 15783, 15782, 15781) ?? visible[0];
+            if (eventId == 1452)
+                return FindFirstId(visible, 15801, 15802, 15803) ?? visible[0];
+            if (eventId == 1453)
+            {
+                if (nodeId == 15831) return FindFirstId(visible, 15831) ?? visible[0];
+                if (nodeId == 15838) return FindFirstId(visible, 15841, 15842) ?? visible[0];
+            }
+            if (eventId == 1454)
+            {
+                if (nodeId == 15862) return FindFirstId(visible, 15861) ?? visible[0];
+                if (nodeId == 15867) return FindFirstId(visible, 15871, 15872) ?? visible[0];
+            }
             return visible[0];
         }
 
@@ -721,6 +764,16 @@ namespace Tokimemo.Simulation
             }
             if (eventId == 1441 && nodeId == 15713)
                 return FindFirstId(visible, 15711) ?? visible[0];
+            if (eventId == 1450)
+                return FindFirstId(visible, 15772) ?? visible[visible.Count - 1];
+            if (eventId == 1451)
+                return FindFirstId(visible, 15782, 15784, 15781) ?? visible[0];
+            if (eventId == 1452)
+                return FindFirstId(visible, 15803) ?? visible[visible.Count - 1];
+            if (eventId == 1453 && nodeId == 15831)
+                return FindFirstId(visible, 15832) ?? visible[visible.Count - 1];
+            if (eventId == 1454 && nodeId == 15862)
+                return FindFirstId(visible, 15862) ?? visible[visible.Count - 1];
             // Di Hari 4 (104), opsi netral / tidak menerima pujian berlebih: tetap aman & tidak merusak CE/MH
             return visible[0];
         }
@@ -883,10 +936,12 @@ namespace Tokimemo.Simulation
                         {
                             int npcId = a.targetNpcId > 0 ? a.targetNpcId : 101;
                             bool isNight = rt.state.timeBlock == SimTimeBlock.Malam;
+                            bool isIzin = !string.Equals(a.arg3, "sapa", StringComparison.OrdinalIgnoreCase) &&
+                                          !string.Equals(a.arg3, "SO-02", StringComparison.OrdinalIgnoreCase);
                             WeChatMessageChoices wc = rt.policy?.pickWeChatOverride != null
                                 ? rt.policy.pickWeChatOverride(npcId, rt.state)
                                 : WeChatMessageChoices.PoliteDefault;
-                            var eval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin: true, rt.cfg);
+                            var eval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin, rt.cfg);
                             var rel = rt.state.FindRelation(npcId);
                             if (rel != null && eval.totalGuanxiPenalty != 0)
                             {
@@ -897,6 +952,10 @@ namespace Tokimemo.Simulation
                             if (eval.bonusEtiquette != 0)
                             {
                                 ActivityRules.ApplyStatsDelta(rt.state, dEtiq: eval.bonusEtiquette);
+                            }
+                            if (eval.passedAll && !string.IsNullOrEmpty(a.passFlagName))
+                            {
+                                rt.flags[a.passFlagName] = 1;
                             }
                             if (int.TryParse(eval.passedAll ? a.arg1 : a.arg2, out int dstNode) && dstNode > 0)
                             {
