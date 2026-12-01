@@ -33,6 +33,42 @@ namespace Tokimemo.Simulation
         public HashSet<int> activePromiseNpcIds = new HashSet<int>();
         public HashSet<int> completedEvents = new HashSet<int>();
         public Dictionary<int, int> eventTriggerCounts = new Dictionary<int, int>();
+        public HashSet<string> appsLearned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        public static string NormalizeAppName(string rawCodeOrName)
+        {
+            if (string.IsNullOrWhiteSpace(rawCodeOrName)) return string.Empty;
+            string compact = rawCodeOrName.Trim().Replace(" ", "").Replace("_", "").ToUpperInvariant();
+            switch (compact)
+            {
+                case "WECHATPAY": return "WeChat Pay";
+                case "ALIPAY": return "Alipay";
+                case "TAOBAO": return "Taobao";
+                case "BAIDUMAP":
+                case "BAIDUMAPS": return "Baidu Maps";
+                default: return rawCodeOrName.Trim();
+            }
+        }
+
+        public bool HasApp(string appCodeOrName)
+        {
+            if (appsLearned == null || appsLearned.Count == 0 || string.IsNullOrWhiteSpace(appCodeOrName))
+                return false;
+
+            string trimmed = appCodeOrName.Trim();
+            if (appsLearned.Contains(trimmed)) return true;
+
+            string canonical = NormalizeAppName(trimmed);
+            if (!string.IsNullOrEmpty(canonical) && appsLearned.Contains(canonical))
+                return true;
+
+            foreach (string learned in appsLearned)
+            {
+                if (string.Equals(NormalizeAppName(learned), canonical, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
 
         public bool HasFlag(string flagName, int minVal = 1)
         {
@@ -241,6 +277,12 @@ namespace Tokimemo.Simulation
             {
                 string idStr = token.Substring(8).Trim();
                 return int.TryParse(idStr, out int npcId) && NpcPresence.IsPresent(npcId, ctx.day);
+            }
+
+            if (token.StartsWith("APP:", StringComparison.OrdinalIgnoreCase))
+            {
+                string appCode = token.Substring(4).Trim();
+                return ctx.HasApp(appCode);
             }
 
             if (string.Equals(token, "BURNOUT", StringComparison.OrdinalIgnoreCase))

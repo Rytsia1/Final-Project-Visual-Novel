@@ -407,7 +407,8 @@ public static class EventActionRunner
         }
 
         bool isLateClass = string.Equals(action.arg2, "LATE", StringComparison.OrdinalIgnoreCase);
-        bool bypassReq = isLateClass
+        bool bypassReq = action.bypassReq
+            || isLateClass
             || string.Equals(code, "IZ-01", StringComparison.OrdinalIgnoreCase)
             || string.Equals(code, "IZ-03", StringComparison.OrdinalIgnoreCase);
 
@@ -418,7 +419,8 @@ public static class EventActionRunner
                 ? new List<int>(action.partyNpcIds)
                 : null,
             bypassReqChecks = bypassReq,
-            isLateClass = isLateClass
+            isLateClass = isLateClass,
+            choosePractical = action.choosePractical
         };
 
         var outcome = ActivityRules.Resolve(def, state, cfg, choice);
@@ -449,8 +451,8 @@ public static class EventActionRunner
             }
             dLang = def.deltaLang;
             dEtiq = def.deltaEtiq;
-            dTheory = def.deltaTheory;
-            dPractice = def.deltaPractice;
+            dTheory = def.acadChoice && action.choosePractical ? 0 : def.deltaTheory;
+            dPractice = def.acadChoice && !action.choosePractical ? 0 : def.deltaPractice;
         }
 
         if (PlayerStats.Instance != null)

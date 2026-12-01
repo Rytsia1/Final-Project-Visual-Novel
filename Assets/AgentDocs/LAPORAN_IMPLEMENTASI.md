@@ -489,5 +489,32 @@ Seluruh fitur minggu Libur Hari Nasional Hari `18–24` dari `Assets/AgentDocs/E
   - **`Penyendiri`:** Burnout `1` (`MH:0, PH:0`), BrainFog `21d` (`win:13d`), Sakit `0`, UTS **LULUS** (`AT 78/54, AP 78/52`), H60 LP `34`, AT `91`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
 - **Verifikasi EditMode (`unity test . --mode EditMode`):** **150 / 150 PASSED (`11.75s`), 0 Failed, 0 Skipped** di seluruh 13 fixture (`Fase7hLiburNasionalBvaTests` **2/2** mencakup seluruh 26 kasus BVA `T1–T26`, `BalancingTargetVerificationTests` **2/2**, `EventEngineAndDeterminismTests` **10/10**, `PriorityFixes08Tests` **15/15**, `SurveyActivitySimulationTests` **10/10**, `EventScheduleTests` **8/8**, `Fase7gZhongqiuTiaoxiuBvaTests` **2/2**, `Fase7fT10BvaTests` **2/2**, `Fase7eScriptBvaTests` **4/4**, `EventManagerConditionTests` **69/69**, `Day4AndDay6NarrativeTests` **6/6**, `DatabaseRefreshTests` **3/3**, `RuntimeResourcesTests` **17/17**). Pengecekan statik `Random.` di luar `Editor/` = **0 kecocokan**.
 
+---
+
+## 15. Fase 7i: Evaluator `APP:<kode>`, Prasyarat `ev145x`, & Minor Event `ev146x`–`ev147x` (`1460–1483`)
+
+Kebutuhan **K11–K12** dari `Assets/AgentDocs/07_EVENT.md` beserta seluruh naskah `ev146x_minor_hari01_30.md` (`1460–1466`) dan `ev147x_minor_hari31_60.md` (`1470–1483`) telah selesai diimplementasikan dan diverifikasi tanpa mengubah stat akhir survei.
+
+### 15.1 Atom `APP:<kode>` & Verifikasi Prasyarat `ev145x`
+- **Penyimpanan `UR-05` per aplikasi (sudah ada):** `PlayerStats.appsLearned` (`List<string>`, persisted CSV di `tbl_player_profile.apps_learned` & `tbl_save_metadata.apps_learned`) dan `SimState.appsLearned` (`HashSet<string>` dengan daftar kanonik `SimState.AllLocalApps`) sudah menyimpan masing-masing aplikasi secara eksplisit.
+- **Evaluator `APP:<kode>`:** `SimConditionData`, `DialogueConditionContext`, `EventEvaluationContext`, dan `SimEventRuntime.BuildConditionData()` kini meneruskan `appsLearned`, sementara `SimConditionEvaluator.EvaluatePositiveAtom` mendukung atom `APP:<kode>` untuk `WECHATPAY` (`WeChat Pay`), `ALIPAY` (`Alipay`), `TAOBAO` (`Taobao`), dan `BAIDUMAP` (`Baidu Maps`).
+- **Prasyarat `ev145x` terverifikasi di DB & C#:** `tbl_npc_presence` + `AWAY:`/`PRESENT:` (`102` AWAY Hari `18–21`, `103` AWAY Hari `18–24`), badai Hari `12 → 11` (`tbl_weather_calendar` HujanBadai: `11, 19, 23, 33, 38, 44, 49, 53, 57`), serta `cal_uts_start = 25.0`.
+- **Integrasi Callback `1463 → 1450/1451` (`ev145x_libur_nasional_v1.sql`):**
+  - `1450` node `15762` & `15778–15779` membedakan pengingat singkat Edelweiss saat `FLAG:lb17_edel` aktif (`T29`).
+  - `1451` Opsi B (`15782`) memakai kondisi `SNACK >= 1 || FLAG:lb17_bekal`, cabang teks `15788`/`15794` vs `15795`, dan aksi `IF:!FLAG:lb17_bekal => ADD_SNACK:-1` agar stok camilan tidak berkurang saat memakai bekal Hari 17 (`T27–T28`, Kasus 8 `ev146x`).
+
+### 15.2 Perbaikan Fokus Tunggal `AK-03` (`1465-A`) & Seed Minor Event `1460–1483`
+- **`APPLY_ACTIVITY:AK-03` Pagi:** `EventEngineModels.cs`, `EventActionRunner.cs`, dan `SimEventRunner.cs` mendukung parameter `:bypass=1` serta `:focus=AT|AP`, dan menghormati `def.acadChoice` saat fallback agar `1465-A` pada Hari 28 Pagi memberi tepat satu fokus (`+6 AT`, `0 AP`) serta memakan blok Pagi (`CONSUME_SLOT_ON_COMPLETE`).
+- **Seed `ev146x_minor_hari01_30_v1.sql` (`1460–1466`, node/opsi `15900–15999`)** dan **`ev147x_minor_hari31_60_v1.sql` (`1470–1483`, node/opsi `16000–16209`):** Terdaftar di `DatabaseMigrationEditor.cs` dan dimigrasikan idempoten 2× pada `Assets/StreamingAssets/game_database.db` (`174` node baru, `49` opsi baru, `21` event aktif `ONCE`, `0` broken links untuk `14000–16209`; cadangan: `Assets/StreamingAssets/game_database.backup_20261201_146x147x.db`).
+- **Pelimpahan Blok Padat UAS (`1482`, `1483`):** Menggunakan `time_block = 'Any'` dengan `DAY == 55 && !BLOCK:Pagi` (`1482`) dan `DAY == 59 && !BLOCK:Pagi` (`1483`) agar tetap terpicu di `Siang` secara normal dan otomatis tertunda ke `Malam` bila `Siang` dilewati `SO-07` atau penuh oleh `event_max_per_trigger = 2` (ketentuan #4 `ev147x` & `T16`).
+
+### 15.3 Hasil Uji BVA (`T1–T18` + `15` Kasus `ev146x` + `T27–T29`) & Simulasi 60 Hari
+- **Invariansi Stat & `Softlock 0` (`Analytics/balancing_60d_summary.txt`):** Penambahan `21` minor event (`1460–1466`, `1470–1483`) menghasilkan **0 perubahan stat** pada seluruh 4 arketipe dibandingkan simulasi tanpa minor event dan **Softlock = 0**:
+  - **`Balanced`:** Burnout `0` (`MH:0, PH:0`), BrainFog `1d` (`win:1d`), Sakit `0`, UTS **LULUS** (`AT 60/54, AP 61/52`), H60 LP `41`, AT `100`, AP `100`, AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+  - **`PureAcademic`:** Burnout `41` (`MH:23, PH:18`), BrainFog `49d` (`win:13d`), Sakit `32`, UTS **LULUS** (`AT 77/54, AP 89/52`), H60 LP `53`, AT `89`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+  - **`PureSocial`:** Burnout `38` (`MH:0, PH:38`), BrainFog `4d` (`win:4d`), Sakit `46`, UTS **GAGAL** (`AT 21/54, AP 36/52`), H60 LP `36`, AT `12`, AP `68`, AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+  - **`Penyendiri`:** Burnout `1` (`MH:0, PH:0`), BrainFog `21d` (`win:13d`), Sakit `0`, UTS **LULUS** (`AT 78/54, AP 78/52`), H60 LP `34`, AT `91`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
+- **Verifikasi EditMode (`unity test . --mode EditMode --json`):** **154 / 154 PASSED (`16.47s`), 0 Failed, 0 Skipped** di seluruh 14 fixture (`Fase7iMinorEventsBvaTests` **4/4**, `Fase7hLiburNasionalBvaTests` **2/2**, `BalancingTargetVerificationTests` **2/2**, `EventEngineAndDeterminismTests` **10/10**, `PriorityFixes08Tests` **15/15**, `SurveyActivitySimulationTests` **10/10**, `EventScheduleTests` **8/8**, `Fase7gZhongqiuTiaoxiuBvaTests` **2/2**, `Fase7fT10BvaTests` **2/2**, `Fase7eScriptBvaTests` **4/4**, `EventManagerConditionTests` **69/69**, `Day4AndDay6NarrativeTests` **6/6**, `DatabaseRefreshTests` **3/3**, `RuntimeResourcesTests` **17/17**). Pengecekan statik `Random.` di luar `Editor/` & `Debug/` = **0 kecocokan**.
+
 
 

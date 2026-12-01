@@ -343,6 +343,8 @@ namespace Tokimemo.Simulation
         public string arg3;      // mode opsional (mis. "sapa" / "SO-02" untuk WeChat composer non-izin)
         public string passFlagName; // opsional: flag yg diset saat cek composer lolos (OPEN_WECHAT_COMPOSER:...:SET_FLAG:<nama>)
         public int targetNpcId;  // untuk ADD_GX, APPLY_ACTIVITY:npc=, FORCE_ACTIVITY_NEXT_BLOCK:companion=
+        public bool bypassReq;   // opsional: bypass=1 pada APPLY_ACTIVITY
+        public bool choosePractical; // opsional: focus=AP pada APPLY_ACTIVITY ber-acad_choice
         public List<int> partyNpcIds = new List<int>();
     }
 
@@ -515,6 +517,17 @@ namespace Tokimemo.Simulation
                             {
                                 action.arg2 = "LATE";
                             }
+                        }
+                        else if (opt.StartsWith("bypass=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string bv = opt.Substring("bypass=".Length).Trim();
+                            action.bypassReq = bv == "1" || string.Equals(bv, "true", StringComparison.OrdinalIgnoreCase);
+                        }
+                        else if (opt.StartsWith("focus=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string fv = opt.Substring("focus=".Length).Trim();
+                            action.choosePractical = string.Equals(fv, "AP", StringComparison.OrdinalIgnoreCase)
+                                                  || string.Equals(fv, "practical", StringComparison.OrdinalIgnoreCase);
                         }
                         else if (action.targetNpcId <= 0 && int.TryParse(opt, out int bareNpc))
                         {

@@ -27,8 +27,10 @@ INSERT INTO tbl_dialogue_nodes (
 (15760, 15760, 'EV1450_NOLP3', '', 'Bibi itu mengangguk lama, seperti menghitung sesuatu. Dia mengatakan beberapa kalimat lagi yang tidak kutangkap, lalu menepuk bahuku dua kali dan kembali menyapu.', '', 15761, 0, 0, 0, 0, 10, '', 0, ''),
 
 (15761, 15761, 'EV1450_S2_01', '', 'Ponselku bergetar di saku.', '', 15762, 0, 0, 0, 0, 10, '', 0, ''),
-(15762, 15762, 'EV1450_S2_R1', '', '', '', 15763, 0, 0, 0, 0, 10, 'KNOWN:104', 15764, ''),
+(15762, 15762, 'EV1450_S2_R1', '', '', '', 15763, 0, 0, 0, 0, 10, 'KNOWN:104 && !FLAG:lb17_edel', 15778, ''),
 (15763, 15763, 'EV1450_ED', 'Edelweiss (WeChat)', 'Aku nggak pulang, Indo kejauhan. Tapi kantin biasanya tutup pas libur. Kamu stok makanan ya, jangan nunggu laper.', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
+(15778, 15778, 'EV1450_S2_R1B', '', '', '', 15779, 0, 0, 0, 0, 10, 'KNOWN:104 && FLAG:lb17_edel', 15764, ''),
+(15779, 15779, 'EV1450_ED_REMIND', 'Edelweiss (WeChat)', 'Aku nggak pulang, Indo kejauhan. Semoga stokmu cukup ya 🥹', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
 (15764, 15764, 'EV1450_S2_R2', '', '', '', 15765, 0, 0, 0, 0, 10, 'KNOWN:103', 15766, ''),
 (15765, 15765, 'EV1450_YM', '', 'Di Moments, foto dari Yang Mei: sepiring tumis telur dan tomat di atas meja kayu yang bukan meja asrama. Keterangannya cuma dua huruf: 回家了。 *(Huí jiā le. — "Sudah pulang.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 15766, 0, 103, 0, 0, 10, '', 0, ''),
 (15766, 15766, 'EV1450_S2_R3', '', '', '', 15767, 0, 0, 0, 0, 10, 'KNOWN:102', 15768, ''),
@@ -53,7 +55,9 @@ INSERT INTO tbl_dialogue_nodes (
 (15785, 15785, 'EV1451_03', '', 'Perutku sudah menunggu sejak tadi.', '', 15786, 0, 0, 0, 0, 10, '', 0, ''),
 (15786, 15786, 'EV1451_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (15787, 15787, 'EV1451_A1', '', 'Aku membuka aplikasi pesan antar. Hampir setiap restoran memasang label 休息中. *(Xiūxi zhōng — "Sedang tutup/istirahat.")* Aku menggulir sampai menemukan satu yang masih buka.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(15788, 15788, 'EV1451_B1', '', 'Aku membuka kaleng camilan dari koper. Makan siangku: biskuit, teh hangat dari termos, dan satu bungkus kacang. Tidak mengenyangkan, tapi cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(15788, 15788, 'EV1451_B_R', '', '', '', 15794, 0, 0, 0, 0, 10, 'FLAG:lb17_bekal', 15795, ''),
+(15794, 15794, 'EV1451_B1_BEKAL', '', 'Aku membuka kantong dari minimarket kemarin: roti, susu, dan sebungkus kacang. Aku memilih kacang lebih dulu. Tidak mengenyangkan, tapi cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(15795, 15795, 'EV1451_B1', '', 'Aku membuka kaleng camilan dari koper. Makan siangku: biskuit, teh hangat dari termos, dan satu bungkus kacang. Tidak mengenyangkan, tapi cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (15789, 15789, 'EV1451_C1', '', 'Ponselku bergetar sebelum aku sempat memutuskan.', '', 15790, 0, 104, 0, 0, 10, '', 0, ''),
 (15790, 15790, 'EV1451_C2', 'Edelweiss (WeChat)', 'Kantinnya tutup kan?? Aku di gerbang belakang. Ada warung yang buka. Ayo, aku traktir permen penutup.', 'Assets/Character/Edelweiss/Edelweiss.png', 15791, 0, 104, 0, 0, 10, '', 0, ''),
 (15791, 15791, 'EV1451_C3', '', 'Gerbang belakang, lima menit jalan kaki. Di luar, jalanan Qingdao penuh orang yang tidak tinggal di sini: koper, topi wisata, bendera kecil.', 'Assets/Character/Edelweiss/Edelweiss.png', 15792, 0, 104, 0, 0, 10, '', 0, ''),
@@ -145,7 +149,7 @@ INSERT INTO tbl_dialogue_options (
 
 -- 1451 Pilihan 1 (node 15786)
 (15781, 15786, 15786, '[Pesan lewat aplikasi]', 15787, 15787, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:UR-02; CONSUME_SLOT_ON_COMPLETE'),
-(15782, 15786, 15786, '[Makan camilan dari rumah]', 15788, 15788, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_camilan', 'lb18_camilan', 1, 1, '', 'SNACK >= 1', 'ADD_SNACK:-1'),
+(15782, 15786, 15786, '[Makan camilan atau bekal]', 15788, 15788, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_camilan', 'lb18_camilan', 1, 1, '', 'SNACK >= 1 || FLAG:lb17_bekal', 'IF:!FLAG:lb17_bekal => ADD_SNACK:-1'),
 (15783, 15786, 15786, '[Terima ajakan Edelweiss]', 15789, 15789, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_edel_makan', 'lb18_edel_makan', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
 (15784, 15786, 15786, '[Lewati makan siang]', 15793, 15793, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_lapar', 'lb18_lapar', 1, 1, '', '', 'ADD_STAT:MH:@ur02_fail_mh'),
 

@@ -918,6 +918,7 @@ public class EventEvaluationContext
     public HashSet<int> completedEvents = new HashSet<int>();
     public Dictionary<int, int> eventTriggerCounts = new Dictionary<int, int>();
     public Dictionary<string, int> flags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> appsLearned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public StatusFlag GetEffectiveStatuses()
     {
@@ -956,6 +957,7 @@ public class EventEvaluationContext
         foreach (int id in activePromiseNpcIds) dCtx.activePromiseNpcIds.Add(id);
         foreach (int eid in completedEvents) dCtx.completedEvents.Add(eid);
         foreach (var kv in eventTriggerCounts) dCtx.eventTriggerCounts[kv.Key] = kv.Value;
+        foreach (string app in appsLearned) dCtx.appsLearned.Add(app);
 
         return dCtx;
     }
@@ -987,6 +989,13 @@ public class EventEvaluationContext
             ctx.snackStock = PlayerStats.Instance.snackStock;
             ctx.isBurnedOut = PlayerStats.Instance.isBurnedOut;
             ctx.activeStatuses = PlayerStats.Instance.GetActiveStatuses();
+            if (PlayerStats.Instance.appsLearned != null)
+            {
+                foreach (string app in PlayerStats.Instance.appsLearned)
+                {
+                    if (!string.IsNullOrWhiteSpace(app)) ctx.appsLearned.Add(app);
+                }
+            }
         }
 
         if (SocialManager.Instance != null && SocialManager.Instance.relations != null)

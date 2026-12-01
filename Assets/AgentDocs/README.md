@@ -65,7 +65,7 @@ Sumber data asli: sheet *Tokimemo TA — Daftar Aktivitas & Parameter Stat* (sal
 - **Jangan menghapus file atau tabel.** Kode lama yang digantikan ditandai `[Obsolete]` atau dibiarkan
   tidak terpanggil, dan disebut di laporan.
 - **Cadangkan database** sebelum menjalankan migrasi: salin `StreamingAssets/game_database.db` menjadi
-  `StreamingAssets/game_database.backup_<yyyyMMdd>.db`.
+  `DbBackups/game_database.backup_<yyyyMMdd>.db` (root repo, di luar `Assets` agar tidak ikut build; di-gitignore).
 - Bila kamu tidak bisa menjalankan Unity, tulis tes EditMode tetap, jelaskan cara menjalankannya, dan
   **jangan mengklaim tes lulus** tanpa output yang membuktikannya.
 - Bila menemukan konflik yang tidak tercakup di `06_KEPUTUSAN_TERBUKA.md`: pakai opsi yang paling tidak

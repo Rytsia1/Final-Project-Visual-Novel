@@ -196,6 +196,10 @@ namespace Tokimemo.Simulation
             }
             foreach (int eid in completedEvents) data.completedEvents.Add(eid);
             foreach (var kv in eventTriggerCounts) data.eventTriggerCounts[kv.Key] = kv.Value;
+            if (state.appsLearned != null)
+            {
+                foreach (string app in state.appsLearned) data.appsLearned.Add(app);
+            }
             return data;
         }
     }
@@ -602,6 +606,8 @@ namespace Tokimemo.Simulation
                 if (nodeId == 15862) return FindFirstId(visible, 15861) ?? visible[0];
                 if (nodeId == 15867) return FindFirstId(visible, 15871, 15872) ?? visible[0];
             }
+            if (TryPickMinorEventOption(eventId, SurveyArchetype.Balanced, visible, out var minorBal))
+                return minorBal;
             // Event 107 / 6 / 7 / 8 / 9 / 10 / 104 / 106 / 1130: pilih opsi pertama (aman & kooperatif)
             return visible[0];
         }
@@ -660,6 +666,8 @@ namespace Tokimemo.Simulation
                 return FindFirstId(visible, 15832) ?? visible[visible.Count - 1];
             if (eventId == 1454 && nodeId == 15862)
                 return FindFirstId(visible, 15862) ?? visible[visible.Count - 1];
+            if (TryPickMinorEventOption(eventId, SurveyArchetype.PureAcademic, visible, out var minorAcad))
+                return minorAcad;
             return visible[0];
         }
 
@@ -720,6 +728,8 @@ namespace Tokimemo.Simulation
                 if (nodeId == 15862) return FindFirstId(visible, 15861) ?? visible[0];
                 if (nodeId == 15867) return FindFirstId(visible, 15871, 15872) ?? visible[0];
             }
+            if (TryPickMinorEventOption(eventId, SurveyArchetype.PureSocial, visible, out var minorSoc))
+                return minorSoc;
             return visible[0];
         }
 
@@ -774,8 +784,46 @@ namespace Tokimemo.Simulation
                 return FindFirstId(visible, 15832) ?? visible[visible.Count - 1];
             if (eventId == 1454 && nodeId == 15862)
                 return FindFirstId(visible, 15862) ?? visible[visible.Count - 1];
+            if (TryPickMinorEventOption(eventId, SurveyArchetype.Penyendiri, visible, out var minorLone))
+                return minorLone;
             // Di Hari 4 (104), opsi netral / tidak menerima pujian berlebih: tetap aman & tidak merusak CE/MH
             return visible[0];
+        }
+
+        /// <summary>
+        /// Pemetaan seragam opsi minor event 1460-1466 & 1470-1483 agar 0 perubahan stat pada simulasi 60 hari
+        /// (1465/1466/1475 memilih opsi flag-only netral; event lain memilih flag sesuai kepribadian arketipe).
+        /// </summary>
+        private static bool TryPickMinorEventOption(
+            int eventId,
+            SurveyArchetype arch,
+            List<SimDialogueOptionDef> visible,
+            out SimDialogueOptionDef picked)
+        {
+            picked = null;
+            if ((eventId < 1460 || eventId > 1466) && (eventId < 1470 || eventId > 1483))
+                return false;
+
+            bool isSolitary = arch == SurveyArchetype.PureAcademic || arch == SurveyArchetype.Penyendiri;
+            switch (eventId)
+            {
+                case 1465: picked = FindFirstId(visible, 15972) ?? visible[visible.Count - 1]; break;
+                case 1466: picked = FindFirstId(visible, 15983) ?? visible[visible.Count - 1]; break;
+                case 1475: picked = FindFirstId(visible, 16076) ?? visible[visible.Count - 1]; break;
+                case 1460: picked = isSolitary ? FindFirstId(visible, 15901, 15902) : FindFirstId(visible, 15902, 15901); break;
+                case 1461: picked = isSolitary ? FindFirstId(visible, 15912, 15911) : FindFirstId(visible, 15911, 15912); break;
+                case 1463: picked = isSolitary ? FindFirstId(visible, 15932, 15931) : FindFirstId(visible, 15931, 15932); break;
+                case 1464: picked = isSolitary ? FindFirstId(visible, 15953, 15952) : FindFirstId(visible, 15951, 15952, 15953); break;
+                case 1470: picked = isSolitary ? FindFirstId(visible, 16001, 16003) : FindFirstId(visible, 16002, 16001); break;
+                case 1471: picked = isSolitary ? FindFirstId(visible, 16017, 16015) : FindFirstId(visible, 16016, 16015); break;
+                case 1474: picked = isSolitary ? FindFirstId(visible, 16063, 16062) : FindFirstId(visible, 16061, 16062); break;
+                case 1477: picked = isSolitary ? FindFirstId(visible, 16105) : FindFirstId(visible, 16106, 16105); break;
+                case 1482: picked = arch == SurveyArchetype.PureSocial ? FindFirstId(visible, 16181, 16182) : FindFirstId(visible, 16182, 16181); break;
+                case 1483: picked = isSolitary ? FindFirstId(visible, 16197, 16196) : FindFirstId(visible, 16195, 16196); break;
+                default: picked = visible[0]; break;
+            }
+            if (picked == null && visible.Count > 0) picked = visible[0];
+            return picked != null;
         }
 
         private static SimDialogueOptionDef FindFirstId(List<SimDialogueOptionDef> list, params int[] ids)
@@ -1185,7 +1233,8 @@ namespace Tokimemo.Simulation
             }
 
             bool isLateClass = string.Equals(a.arg2, "LATE", StringComparison.OrdinalIgnoreCase);
-            bool bypassReq = isLateClass
+            bool bypassReq = a.bypassReq
+                || isLateClass
                 || string.Equals(a.arg1, "IZ-01", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(a.arg1, "IZ-03", StringComparison.OrdinalIgnoreCase);
 
@@ -1194,7 +1243,8 @@ namespace Tokimemo.Simulation
                 targetNpcId = resolvedNpcId,
                 partyNpcIds = a.partyNpcIds != null && a.partyNpcIds.Count > 0 ? new List<int>(a.partyNpcIds) : null,
                 bypassReqChecks = bypassReq,
-                isLateClass = isLateClass
+                isLateClass = isLateClass,
+                choosePractical = a.choosePractical
             };
             var outcome = ActivityRules.Resolve(def, s, cfg, ch);
             if (outcome.valid)
@@ -1222,7 +1272,9 @@ namespace Tokimemo.Simulation
                     dMh = cfg.Pu04HomesickMh;
                     s.homesickSuppressed = true;
                 }
-                ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, def.deltaTheory, def.deltaPractice);
+                int fbTheory = def.acadChoice && a.choosePractical ? 0 : def.deltaTheory;
+                int fbPractice = def.acadChoice && !a.choosePractical ? 0 : def.deltaPractice;
+                ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, fbTheory, fbPractice);
                 if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
                 {
                     var rel = s.FindRelation(resolvedNpcId);
