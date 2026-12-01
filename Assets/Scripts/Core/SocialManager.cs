@@ -447,7 +447,10 @@ public class SocialManager : MonoBehaviour
                 relations.Add(new NPCRelationData
                 {
                     npcId = npcId,
-                    npcName = npcId == 103 ? "Yang Mei (杨梅)" : $"NPC {npcId}",
+                    npcName = npcId == 101 ? "Prof. Chen"
+                        : (npcId == 102 ? "Li Haoran (李浩然)"
+                        : (npcId == 103 ? "Yang Mei (杨梅)"
+                        : (npcId == 104 ? "Edelweiss Mayori Lenathea" : $"NPC {npcId}"))),
                     baseDecayRate = 5,
                     guanxiScore = initialGuanxi,
                     lonelinessMeter = initialLoneliness,

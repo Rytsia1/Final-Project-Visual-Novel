@@ -570,13 +570,35 @@ public class EventScheduleTests
     [Test]
     public void T4_StatusOnset_NoSpam_PureAcademic_SickFullOnceThenToast()
     {
-        var cfg = BalanceConfig.CreateDefaults(suppressWarnings: true);
-        var catalog = ActivityDefinition.CreateDefaultV1Catalog();
+        var cfg = new BalanceConfig();
+        var catalog = new Dictionary<string, ActivityDefinition>(StringComparer.OrdinalIgnoreCase);
+        using (var conn = new SQLiteConnection("Data Source=" + DbPath + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT config_key, value FROM tbl_balance_config;";
+                var dt = new DataTable();
+                using (var r = cmd.ExecuteReader()) dt.Load(r);
+                cfg.LoadFromDataTable(dt);
+            }
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT * FROM tbl_activities WHERE is_enabled = 1;";
+                var dt = new DataTable();
+                using (var r = cmd.ExecuteReader()) dt.Load(r);
+                foreach (DataRow row in dt.Rows)
+                {
+                    var def = ActivityDefinition.FromDataRow(row);
+                    catalog[def.activityCode] = def;
+                }
+            }
+        }
         cfg.BindActivityCatalog(catalog);
-        var dbEvents = LoadAllEventsFromDb();
+        var dataset = SimEventDatasetLoader.LoadDefault();
 
-        var run = RunScheduleSimulation(SurveyArchetype.PureAcademic, 60, dbEvents, cfg, catalog);
-        var sickLogs = run.log.Where(e => e.eventId == 1203).ToList();
+        var report = HeadlessSimulationRunner.Run60Days(SurveyArchetype.PureAcademic, catalog, cfg, 60, dataset);
+        var sickLogs = report.eventLog.Where(e => e.eventId == 1203).ToList();
 
         Assert.GreaterOrEqual(sickLogs.Count, 2,
             "[T4] PureAcademic 60 hari seharusnya mengalami onset Sakit lebih dari 1 kali untuk membuktikan transisi FULL -> TOAST.");
@@ -696,9 +718,10 @@ public class EventScheduleTests
         var catalog = ActivityDefinition.CreateDefaultV1Catalog();
         cfg.BindActivityCatalog(catalog);
 
-        // 1. Yang Mei (103) belum dikenal di SimState.CreateNewGame
+        // 1. Yang Mei (103) & Li Haoran (102) belum dikenal di SimState.CreateNewGame
         var fresh = SimState.CreateNewGame(cfg);
         Assert.AreEqual(-1, fresh.FindRelation(103).affectionState, "Yang Mei (103) wajib mulai dengan affectionState = -1.");
+        Assert.AreEqual(-1, fresh.FindRelation(102).affectionState, "Li Haoran (102) wajib mulai dengan affectionState = -1 sampai Hari 8.");
         Assert.AreEqual(0, fresh.FindRelation(104).affectionState, "Edelweiss (104) wajib dikenal sejak Hari 1.");
 
         // 2. UR-06 jendela 5 hari kerja + geser akhir pekan ke Senin
@@ -742,9 +765,9 @@ public class EventScheduleTests
                 cmd.CommandText = "SELECT COUNT(*) FROM tbl_events WHERE event_id IN (2, 3) AND trigger_point = 'STATUS_ONSET' AND trigger_param = 'Burnout' AND repeat_mode = 'FIRST_FULL_THEN_TOAST';";
                 Assert.AreEqual(2L, Convert.ToInt64(cmd.ExecuteScalar()));
 
-                // Yang Mei baseline di DB = -1
-                cmd.CommandText = "SELECT affection_state FROM tbl_npc_relations WHERE npc_id = 103;";
-                Assert.AreEqual(-1, Convert.ToInt32(cmd.ExecuteScalar()));
+                // Yang Mei (103) & Li Haoran (102) baseline di DB = -1
+                cmd.CommandText = "SELECT COUNT(*) FROM tbl_npc_relations WHERE npc_id IN (102, 103) AND affection_state = -1;";
+                Assert.AreEqual(2L, Convert.ToInt64(cmd.ExecuteScalar()));
 
                 // R01 bersih dari tbl_activities & tbl_dialogue_nodes
                 cmd.CommandText = "SELECT COUNT(*) FROM tbl_activities WHERE survey_ref LIKE '%R01%';";
@@ -753,7 +776,7 @@ public class EventScheduleTests
                 Assert.AreEqual(0L, Convert.ToInt64(cmd.ExecuteScalar()));
             }
 
-            // Integritas tautan graf node 14000-15299 + 11010-11012
+            // Integritas tautan graf node 14000-15549 + 11010-11012
             var allNodeIds = new HashSet<int>();
             using (var cmd = conn.CreateCommand())
             {
@@ -766,7 +789,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 15299) OR node_id IN (11010, 11011, 11012);";
+                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 15549) OR node_id IN (11010, 11011, 11012);";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -782,7 +805,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 15299;";
+                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 15549;";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -794,6 +817,47 @@ public class EventScheduleTests
                         Assert.IsTrue(nxt == 0 || allNodeIds.Contains(nxt), $"Option {oid} next_node_id {nxt} tidak ditemukan.");
                     }
                 }
+            }
+        }
+    }
+
+    [Test]
+    public void T5_HeadlessSimulation_EventLog_IdenticalAcrossTwoRuns()
+    {
+        var dataset = SimEventDatasetLoader.LoadDefault();
+        Assert.IsTrue(dataset.events.Count > 0, "SimEventDataset harus memuat event dari game_database.db.");
+
+        var cfg = BalanceConfig.CreateDefaults(suppressWarnings: true);
+        using (var conn = new SQLiteConnection("Data Source=" + DbPath + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT config_key, value FROM tbl_balance_config;";
+                var dt = new DataTable();
+                using (var r = cmd.ExecuteReader()) dt.Load(r);
+                cfg.LoadFromDataTable(dt);
+            }
+        }
+        var catalog = ActivityDefinition.CreateDefaultV1Catalog();
+        cfg.BindActivityCatalog(catalog);
+
+        foreach (SurveyArchetype arc in Enum.GetValues(typeof(SurveyArchetype)))
+        {
+            var r1 = HeadlessSimulationRunner.Run60Days(arc, catalog, cfg, 60, dataset);
+            var r2 = HeadlessSimulationRunner.Run60Days(arc, catalog, cfg, 60, dataset);
+
+            Assert.IsTrue(r1.eventLog.Count > 0, $"[{arc}] eventLog 60 hari tidak boleh kosong.");
+            Assert.AreEqual(r1.eventLog.Count, r2.eventLog.Count, $"[{arc}] Jumlah log event harus identik antara 2 run.");
+            for (int i = 0; i < r1.eventLog.Count; i++)
+            {
+                Assert.AreEqual(r1.eventLog[i].day, r2.eventLog[i].day, $"[{arc}] baris log #{i} day beda.");
+                Assert.AreEqual(r1.eventLog[i].block, r2.eventLog[i].block, $"[{arc}] baris log #{i} block beda.");
+                Assert.AreEqual(r1.eventLog[i].triggerPoint, r2.eventLog[i].triggerPoint, $"[{arc}] baris log #{i} TP beda.");
+                Assert.AreEqual(r1.eventLog[i].eventId, r2.eventLog[i].eventId, $"[{arc}] baris log #{i} eventId beda.");
+                Assert.AreEqual(r1.eventLog[i].mode, r2.eventLog[i].mode, $"[{arc}] baris log #{i} mode beda.");
+                Assert.AreEqual(r1.eventLog[i].startNodeId, r2.eventLog[i].startNodeId, $"[{arc}] baris log #{i} startNode beda.");
+                CollectionAssert.AreEqual(r1.eventLog[i].chosenOptionIds, r2.eventLog[i].chosenOptionIds, $"[{arc}] baris log #{i} pilihan beda.");
             }
         }
     }

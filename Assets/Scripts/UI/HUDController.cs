@@ -345,6 +345,29 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Mengembalikan teks tooltip deskriptif untuk badge status/kalender aktif (mis. "Minggu UTS · Nilai Akademik ×1,31").
+    /// </summary>
+    public string GetActiveBadgeTooltip()
+    {
+        BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+        int day = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        var tips = new System.Collections.Generic.List<string>();
+
+        bool isUtsWeek = day >= cfg.CalUtsStart && day <= cfg.CalUtsEnd;
+        if (day >= cfg.CalArrivalStart && day <= cfg.CalArrivalEnd) tips.Add(CalendarModifiers.GetHudBadgeTooltip("ADAPT", cfg));
+        if (isUtsWeek) tips.Add(CalendarModifiers.GetHudBadgeTooltip("UTS", cfg));
+        if (day >= cfg.CalUasStart && day <= cfg.CalUasEnd) tips.Add(CalendarModifiers.GetHudBadgeTooltip("UAS", cfg));
+        if (day >= cfg.CalWinterStart && day <= cfg.CalWinterEnd) tips.Add(CalendarModifiers.GetHudBadgeTooltip("WINTER", cfg));
+
+        if (!isUtsWeek && FlagManager.Instance != null && FlagManager.Instance.GetFlag(EventActionRunner.HUD_BADGE_FLAG_PREFIX + "UTS", 0) >= 1)
+        {
+            tips.Add(CalendarModifiers.GetHudBadgeTooltip("UTS", cfg));
+        }
+
+        return tips.Count > 0 ? string.Join(" | ", tips) : string.Empty;
+    }
+
     public void OnClick_Home()
     {
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenuScene");

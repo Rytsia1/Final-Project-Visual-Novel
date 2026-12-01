@@ -281,9 +281,12 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "day6_kota_lama.sql"),
             Path.Combine(seedsDir, "ev01_izin_tinggal_v1.sql"),
             Path.Combine(seedsDir, "ev02_culture_shock_v1.sql"),
+            Path.Combine(seedsDir, "ev1130_debut_haoran_v1.sql"),
             Path.Combine(seedsDir, "ev120x_status_onset_v1.sql"),
             Path.Combine(seedsDir, "ev130x_gagal_bahasa_v1.sql"),
+            Path.Combine(seedsDir, "ev14xx_sosial_kalender_v1.sql"),
             Path.Combine(seedsDir, "event_engine_v1.sql"),
+            Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "background_textures_v1.sql"),
             Path.Combine(seedsDir, "character_sprites_v1.sql")
         };
@@ -338,9 +341,12 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "day6_kota_lama.sql"),
             Path.Combine(seedsDir, "ev01_izin_tinggal_v1.sql"),
             Path.Combine(seedsDir, "ev02_culture_shock_v1.sql"),
+            Path.Combine(seedsDir, "ev1130_debut_haoran_v1.sql"),
             Path.Combine(seedsDir, "ev120x_status_onset_v1.sql"),
             Path.Combine(seedsDir, "ev130x_gagal_bahasa_v1.sql"),
+            Path.Combine(seedsDir, "ev14xx_sosial_kalender_v1.sql"),
             Path.Combine(seedsDir, "event_engine_v1.sql"),
+            Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "character_sprites_v1.sql")
         };
 

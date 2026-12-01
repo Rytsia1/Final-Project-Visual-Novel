@@ -78,6 +78,11 @@ namespace Tokimemo.Simulation
         public int cardDueDay = 0;
         public bool cardCollected = false;
         public bool forcedUr01Pending = false;
+        public string forcedActivityCode = null;
+        public int forcedNextBlockNpcId = 0;
+        public int forcedActivityCancelNodeId = 0;
+        public int deferredDialogueNodeId = 0;
+        public HashSet<string> activeHudBadges = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public int globalRumorLevel = 0;
         public bool rumorLevel3ExplodedOnce = false;
 
@@ -158,7 +163,8 @@ namespace Tokimemo.Simulation
             };
 
             state.relations.Add(new SimNpcRelation { npcId = 101, npcName = "Xiang Bai", baseDecayRate = 2, guanxiScore = 15, affectionState = 1 });
-            state.relations.Add(new SimNpcRelation { npcId = 102, npcName = "Li Haoran", baseDecayRate = 5, guanxiScore = 20, affectionState = 0 });
+            // Li Haoran belum dikenal sebelum Event 1130 (Hari 8+ setelah AK-01 — 07_EVENT.md K8)
+            state.relations.Add(new SimNpcRelation { npcId = 102, npcName = "Li Haoran", baseDecayRate = 5, guanxiScore = 10, affectionState = -1 });
             // Yang Mei belum dikenal sebelum Hari 4 (08 P3.2 & naskah day4_dua_wajah_v2.md)
             state.relations.Add(new SimNpcRelation { npcId = 103, npcName = "Yang Mei", baseDecayRate = 5, guanxiScore = 10, affectionState = -1 });
             state.relations.Add(new SimNpcRelation { npcId = 104, npcName = "Edelweiss", baseDecayRate = 3, guanxiScore = 20, affectionState = 0 });
@@ -191,6 +197,11 @@ namespace Tokimemo.Simulation
                 cardDueDay = cardDueDay,
                 cardCollected = cardCollected,
                 forcedUr01Pending = forcedUr01Pending,
+                forcedActivityCode = forcedActivityCode,
+                forcedNextBlockNpcId = forcedNextBlockNpcId,
+                forcedActivityCancelNodeId = forcedActivityCancelNodeId,
+                deferredDialogueNodeId = deferredDialogueNodeId,
+                activeHudBadges = new HashSet<string>(activeHudBadges, StringComparer.OrdinalIgnoreCase),
                 globalRumorLevel = globalRumorLevel,
                 rumorLevel3ExplodedOnce = rumorLevel3ExplodedOnce
             };

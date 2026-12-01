@@ -318,3 +318,91 @@ Eksekusi langsung via Unity Pipeline (`unity recompile --format json` → **`0` 
 - **`PureAcademic`:** Burnout `44` (MH `24`, PH `20`), BrainFog `50d`, Sakit `39`, UTS **LULUS** (`AT 59/54, AP 81/54`), H60 LP `54` (HSK 3–4), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas Hari 8 via EV-01c), Softlock `0`.
 - **`PureSocial`:** Burnout `38` (MH `0`, PH `38`), BrainFog `4d`, Sakit `46`, UTS **GAGAL** (`AT 14/54, AP 35/54`), H60 LP `35` (HSK 1–2), AvgGX `95.5`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
 - **`Penyendiri`:** Burnout `1` (MH `1`, PH `0`), BrainFog `19d`, Sakit `0`, UTS **LULUS** (`AT 54/54, AP 55/54`), H60 LP `38` (HSK 1–2), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas Hari 8 via EV-01c), Softlock `0`.
+
+---
+
+## 12. Fase 7: Sistem Event Terkondisi (7a–7f)
+
+### 12.1 Arsitektur Engine, Determinisme, & Eksekutor Event (`7a`–`7f`)
+- **Skema & Save/Load Persisten (`7a`):** Penambahan 12 kolom deklaratif (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`) pada `tbl_events` & `tbl_game_events`, tabel `tbl_event_log` / `tbl_save_event_log`, `tbl_weather_calendar` (60 hari tetap: 36 Cerah / 15 Berawan / 9 HujanBadai), serta 10 kunci config di `tbl_balance_config` (`gate_d4_lp`, `gate_d4_ce`, `gate_d4_ce_high`, `gate_d6_ce_high`, `gate_hanzi_read`, `gate_ev01d_read`, `card_late_gx_penalty`, `card_due_offset_days`, `event_max_per_trigger`, `ev_status_cooldown_days`).
+- **Evaluator & Parser Deklaratif Murni C# (`7b`–`7e`):**
+  - `SimConditionEvaluator` (`Assets/Scripts/Core/Simulation/SimConditionEvaluator.cs`) menyatukan evaluasi runtime (`DialogueConditionEvaluator`) dan simulator tanpa kode duplikat, mendukung `@kunci`, `FLAG:`, `PROMISE:`, `STATUS:`, `DONE:`, `BLOCK:`, `KNOWN:`, `BURNOUT`, `AFF:<npcId>`, `EVTVAR:<eventId>:<mod>`, serta `GX:`, `LN:`, `DS:`, `LP/CE/MH/PH/AT/AP/AL/DAY`.
+  - `EventActionParser` & `EventActionRunner` mendukung kondisi per aksi `IF:<condExpr> => <aksi>`, `INIT_NPC:<npcId>:<gx>`, `DEFER_DIALOGUE_NEXT_BLOCK:<nodeId>`, `CONSUME_SLOT_ON_COMPLETE`, `FORCE_ACTIVITY_NEXT_BLOCK:<kode>:npc=<id>:cancel=<node>`, `OPEN_WECHAT_COMPOSER`, `CREATE_PROMISE`, `ADD_SNACK`, `RESET_DS`, dan sinkronisasi kadaluwarsa badge `HUD_STATUS:UTS:off` saat `DAY > @cal_uts_end`.
+  - `EtiquetteRules.GetDeclineGuanxiDelta` memetakan kode Q10/Q11 `GROUP_ARGUE_PUBLIC` → `WeChatGroupArguePenalty` (`-round(10 × wechat_group_argue_pct)` = `-4`).
+- **Determinisme (`7c`):** Pengacakan pada `WeatherSystem`, `MorningGreetingManager`, `RelationshipProgressionManager`, dan `BalancingAnalyticsWindow` diganti pola deterministik (`tbl_weather_calendar` / indeks modulo). Audit `Random.` di luar `Assets/Scripts/Editor`: **0 temuan**.
+- **Pola Relasi NPC Belum Dikenal (`7d`–`7e`, mengacu `08_PERBAIKAN_PRIORITAS.md` P3.2 & K8):** Yang Mei (`103`, aktif Hari 4 via `PREP_D4`) dan Li Haoran (`102`, aktif Hari 8 pasca `AK-01` via Event `1130` dengan `INIT_NPC:102:10; SET_FLAG:npc_known_102=1`) sama-sama dimulai pada `affection_state = -1`, dikecualikan dari `PhoneUIController.LoadContacts()`, `SocialStatusWindowUI.OpenWindow()`, decay, pendamping, dan sapaan pagi hingga event debut masing-masing selesai.
+- **Integrasi Simulator (`7f`):** `SimEventRunner` (`Assets/Scripts/Core/Simulation/SimEventRunner.cs`) & `SimEventDatasetLoader` (`Assets/Scripts/Database/SimEventDatasetLoader.cs`) terhubung ke `HeadlessSimulationRunner.Run60Days(...)` pada keempat titik cek (`BLOCK_START`, `AFTER_ACTIVITY`, `STATUS_ONSET`, `END_OF_DAY`) dengan kebijakan pilihan per arketipe dan eksekusi `forcedActivityCode` / `deferredDialogueNodeId` / `CONSUME_SLOT_ON_COMPLETE`.
+
+### 12.2 Katalog Event Aktif & Pita Prioritas (44 Aktif, 4 Nonaktif)
+
+| Pita Prioritas | Event ID & Judul | Trigger Point & Param | Repeat Mode | Ringkasan `condition_expr` |
+|---|---|---|---|---|
+| **P100** (Darurat Burnout) | `2` Kelelahan Fisik Ekstrem · `3` Krisis Burnout Mental | `STATUS_ONSET` (`Burnout`) | `FIRST_FULL_THEN_TOAST` | `PH <= 0` (`2`) · `MH <= 0` (`3`) |
+| **P90–96** (Wajib, Kedatangan, Rumor) | `1120` EV-02a Pembuka · `1001` UTS · `1110` EV-01a · `1112` EV-01c · `1114` EV-01d Terlambat · `1111` EV-01b Loket · `1` Rumor · `107` Review Mingguan | `BLOCK_START` / `AFTER_ACTIVITY` (`UR-01` pada `1111`) | `ONCE` / `ONCE_PER_DAY` (`1111`) / `ONCE_PER_ONSET` (`1`) | `DAY > @admin_deadline_day && !FLAG:ur01_admin_done` (`1112`) · `FLAG:ur01_admin_done && !FLAG:card_collected && FLAG:card_overdue` (`1114`) |
+| **P80–88** (Cerita Utama, Debut, Pengambilan Kartu) | `104` Hari 4: Dua Wajah · `106` Hari 6: Kota Lama · `1130` Debut Li Haoran · `103` Lab & Uji Mianzi · `1113` EV-01d Ambil Kartu | `BLOCK_START` / `AFTER_ACTIVITY` (`AK-01` pada `1130`, `UR-06` pada `1113`) | `ONCE` | `FLAG:d6_outing_accepted \|\| FLAG:weekend_outing_accepted` (`106`) · `FLAG:ur01_admin_done && !FLAG:card_collected` (`1113`) |
+| **P70–78** (Onset Status & Gagal Bahasa UR) | `4` Peringatan Edelweiss · `1203` Sakit · `1201` Homesick · `1202` Menarik Diri · `1303` Gagal Klinik · `1301` Salah Menu (R10) · `1302` Kuaidi Tertahan | `BLOCK_START` (`4`) / `STATUS_ONSET` (`1201–1203`) / `AFTER_ACTIVITY` (`UR-02/03/04:FAIL`) | `ONCE` (`4`) / `FIRST_FULL_THEN_TOAST` | `STATUS:Sick` (`1203`) · `DAY != 5 && STATUS:Homesick` (`1201`) · `STATUS:Withdrawn` (`1202`) |
+| **P60–66** (Vignette Adaptation, Kalender, Cuaca) | `1123` EV-02d · `1420` Minggu UTS · `1421` Musim Dingin · `1422` Minggu UAS · `6` Festival · `7` Open House · `1121–1122, 1124–1127` EV-02b/c/e/f/g/h · `1003` Badai Perpus · `1050` Ingatan Haoran | `BLOCK_START` / `AFTER_ACTIVITY` (`SO-01,UR-02` pada `1123`) / `END_OF_DAY` (`1125–1127`) | `ONCE` | `DAY == @cal_uts_start` (`1420`) · `DAY == @cal_winter_start` (`1421`) · `DAY == @cal_uas_start` (`1422`) |
+| **P50–55** (Sosial Lanjutan & Q11 WeChat) | `1401` Koreksi Dosen Grup Kelas · `1002` Baozi & Debugging · `1410` Ajakan Edelweiss · `1411` Ajakan Yang Mei · `1412` Ajakan Haoran | `BLOCK_START` | `ONCE` (`1401, 1002`) / `ONCE_PER_DAY` (`cooldown 7` pd `1410–1412`) | `DONE:1130` (`1401`) · `KNOWN:102` (`1002`) · `GX:104 >= @companion_min_guanxi` (`1410`) · `GX:103 >= @companion_min_guanxi` (`1411`) · `GX:102 >= @companion_min_guanxi` (`1412`) |
+| **P40–45** (Opsional NPC) | `9` Tawaran Riset Xiang Bai · `8` Belajar Bersama Haoran · `10` Glitch Seni Yang Mei | `BLOCK_START` | `ONCE` | Berbasis kolom stat/guanxi |
+
+**4 Event Dinonaktifkan (`is_enabled = 0`):**
+1. **`101` Pertemuan Pertama Yang Mei (Hari 1 Pagi):** Bentrok dengan naskah kanonik Hari 4 (`104` / `PREP_D4`).
+2. **`102` Memesan Makanan di Kantin (Hari 2 Siang, `min_lang 25`):** Gerbang 25 mustahil dicapai Hari 2 (`LP awal = 5`), fungsinya digantikan `UR-02` + `1301` + `1123` (EV-02d).
+3. **`105` Ajakan Akhir Pekan Yang Mei (Hari 5 Siang):** Digantikan `1126` (EV-02g Ajakan Edelweiss) yang memicu `d6_outing_accepted` untuk Hari 6.
+4. **`1101` Pengingat Izin Tinggal (Hari 2–7 Pagi):** Digantikan `1110` (EV-01a) + task HUD + penegakan `1112` (EV-01c) pada Hari 8 (`11001–11003` tetap dibiarkan di DB).
+- **Catatan Keputusan K9 (Event `103` Lab Mianzi Hari 3 Pagi):** Tetap aktif dengan `min_etiq = 20` (tidak diubah); karena `start_ce = 10`, pemain umumnya masuk jalur gagal kecuali sudah mengambil ≥2× `SO-01` sebelum Hari 3 Pagi.
+
+**Ringkasan `condition_expr` yang Diubah / Ditambahkan:**
+- `1112`: `DAY > @admin_deadline_day && !FLAG:ur01_admin_done` (ganti angka mati `> 7`).
+- `1113` & `1114`: `FLAG:ur01_admin_done && !FLAG:card_collected` dan `+ && FLAG:card_overdue` (untuk `UR-06`).
+- `1002`: `intro_haoran_done` (flag yatim) → `KNOWN:102`.
+- `2` & `3`: `PH <= 0` dan `MH <= 0` (`max_ph`/`max_mh` dibuka ke `100` agar hanya memicu Burnout).
+- `1201–1203`: `DAY != 5 && STATUS:Homesick`, `STATUS:Withdrawn`, `STATUS:Sick` (mencegah pemicuan palsu di batas `@sick_ph_below`).
+- `1401, 1410–1412, 1420–1422`: `DONE:1130`, `GX:<npc> >= @companion_min_guanxi`, dan `DAY == @cal_uts_start / @cal_winter_start / @cal_uas_start`.
+
+### 12.3 Catatan Budaya & Penyederhanaan Desain (`07_EVENT.md` Lampiran C)
+- **Pemadatan Periode Adaptasi (`EV-02`):** Narasi "bulan-bulan awal" dari responden survei dipadatkan menjadi 7 hari pertama kalender 60 hari; pengali `1,47` (`cal_arrival_pct = 0,46875`) berfungsi sebagai bobot relatif konsisten bersama UTS (`1,31`), UAS (`1,69`), dan musim dingin (`1,22`).
+- **Musim Dingin Awal November (`1421`):** Hari ke-50 kalender gim bertepatan dengan 2 November di Qingdao (ketika pemanas kota biasanya menyala pertengahan November), sehingga naskah menggambarkannya sebagai peralihan cuaca dingin awal sebelum ekstrem.
+- **Tabu Grup Kelas Q10 (`1401` / `GROUP_ARGUE_PUBLIC`):** Meski `62,5%` responden tidak memilih membantah dosen di grup sebagai tabu, `37,5%` (`wechat_group_argue_pct = 0,375`, >⅓ responden) mencatatnya sebagai tabu sehingga penalti Guanxi `-4` tetap diterapkan dan didokumentasikan.
+
+### 12.4 Hasil Verifikasi Lengkap (T1–T10 & 42 Kasus Naskah 7e)
+Setelah seluruh perubahan final, `unity recompile --format json` lulus (**`0` error, `0` warning**) dan **seluruh 11 test fixture EditMode (`146 / 146 PASSED`, `0 Failed`, `0 Skipped`)** terverifikasi:
+
+| Test Fixture | Hasil | Ringkasan Cakupan (T1–T10 & BVA Naskah) |
+|---|---:|---|
+| `Fase7eScriptBvaTests` | **4 / 4 PASSED** | **42 kasus BVA naskah 7e**: `ev1130` (10), `ev120x` (10), `ev130x` (10), `ev14xx` (12) + tooltip badge kalender & Haoran belum dikenal H1–7 |
+| `Fase7fT10BvaTests` | **2 / 2 PASSED** | **T10 (25 kasus Black-Box)**: `EV-01` (15) & `EV-02` (10), seluruh ambang dibaca dari `BalanceConfig` |
+| `EventScheduleTests` | **8 / 8 PASSED** | **T1** (jadwal minggu 1 ≤ cap 2), **T2** (1120/1110/1001/104 & 1112 iff telat), **T3** (UR-01 tuntas ≤ H8), **T4** (`HeadlessSimulationRunner` PureAcademic 1203 FULL 1× lalu TOAST), **T5** (`eventLog` 60h identik), **T6** (0 orphan flag), **T8** (`gate_d4_lp`), & integritas tautan `14000–15549` |
+| `EventEngineAndDeterminismTests` | **10 / 10 PASSED** | **T5** determinisme cuaca/sapaan/kasual/harian, **T7** referensial node/chain/prereq/`@kunci`, skema 7a–7b |
+| `BalancingTargetVerificationTests` | **2 / 2 PASSED** | **T9** + 7 invarian survei + 2 invarian gerbang + simulasi 60 hari 4 arketipe dengan `SimEventRunner` aktif |
+| `PriorityFixes08Tests` | **15 / 15 PASSED** | **T9** perbaikan prioritas P1–P5 |
+| `EventManagerConditionTests` | **69 / 69 PASSED** | **T9** regresi evaluator kondisi |
+| `Day4AndDay6NarrativeTests` | **6 / 6 PASSED** | Regresi graf & traversal Hari 4 / Hari 6 |
+| `SurveyActivitySimulationTests` | **10 / 10 PASSED** | Regresi aturan aktivitas, status, kalender, janji, migrasi DB (diperbarui untuk status debut Haoran H8) |
+| `DatabaseRefreshTests` | **3 / 3 PASSED** | Refresh template DB & reset New Game |
+| `RuntimeResourcesTests` | **17 / 17 PASSED** | Latar & sprite karakter `Resources` |
+
+### 12.5 Perubahan Angka Balancing & Hasil Simulasi 60 Hari Pasca-Event (`05` + `07` Bagian 8)
+Ketika seluruh event diaktifkan dalam simulator 60 hari, hadiah stat placeholder v1 pada opsi event lama `6–10` (`+15` s.d. `+20` AT/AP, `+25` MH, `+5` LP per event) menyebabkan lonjakan tak terkalibrasi (`Balanced` AT UTS `99` vs `Penyendiri` `59`, dan `Penyendiri` BrainFog turun ke `13d`). Dilakukan penyetelan ulang parameter yang diizinkan di `05_BALANCING_DAN_VERIFIKASI.md` serta penskalaan hadiah placeholder event `6–10`/`1002–1003` ke skala 60 hari tanpa mengubah satu pun invarian:
+
+| Kunci / Parameter | Lama | Baru | Alasan & Dampak |
+|---|---:|---:|---|
+| `SO-04.delta_theory / delta_practice` (`tbl_activities`) | `4 / 4` | `1 / 2` | Menjaga fungsi utama belajar bersama (reduksi loneliness Q12) tanpa membuat `Balanced` melampaui batas tipis UTS `+15`. |
+| `AK-05.delta_theory / delta_practice` (`tbl_activities`) | `0 / 8` | `3 / 6` | Mengimbangi hilangnya aksi riset `PureAcademic` saat Burnout/BrainFog agar UTS AT tetap lulus jelas (`≥ ambang + 5`). |
+| `late_recover_mh` (`tbl_balance_config`) | `4` | `1` | Mendekatkan pemulihan begadang ke desain `05` sehingga `Penyendiri` mencapai `BrainFog = 19d` (`≥ 18d`) tanpa mengganggu `Balanced` (`2d`). |
+| `pass_practice` (`tbl_balance_config`) | `54` | `52` | Menjaga `Penyendiri` lulus AP UTS (`55 ≥ 52`) sembari mempertahankan `PureSocial` gagal UTS (`40 < 52`). |
+| Hadiah opsi placeholder `3041–3081, 7501–7511` (`balancing_60d_events_v1.sql`) | `+15..20 AT/AP, +25 MH, +5 LP` | `+1..4 AT/AP, +2..6 MH, 0..1 LP` | Menyelaraskan hadiah event lama era 28-hari ke skala Fase 6 60-hari. |
+
+**Ringkasan Simulasi 60 Hari Final (`Analytics/balancing_60d_summary.txt`, `Analytics/telemetry_survey_{balanced,pureacademic,puresocial,penyendiri}.csv`):**
+- **`Balanced`:** Burnout `0`, BrainFog `2d` (win `2d`), Sakit `0`, UTS **LULUS** (`AT 68/54, AP 64/52`), H60 LP `44` (HSK 1–2), AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`PureAcademic`:** Burnout `40` (MH `27`, PH `16`), BrainFog `50d` (win `14d`), Sakit `31`, UTS **LULUS** (`AT 70/54, AP 71/52`), H60 LP `50` (HSK 3–4), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas via EV-01c), Softlock `0`.
+- **`PureSocial`:** Burnout `30` (MH `0`, PH `30`), BrainFog `4d`, Sakit `49`, UTS **GAGAL** (`AT 17/54, AP 40/52`), H60 LP `37` (HSK 1–2), AvgGX `87.8`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`Penyendiri`:** Burnout `1` (MH `1`, PH `0`), BrainFog `19d` (win `11d`), Sakit `0`, UTS **LULUS** (`AT 56/54, AP 55/52`), H60 LP `40` (HSK 1–2), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas via EV-01c), Softlock `0`.
+
+### 12.6 Daftar `[TODO-NARASI]` Tersisa di Database
+Terdapat **4 node placeholder legacy** yang masih memuat tag `[TODO-NARASI]` (seluruhnya pada jalur lama yang tidak dipanggil di alur aktif Fase 7d–7f):
+- Node `11001` (`Edelweiss` — pengingat legacy milik Event `1101` yang dinonaktifkan).
+- Node `11002` (`Xiang Bai` — teguran legacy milik Event `1101` yang dinonaktifkan).
+- Node `11003` (`Sistem` — fallback kegagalan UR-01 lama; digantikan Event `1111` EV-01b).
+- Node `11020` (`Xiang Bai (WeChat)` — fallback placeholder konfirmasi WeChat lama; digantikan naskah penuh EV-02e `14570–14589` & `1401` `15300–15335`).
+

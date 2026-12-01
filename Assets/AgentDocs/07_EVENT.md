@@ -318,6 +318,8 @@ di baris **R10**. Ganti R01 → R10 di kedua tempat.
 | 1420 | Penanda minggu UTS | BLOCK_START | H`cal_uts_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:UTS:on` |
 | 1421 | Penanda musim dingin | BLOCK_START | H`cal_winter_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:WINTER:on` |
 | 1422 | Penanda minggu UAS | BLOCK_START | H`cal_uas_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:UAS:on` |
+| 1430–1432 | Zhongqiu: pagi libur, kue bulan, bulan (event terjadwal tersembunyi) | BLOCK_START | H12 Pagi / Siang / Malam | lihat file | 90 / 80 / 80 | ONCE | DOC `events/ev143x_zhongqiu.md`. Butuh `tbl_calendar_days` |
+| 1440–1441 | 调休: kuliah di hari Minggu (H7) dan Sabtu (H27) | BLOCK_START | H7 Pagi, H27 Pagi | lihat file | 93 | ONCE | DOC `events/ev144x_tiaoxiu.md`. Berisi spesifikasi `tbl_calendar_days` (libur nasional + hari masuk pengganti) dan kunci `late_class_*` |
 | 1 | Ledakan rumor kampus | BLOCK_START | H1–H60 | `min_rumor_level 3` | 90 | ONCE_PER_ONSET | ADA (node 3001) |
 | 4 | Peringatan dini Edelweiss | BLOCK_START | H10–H20 Pagi | **perbaiki `npc_id` 101 → 104** (judulnya Edelweiss, NPC 101 = Xiang Bai) | 80→78 | ONCE | ADA |
 | 6, 7, 1001 | Festival, open house, UTS | — | tetap | — | 65, 65, 95 | ONCE | ADA |
@@ -343,25 +345,25 @@ Jangan hapus baris. Tambah kolom `is_enabled INTEGER DEFAULT 1` ke `tbl_events` 
 | 103 Lab Mianzi (H3 Pagi, `min_etiq 20`) | Bukan bentrok jadwal. Tapi CE awal 10 → hampir selalu jalur gagal Mianzi di Hari 3 | Pertahankan. Catat di laporan bahwa gerbang 20 tidak bisa dicapai di Hari 3 tanpa 2× SO-01 |
 | 2, 3 | Lihat 6.3 | Ubah, jangan nonaktifkan |
 
-### 6.7 Naskah yang harus dimasukkan Dio ke repo
+### 6.7 Naskah EV-01 dan EV-02
 
-Agent tidak bisa membaca dokumen di claude.ai. Sebelum Fase 7d, Dio mengekspor dua dokumen ke Markdown
-(menu Export di dokumen) dan menaruhnya di:
+Dio sudah mengekspor kedua dokumen (1 Des 2026). Lokasinya di akar `AgentDocs/`, bukan di `events/`:
 
-- `Assets/AgentDocs/events/ev01_izin_tinggal.md` — dari dokumen "EV-01 Urus Izin Tinggal — Tokimemo TA"
-- `Assets/AgentDocs/events/ev02_culture_shock.md` — dari dokumen "EV-02 Minggu Culture Shock — Tokimemo TA"
+- `Assets/AgentDocs/EV-01 Urus Izin Tinggal — Tokimemo TA.md`
+- `Assets/AgentDocs/EV-02 Minggu Culture Shock — Tokimemo TA.md`
 
-Naskah event lain sudah ada di folder yang sama (ditulis 1 Des 2026): `ev1130_debut_haoran.md`,
-`ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md`. Setiap file punya metadata,
-naskah, daftar flag, matriks efek, dan kasus uji. Salin teksnya apa adanya. Kasus uji di file-file itu masuk T10.
-
-Bila file belum ada saat agent sampai di Fase 7d, buat node `[TODO-NARASI]` dengan struktur cabang dan flag
-dari katalog di atas, lalu laporkan. Jangan mengarang teks.
+Baca dari sana; jangan memindahkan atau mengganti namanya. Angka di kedua naskah ditulis sebelum Fase 6:
+ikuti aturan 5.2 (katalog dan config yang menang, naskah hanya memberi efek khusus event).
 
 Flag dari naskah yang **sudah dibaca** kode/node lain dan harus diset oleh event di atas:
 `ev02c_tanya_edelweiss`, `ev02d_bersama_edelweiss`, `ev02d_traktir_aktif` (atau janji di `tbl_promises`),
 `d6_outing_accepted`, `missed_lab_report`, `seen_toilet`, `ur01_admin_done`, `residence_late`,
 `card_due_day`, `card_collected`.
+
+Naskah event lain ada di `AgentDocs/events/` (ditulis 1 Des 2026): `ev1130_debut_haoran.md`,
+`ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md`, `ev143x_zhongqiu.md`,
+`ev144x_tiaoxiu.md`. Setiap file punya metadata,
+naskah, daftar flag, matriks efek, dan kasus uji. Salin teksnya apa adanya. Kasus uji di file-file itu masuk T10.
 
 ---
 
@@ -412,7 +414,7 @@ Kerjakan per subfase, laporkan, berhenti bila subfase merusak alur lama.
 
 | Subfase | Isi | Selesai bila |
 |---|---|---|
-| 7a | Skema: kolom baru `tbl_events`/`tbl_game_events` (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`), `tbl_event_log` + save, `tbl_weather_calendar`, kunci config bagian 5.1. | Migrasi idempoten 2× berturut-turut |
+| 7a | Skema: kolom baru `tbl_events`/`tbl_game_events` (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`), `tbl_event_log` + save, `tbl_weather_calendar`, kunci config bagian 5.1, `tbl_calendar_days` (spesifikasi di `events/ev144x_tiaoxiu.md` bagian 0; `IsWorkday()` membaca tabel ini) | Migrasi idempoten 2× berturut-turut |
 | 7b | Engine: titik cek, rantai, repeat mode, `@kunci` & atom baru di evaluator, `EventActionRunner`, pindahkan kasus khusus `if eventId` ke kolom aksi. | T7, T9 lulus; perilaku Hari 4/6/7/30 tidak berubah |
 | 7c | Determinisme (bagian 7). | T5 lulus |
 | 7d | Seed: remap prioritas, nonaktifkan/perbaiki event lama (6.6), event EV-01/EV-02 dari `events/*.md`, status onset, gagal bahasa, perbaikan R01 → R10, aktivitas UR-06. Ganti angka mati di `condition_expr` dengan `@kunci`. | T1–T4, T6, T8 lulus |

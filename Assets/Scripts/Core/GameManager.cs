@@ -498,6 +498,7 @@ public class GameManager : MonoBehaviour
         {
             RollDailyWeather();
             SyncCardCollectionFlagsForMorning();
+            EventActionRunner.SyncCalendarHudBadgesForDay(currentDay);
         }
 
         // Sinkronkan latar kamar asrama dengan blok waktu aktif sebelum evaluasi event
@@ -641,8 +642,14 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // Eksekusi aktivitas paksa blok Siang (FORCE_ACTIVITY_NEXT_BLOCK, mis. UR-01/UR-06)
-        if (currentTimeBlock == TimeBlock.Siang && EventActionRunner.TryExecutePendingForcedActivity())
+        // Eksekusi aktivitas paksa (FORCE_ACTIVITY_NEXT_BLOCK, mis. UR-01/UR-06 Siang atau SO-05/SO-06 Malam)
+        if (EventActionRunner.TryExecutePendingForcedActivity())
+        {
+            return;
+        }
+
+        // Putar dialog tertunda blok berikutnya (DEFER_DIALOGUE_NEXT_BLOCK, mis. EV-1410c)
+        if (EventActionRunner.TryExecutePendingDeferredDialogue())
         {
             return;
         }
@@ -805,6 +812,7 @@ public class GameManager : MonoBehaviour
         currentTimeBlock = TimeBlock.Pagi;
         warningTriggeredToday = false;
         greetingTriggeredToday = false;
+        EventActionRunner.SyncCalendarHudBadgesForDay(currentDay);
         SaveGameState();
 
         Debug.Log($"<color=green>Devano telah tidur. Memasuki Hari ke-{currentDay}.</color>");

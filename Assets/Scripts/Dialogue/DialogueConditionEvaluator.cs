@@ -32,6 +32,36 @@ public class DialogueConditionContext
     public Dictionary<int, int> npcAffection = new Dictionary<int, int>();
     public HashSet<int> activePromiseNpcIds = new HashSet<int>();
     public HashSet<int> completedEvents = new HashSet<int>();
+    public Dictionary<int, int> eventTriggerCounts = new Dictionary<int, int>();
+
+    public SimConditionData ToSimConditionData()
+    {
+        var data = new SimConditionData
+        {
+            lp = lp,
+            ce = ce,
+            mh = mh,
+            ph = ph,
+            at = at,
+            ap = ap,
+            al = al,
+            day = day,
+            timeBlock = timeBlock,
+            isBurnedOut = isBurnedOut,
+            activeStatuses = activeStatuses,
+            config = config,
+            warnLogger = warnLogger
+        };
+        foreach (var kv in flags) data.flags[kv.Key] = kv.Value;
+        foreach (var kv in npcDaysSinceInteract) data.npcDaysSinceInteract[kv.Key] = kv.Value;
+        foreach (var kv in npcGuanxi) data.npcGuanxi[kv.Key] = kv.Value;
+        foreach (var kv in npcLoneliness) data.npcLoneliness[kv.Key] = kv.Value;
+        foreach (var kv in npcAffection) data.npcAffection[kv.Key] = kv.Value;
+        foreach (int id in activePromiseNpcIds) data.activePromiseNpcIds.Add(id);
+        foreach (int eid in completedEvents) data.completedEvents.Add(eid);
+        foreach (var kv in eventTriggerCounts) data.eventTriggerCounts[kv.Key] = kv.Value;
+        return data;
+    }
 
     public bool HasFlag(string flagName, int minVal = 1)
     {
@@ -126,6 +156,14 @@ public class DialogueConditionContext
                         ctx.completedEvents.Add(Convert.ToInt32(row["event_id"]));
                     }
                 }
+                DataTable dtLog = DatabaseManager.Instance.ExecuteQuery("SELECT event_id, COUNT(*) AS cnt FROM tbl_event_log WHERE mode_played != 'SKIPPED_CAP' GROUP BY event_id;");
+                if (dtLog != null)
+                {
+                    foreach (DataRow row in dtLog.Rows)
+                    {
+                        ctx.eventTriggerCounts[Convert.ToInt32(row["event_id"])] = Convert.ToInt32(row["cnt"]);
+                    }
+                }
             }
             catch { }
         }
@@ -135,215 +173,14 @@ public class DialogueConditionContext
 }
 
 /// <summary>
-/// Evaluator deklaratif murni C# untuk kolom condition_expr pada tbl_dialogue_nodes,
-/// tbl_dialogue_options, dan tbl_events (07_EVENT.md 5.1).
-/// Mendukung:
-/// - Logika: || (OR), && (AND), ! (NOT)
-/// - Stat & variabel: LP, CE, MH, PH, AT, AP, AL, DAY, DS:<npcId>, GX:<npcId>, LN:<npcId>
-/// - Operator perbandingan: >=, <=, >, <, ==, != dengan RHS angka literal atau @kunci (dari BalanceConfig)
-/// - Atom boolean: FLAG:<nama>, PROMISE:<npcId>, BURNOUT, STATUS:<nama>, DONE:<eventId>
+/// Wrapper kompatibilitas menuju SimConditionEvaluator murni C# (tanpa duplikasi logika evaluasi).
 /// </summary>
 public static class DialogueConditionEvaluator
 {
-    private static readonly string[] ComparisonOperators = { ">=", "<=", "==", "!=", ">", "<" };
-
     public static bool Evaluate(string expression, DialogueConditionContext ctx)
     {
         if (string.IsNullOrWhiteSpace(expression)) return true;
-        if (ctx == null) ctx = new DialogueConditionContext();
-
-        // Precedence: || (paling rendah) -> && -> atom (termasuk !)
-        string[] orClauses = expression.Split(new[] { "||" }, StringSplitOptions.None);
-        for (int i = 0; i < orClauses.Length; i++)
-        {
-            if (EvaluateAndClause(orClauses[i], ctx))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static bool EvaluateAndClause(string clause, DialogueConditionContext ctx)
-    {
-        string[] andParts = clause.Split(new[] { "&&" }, StringSplitOptions.None);
-        for (int i = 0; i < andParts.Length; i++)
-        {
-            if (!EvaluateAtom(andParts[i], ctx))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static bool EvaluateAtom(string rawAtom, DialogueConditionContext ctx)
-    {
-        string token = rawAtom.Trim();
-        if (string.IsNullOrEmpty(token)) return true;
-
-        bool negate = false;
-        while (token.StartsWith("!"))
-        {
-            negate = !negate;
-            token = token.Substring(1).Trim();
-        }
-
-        bool result = EvaluatePositiveAtom(token, ctx, out bool configMissing);
-        // Bila kunci @config hilang, selalu anggap gagal (jangan berbalik jadi true karena negasi)
-        if (configMissing) return false;
-        return negate ? !result : result;
-    }
-
-    private static bool EvaluatePositiveAtom(string token, DialogueConditionContext ctx, out bool configMissing)
-    {
-        configMissing = false;
-        if (string.IsNullOrEmpty(token)) return true;
-
-        // 1. FLAG:nama_flag
-        if (token.StartsWith("FLAG:", StringComparison.OrdinalIgnoreCase))
-        {
-            string flagName = token.Substring(5).Trim();
-            return ctx.HasFlag(flagName, 1);
-        }
-
-        // 2. PROMISE:npcId
-        if (token.StartsWith("PROMISE:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = token.Substring(8).Trim();
-            return int.TryParse(idStr, out int npcId) && ctx.HasActivePromise(npcId);
-        }
-
-        // 3. STATUS:nama (Sick, Homesick, Withdrawn, BrainFog, Burnout)
-        if (token.StartsWith("STATUS:", StringComparison.OrdinalIgnoreCase))
-        {
-            string statusName = token.Substring(7).Trim();
-            return ctx.HasStatus(statusName);
-        }
-
-        // 4. DONE:eventId
-        if (token.StartsWith("DONE:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = token.Substring(5).Trim();
-            return int.TryParse(idStr, out int eventId) && ctx.completedEvents.Contains(eventId);
-        }
-
-        // 4b. BLOCK:<Pagi|Siang|Malam>
-        if (token.StartsWith("BLOCK:", StringComparison.OrdinalIgnoreCase))
-        {
-            string blockName = token.Substring(6).Trim();
-            return string.Equals(ctx.timeBlock, blockName, StringComparison.OrdinalIgnoreCase);
-        }
-
-        // 4c. KNOWN:<npcId> (affection_state >= 0)
-        if (token.StartsWith("KNOWN:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = token.Substring(6).Trim();
-            return int.TryParse(idStr, out int npcId)
-                && ctx.npcAffection.TryGetValue(npcId, out int aff)
-                && aff >= 0;
-        }
-
-        // 5. BURNOUT
-        if (string.Equals(token, "BURNOUT", StringComparison.OrdinalIgnoreCase))
-        {
-            return ctx.isBurnedOut || (ctx.activeStatuses & StatusFlag.Burnout) != 0;
-        }
-
-        // 6. Perbandingan numerik: LHS <op> (INT | @kunci)
-        for (int i = 0; i < ComparisonOperators.Length; i++)
-        {
-            string op = ComparisonOperators[i];
-            int idx = token.IndexOf(op, StringComparison.Ordinal);
-            if (idx <= 0) continue;
-
-            string lhs = token.Substring(0, idx).Trim();
-            string rhsStr = token.Substring(idx + op.Length).Trim();
-
-            if (!TryResolveRhs(rhsStr, ctx, out int rhsVal, out configMissing))
-                return false;
-
-            if (!TryResolveNumericLhs(lhs, ctx, out int lhsVal))
-                return false;
-
-            return Compare(lhsVal, op, rhsVal);
-        }
-
-        return false;
-    }
-
-    private static bool TryResolveRhs(string rhsStr, DialogueConditionContext ctx, out int value, out bool configMissing)
-    {
-        value = 0;
-        configMissing = false;
-        if (string.IsNullOrWhiteSpace(rhsStr)) return false;
-
-        if (rhsStr.StartsWith("@"))
-        {
-            BalanceConfig cfg = ctx.config ?? BalanceConfig.CreateDefaults(suppressWarnings: true);
-            bool ok = EventActionParser.TryResolveIntOrConfig(rhsStr, cfg, out value, ctx.warnLogger);
-            if (!ok) configMissing = true;
-            return ok;
-        }
-
-        if (int.TryParse(rhsStr, out value))
-            return true;
-
-        return TryResolveNumericLhs(rhsStr, ctx, out value);
-    }
-
-    private static bool TryResolveNumericLhs(string lhs, DialogueConditionContext ctx, out int value)
-    {
-        value = 0;
-        if (lhs.StartsWith("DS:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = lhs.Substring(3).Trim();
-            if (!int.TryParse(idStr, out int npcId)) return false;
-            ctx.npcDaysSinceInteract.TryGetValue(npcId, out value);
-            return true;
-        }
-
-        if (lhs.StartsWith("GX:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = lhs.Substring(3).Trim();
-            if (!int.TryParse(idStr, out int npcId)) return false;
-            ctx.npcGuanxi.TryGetValue(npcId, out value);
-            return true;
-        }
-
-        if (lhs.StartsWith("LN:", StringComparison.OrdinalIgnoreCase))
-        {
-            string idStr = lhs.Substring(3).Trim();
-            if (!int.TryParse(idStr, out int npcId)) return false;
-            ctx.npcLoneliness.TryGetValue(npcId, out value);
-            return true;
-        }
-
-        switch (lhs.ToUpperInvariant())
-        {
-            case "LP":  value = ctx.lp;  return true;
-            case "CE":  value = ctx.ce;  return true;
-            case "MH":  value = ctx.mh;  return true;
-            case "PH":  value = ctx.ph;  return true;
-            case "AT":  value = ctx.at;  return true;
-            case "AP":  value = ctx.ap;  return true;
-            case "AL":  value = ctx.al;  return true;
-            case "DAY": value = ctx.day; return true;
-            default: return false;
-        }
-    }
-
-    private static bool Compare(int lhs, string op, int rhs)
-    {
-        switch (op)
-        {
-            case ">=": return lhs >= rhs;
-            case "<=": return lhs <= rhs;
-            case ">":  return lhs > rhs;
-            case "<":  return lhs < rhs;
-            case "==": return lhs == rhs;
-            case "!=": return lhs != rhs;
-            default:   return false;
-        }
+        SimConditionData data = ctx != null ? ctx.ToSimConditionData() : new SimConditionData();
+        return SimConditionEvaluator.Evaluate(expression, data);
     }
 }

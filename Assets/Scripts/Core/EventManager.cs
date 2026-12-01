@@ -48,6 +48,9 @@ public class EventManager : MonoBehaviour
     private string _currentTriggerParam = null;
     private int _eventsPlayedInCurrentTrigger = 0;
     private Action _pendingSequenceCallback = null;
+    private bool _pendingConsumeSlotOnComplete = false;
+
+    public void RequestConsumeSlotOnComplete() => _pendingConsumeSlotOnComplete = true;
 
     // Penunda STATUS_ONSET yang terjadi di tengah eksekusi aktivitas (07_EVENT.md bagian 2 aturan #3)
     private bool _inActivityScope = false;
@@ -79,6 +82,7 @@ public class EventManager : MonoBehaviour
         _activeEvent = null;
         _eventsPlayedInCurrentTrigger = 0;
         _pendingSequenceCallback = null;
+        _pendingConsumeSlotOnComplete = false;
         _inActivityScope = false;
         _queuedStatusOnsets = StatusFlag.None;
         _onsetConditionWasTrue.Clear();
@@ -685,12 +689,20 @@ public class EventManager : MonoBehaviour
         // Rangkaian pada titik cek ini selesai
         EventTriggerPoint finishedTp = _currentTriggerPoint;
         Action callback = _pendingSequenceCallback;
+        bool consumeSlot = _pendingConsumeSlotOnComplete;
         _pendingSequenceCallback = null;
+        _pendingConsumeSlotOnComplete = false;
         _eventsPlayedInCurrentTrigger = 0;
 
         if (callback != null)
         {
             callback.Invoke();
+            return;
+        }
+
+        if (consumeSlot && !completeActions.handledTimeTransition && GameManager.Instance != null)
+        {
+            GameManager.Instance.GeserWaktu();
             return;
         }
 
@@ -903,6 +915,7 @@ public class EventEvaluationContext
     public Dictionary<int, int> npcDaysSinceInteract = new Dictionary<int, int>();
     public HashSet<int> activePromiseNpcIds = new HashSet<int>();
     public HashSet<int> completedEvents = new HashSet<int>();
+    public Dictionary<int, int> eventTriggerCounts = new Dictionary<int, int>();
     public Dictionary<string, int> flags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
     public StatusFlag GetEffectiveStatuses()
@@ -940,6 +953,7 @@ public class EventEvaluationContext
         foreach (var kv in npcDaysSinceInteract) dCtx.npcDaysSinceInteract[kv.Key] = kv.Value;
         foreach (int id in activePromiseNpcIds) dCtx.activePromiseNpcIds.Add(id);
         foreach (int eid in completedEvents) dCtx.completedEvents.Add(eid);
+        foreach (var kv in eventTriggerCounts) dCtx.eventTriggerCounts[kv.Key] = kv.Value;
 
         return dCtx;
     }
@@ -1008,6 +1022,18 @@ public class EventEvaluationContext
                     ctx.completedEvents.Add(Convert.ToInt32(row["event_id"]));
                 }
             }
+            try
+            {
+                DataTable dtLog = DatabaseManager.Instance.ExecuteQuery("SELECT event_id, COUNT(*) AS cnt FROM tbl_event_log WHERE mode_played != 'SKIPPED_CAP' GROUP BY event_id;");
+                if (dtLog != null)
+                {
+                    foreach (DataRow row in dtLog.Rows)
+                    {
+                        ctx.eventTriggerCounts[Convert.ToInt32(row["event_id"])] = Convert.ToInt32(row["cnt"]);
+                    }
+                }
+            }
+            catch { }
         }
 
         return ctx;
@@ -1021,6 +1047,7 @@ public class EventEvaluationContext
         copy.npcDaysSinceInteract = new Dictionary<int, int>(this.npcDaysSinceInteract);
         copy.activePromiseNpcIds = new HashSet<int>(this.activePromiseNpcIds);
         copy.completedEvents = new HashSet<int>(this.completedEvents);
+        copy.eventTriggerCounts = new Dictionary<int, int>(this.eventTriggerCounts);
         copy.flags = new Dictionary<string, int>(this.flags, StringComparer.OrdinalIgnoreCase);
         return copy;
     }

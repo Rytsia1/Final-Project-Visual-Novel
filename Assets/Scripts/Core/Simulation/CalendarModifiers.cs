@@ -67,5 +67,32 @@ namespace Tokimemo.Simulation
                 activePeriods = labels.Count == 0 ? "Normal" : string.Join(" | ", labels)
             };
         }
+
+        /// <summary>
+        /// Teks tooltip badge penanda kalender dengan angka pengali hasil hitungan config (ev14xx_sosial_kalender.md).
+        /// </summary>
+        public static string GetHudBadgeTooltip(string badgeCode, BalanceConfig cfg)
+        {
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            if (string.IsNullOrWhiteSpace(badgeCode)) return string.Empty;
+
+            switch (badgeCode.Trim().ToUpperInvariant())
+            {
+                case "ADAPT":
+                    string adaptMult = cfg.CalArrivalMult.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+                    return $"Masa Adaptasi. Biaya Mental semua aktivitas ×{adaptMult}.";
+                case "UTS":
+                    string utsMult = cfg.CalUtsMult.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+                    return $"Minggu UTS. Biaya Mental aktivitas akademik ×{utsMult}.";
+                case "WINTER":
+                    string winterMult = cfg.CalWinterMult.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+                    return $"Musim dingin. Biaya Fisik semua aktivitas ×{winterMult}.";
+                case "UAS":
+                    string uasMult = cfg.CalUasMult.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+                    return $"Minggu UAS. Biaya Mental aktivitas akademik ×{uasMult}.";
+                default:
+                    return badgeCode;
+            }
+        }
     }
 }

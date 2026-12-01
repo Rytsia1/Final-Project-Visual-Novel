@@ -1,0 +1,1137 @@
+using System;
+using System.Collections.Generic;
+
+namespace Tokimemo.Simulation
+{
+    public class SimEventDef
+    {
+        public int eventId;
+        public string eventTitle = "";
+        public int? npcId;
+        public int minDay = 1;
+        public int maxDay = 60;
+        public string timeBlock = "Any";
+        public string dayType = "Any";
+        public int minLang;
+        public int minEtiq;
+        public int minMh;
+        public int maxMh = 100;
+        public int minPh;
+        public int maxPh = 100;
+        public int minTheory;
+        public int minPractice;
+        public int minGuanxi;
+        public int minAffectionState;
+        public int minRumorLevel;
+        public int? prereqEventId;
+        public string reqFlagName;
+        public int reqFlagVal = 1;
+        public int priority = 10;
+        public int startNodeId;
+        public int failLanguageNodeId;
+        public int failMianziNodeId;
+        public bool isRepeatable;
+        public string triggerPoint = "BLOCK_START";
+        public string triggerParam;
+        public string repeatMode = "ONCE";
+        public int cooldownDays;
+        public string toastText;
+        public int? chainAfter;
+        public string blockedByStatus;
+        public bool isNpcInitiative;
+        public string conditionExpr = "";
+        public string onStartAction = "";
+        public string onCompleteAction = "";
+        public bool isEnabled = true;
+
+        public EventTriggerPoint GetTriggerPoint() => EventTriggerMatcher.ParseTriggerPoint(triggerPoint);
+        public EventRepeatMode GetEffectiveRepeatMode() => EventTriggerMatcher.ParseRepeatMode(repeatMode, isRepeatable);
+    }
+
+    public class SimDialogueNodeDef
+    {
+        public int nodeId;
+        public int npcId;
+        public string speakerName = "";
+        public string dialogueText = "";
+        public int nextDialogueId;
+        public int altNextNodeId;
+        public bool hasOptions;
+        public string conditionExpr = "";
+    }
+
+    public class SimDialogueOptionDef
+    {
+        public int optionId;
+        public int nodeId;
+        public string optionText = "";
+        public int nextNodeId;
+        public int minLang;
+        public int minEtiq;
+        public int failMianziNodeId;
+        public int failLanguageNodeId;
+        public int deltaPh;
+        public int deltaMh;
+        public int deltaTheory;
+        public int deltaPractice;
+        public int deltaLang;
+        public int deltaEtiq;
+        public int? targetNpcId;
+        public int deltaGuanxi;
+        public int deltaLoneliness;
+        public int deltaRumor;
+        public string setFlagName;
+        public int setFlagVal = 1;
+        public string responseCode = "";
+        public string conditionExpr = "";
+        public string actionCode = "";
+    }
+
+    public class SimEventDataset
+    {
+        public readonly List<SimEventDef> events = new List<SimEventDef>();
+        public readonly Dictionary<int, SimEventDef> eventsById = new Dictionary<int, SimEventDef>();
+        public readonly Dictionary<int, SimDialogueNodeDef> nodesById = new Dictionary<int, SimDialogueNodeDef>();
+        public readonly Dictionary<int, List<SimDialogueOptionDef>> optionsByNode = new Dictionary<int, List<SimDialogueOptionDef>>();
+
+        public void AddEvent(SimEventDef ev)
+        {
+            if (ev == null) return;
+            eventsById[ev.eventId] = ev;
+            int idx = events.FindIndex(x => x.eventId == ev.eventId);
+            if (idx >= 0) events[idx] = ev;
+            else events.Add(ev);
+        }
+
+        public void SortEvents()
+        {
+            events.Sort((a, b) =>
+            {
+                int cmp = b.priority.CompareTo(a.priority);
+                return cmp != 0 ? cmp : a.eventId.CompareTo(b.eventId);
+            });
+        }
+
+        public void AddNode(SimDialogueNodeDef n)
+        {
+            if (n != null) nodesById[n.nodeId] = n;
+        }
+
+        public void AddOption(SimDialogueOptionDef o)
+        {
+            if (o == null) return;
+            if (!optionsByNode.TryGetValue(o.nodeId, out var list))
+            {
+                list = new List<SimDialogueOptionDef>();
+                optionsByNode[o.nodeId] = list;
+            }
+            list.Add(o);
+            list.Sort((a, b) => a.optionId.CompareTo(b.optionId));
+        }
+    }
+
+    public class SimEventLogRecord
+    {
+        public int day;
+        public SimTimeBlock block;
+        public EventTriggerPoint triggerPoint;
+        public int eventId;
+        public EventLogMode mode;
+        public int startNodeId;
+        public List<int> chosenOptionIds = new List<int>();
+    }
+
+    public class SimEventPolicy
+    {
+        public SurveyArchetype archetype;
+        public Func<int, int, List<SimDialogueOptionDef>, SimState, BalanceConfig, int?> pickOptionOverride;
+        public Func<int, SimState, WeChatMessageChoices> pickWeChatOverride;
+    }
+
+    public class SimEventRuntime
+    {
+        public SimState state;
+        public Dictionary<string, ActivityDefinition> catalog;
+        public BalanceConfig cfg;
+        public SimEventDataset dataset;
+        public SimEventPolicy policy;
+        public Dictionary<string, int> flags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public HashSet<int> completedEvents = new HashSet<int>();
+        public Dictionary<int, int> eventTriggerCounts = new Dictionary<int, int>();
+        public EventHistorySnapshot history = new EventHistorySnapshot();
+        public List<SimEventLogRecord> log = new List<SimEventLogRecord>();
+        public bool pendingConsumeSlotOnComplete;
+        public bool consumedSlotByEventAction;
+
+        public SimConditionData BuildConditionData()
+        {
+            var data = new SimConditionData
+            {
+                lp = state.lp,
+                ce = state.ce,
+                mh = state.mh,
+                ph = state.ph,
+                at = state.at,
+                ap = state.ap,
+                al = state.appLiteracy,
+                day = state.day,
+                timeBlock = state.timeBlock.ToString(),
+                isBurnedOut = state.isBurnedOut,
+                activeStatuses = state.GetStatuses(cfg),
+                config = cfg
+            };
+
+            foreach (var kv in flags) data.flags[kv.Key] = kv.Value;
+            foreach (var r in state.relations)
+            {
+                data.npcDaysSinceInteract[r.npcId] = r.daysSinceLastInteract;
+                data.npcGuanxi[r.npcId] = r.guanxiScore;
+                data.npcLoneliness[r.npcId] = r.lonelinessMeter;
+                data.npcAffection[r.npcId] = r.affectionState;
+            }
+            foreach (var p in state.promises)
+            {
+                if (p.status == 0) data.activePromiseNpcIds.Add(p.npcId);
+            }
+            foreach (int eid in completedEvents) data.completedEvents.Add(eid);
+            foreach (var kv in eventTriggerCounts) data.eventTriggerCounts[kv.Key] = kv.Value;
+            return data;
+        }
+    }
+
+    /// <summary>
+    /// Evaluator & eksekutor event + graf dialog murni C# yang dipakai bersama oleh
+    /// HeadlessSimulationRunner (60 hari) dan pengujian EditMode tanpa ketergantungan Scene/MonoBehaviour.
+    /// </summary>
+    public static class SimEventRunner
+    {
+        public static bool EvaluateEventConditions(SimEventDef e, SimEventRuntime rt)
+        {
+            if (e == null || rt == null || rt.state == null || !e.isEnabled) return false;
+            var s = rt.state;
+            var cfg = rt.cfg;
+
+            if (s.day < e.minDay || s.day > e.maxDay) return false;
+            if (!string.IsNullOrEmpty(e.timeBlock) && !string.Equals(e.timeBlock, "Any", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!string.Equals(e.timeBlock, s.timeBlock.ToString(), StringComparison.OrdinalIgnoreCase))
+                    return false;
+            }
+            if (!string.IsNullOrEmpty(e.dayType) && !string.Equals(e.dayType, "Any", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.Equals(e.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !s.IsWorkday) return false;
+                if (string.Equals(e.dayType, "Weekend", StringComparison.OrdinalIgnoreCase) && s.IsWorkday) return false;
+            }
+
+            if (s.lp < e.minLang) return false;
+            if (s.ce < e.minEtiq) return false;
+            if (s.mh < e.minMh || s.mh > e.maxMh) return false;
+            if (s.ph < e.minPh || s.ph > e.maxPh) return false;
+            if (s.at < e.minTheory) return false;
+            if (s.ap < e.minPractice) return false;
+
+            if (e.npcId.HasValue && e.npcId.Value > 0)
+            {
+                var rel = s.FindRelation(e.npcId.Value);
+                if (rel == null || rel.affectionState < 0 || rel.guanxiScore < e.minGuanxi || rel.affectionState < e.minAffectionState)
+                    return false;
+
+                if (e.isNpcInitiative && rel.lonelinessMeter >= cfg.LnStopInvite)
+                    return false;
+            }
+
+            if (s.globalRumorLevel < e.minRumorLevel) return false;
+            if (e.prereqEventId.HasValue && e.prereqEventId.Value > 0 && !rt.completedEvents.Contains(e.prereqEventId.Value))
+                return false;
+
+            if (!string.IsNullOrEmpty(e.reqFlagName))
+            {
+                if (!rt.flags.TryGetValue(e.reqFlagName, out int fVal) || fVal < e.reqFlagVal)
+                    return false;
+            }
+
+            StatusFlag statuses = s.GetStatuses(cfg);
+            if (!string.IsNullOrEmpty(e.blockedByStatus) && EventTriggerMatcher.IsBlockedByStatus(e.blockedByStatus, statuses))
+                return false;
+
+            if (!string.IsNullOrWhiteSpace(e.conditionExpr))
+            {
+                if (!SimConditionEvaluator.Evaluate(e.conditionExpr, rt.BuildConditionData()))
+                    return false;
+            }
+
+            return true;
+        }
+
+        public static List<SimEventLogRecord> TryTrigger(SimEventRuntime rt, EventTriggerPoint tp, string param = null)
+        {
+            var fired = new List<SimEventLogRecord>();
+            if (rt == null || rt.dataset == null) return fired;
+
+            var checks = new[] { (tp, param) };
+            return TryTriggerMulti(rt, checks, tp);
+        }
+
+        public static List<SimEventLogRecord> TryTriggerMulti(
+            SimEventRuntime rt,
+            IList<(EventTriggerPoint tp, string param)> checks,
+            EventTriggerPoint primaryTp)
+        {
+            var fired = new List<SimEventLogRecord>();
+            if (rt == null || rt.dataset == null) return fired;
+
+            int cap = Math.Max(1, rt.cfg.EventMaxPerTrigger);
+            int playedFullHere = 0;
+            int lastFiredInChain = 0;
+
+            for (int guard = 0; guard < 12; guard++)
+            {
+                SimEventDef chosen = null;
+                EventLogMode chosenMode = EventLogMode.FULL;
+                EventTriggerPoint matchedTp = primaryTp;
+
+                if (lastFiredInChain > 0)
+                {
+                    foreach (var e in rt.dataset.events)
+                    {
+                        if (!e.isEnabled || e.chainAfter != lastFiredInChain) continue;
+                        if (!MatchesAnyCheck(e, checks, out matchedTp)) continue;
+                        if (!CheckCandidateEligibility(e, matchedTp, rt, out chosenMode)) continue;
+                        chosen = e;
+                        break;
+                    }
+                }
+
+                if (chosen == null)
+                {
+                    foreach (var e in rt.dataset.events)
+                    {
+                        if (!e.isEnabled || (e.chainAfter.HasValue && e.chainAfter.Value > 0)) continue;
+                        if (!MatchesAnyCheck(e, checks, out matchedTp)) continue;
+                        if (!CheckCandidateEligibility(e, matchedTp, rt, out chosenMode)) continue;
+                        chosen = e;
+                        break;
+                    }
+                }
+
+                if (chosen == null) break;
+
+                if (chosenMode == EventLogMode.FULL && playedFullHere >= cap)
+                {
+                    var skipped = new SimEventLogRecord
+                    {
+                        day = rt.state.day,
+                        block = rt.state.timeBlock,
+                        triggerPoint = matchedTp,
+                        eventId = chosen.eventId,
+                        mode = EventLogMode.SKIPPED_CAP,
+                        startNodeId = chosen.startNodeId
+                    };
+                    rt.log.Add(skipped);
+                    fired.Add(skipped);
+                    break;
+                }
+
+                if (chosenMode == EventLogMode.TOAST)
+                {
+                    var recToast = new SimEventLogRecord
+                    {
+                        day = rt.state.day,
+                        block = rt.state.timeBlock,
+                        triggerPoint = matchedTp,
+                        eventId = chosen.eventId,
+                        mode = EventLogMode.TOAST,
+                        startNodeId = 0
+                    };
+                    rt.log.Add(recToast);
+                    fired.Add(recToast);
+                    rt.history.Record(chosen.eventId, rt.state.day, "TOAST");
+                    rt.eventTriggerCounts[chosen.eventId] = (rt.eventTriggerCounts.TryGetValue(chosen.eventId, out int tc) ? tc : 0) + 1;
+                    ExecuteActions(chosen.onStartAction, rt);
+                    ExecuteActions(chosen.onCompleteAction, rt);
+                    continue;
+                }
+
+                int startNode = ResolveStartNode(chosen, rt.state);
+                var rec = new SimEventLogRecord
+                {
+                    day = rt.state.day,
+                    block = rt.state.timeBlock,
+                    triggerPoint = matchedTp,
+                    eventId = chosen.eventId,
+                    mode = EventLogMode.FULL,
+                    startNodeId = startNode
+                };
+                rt.log.Add(rec);
+                fired.Add(rec);
+                rt.history.Record(chosen.eventId, rt.state.day, "FULL");
+                rt.eventTriggerCounts[chosen.eventId] = (rt.eventTriggerCounts.TryGetValue(chosen.eventId, out int fCnt) ? fCnt : 0) + 1;
+                if (chosen.GetEffectiveRepeatMode() == EventRepeatMode.ONCE)
+                {
+                    rt.completedEvents.Add(chosen.eventId);
+                }
+
+                playedFullHere++;
+                lastFiredInChain = chosen.eventId;
+
+                ExecuteActions(chosen.onStartAction, rt);
+                if (startNode > 0 && rt.dataset.nodesById.Count > 0)
+                {
+                    TraverseDialogue(chosen.eventId, startNode, rt, rec.chosenOptionIds);
+                }
+                ExecuteActions(chosen.onCompleteAction, rt);
+
+                if (rt.pendingConsumeSlotOnComplete)
+                {
+                    rt.pendingConsumeSlotOnComplete = false;
+                    rt.consumedSlotByEventAction = true;
+                }
+
+                bool hasChainCandidate = rt.dataset.events.Exists(x => x.isEnabled && x.chainAfter == chosen.eventId);
+                if (!hasChainCandidate)
+                {
+                    lastFiredInChain = 0;
+                }
+            }
+
+            return fired;
+        }
+
+        private static bool MatchesAnyCheck(SimEventDef e, IList<(EventTriggerPoint tp, string param)> checks, out EventTriggerPoint matchedTp)
+        {
+            EventTriggerPoint candTp = e.GetTriggerPoint();
+            for (int i = 0; i < checks.Count; i++)
+            {
+                if (EventTriggerMatcher.Matches(candTp, e.triggerParam, checks[i].tp, checks[i].param))
+                {
+                    matchedTp = candTp;
+                    return true;
+                }
+            }
+            matchedTp = candTp;
+            return false;
+        }
+
+        private static bool CheckCandidateEligibility(SimEventDef cand, EventTriggerPoint candTp, SimEventRuntime rt, out EventLogMode modeToPlay)
+        {
+            modeToPlay = EventLogMode.FULL;
+            bool condPassed = EvaluateEventConditions(cand, rt);
+            EventRepeatMode rep = cand.GetEffectiveRepeatMode();
+            if (rep == EventRepeatMode.ONCE_PER_ONSET)
+            {
+                if (!condPassed)
+                {
+                    rt.history.SetOnsetActive(cand.eventId, false);
+                    return false;
+                }
+            }
+            else if (!condPassed)
+            {
+                return false;
+            }
+
+            bool ok = EventRepeatRules.CanTrigger(
+                cand.eventId,
+                rep,
+                rt.completedEvents.Contains(cand.eventId),
+                candTp,
+                cand.cooldownDays,
+                rt.state.day,
+                rt.history,
+                rt.cfg,
+                out modeToPlay);
+
+            if (ok && rep == EventRepeatMode.ONCE_PER_ONSET)
+            {
+                rt.history.SetOnsetActive(cand.eventId, true);
+            }
+            return ok;
+        }
+
+        private static int ResolveStartNode(SimEventDef e, SimState state)
+        {
+            int start = e.startNodeId;
+            if (e.minLang > 0 && state.lp < e.minLang && e.failLanguageNodeId > 0) start = e.failLanguageNodeId;
+            else if (e.minEtiq > 0 && state.ce < e.minEtiq && e.failMianziNodeId > 0) start = e.failMianziNodeId;
+            return start;
+        }
+
+        public static void TraverseDialogue(int eventId, int startNodeId, SimEventRuntime rt, List<int> chosenOptionIds = null)
+        {
+            int currentNodeId = startNodeId;
+            for (int hop = 0; hop < 128 && currentNodeId > 0; hop++)
+            {
+                if (!rt.dataset.nodesById.TryGetValue(currentNodeId, out var node))
+                    break;
+
+                if (!string.IsNullOrWhiteSpace(node.conditionExpr))
+                {
+                    bool passed = SimConditionEvaluator.Evaluate(node.conditionExpr, rt.BuildConditionData());
+                    bool isRouter = string.IsNullOrEmpty(node.speakerName) && string.IsNullOrEmpty(node.dialogueText) && !node.hasOptions;
+                    if (isRouter)
+                    {
+                        currentNodeId = passed ? node.nextDialogueId : node.altNextNodeId;
+                        continue;
+                    }
+                    if (!passed)
+                    {
+                        currentNodeId = node.altNextNodeId > 0 ? node.altNextNodeId : node.nextDialogueId;
+                        continue;
+                    }
+                }
+
+                List<SimDialogueOptionDef> visible = null;
+                if (rt.dataset.optionsByNode.TryGetValue(currentNodeId, out var allOpts) && allOpts.Count > 0)
+                {
+                    visible = new List<SimDialogueOptionDef>();
+                    var condData = rt.BuildConditionData();
+                    for (int i = 0; i < allOpts.Count; i++)
+                    {
+                        if (string.IsNullOrWhiteSpace(allOpts[i].conditionExpr) || SimConditionEvaluator.Evaluate(allOpts[i].conditionExpr, condData))
+                        {
+                            visible.Add(allOpts[i]);
+                        }
+                    }
+                }
+
+                if (visible != null && visible.Count > 0)
+                {
+                    SimDialogueOptionDef picked = ChooseOption(eventId, currentNodeId, visible, rt);
+                    chosenOptionIds?.Add(picked.optionId);
+                    currentNodeId = ApplyOptionAndAdvance(eventId, node, picked, rt);
+                }
+                else
+                {
+                    currentNodeId = node.nextDialogueId;
+                }
+            }
+        }
+
+        private static SimDialogueOptionDef ChooseOption(int eventId, int nodeId, List<SimDialogueOptionDef> visible, SimEventRuntime rt)
+        {
+            if (rt.policy?.pickOptionOverride != null)
+            {
+                int? customId = rt.policy.pickOptionOverride(eventId, nodeId, visible, rt.state, rt.cfg);
+                if (customId.HasValue)
+                {
+                    var found = visible.Find(o => o.optionId == customId.Value);
+                    if (found != null) return found;
+                }
+            }
+
+            SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
+
+            // Kebijakan per arketipe & node khusus agar konsisten dengan perilaku masing-masing
+            switch (arch)
+            {
+                case SurveyArchetype.PureAcademic:
+                    return PickForPureAcademic(eventId, nodeId, visible, rt);
+                case SurveyArchetype.PureSocial:
+                    return PickForPureSocial(eventId, nodeId, visible, rt);
+                case SurveyArchetype.Penyendiri:
+                    return PickForPenyendiri(eventId, nodeId, visible, rt);
+                default:
+                    return PickForBalanced(eventId, nodeId, visible, rt);
+            }
+        }
+
+        private static SimDialogueOptionDef PickForBalanced(int eventId, int nodeId, List<SimDialogueOptionDef> visible, SimEventRuntime rt)
+        {
+            // EV-02c (14524): hindari 'missed_lab_report' (14523)
+            if (eventId == 1122 && nodeId == 14524)
+                return FindFirstId(visible, 14521, 14522) ?? visible[0];
+            // EV-02f (14592): simpan camilan (14592) kecuali Homesick & video call tersedia
+            if (eventId == 1125 && nodeId == 14592)
+                return FindFirstId(visible, 14592, 14591) ?? visible[0];
+            // EV-02g (14563): Ikut (14601)
+            if (eventId == 1126 && nodeId == 14563)
+                return FindFirstId(visible, 14601) ?? visible[0];
+            // Event 1401: perbaiki diam-diam (flag e1401_diam_perbaiki) agar GX Xiang Bai aman 0 penalti
+            if (eventId == 1401)
+            {
+                var opt = FindByFlag(visible, "e1401_diam_perbaiki");
+                if (opt != null) return opt;
+            }
+            // Ajakan NPC 1410-1412: tolak halus + janji (agar jadwal Balanced tetap stabil, janji segera ditepati di rotasi sosial)
+            if (eventId == 1410 || eventId == 1411 || eventId == 1412)
+            {
+                var opt = visible.Find(o => string.Equals(o.responseCode, "DECLINE_SOFT_PROMISE", StringComparison.OrdinalIgnoreCase));
+                if (opt != null) return opt;
+            }
+            // Onset Sakit 1203: cari tahu cara izin (s1203_cari_izin)
+            if (eventId == 1203)
+                return FindByFlag(visible, "s1203_cari_izin") ?? visible[0];
+            // Menarik Diri 1202: balas satu pesan
+            if (eventId == 1202)
+                return FindByFlag(visible, "s1202_balas") ?? visible[0];
+            // Event 107 / 6 / 7 / 8 / 9 / 10 / 104 / 106 / 1130: pilih opsi pertama (aman & kooperatif)
+            return visible[0];
+        }
+
+        private static SimDialogueOptionDef PickForPureAcademic(int eventId, int nodeId, List<SimDialogueOptionDef> visible, SimEventRuntime rt)
+        {
+            if (eventId == 1122 && nodeId == 14524) // abai laporan praktikum
+                return FindFirstId(visible, 14523) ?? visible[visible.Count - 1];
+            if (eventId == 1126 && nodeId == 14563) // tolak outing Sabtu (tetap di lab AK-05)
+                return visible.Find(o => string.Equals(o.responseCode, "DECLINE_BLUNT", StringComparison.OrdinalIgnoreCase)) ?? visible[visible.Count - 1];
+            if (eventId == 1125 && nodeId == 14592) // simpan camilan
+                return FindFirstId(visible, 14592) ?? visible[0];
+            if (eventId == 1111 && nodeId == 14046) // terima kasih tanpa janji bila terpaksa
+                return visible[visible.Count - 1];
+            if (eventId == 1130) // pilihan sopan tapi menolak belajar bareng (tolak di P3)
+                return visible.Find(o => string.Equals(o.setFlagName, "d8_hr_tawaran_tolak", StringComparison.OrdinalIgnoreCase))
+                    ?? FindLastIfMatch(visible, "d8_hr_angguk", "d8_hr_kancing_diam")
+                    ?? visible[0];
+            if (eventId == 1203) // Sakit: minum obat rumah saja
+                return FindByFlag(visible, "s1203_obat_rumah") ?? visible[0];
+            if (eventId == 1201) // Homesick: taruh ponsel (non-sosial)
+                return FindByFlag(visible, "s1201_diam") ?? visible[visible.Count - 1];
+            if (eventId == 1202) // Withdrawn: balikkan ponsel (tidak kontak sosial)
+                return FindByFlag(visible, "s1202_balik") ?? visible[visible.Count - 1];
+            if (eventId == 1401)
+                return FindByFlag(visible, "e1401_diam_perbaiki") ?? visible[0];
+            // PureAcademic menerima tawaran riset akademik Dosen Xiang Bai (9), menolak ajakan non-riset lama (8, 10, 1050)
+            if (eventId == 8 || eventId == 10 || eventId == 1050)
+                return visible[visible.Count - 1];
+            if (eventId == 1410 || eventId == 1411 || eventId == 1412)
+                return visible.Find(o => string.Equals(o.responseCode, "DECLINE_BLUNT", StringComparison.OrdinalIgnoreCase)) ?? visible[visible.Count - 1];
+            return visible[0];
+        }
+
+        private static SimDialogueOptionDef PickForPureSocial(int eventId, int nodeId, List<SimDialogueOptionDef> visible, SimEventRuntime rt)
+        {
+            if (eventId == 1122 && nodeId == 14524) // Tanya Edelweiss (SO-02)
+                return FindFirstId(visible, 14521) ?? visible[0];
+            if (eventId == 1126 && nodeId == 14563) // Ikut outing
+                return FindFirstId(visible, 14601) ?? visible[0];
+            if (eventId == 1125 && nodeId == 14592) // video call bila tersedia, atau buka camilan
+                return FindFirstId(visible, 14593, 14591) ?? visible[0];
+            if (eventId == 1203)
+                return FindByFlag(visible, "s1203_kabari_edelweiss") ?? visible[0];
+            if (eventId == 1201)
+                return FindByFlag(visible, "s1201_videocall") ?? visible[0];
+            if (eventId == 1202)
+                return FindByFlag(visible, "s1202_balas") ?? visible[0];
+            if (eventId == 1401)
+                return FindByFlag(visible, "e1401_lewat_haoran") ?? visible[0];
+            if (eventId == 1410) // Edelweiss Siang (SO-01) -> terima
+                return visible[0];
+            if (eventId == 1411 || eventId == 1412) // Malam sudah ada rotasi SO-05/06 -> terima
+                return visible[0];
+            return visible[0];
+        }
+
+        private static SimDialogueOptionDef PickForPenyendiri(int eventId, int nodeId, List<SimDialogueOptionDef> visible, SimEventRuntime rt)
+        {
+            if (eventId == 1122 && nodeId == 14524) // abai laporan praktikum (tanpa kontak teman)
+                return FindFirstId(visible, 14523) ?? visible[visible.Count - 1];
+            if (eventId == 1126 && nodeId == 14563) // Penyendiri menolak ajakan dengan DECLINE_SILENT (07 bagian 8)
+                return visible.Find(o => string.Equals(o.responseCode, "DECLINE_SILENT", StringComparison.OrdinalIgnoreCase)) ?? visible[visible.Count - 1];
+            if (eventId == 1410 || eventId == 1411 || eventId == 1412)
+                return visible.Find(o => string.Equals(o.responseCode, "DECLINE_SILENT", StringComparison.OrdinalIgnoreCase)) ?? visible[visible.Count - 1];
+            if (eventId == 1125 && nodeId == 14592)
+                return FindFirstId(visible, 14592) ?? visible[0];
+            if (eventId == 1203)
+                return FindByFlag(visible, "s1203_obat_rumah") ?? visible[0];
+            if (eventId == 1201)
+                return FindByFlag(visible, "s1201_diam") ?? visible[visible.Count - 1];
+            if (eventId == 1202)
+                return FindByFlag(visible, "s1202_balik") ?? visible[visible.Count - 1];
+            if (eventId == 1130)
+                return visible.Find(o => string.Equals(o.setFlagName, "d8_hr_tawaran_tolak", StringComparison.OrdinalIgnoreCase))
+                    ?? FindLastIfMatch(visible, "d8_hr_angguk", "d8_hr_kancing_diam")
+                    ?? visible[0];
+            if (eventId == 1401)
+                return FindByFlag(visible, "e1401_diam_perbaiki") ?? visible[0];
+            if (eventId == 8 || eventId == 9 || eventId == 10 || eventId == 1050)
+                return visible[visible.Count - 1];
+            // Di Hari 4 (104), opsi netral / tidak menerima pujian berlebih: tetap aman & tidak merusak CE/MH
+            return visible[0];
+        }
+
+        private static SimDialogueOptionDef FindFirstId(List<SimDialogueOptionDef> list, params int[] ids)
+        {
+            for (int i = 0; i < ids.Length; i++)
+            {
+                int id = ids[i];
+                var found = list.Find(o => o.optionId == id);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private static SimDialogueOptionDef FindByFlag(List<SimDialogueOptionDef> list, string flagName)
+        {
+            return list.Find(o => string.Equals(o.setFlagName, flagName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static SimDialogueOptionDef FindByFlagOrDefault(List<SimDialogueOptionDef> list, string flagName)
+        {
+            return FindByFlag(list, flagName) ?? list[0];
+        }
+
+        private static SimDialogueOptionDef FindLastIfMatch(List<SimDialogueOptionDef> list, params string[] flags)
+        {
+            foreach (string f in flags)
+            {
+                var found = FindByFlag(list, f);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private static int ApplyOptionAndAdvance(int eventId, SimDialogueNodeDef currentNode, SimDialogueOptionDef opt, SimEventRuntime rt)
+        {
+            var s = rt.state;
+            var cfg = rt.cfg;
+
+            if (s.lp < opt.minLang && opt.failLanguageNodeId > 0) return opt.failLanguageNodeId;
+            if (s.ce < opt.minEtiq && opt.failMianziNodeId > 0) return opt.failMianziNodeId;
+
+            if (opt.deltaPh != 0 || opt.deltaMh != 0 || opt.deltaTheory != 0 || opt.deltaPractice != 0 || opt.deltaLang != 0 || opt.deltaEtiq != 0)
+            {
+                ActivityRules.ApplyStatsDelta(s, opt.deltaPh, opt.deltaMh, opt.deltaLang, opt.deltaEtiq, opt.deltaTheory, opt.deltaPractice);
+            }
+
+            int npcId = opt.targetNpcId ?? currentNode.npcId;
+            if (npcId > 0)
+            {
+                var rel = s.FindRelation(npcId);
+                if (rel != null)
+                {
+                    if (opt.deltaGuanxi != 0)
+                    {
+                        rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + opt.deltaGuanxi));
+                        rel.interactedToday = true;
+                        ActivityRules.UpdateAffectionState(rel);
+                    }
+                    if (opt.deltaLoneliness != 0)
+                    {
+                        rel.lonelinessMeter = Math.Max(0, Math.Min(100, rel.lonelinessMeter + opt.deltaLoneliness));
+                    }
+                    if (!string.IsNullOrEmpty(opt.responseCode))
+                    {
+                        var decl = EtiquetteRules.EvaluateDeclineResponse(opt.responseCode, npcId == 101, cfg);
+                        if (decl.deltaGuanxi != 0)
+                        {
+                            rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + decl.deltaGuanxi));
+                            rel.interactedToday = true;
+                            ActivityRules.UpdateAffectionState(rel);
+                        }
+                        if (decl.deltaLoneliness != 0)
+                        {
+                            rel.lonelinessMeter = Math.Max(0, Math.Min(100, rel.lonelinessMeter + decl.deltaLoneliness));
+                        }
+                        if (decl.createsPromise)
+                        {
+                            AddOrRenewPromise(s, npcId, cfg);
+                        }
+                    }
+                }
+            }
+
+            if (opt.deltaRumor != 0)
+            {
+                foreach (var r in s.relations)
+                {
+                    r.rumorContribution = Math.Max(0, Math.Min(100, r.rumorContribution + opt.deltaRumor));
+                }
+            }
+
+            if (!string.IsNullOrEmpty(opt.setFlagName))
+            {
+                rt.flags[opt.setFlagName] = opt.setFlagVal;
+                if (string.Equals(opt.setFlagName, "card_collected", StringComparison.OrdinalIgnoreCase) && opt.setFlagVal >= 1)
+                {
+                    s.cardCollected = true;
+                }
+            }
+
+            int? navOverride = ExecuteOptionActions(opt.actionCode, rt);
+            return navOverride ?? opt.nextNodeId;
+        }
+
+        private static int? ExecuteOptionActions(string actionCode, SimEventRuntime rt)
+        {
+            if (string.IsNullOrWhiteSpace(actionCode)) return null;
+            int? navOverride = null;
+
+            string[] parts = actionCode.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string raw in parts)
+            {
+                string cmd = raw.Trim();
+                if (string.IsNullOrEmpty(cmd)) continue;
+
+                if (cmd.StartsWith("FULFILL_PROMISE:", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (int.TryParse(cmd.Substring("FULFILL_PROMISE:".Length).Trim(), out int npcId))
+                    {
+                        bool anyFulfilled = false;
+                        foreach (var p in rt.state.promises)
+                        {
+                            if (p.npcId == npcId && p.status == 0 && rt.state.day <= p.deadlineDay)
+                            {
+                                p.status = 1;
+                                var rel = rt.state.FindRelation(npcId);
+                                if (rel != null)
+                                {
+                                    rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + rt.cfg.PromiseKeptGx));
+                                    ActivityRules.UpdateAffectionState(rel);
+                                }
+                                anyFulfilled = true;
+                            }
+                        }
+                        if (!anyFulfilled && npcId == 104 && rt.flags.TryGetValue("ev02d_traktir_aktif", out int fv) && fv >= 1)
+                        {
+                            var rel = rt.state.FindRelation(104);
+                            if (rel != null)
+                            {
+                                rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + rt.cfg.PromiseKeptGx));
+                                ActivityRules.UpdateAffectionState(rel);
+                            }
+                        }
+                        if (npcId == 104) rt.flags["ev02d_traktir_aktif"] = 0;
+                    }
+                }
+                else
+                {
+                    var parsed = EventActionParser.Parse(cmd);
+                    foreach (var a in parsed)
+                    {
+                        if (!string.IsNullOrWhiteSpace(a.conditionExpr) &&
+                            !SimConditionEvaluator.Evaluate(a.conditionExpr, rt.BuildConditionData()))
+                        {
+                            continue;
+                        }
+                        if (a.type == EventActionType.OpenWeChatComposer)
+                        {
+                            int npcId = a.targetNpcId > 0 ? a.targetNpcId : 101;
+                            bool isNight = rt.state.timeBlock == SimTimeBlock.Malam;
+                            WeChatMessageChoices wc = rt.policy?.pickWeChatOverride != null
+                                ? rt.policy.pickWeChatOverride(npcId, rt.state)
+                                : WeChatMessageChoices.PoliteDefault;
+                            var eval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin: true, rt.cfg);
+                            var rel = rt.state.FindRelation(npcId);
+                            if (rel != null && eval.totalGuanxiPenalty != 0)
+                            {
+                                rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + eval.totalGuanxiPenalty));
+                                rel.interactedToday = true;
+                                ActivityRules.UpdateAffectionState(rel);
+                            }
+                            if (eval.bonusEtiquette != 0)
+                            {
+                                ActivityRules.ApplyStatsDelta(rt.state, dEtiq: eval.bonusEtiquette);
+                            }
+                            if (int.TryParse(eval.passedAll ? a.arg1 : a.arg2, out int dstNode) && dstNode > 0)
+                            {
+                                navOverride = dstNode;
+                            }
+                        }
+                        else
+                        {
+                            ExecuteParsedAction(a, rt);
+                        }
+                    }
+                }
+            }
+            return navOverride;
+        }
+
+        public static void ExecuteActions(string actionExpr, SimEventRuntime rt)
+        {
+            if (string.IsNullOrWhiteSpace(actionExpr) || rt == null) return;
+            var actions = EventActionParser.Parse(actionExpr);
+            for (int i = 0; i < actions.Count; i++)
+            {
+                var a = actions[i];
+                if (!string.IsNullOrWhiteSpace(a.conditionExpr) &&
+                    !SimConditionEvaluator.Evaluate(a.conditionExpr, rt.BuildConditionData()))
+                {
+                    continue;
+                }
+                ExecuteParsedAction(a, rt);
+            }
+        }
+
+        private static void ExecuteParsedAction(ParsedEventAction a, SimEventRuntime rt)
+        {
+            var s = rt.state;
+            var cfg = rt.cfg;
+
+            switch (a.type)
+            {
+                case EventActionType.PrepD4:
+                {
+                    var edel = s.FindRelation(104);
+                    bool greeted = (rt.flags.TryGetValue("d1_3_greeted_edelweiss", out int gv) && gv >= 1)
+                                || (edel != null && edel.interactedToday);
+                    rt.flags["d4_edelweiss_chat"] = greeted ? 1 : 0;
+                    if (edel != null)
+                    {
+                        edel.daysSinceLastInteract = 0;
+                        edel.interactedToday = true;
+                        ActivityRules.UpdateAffectionState(edel);
+                    }
+                    if (!rt.flags.TryGetValue("d4_yangmei_met", out int mv) || mv == 0)
+                    {
+                        var ym = s.FindRelation(103);
+                        if (ym != null)
+                        {
+                            ym.guanxiScore = 10;
+                            ym.lonelinessMeter = 0;
+                            ym.daysSinceLastInteract = 0;
+                            ym.affectionState = 0;
+                        }
+                        rt.flags["d4_yangmei_met"] = 1;
+                    }
+                    break;
+                }
+
+                case EventActionType.InitNpc:
+                {
+                    if (a.targetNpcId > 0)
+                    {
+                        int gx = 10;
+                        if (!string.IsNullOrEmpty(a.arg1)) EventActionParser.TryResolveIntOrConfig(a.arg1, cfg, out gx);
+                        var rel = s.FindRelation(a.targetNpcId);
+                        if (rel != null)
+                        {
+                            rel.guanxiScore = gx;
+                            rel.lonelinessMeter = 0;
+                            rel.daysSinceLastInteract = 0;
+                            rel.interactedToday = true;
+                            rel.affectionState = gx >= 80 ? 3 : (gx >= 60 ? 2 : (gx >= 30 ? 1 : 0));
+                        }
+                    }
+                    break;
+                }
+
+                case EventActionType.ApplyActivity:
+                    ExecuteApplyActivity(a, rt);
+                    break;
+
+                case EventActionType.AdvanceTo:
+                    if (Enum.TryParse(a.arg1, true, out SimTimeBlock targetBlock))
+                    {
+                        s.timeBlock = targetBlock;
+                        rt.consumedSlotByEventAction = true;
+                    }
+                    break;
+
+                case EventActionType.RumorReset:
+                    if (int.TryParse(a.arg1, out int lvl) && s.globalRumorLevel > lvl)
+                    {
+                        s.globalRumorLevel = lvl;
+                    }
+                    break;
+
+                case EventActionType.SetFlag:
+                    if (!string.IsNullOrEmpty(a.arg1) && EventActionParser.TryResolveIntOrConfig(a.arg2, cfg, out int fVal))
+                    {
+                        rt.flags[a.arg1] = fVal;
+                        if (string.Equals(a.arg1, "card_collected", StringComparison.OrdinalIgnoreCase) && fVal >= 1)
+                            s.cardCollected = true;
+                    }
+                    break;
+
+                case EventActionType.AddGx:
+                    if (a.targetNpcId > 0 && EventActionParser.TryResolveIntOrConfig(a.arg2, cfg, out int dGx))
+                    {
+                        var rel = s.FindRelation(a.targetNpcId);
+                        if (rel != null && rel.affectionState >= 0)
+                        {
+                            rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + dGx));
+                            rel.interactedToday = true;
+                            ActivityRules.UpdateAffectionState(rel);
+                        }
+                    }
+                    break;
+
+                case EventActionType.AddStat:
+                    if (!string.IsNullOrEmpty(a.arg1) && EventActionParser.TryResolveIntOrConfig(a.arg2, cfg, out int dStat))
+                    {
+                        switch (a.arg1.ToUpperInvariant())
+                        {
+                            case "MH": ActivityRules.ApplyStatsDelta(s, dMh: dStat); break;
+                            case "PH": ActivityRules.ApplyStatsDelta(s, dPh: dStat); break;
+                            case "LP": ActivityRules.ApplyStatsDelta(s, dLang: dStat); break;
+                            case "CE": ActivityRules.ApplyStatsDelta(s, dEtiq: dStat); break;
+                            case "AT": ActivityRules.ApplyStatsDelta(s, dTheory: dStat); break;
+                            case "AP": ActivityRules.ApplyStatsDelta(s, dPractice: dStat); break;
+                            case "AL": ActivityRules.ApplyStatsDelta(s, dApp: dStat); break;
+                        }
+                    }
+                    break;
+
+                case EventActionType.ForceActivityNextBlock:
+                    if (!string.IsNullOrEmpty(a.arg1))
+                    {
+                        string code = a.arg1.ToUpperInvariant();
+                        s.forcedActivityCode = code;
+                        s.forcedNextBlockNpcId = a.targetNpcId;
+                        int.TryParse(a.arg2 ?? "0", out s.forcedActivityCancelNodeId);
+                        if (code == "UR-01") s.forcedUr01Pending = true;
+                    }
+                    break;
+
+                case EventActionType.HudStatus:
+                    if (!string.IsNullOrEmpty(a.arg1))
+                    {
+                        bool on = string.Equals(a.arg2, "on", StringComparison.OrdinalIgnoreCase) || string.Equals(a.arg2, "1", StringComparison.OrdinalIgnoreCase);
+                        string badgeKey = a.arg1.ToUpperInvariant();
+                        rt.flags["hud_badge_" + badgeKey] = on ? 1 : 0;
+                        if (on) s.activeHudBadges.Add(badgeKey);
+                        else s.activeHudBadges.Remove(badgeKey);
+                    }
+                    break;
+
+                case EventActionType.CreatePromise:
+                    if (a.targetNpcId > 0) AddOrRenewPromise(s, a.targetNpcId, cfg);
+                    break;
+
+                case EventActionType.AddSnack:
+                    if (EventActionParser.TryResolveIntOrConfig(a.arg1, cfg, out int dSnack))
+                    {
+                        s.snackStock = Math.Max(0, s.snackStock + dSnack);
+                    }
+                    break;
+
+                case EventActionType.ResetDs:
+                {
+                    int targetId = a.targetNpcId;
+                    if (targetId <= 0 && string.Equals(a.arg1, "TOP_KNOWN_PEER", StringComparison.OrdinalIgnoreCase))
+                    {
+                        targetId = PickTopKnownPeerId(s);
+                    }
+                    var rel = s.FindRelation(targetId);
+                    if (rel != null && rel.affectionState >= 0)
+                    {
+                        rel.daysSinceLastInteract = 0;
+                        rel.interactedToday = true;
+                    }
+                    break;
+                }
+
+                case EventActionType.DeferDialogueNextBlock:
+                    if (int.TryParse(a.arg1, out int deferNodeId) && deferNodeId > 0)
+                    {
+                        s.deferredDialogueNodeId = deferNodeId;
+                    }
+                    break;
+
+                case EventActionType.ConsumeSlotOnComplete:
+                    rt.pendingConsumeSlotOnComplete = true;
+                    break;
+            }
+        }
+
+        private static void ExecuteApplyActivity(ParsedEventAction a, SimEventRuntime rt)
+        {
+            if (rt.catalog == null || !rt.catalog.TryGetValue(a.arg1, out var def)) return;
+            var s = rt.state;
+            var cfg = rt.cfg;
+
+            int resolvedNpcId = a.targetNpcId;
+            if (resolvedNpcId <= 0 && string.Equals(a.arg2, "TOP_KNOWN_PEER", StringComparison.OrdinalIgnoreCase))
+            {
+                resolvedNpcId = PickTopKnownPeerId(s);
+            }
+
+            if (string.Equals(a.arg1, "SO-02", StringComparison.OrdinalIgnoreCase) &&
+                resolvedNpcId > 0 && s.wechatGreetedNpcIdsToday.Contains(resolvedNpcId))
+            {
+                var rel = s.FindRelation(resolvedNpcId);
+                if (rel != null && rel.affectionState >= 0)
+                {
+                    rel.daysSinceLastInteract = 0;
+                    rel.interactedToday = true;
+                }
+                return;
+            }
+
+            var ch = new ActivityChoice
+            {
+                targetNpcId = resolvedNpcId,
+                partyNpcIds = a.partyNpcIds != null && a.partyNpcIds.Count > 0 ? new List<int>(a.partyNpcIds) : null
+            };
+            var outcome = ActivityRules.Resolve(def, s, cfg, ch);
+            if (outcome.valid)
+            {
+                ActivityRules.ApplyOutcome(s, outcome, cfg);
+                if (outcome.marksUr01Done)
+                {
+                    rt.flags["ur01_admin_done"] = 1;
+                    rt.flags["card_due_day"] = s.cardDueDay;
+                }
+                if (outcome.marksCardCollected)
+                {
+                    rt.flags["card_collected"] = 1;
+                    rt.flags["card_overdue"] = 0;
+                }
+            }
+            else
+            {
+                // Fallback seperti EventActionRunner jika blok sementara berbeda
+                var cal = CalendarModifiers.For(s.day, cfg);
+                int dPh = def.deltaPh < 0 ? BalanceConfig.CeilCost(def.deltaPh, cal.phAllMult) : def.deltaPh;
+                int dMh = def.deltaMh < 0 ? BalanceConfig.CeilCost(def.deltaMh, cal.GetEffectiveMhMult(def.category)) : def.deltaMh;
+                if (string.Equals(a.arg1, "PU-04", StringComparison.OrdinalIgnoreCase) && (s.GetStatuses(cfg) & StatusFlag.Homesick) != 0)
+                {
+                    dMh = cfg.Pu04HomesickMh;
+                    s.homesickSuppressed = true;
+                }
+                ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, def.deltaTheory, def.deltaPractice);
+                if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
+                {
+                    var rel = s.FindRelation(resolvedNpcId);
+                    if (rel != null && rel.affectionState >= 0)
+                    {
+                        rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + def.deltaGuanxi));
+                        rel.lonelinessMeter = Math.Max(0, rel.lonelinessMeter - def.lonelinessReduction);
+                        rel.interactedToday = true;
+                        rel.daysSinceLastInteract = 0;
+                        ActivityRules.UpdateAffectionState(rel);
+                    }
+                }
+                if (string.Equals(a.arg1, "SO-02", StringComparison.OrdinalIgnoreCase) && resolvedNpcId > 0)
+                {
+                    s.wechatGreetedNpcIdsToday.Add(resolvedNpcId);
+                }
+            }
+        }
+
+        private static int PickTopKnownPeerId(SimState s)
+        {
+            SimNpcRelation best = null;
+            foreach (var r in s.relations)
+            {
+                if (r.IsLecturer || r.affectionState < 0) continue;
+                if (best == null || r.guanxiScore > best.guanxiScore || (r.guanxiScore == best.guanxiScore && r.npcId < best.npcId))
+                    best = r;
+            }
+            return best != null ? best.npcId : 104;
+        }
+
+        private static void AddOrRenewPromise(SimState s, int npcId, BalanceConfig cfg)
+        {
+            int nextId = 1;
+            foreach (var p in s.promises)
+            {
+                if (p.promiseId >= nextId) nextId = p.promiseId + 1;
+                if (p.npcId == npcId && p.status == 0)
+                {
+                    p.deadlineDay = s.day + cfg.PromiseWindowDays;
+                    return;
+                }
+            }
+            s.promises.Add(new SimPromise
+            {
+                promiseId = nextId,
+                npcId = npcId,
+                createdDay = s.day,
+                deadlineDay = s.day + cfg.PromiseWindowDays,
+                status = 0
+            });
+        }
+    }
+}

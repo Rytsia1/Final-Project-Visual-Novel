@@ -69,26 +69,46 @@ namespace Tokimemo.Simulation
         public int[] finalGuanxi = new int[4];
         public int[] finalLoneliness = new int[4];
         public string[] npcNames = new string[4];
+
+        public List<SimEventLogRecord> eventLog = new List<SimEventLogRecord>();
+        public Dictionary<string, int> finalFlags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
     /// Simulator 60 hari deterministik murni C# yang memakai ActivityRules, StatusEffects,
-    /// CalendarModifiers, dan BalanceConfig yang SAMA PERSIS dengan gameplay runtime.
+    /// CalendarModifiers, SimEventRunner, dan BalanceConfig yang SAMA PERSIS dengan gameplay runtime.
     /// </summary>
     public static class HeadlessSimulationRunner
     {
+        public static Func<SimEventDataset> DefaultEventDatasetProvider;
         private static readonly string[] DayNames = { "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu" };
 
         public static SimRunReport Run60Days(
             SurveyArchetype archetype,
             Dictionary<string, ActivityDefinition> catalog,
             BalanceConfig cfg,
-            int totalDays = 60)
+            int totalDays = 60,
+            SimEventDataset eventDataset = null)
         {
             if (cfg == null) cfg = BalanceConfig.CreateDefaults();
             if (catalog == null) catalog = ActivityDefinition.CreateDefaultV1Catalog();
+            if (eventDataset == null && DefaultEventDatasetProvider != null)
+            {
+                eventDataset = DefaultEventDatasetProvider();
+            }
 
             SimState state = SimState.CreateNewGame(cfg);
+            SimEventRuntime rt = eventDataset != null
+                ? new SimEventRuntime
+                {
+                    state = state,
+                    catalog = catalog,
+                    cfg = cfg,
+                    dataset = eventDataset,
+                    policy = new SimEventPolicy { archetype = archetype }
+                }
+                : null;
+
             var report = new SimRunReport
             {
                 archetype = archetype,
@@ -122,10 +142,73 @@ namespace Tokimemo.Simulation
                 bool hadBrainFogToday = false;
                 int actionsExecutedToday = 0;
 
+                void CheckStatusOnsetEvents(StatusFlag prevSt, StatusFlag nowSt)
+                {
+                    if (rt == null) return;
+                    StatusFlag newlyAdded = nowSt & ~prevSt;
+                    if (newlyAdded == StatusFlag.None) return;
+
+                    StatusFlag[] ordered =
+                    {
+                        StatusFlag.Burnout,
+                        StatusFlag.Sick,
+                        StatusFlag.Homesick,
+                        StatusFlag.BrainFog,
+                        StatusFlag.Withdrawn
+                    };
+                    for (int si = 0; si < ordered.Length; si++)
+                    {
+                        if ((newlyAdded & ordered[si]) != 0)
+                        {
+                            FireEvents(EventTriggerPoint.STATUS_ONSET, ordered[si].ToString());
+                        }
+                    }
+                }
+
+                void FireEvents(EventTriggerPoint tp, string param = null)
+                {
+                    if (rt == null) return;
+                    bool prevBo = state.isBurnedOut;
+                    bool hadLateBefore = rt.flags.TryGetValue("residence_late", out int lv) && lv >= 1;
+
+                    var fired = SimEventRunner.TryTrigger(rt, tp, param);
+                    for (int fi = 0; fi < fired.Count; fi++)
+                    {
+                        if (fired[fi].mode == EventLogMode.FULL)
+                        {
+                            actionsToday.Add($"EVT-{fired[fi].eventId}");
+                        }
+                    }
+
+                    if (!prevBo && state.isBurnedOut)
+                    {
+                        hadBurnoutToday = true;
+                        report.burnoutCount++;
+                        if (state.mh <= 0) report.burnoutFromMhCount++;
+                        if (state.ph <= 0) report.burnoutFromPhCount++;
+                    }
+                    TrackSickTransition();
+
+                    if (!hadLateBefore && rt.flags.TryGetValue("residence_late", out int lvAfter) && lvAfter >= 1)
+                    {
+                        report.ur01LatePenaltyCount++;
+                    }
+                }
+
+                bool TryConsumePendingDeferredDialogue()
+                {
+                    if (rt == null || state.deferredDialogueNodeId <= 0) return false;
+                    int dNode = state.deferredDialogueNodeId;
+                    state.deferredDialogueNodeId = 0;
+                    SimEventRunner.TraverseDialogue(1410, dNode, rt, null);
+                    return true;
+                }
+
                 // Helper lokal mengeksekusi 1 aktivitas via ActivityRules
                 bool DoAct(string code, ActivityChoice ch = null)
                 {
                     if (!catalog.TryGetValue(code, out var def)) return false;
+                    StatusFlag preActStatuses = state.GetStatuses(cfg);
                     var outc = ActivityRules.Resolve(def, state, cfg, ch);
                     if (!outc.valid) return false;
 
@@ -146,12 +229,100 @@ namespace Tokimemo.Simulation
                     {
                         if (report.ur01CompletedDay == 0) report.ur01CompletedDay = day;
                         if (day <= cfg.AdminDeadlineDay) report.ur01SucceededBeforeDay7 = true;
+                        if (rt != null)
+                        {
+                            rt.flags["ur01_admin_done"] = 1;
+                            rt.flags["card_due_day"] = state.cardDueDay;
+                        }
+                    }
+                    if (outc.marksCardCollected && rt != null)
+                    {
+                        rt.flags["card_collected"] = 1;
+                        rt.flags["card_overdue"] = 0;
                     }
                     if (outc.endsDay)
                     {
                         sleptEarlyToday = true;
                     }
+
+                    if (rt != null)
+                    {
+                        StatusFlag postActStatuses = state.GetStatuses(cfg);
+                        CheckStatusOnsetEvents(preActStatuses, postActStatuses);
+                        string afterParam = outc.succeeded ? code : $"{code}:FAIL";
+                        FireEvents(EventTriggerPoint.AFTER_ACTIVITY, afterParam);
+                        if (!outc.succeeded)
+                        {
+                            FireEvents(EventTriggerPoint.AFTER_ACTIVITY, code);
+                        }
+                    }
                     return true;
+                }
+
+                bool TryRunForcedActivityForCurrentBlock()
+                {
+                    if (string.IsNullOrEmpty(state.forcedActivityCode)) return false;
+                    if (!catalog.TryGetValue(state.forcedActivityCode, out var forcedDef)) return false;
+                    if (!forcedDef.IsBlockAllowed(state.BlockName)) return false;
+                    if (string.Equals(forcedDef.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !state.IsWorkday)
+                        return false;
+
+                    bool isUr = state.forcedActivityCode.StartsWith("UR-", StringComparison.OrdinalIgnoreCase);
+                    StatusFlag curSt = state.GetStatuses(cfg);
+
+                    if (isUr)
+                    {
+                        if ((curSt & StatusFlag.Burnout) != 0) return false;
+                    }
+                    else
+                    {
+                        var avail = ActivityRules.Check(forcedDef, state, cfg, state.forcedNextBlockNpcId);
+                        if ((curSt & StatusFlag.Sick) != 0 || (curSt & StatusFlag.Burnout) != 0 || !avail.isAvailable)
+                        {
+                            int cancelNode = state.forcedActivityCancelNodeId;
+                            state.forcedActivityCode = "";
+                            state.forcedNextBlockNpcId = 0;
+                            state.forcedActivityCancelNodeId = 0;
+                            if (rt != null && cancelNode > 0)
+                            {
+                                SimEventRunner.TraverseDialogue(0, cancelNode, rt, null);
+                            }
+                            return cancelNode > 0;
+                        }
+                    }
+
+                    string forcedCode = state.forcedActivityCode;
+                    int npcArg = state.forcedNextBlockNpcId;
+                    state.forcedActivityCode = "";
+                    state.forcedNextBlockNpcId = 0;
+                    state.forcedActivityCancelNodeId = 0;
+                    if (forcedCode == "UR-01") state.forcedUr01Pending = false;
+
+                    return DoAct(forcedCode, new ActivityChoice
+                    {
+                        targetNpcId = isUr ? 0 : npcArg,
+                        companionNpcId = isUr ? npcArg : 0,
+                        forceSuccess = isUr
+                    });
+                }
+
+                // Sinkronisasi flag pagi (kadaluwarsa badge UTS & jendela overdue EV-01d)
+                if (rt != null)
+                {
+                    rt.consumedSlotByEventAction = false;
+                    if (day > cfg.CalUtsEnd && rt.flags.TryGetValue("hud_badge_UTS", out int utsFlag) && utsFlag >= 1)
+                    {
+                        rt.flags["hud_badge_UTS"] = 0;
+                        state.activeHudBadges.Remove("UTS");
+                    }
+                    if (state.ur01Completed && !state.cardCollected && state.cardDueDay > 0 && state.IsWorkday)
+                    {
+                        int overdueDay = ActivityRules.ComputeCardOverdueDay(state.cardDueDay);
+                        if (day >= overdueDay)
+                        {
+                            rt.flags["card_overdue"] = 1;
+                        }
+                    }
                 }
 
                 // Evaluasi status awal hari (sebelum Pagi)
@@ -183,10 +354,22 @@ namespace Tokimemo.Simulation
                 // BLOK 1: PAGI
                 // =========================================================
                 state.timeBlock = SimTimeBlock.Pagi;
+                bool pagiConsumedByEvent = false;
 
-                // EV-01c (event 1112 / 08 P4.3): hari kerja pertama setelah admin_deadline_day jika UR-01 belum selesai
-                if (!ev01cTriggered && ActivityRules.ShouldForceAdmin(state, cfg))
+                if (rt != null)
                 {
+                    rt.consumedSlotByEventAction = false;
+                    FireEvents(EventTriggerPoint.BLOCK_START);
+                    pagiConsumedByEvent = rt.consumedSlotByEventAction || state.timeBlock != SimTimeBlock.Pagi;
+                    if (pagiConsumedByEvent)
+                    {
+                        rt.consumedSlotByEventAction = false;
+                        actionsExecutedToday++;
+                    }
+                }
+                else if (!ev01cTriggered && ActivityRules.ShouldForceAdmin(state, cfg))
+                {
+                    // EV-01c fallback saat simulasi dijalankan tanpa dataset event
                     ev01cTriggered = true;
                     state.forcedUr01Pending = true;
                     report.ur01LatePenaltyCount++;
@@ -208,73 +391,80 @@ namespace Tokimemo.Simulation
                     actionsToday.Add("EV-01c");
                 }
 
-                if (state.isBurnedOut)
+                if (!pagiConsumedByEvent && state.timeBlock == SimTimeBlock.Pagi)
                 {
-                    DoAct("PU-01");
-                }
-                else if (state.IsWorkday)
-                {
-                    if ((state.GetStatuses(cfg) & StatusFlag.Sick) != 0)
+                    if (TryRunForcedActivityForCurrentBlock())
                     {
-                        // Saat Sakit Pagi hari kerja: IZ-01 (Balanced, PureAcademic, Penyendiri) atau IZ-03 (PureSocial)
-                        if (archetype == SurveyArchetype.PureSocial)
+                        // Aktivitas paksa Pagi dijalankan
+                    }
+                    else if (state.isBurnedOut)
+                    {
+                        DoAct("PU-01");
+                    }
+                    else if (state.IsWorkday)
+                    {
+                        if ((state.GetStatuses(cfg) & StatusFlag.Sick) != 0)
                         {
-                            DoAct("IZ-03");
+                            // Saat Sakit Pagi hari kerja: IZ-01 (Balanced, PureAcademic, Penyendiri) atau IZ-03 (PureSocial)
+                            if (archetype == SurveyArchetype.PureSocial)
+                            {
+                                DoAct("IZ-03");
+                            }
+                            else
+                            {
+                                DoAct("IZ-01", new ActivityChoice { targetNpcId = 101, weChatChoices = WeChatMessageChoices.PoliteDefault });
+                            }
                         }
                         else
                         {
-                            DoAct("IZ-01", new ActivityChoice { targetNpcId = 101, weChatChoices = WeChatMessageChoices.PoliteDefault });
+                            DoAct("AK-01");
                         }
                     }
                     else
                     {
-                        DoAct("AK-01");
-                    }
-                }
-                else
-                {
-                    // Akhir Pekan Pagi (Sabtu = 5, Minggu = 6)
-                    bool isSaturday = state.DayOfWeekIndex == 5;
-                    switch (archetype)
-                    {
-                        case SurveyArchetype.Balanced:
-                            if (isSaturday)
-                            {
-                                // Sabtu: SO-07 (2 slot: Pagi + Siang) untuk semua peer yang sudah dikenal
-                                DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
-                            }
-                            else
-                            {
-                                // Minggu Pagi: PU-03
-                                DoAct("PU-03");
-                            }
-                            break;
-
-                        case SurveyArchetype.PureAcademic:
-                            DoAct("AK-05");
-                            break;
-
-                        case SurveyArchetype.PureSocial:
-                            if (isSaturday)
-                            {
-                                DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
-                            }
-                            else
-                            {
-                                // Minggu Pagi: SO-03 selama stok > 0, bila habis -> SO-07 (atau PU-03 bila tidak tersedia)
-                                int target = PickSocialTarget(state);
-                                if (!DoAct("SO-03", new ActivityChoice { targetNpcId = target }))
+                        // Akhir Pekan Pagi (Sabtu = 5, Minggu = 6)
+                        bool isSaturday = state.DayOfWeekIndex == 5;
+                        switch (archetype)
+                        {
+                            case SurveyArchetype.Balanced:
+                                if (isSaturday)
                                 {
-                                    if (!DoAct("SO-07", new ActivityChoice { partyNpcIds = null }))
-                                        DoAct("PU-03");
+                                    // Sabtu: SO-07 (2 slot: Pagi + Siang) untuk semua peer yang sudah dikenal
+                                    DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
                                 }
-                            }
-                            break;
+                                else
+                                {
+                                    // Minggu Pagi: PU-03
+                                    DoAct("PU-03");
+                                }
+                                break;
 
-                        case SurveyArchetype.Penyendiri:
-                            // Seperti Balanced tanpa sosial: Sabtu PU-03, Minggu PU-03
-                            DoAct("PU-03");
-                            break;
+                            case SurveyArchetype.PureAcademic:
+                                DoAct("AK-05");
+                                break;
+
+                            case SurveyArchetype.PureSocial:
+                                if (isSaturday)
+                                {
+                                    DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
+                                }
+                                else
+                                {
+                                    // Minggu Pagi: SO-03 selama stok > 0, bila habis -> SO-07 (atau PU-03 bila tidak tersedia)
+                                    int target = PickSocialTarget(state);
+                                    if (!DoAct("SO-03", new ActivityChoice { targetNpcId = target }))
+                                    {
+                                        if (!DoAct("SO-07", new ActivityChoice { partyNpcIds = null }))
+                                            DoAct("PU-03");
+                                    }
+                                }
+                                break;
+
+                            case SurveyArchetype.Penyendiri:
+                                // Seperti Balanced tanpa sosial: Sabtu PU-03, Minggu PU-03
+                                DoAct("PU-03");
+                                break;
+                        }
                     }
                 }
 
@@ -295,100 +485,126 @@ namespace Tokimemo.Simulation
                     TrackSickTransition();
                 }
 
-                // Cek apakah SO-07 memakai blok Siang juga (2 slot)
+                // Cek apakah SO-07 memakai blok Siang juga (2 slot) atau ADVANCE_TO:Malam sudah melompati Siang
                 bool siangConsumedByOuting = actionsToday.Any(a => a.StartsWith("SO-07"));
+                bool advancedToNightAtPagi = state.timeBlock == SimTimeBlock.Malam;
 
                 // =========================================================
                 // BLOK 2: SIANG
                 // =========================================================
-                if (!sleptEarlyToday && !siangConsumedByOuting)
+                if (!sleptEarlyToday && !siangConsumedByOuting && !advancedToNightAtPagi)
                 {
                     state.timeBlock = SimTimeBlock.Siang;
-                    if (state.isBurnedOut)
+                    bool siangConsumedByEvent = false;
+                    if (rt != null)
                     {
-                        DoAct("PU-01");
-                    }
-                    else if (state.IsWorkday && state.forcedUr01Pending && !state.ur01Completed)
-                    {
-                        // EV-01c FORCE_ACTIVITY_NEXT_BLOCK:UR-01:companion=101 (selalu berhasil agar tidak softlock)
-                        if (DoAct("UR-01", new ActivityChoice { companionNpcId = ActivityRules.LECTURER_NPC_ID, forceSuccess = true }))
+                        rt.consumedSlotByEventAction = false;
+                        FireEvents(EventTriggerPoint.BLOCK_START);
+                        TryConsumePendingDeferredDialogue();
+                        siangConsumedByEvent = rt.consumedSlotByEventAction || state.timeBlock != SimTimeBlock.Siang;
+                        if (siangConsumedByEvent)
                         {
-                            state.forcedUr01Pending = false;
+                            rt.consumedSlotByEventAction = false;
+                            actionsExecutedToday++;
+                        }
+                    }
+
+                    if (!siangConsumedByEvent && state.timeBlock == SimTimeBlock.Siang)
+                    {
+                        if (TryRunForcedActivityForCurrentBlock())
+                        {
                             if (!state.IsTuesdayOrThursday) freeWorkdaySlotCounter++;
                         }
-                    }
-                    else if (state.IsWorkday && state.IsTuesdayOrThursday)
-                    {
-                        // Siang Selasa & Kamis terkunci ke AK-02 (jadwal lab)
-                        DoAct("AK-02");
-                    }
-                    else if (state.IsWorkday)
-                    {
-                        // Siang hari kerja bebas (Senin, Rabu, Jumat)
-                        switch (archetype)
+                        else if (state.isBurnedOut)
                         {
-                            case SurveyArchetype.Balanced:
-                                ExecuteBalancedFreeWorkdaySiang(state, cfg, day, ref freeWorkdaySlotCounter, DoAct);
-                                break;
+                            DoAct("PU-01");
+                        }
+                        else if (state.IsWorkday && state.forcedUr01Pending && !state.ur01Completed)
+                        {
+                            // EV-01c fallback saat simulasi tanpa eventDataset
+                            if (DoAct("UR-01", new ActivityChoice { companionNpcId = ActivityRules.LECTURER_NPC_ID, forceSuccess = true }))
+                            {
+                                state.forcedUr01Pending = false;
+                                if (!state.IsTuesdayOrThursday) freeWorkdaySlotCounter++;
+                            }
+                        }
+                        else if (state.IsWorkday && state.IsTuesdayOrThursday)
+                        {
+                            // Siang Selasa & Kamis terkunci ke AK-02 (jadwal lab)
+                            DoAct("AK-02");
+                        }
+                        else if (state.IsWorkday)
+                        {
+                            // Siang hari kerja bebas (Senin, Rabu, Jumat)
+                            switch (archetype)
+                            {
+                                case SurveyArchetype.Balanced:
+                                    ExecuteBalancedFreeWorkdaySiang(state, cfg, day, ref freeWorkdaySlotCounter, DoAct);
+                                    break;
 
-                            case SurveyArchetype.PureAcademic:
-                                DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
-                                break;
+                                case SurveyArchetype.PureAcademic:
+                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    break;
 
-                            case SurveyArchetype.PureSocial:
-                                // Coba UR-01 sebelum hari 7 begitu ada pendamping GX >= 30
-                                int comp = FindValidCompanion(state, cfg);
-                                if (!state.ur01Completed && day <= cfg.AdminDeadlineDay && comp > 0)
-                                {
-                                    DoAct("UR-01", new ActivityChoice { companionNpcId = comp });
-                                }
-                                else
-                                {
+                                case SurveyArchetype.PureSocial:
+                                    // Coba UR-01 sebelum hari 7 begitu ada pendamping GX >= 30, dan UR-06 saat kartu siap
+                                    int comp = FindValidCompanion(state, cfg);
+                                    if (!state.ur01Completed && day <= cfg.AdminDeadlineDay && comp > 0)
+                                    {
+                                        DoAct("UR-01", new ActivityChoice { companionNpcId = comp });
+                                    }
+                                    else if (state.ur01Completed && !state.cardCollected && state.cardDueDay > 0 && day >= state.cardDueDay)
+                                    {
+                                        DoAct("UR-06");
+                                    }
+                                    else
+                                    {
+                                        int target = PickSocialTarget(state);
+                                        if (!DoAct("SO-01", new ActivityChoice { targetNpcId = target }))
+                                            DoAct("PU-02");
+                                    }
+                                    break;
+
+                                case SurveyArchetype.Penyendiri:
+                                    // Seperti Balanced tapi tanpa aktivitas sosial -> UR-05 hari 1-4, lalu AK-03 / PU-02 (dan PU-02 bila MH kritis <= 15)
+                                    if (day <= 4 && state.GetNextUnlearnedApp() != null)
+                                    {
+                                        DoAct("UR-05");
+                                    }
+                                    else if (freeWorkdaySlotCounter % 3 == 0 || state.mh <= 15)
+                                    {
+                                        DoAct("PU-02");
+                                    }
+                                    else
+                                    {
+                                        DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
+                                    }
+                                    freeWorkdaySlotCounter++;
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            // Akhir Pekan Siang (jika tidak terpakai SO-07)
+                            switch (archetype)
+                            {
+                                case SurveyArchetype.Balanced:
+                                    DoAct("AK-04");
+                                    break;
+                                case SurveyArchetype.PureAcademic:
+                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    break;
+                                case SurveyArchetype.PureSocial:
                                     int target = PickSocialTarget(state);
                                     if (!DoAct("SO-01", new ActivityChoice { targetNpcId = target }))
-                                        DoAct("PU-02");
-                                }
-                                break;
-
-                            case SurveyArchetype.Penyendiri:
-                                // Seperti Balanced tapi tanpa aktivitas sosial -> UR-05 hari 1-4, lalu AK-03 / PU-02 (dan PU-02 bila MH kritis <= 15)
-                                if (day <= 4 && state.GetNextUnlearnedApp() != null)
-                                {
-                                    DoAct("UR-05");
-                                }
-                                else if (freeWorkdaySlotCounter % 3 == 0 || state.mh <= 15)
-                                {
-                                    DoAct("PU-02");
-                                }
-                                else
-                                {
-                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
-                                }
-                                freeWorkdaySlotCounter++;
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        // Akhir Pekan Siang (jika tidak terpakai SO-07)
-                        switch (archetype)
-                        {
-                            case SurveyArchetype.Balanced:
-                                DoAct("AK-04");
-                                break;
-                            case SurveyArchetype.PureAcademic:
-                                DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
-                                break;
-                            case SurveyArchetype.PureSocial:
-                                int target = PickSocialTarget(state);
-                                if (!DoAct("SO-01", new ActivityChoice { targetNpcId = target }))
-                                    DoAct("PU-03");
-                                break;
-                            case SurveyArchetype.Penyendiri:
-                                // Sabtu Siang: PU-03 (menjaga dua slot istirahat akhir pekan), Minggu Siang: AK-04
-                                if (state.DayOfWeekIndex == 5) DoAct("PU-03");
-                                else DoAct("AK-04");
-                                break;
+                                        DoAct("PU-03");
+                                    break;
+                                case SurveyArchetype.Penyendiri:
+                                    // Sabtu Siang: PU-03 (menjaga dua slot istirahat akhir pekan), Minggu Siang: AK-04
+                                    if (state.DayOfWeekIndex == 5) DoAct("PU-03");
+                                    else DoAct("AK-04");
+                                    break;
+                            }
                         }
                     }
                 }
@@ -400,8 +616,8 @@ namespace Tokimemo.Simulation
                 {
                     state.timeBlock = SimTimeBlock.Malam;
 
-                    // Event 104 (Hari 4: Dua Wajah / PREP_D4): mengenalkan Yang Mei (103) pada malam non-Burnout >= Hari 4
-                    if (day >= 4 && !state.isBurnedOut)
+                    // Event 104 fallback saat simulasi dijalankan tanpa dataset event
+                    if (rt == null && day >= 4 && !state.isBurnedOut)
                     {
                         var ym = state.FindRelation(103);
                         if (ym != null && ym.affectionState < 0)
@@ -413,91 +629,118 @@ namespace Tokimemo.Simulation
                         }
                     }
 
-                    if (state.isBurnedOut)
+                    bool malamConsumedByEvent = false;
+                    if (rt != null)
                     {
-                        DoAct("PU-01");
-                    }
-                    else if (!state.IsWorkday)
-                    {
-                        // Akhir Pekan Malam
-                        switch (archetype)
+                        rt.consumedSlotByEventAction = false;
+                        FireEvents(EventTriggerPoint.BLOCK_START);
+                        TryConsumePendingDeferredDialogue();
+                        malamConsumedByEvent = rt.consumedSlotByEventAction;
+                        if (malamConsumedByEvent)
                         {
-                            case SurveyArchetype.Balanced:
-                            case SurveyArchetype.Penyendiri:
-                                DoAct("PU-01");
-                                break;
-                            case SurveyArchetype.PureAcademic:
-                                DoAct("AK-04");
-                                break;
-                            case SurveyArchetype.PureSocial:
-                                int target = PickSocialTarget(state);
-                                if (!DoAct("SO-05", new ActivityChoice { targetNpcId = target }))
-                                    DoAct("PU-01");
-                                break;
+                            rt.consumedSlotByEventAction = false;
+                            actionsExecutedToday++;
                         }
                     }
-                    else
-                    {
-                        // Hari Kerja Malam (Sen=0, Sel=1, Rab=2, Kam=3, Jum=4)
-                        int dow = state.DayOfWeekIndex;
-                        bool inSpecialWindowNow =
-                            (day >= cfg.CalArrivalStart && day <= cfg.CalArrivalEnd) ||
-                            (day >= cfg.CalUtsStart && day <= cfg.CalUtsEnd) ||
-                            (day >= cfg.CalUasStart && day <= cfg.CalUasEnd);
 
-                        switch (archetype)
+                    if (!malamConsumedByEvent)
+                    {
+                        if (TryRunForcedActivityForCurrentBlock())
                         {
-                            case SurveyArchetype.Balanced:
-                                // PU-01 3x/minggu (Sen, Rab, Jum), AK-04 1x (Sel, kecuali MH < 55 atau jendela puncak), SO-05 1x (Kam)
-                                if (dow == 1)
-                                {
-                                    if (state.mh < 55 || inSpecialWindowNow) DoAct("PU-01");
-                                    else DoAct("AK-04");
-                                }
-                                else if (dow == 3)
-                                {
-                                    int t = PickSocialTarget(state);
-                                    if (!DoAct("SO-05", new ActivityChoice { targetNpcId = t }))
+                            // Aktivitas paksa Malam dijalankan
+                        }
+                        else if (state.isBurnedOut)
+                        {
+                            DoAct("PU-01");
+                        }
+                        else if (!state.IsWorkday)
+                        {
+                            // Akhir Pekan Malam
+                            switch (archetype)
+                            {
+                                case SurveyArchetype.Balanced:
+                                case SurveyArchetype.Penyendiri:
+                                    DoAct("PU-01");
+                                    break;
+                                case SurveyArchetype.PureAcademic:
+                                    DoAct("AK-04");
+                                    break;
+                                case SurveyArchetype.PureSocial:
+                                    int target = PickSocialTarget(state);
+                                    if (!DoAct("SO-05", new ActivityChoice { targetNpcId = target }))
                                         DoAct("PU-01");
-                                }
-                                else
-                                {
-                                    DoAct("PU-01");
-                                }
-                                break;
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            // Hari Kerja Malam (Sen=0, Sel=1, Rab=2, Kam=3, Jum=4)
+                            int dow = state.DayOfWeekIndex;
+                            bool inSpecialWindowNow =
+                                (day >= cfg.CalArrivalStart && day <= cfg.CalArrivalEnd) ||
+                                (day >= cfg.CalUtsStart && day <= cfg.CalUtsEnd) ||
+                                (day >= cfg.CalUasStart && day <= cfg.CalUasEnd);
 
-                            case SurveyArchetype.PureAcademic:
-                                // Tidak pernah tidur awal
-                                DoAct("AK-04");
-                                break;
+                            switch (archetype)
+                            {
+                                case SurveyArchetype.Balanced:
+                                    // PU-01 3x/minggu (Sen, Rab, Jum), AK-04 1x (Sel, kecuali MH < 55 atau jendela puncak), SO-05 1x (Kam)
+                                    if (dow == 1)
+                                    {
+                                        if (state.mh < 55 || inSpecialWindowNow) DoAct("PU-01");
+                                        else DoAct("AK-04");
+                                    }
+                                    else if (dow == 3)
+                                    {
+                                        int t = PickSocialTarget(state);
+                                        if (!DoAct("SO-05", new ActivityChoice { targetNpcId = t }))
+                                            DoAct("PU-01");
+                                    }
+                                    else
+                                    {
+                                        DoAct("PU-01");
+                                    }
+                                    break;
 
-                            case SurveyArchetype.PureSocial:
-                                // SO-05 / SO-06 bergantian (tidak tidur awal; jaga agar MH tidak 0 -> fokus fisik)
-                                int st = PickSocialTarget(state);
-                                string nightCode = (pureSocialNightToggle % 2 == 0) ? "SO-05" : "SO-06";
-                                pureSocialNightToggle++;
-                                if (!DoAct(nightCode, new ActivityChoice { targetNpcId = st }))
-                                    DoAct("PU-01");
-                                break;
+                                case SurveyArchetype.PureAcademic:
+                                    // Tidak pernah tidur awal
+                                    DoAct("AK-04");
+                                    break;
 
-                            case SurveyArchetype.Penyendiri:
-                                // Seperti Balanced tanpa sosial: PU-01 3x, AK-04 1x (Sel jika MH >= 45), PU-04 (Kam, pemulihan non-sosial)
-                                if (dow == 1)
-                                {
-                                    if (state.mh < 45) DoAct("PU-01");
-                                    else DoAct("AK-04");
-                                }
-                                else if (dow == 3)
-                                {
-                                    DoAct("PU-04");
-                                }
-                                else
-                                {
-                                    DoAct("PU-01");
-                                }
-                                break;
+                                case SurveyArchetype.PureSocial:
+                                    // SO-05 / SO-06 bergantian (tidak tidur awal; jaga agar MH tidak 0 -> fokus fisik)
+                                    int st = PickSocialTarget(state);
+                                    string nightCode = (pureSocialNightToggle % 2 == 0) ? "SO-05" : "SO-06";
+                                    pureSocialNightToggle++;
+                                    if (!DoAct(nightCode, new ActivityChoice { targetNpcId = st }))
+                                        DoAct("PU-01");
+                                    break;
+
+                                case SurveyArchetype.Penyendiri:
+                                    // Seperti Balanced tanpa sosial: PU-01 3x, AK-04 1x (Sel jika MH >= 45), PU-04 (Kam, pemulihan non-sosial)
+                                    if (dow == 1)
+                                    {
+                                        if (state.mh < 45) DoAct("PU-01");
+                                        else DoAct("AK-04");
+                                    }
+                                    else if (dow == 3)
+                                    {
+                                        DoAct("PU-04");
+                                    }
+                                    else
+                                    {
+                                        DoAct("PU-01");
+                                    }
+                                    break;
+                            }
                         }
                     }
+                }
+
+                // Evaluasi event END_OF_DAY (mis. EV-02f/EV-02g/EV-02h) sebelum rotasi hari
+                if (rt != null)
+                {
+                    FireEvents(EventTriggerPoint.END_OF_DAY);
                 }
 
                 // Cek status setelah aktivitas harian sebelum tidur
@@ -531,6 +774,7 @@ namespace Tokimemo.Simulation
                 var cal = CalendarModifiers.For(day, cfg);
 
                 // Jalankan evaluasi akhir hari (sebelum day++ di dalam AdvanceEndOfDay)
+                StatusFlag preEodStatuses = state.GetStatuses(cfg);
                 var eod = ActivityRules.AdvanceEndOfDay(state, sleptEarlyToday, cfg);
                 if (!hadBurnoutToday && eod.recoveredFromBurnout)
                 {
@@ -539,6 +783,10 @@ namespace Tokimemo.Simulation
                     if (eod.burnoutTriggeredByPh) report.burnoutFromPhCount++;
                 }
                 TrackSickTransition();
+                if (rt != null)
+                {
+                    CheckStatusOnsetEvents(preEodStatuses, state.GetStatuses(cfg));
+                }
 
                 // Hitung puncak loneliness & rumor setelah decay akhir hari
                 avgGx = state.relations.Count > 0 ? (float)state.relations.Average(r => r.guanxiScore) : 0f;
@@ -590,6 +838,15 @@ namespace Tokimemo.Simulation
                 report.finalLoneliness[i] = state.relations[i].lonelinessMeter;
             }
 
+            if (rt != null)
+            {
+                report.eventLog.AddRange(rt.log);
+                foreach (var kv in rt.flags)
+                {
+                    report.finalFlags[kv.Key] = kv.Value;
+                }
+            }
+
             return report;
         }
 
@@ -618,6 +875,12 @@ namespace Tokimemo.Simulation
             {
                 int comp = FindValidCompanion(state, cfg);
                 if (comp > 0 && doAct("UR-01", new ActivityChoice { companionNpcId = comp })) return;
+            }
+
+            // 4. UR-06 ambil kartu izin tinggal bila sudah masuk tanggal pengambilan (sebelum kadaluwarsa 5 hari)
+            if (state.ur01Completed && !state.cardCollected && state.cardDueDay > 0 && day >= state.cardDueDay)
+            {
+                if (doAct("UR-06", null)) return;
             }
 
             // 4. Rotasi bergantian: SO-01 / AK-03 / SO-04 (sesuai 05_BALANCING_DAN_VERIFIKASI.md)

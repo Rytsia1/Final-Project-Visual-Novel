@@ -61,7 +61,7 @@ INSERT OR REPLACE INTO tbl_activities (
 
 ('AK-05', 'Lembur Lab / Riset', 'Akademik', 'Pagi,Siang,Malam', 'Weekend',
  1, 0,
- -15, -10, 0, 0, 0, 8, 0,
+ -15, -10, 0, 0, 3, 6, 0,
  0, 'none', 0,
  0, 0, 0, NULL, NULL, NULL,
  0, 0, NULL,
@@ -117,7 +117,7 @@ INSERT OR REPLACE INTO tbl_activities (
 
 ('SO-04', 'Belajar Bersama NPC', 'Sosial', 'Siang,Malam', 'Any',
  1, 0,
- -5, -5, 0, 0, 4, 4, 1,
+ -5, -5, 0, 0, 1, 2, 1,
  8, 'chosen', 30,
  0, 0, 0, NULL, NULL, NULL,
  0, 0, NULL,

@@ -177,8 +177,9 @@ public class SurveyActivitySimulationTests
         Assert.IsTrue(ur01Pass.succeeded);
         Assert.IsTrue(ur01Pass.marksUr01Done);
 
-        // UR-01 jalur pendamping: LP 5, GX 29 gagal vs GX 30 lolos
+        // UR-01 jalur pendamping: LP 5, GX 29 gagal vs GX 30 lolos (Haoran sudah dikenal setelah Hari 8)
         state.lp = 5;
+        state.FindRelation(102).affectionState = 0;
         state.FindRelation(102).guanxiScore = 29;
         var compFail = ActivityRules.Resolve(_catalog["UR-01"], state, _cfg, new ActivityChoice { companionNpcId = 102 });
         Assert.IsFalse(compFail.succeeded);
@@ -250,7 +251,8 @@ public class SurveyActivitySimulationTests
         Assert.AreEqual(baseAk02Ap, ak02Full.dPractice);
 
         // SO-04 di CE 39 vs 40 -> LN reduction 30 vs 50
-        state.day = 8; // Senin Siang (bebas)
+        state.day = 8; // Senin Siang (bebas, setelah debut Haoran)
+        state.FindRelation(102).affectionState = 0;
         state.ce = 39;
         var so04Low = ActivityRules.Resolve(_catalog["SO-04"], state, _cfg, new ActivityChoice { targetNpcId = 102 });
         Assert.AreEqual(30, so04Low.npcDeltas[0].lonelinessReduction);
@@ -277,12 +279,13 @@ public class SurveyActivitySimulationTests
         Assert.IsTrue(ActivityRules.Check(_catalog["AK-01"], state, _cfg).isForcedSlot);
         Assert.IsFalse(ActivityRules.Check(_catalog["AK-04"], state, _cfg).isAvailable);
 
-        // Siang Selasa (hari 2) & Kamis (hari 4): AK-02 terkunci wajib; slot lain terkunci, aksi cepat SO-02 tetap boleh
+        // Siang Selasa (hari 2) & Kamis (hari 4): AK-02 terkunci wajib; slot lain terkunci, aksi cepat SO-02 tetap boleh untuk NPC dikenal (104)
         state.day = 2;
         state.timeBlock = SimTimeBlock.Siang;
         Assert.IsTrue(ActivityRules.Check(_catalog["AK-02"], state, _cfg).isForcedSlot);
         Assert.IsFalse(ActivityRules.Check(_catalog["AK-03"], state, _cfg).isAvailable);
-        Assert.IsTrue(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 102).isAvailable);
+        Assert.IsFalse(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 102).isAvailable, "Li Haoran belum dikenal sebelum Hari 8.");
+        Assert.IsTrue(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 104).isAvailable);
 
         // SO-07 hanya akhir pekan Pagi
         state.day = 8; // Senin
@@ -297,6 +300,7 @@ public class SurveyActivitySimulationTests
         state.timeBlock = SimTimeBlock.Siang;
         Assert.IsFalse(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 103).isAvailable, "Yang Mei belum dikenal tidak bisa disapa sebelum Hari 4.");
         state.FindRelation(103).affectionState = 0; // Setelah Hari 4 dikenal
+        state.FindRelation(102).affectionState = 0; // Setelah Hari 8 debut Haoran dikenal
         Assert.IsTrue(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 102).isAvailable);
         var greetOut = ActivityRules.Resolve(_catalog["SO-02"], state, _cfg, new ActivityChoice { targetNpcId = 102 });
         ActivityRules.ApplyOutcome(state, greetOut, _cfg);
@@ -328,7 +332,7 @@ public class SurveyActivitySimulationTests
         var sEarly = SimState.CreateNewGame(_cfg);
         sEarly.ph = 50;
         sEarly.mh = 50;
-        sEarly.FindRelation(102).interactedToday = true;
+        sEarly.FindRelation(104).interactedToday = true;
         var eodEarly = ActivityRules.AdvanceEndOfDay(sEarly, sleptEarly: true, _cfg);
         Assert.IsFalse(eodEarly.hadNoSocialToday);
         Assert.AreEqual(50 + _cfg.RestRecoverPh, sEarly.ph);
@@ -359,6 +363,7 @@ public class SurveyActivitySimulationTests
         state.timeBlock = SimTimeBlock.Malam;
         state.mh = 80;
         var li = state.FindRelation(102);
+        li.affectionState = 0;
         li.guanxiScore = 30;
 
         // Buat janji hari 8 -> tenggat hari 11 (3 hari)

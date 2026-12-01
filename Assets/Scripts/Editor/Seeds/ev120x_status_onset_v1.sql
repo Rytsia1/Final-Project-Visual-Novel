@@ -118,7 +118,7 @@ INSERT OR REPLACE INTO tbl_events (
  15100, 0, 0,
  'STATUS_ONSET', 'Sick', 'FIRST_FULL_THEN_TOAST', 0,
  'Badanmu drop lagi (Sakit). Besok pagi pilih cara izin kuliah, atau berobat ke klinik.',
- NULL, '', 0, '',
+ NULL, '', 0, 'STATUS:Sick',
  '', '', 1),
 
 (1201, 'Status Onset: Homesick', NULL, 1, 60, 'Malam', 'Any',
@@ -130,7 +130,7 @@ INSERT OR REPLACE INTO tbl_events (
  15120, 0, 0,
  'STATUS_ONSET', 'Homesick', 'FIRST_FULL_THEN_TOAST', 0,
  'Rindu rumah (Homesick). Video Call Keluarga bisa memulihkan Mental malam ini.',
- NULL, '', 0, 'DAY != 5',
+ NULL, '', 0, 'DAY != 5 && STATUS:Homesick',
  '', '', 1),
 
 (1202, 'Status Onset: Menarik Diri', NULL, 1, 60, 'Any', 'Any',
@@ -142,7 +142,7 @@ INSERT OR REPLACE INTO tbl_events (
  15140, 0, 0,
  'STATUS_ONSET', 'Withdrawn', 'FIRST_FULL_THEN_TOAST', 0,
  'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.',
- NULL, '', 0, '',
+ NULL, '', 0, 'STATUS:Withdrawn',
  '', '', 1);
 
 -- ==================== CERMIN tbl_game_events ====================
@@ -161,18 +161,18 @@ INSERT OR REPLACE INTO tbl_game_events (
  15100, 0, 1, 0, 0,
  'STATUS_ONSET', 'Sick', 'FIRST_FULL_THEN_TOAST', 0,
  'Badanmu drop lagi (Sakit). Besok pagi pilih cara izin kuliah, atau berobat ke klinik.',
- NULL, '', 0, '', '', '', 1),
+ NULL, '', 0, 'STATUS:Sick', '', '', 1),
 
 (1201, 'EV1201_ONSET_HOMESICK', 'Status Onset: Homesick', 74, 1, 60, 'Malam', 0,
  0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
  15120, 0, 1, 0, 0,
  'STATUS_ONSET', 'Homesick', 'FIRST_FULL_THEN_TOAST', 0,
  'Rindu rumah (Homesick). Video Call Keluarga bisa memulihkan Mental malam ini.',
- NULL, '', 0, 'DAY != 5', '', '', 1),
+ NULL, '', 0, 'DAY != 5 && STATUS:Homesick', '', '', 1),
 
 (1202, 'EV1202_ONSET_WITHDRAWN', 'Status Onset: Menarik Diri', 73, 1, 60, 'Any', 0,
  0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
  15140, 0, 1, 0, 0,
  'STATUS_ONSET', 'Withdrawn', 'FIRST_FULL_THEN_TOAST', 0,
  'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.',
- NULL, '', 0, '', '', '', 1);
+ NULL, '', 0, 'STATUS:Withdrawn', '', '', 1);

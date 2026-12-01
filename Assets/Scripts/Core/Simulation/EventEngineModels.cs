@@ -324,7 +324,10 @@ namespace Tokimemo.Simulation
         CreatePromise,
         AddSnack,
         ResetDs,
-        OpenWeChatComposer
+        OpenWeChatComposer,
+        InitNpc,
+        DeferDialogueNextBlock,
+        ConsumeSlotOnComplete
     }
 
     /// <summary>
@@ -334,8 +337,9 @@ namespace Tokimemo.Simulation
     {
         public EventActionType type;
         public string rawToken;
+        public string conditionExpr; // opsional: IF:<condExpr> => <aksi>
         public string arg1;      // path / kode aktivitas / nama flag / nama stat / block / kode HUD / npcId
-        public string arg2;      // nilai / @kunci / on|off / target stat
+        public string arg2;      // nilai / @kunci / on|off / target stat / cancelNodeId
         public int targetNpcId;  // untuk ADD_GX, APPLY_ACTIVITY:npc=, FORCE_ACTIVITY_NEXT_BLOCK:companion=
         public List<int> partyNpcIds = new List<int>();
     }
@@ -364,39 +368,56 @@ namespace Tokimemo.Simulation
 
         private static ParsedEventAction ParseSingle(string token)
         {
-            var action = new ParsedEventAction { rawToken = token, type = EventActionType.Unknown };
+            string condExpr = null;
+            string effectiveToken = token;
+            if (token.StartsWith("IF:", StringComparison.OrdinalIgnoreCase))
+            {
+                int arrowIdx = token.IndexOf("=>", StringComparison.Ordinal);
+                if (arrowIdx > 3)
+                {
+                    condExpr = token.Substring(3, arrowIdx - 3).Trim();
+                    effectiveToken = token.Substring(arrowIdx + 2).Trim();
+                }
+            }
 
-            if (string.Equals(token, "PREP_D4", StringComparison.OrdinalIgnoreCase))
+            var action = new ParsedEventAction { rawToken = token, conditionExpr = condExpr, type = EventActionType.Unknown };
+
+            if (string.Equals(effectiveToken, "PREP_D4", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.PrepD4;
                 return action;
             }
-            if (string.Equals(token, "BG_PROLOGUE", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(effectiveToken, "BG_PROLOGUE", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.BgPrologue;
                 return action;
             }
-            if (string.Equals(token, "BG_BEDROOM", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(effectiveToken, "BG_BEDROOM", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.BgBedroom;
                 return action;
             }
-            if (string.Equals(token, "EVAL_WEEKLY", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(effectiveToken, "EVAL_WEEKLY", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.EvalWeekly;
                 return action;
             }
-            if (string.Equals(token, "EVAL_MIDTERM", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(effectiveToken, "EVAL_MIDTERM", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.EvalMidterm;
                 return action;
             }
+            if (string.Equals(effectiveToken, "CONSUME_SLOT_ON_COMPLETE", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.ConsumeSlotOnComplete;
+                return action;
+            }
 
-            int firstColon = token.IndexOf(':');
+            int firstColon = effectiveToken.IndexOf(':');
             if (firstColon <= 0) return action;
 
-            string verb = token.Substring(0, firstColon).Trim().ToUpperInvariant();
-            string rest = token.Substring(firstColon + 1).Trim();
+            string verb = effectiveToken.Substring(0, firstColon).Trim().ToUpperInvariant();
+            string rest = effectiveToken.Substring(firstColon + 1).Trim();
 
             switch (verb)
             {
@@ -504,7 +525,31 @@ namespace Tokimemo.Simulation
                         {
                             int.TryParse(opt.Substring("companion=".Length).Trim(), out action.targetNpcId);
                         }
+                        else if (opt.StartsWith("npc=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            int.TryParse(opt.Substring("npc=".Length).Trim(), out action.targetNpcId);
+                        }
+                        else if (opt.StartsWith("cancel=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            action.arg2 = opt.Substring("cancel=".Length).Trim();
+                        }
                     }
+                    break;
+                }
+
+                case "INIT_NPC":
+                {
+                    action.type = EventActionType.InitNpc;
+                    string[] sub = rest.Split(':');
+                    if (sub.Length >= 1) int.TryParse(sub[0].Trim(), out action.targetNpcId);
+                    if (sub.Length >= 2) action.arg1 = sub[1].Trim();
+                    break;
+                }
+
+                case "DEFER_DIALOGUE_NEXT_BLOCK":
+                {
+                    action.type = EventActionType.DeferDialogueNextBlock;
+                    action.arg1 = rest;
                     break;
                 }
 

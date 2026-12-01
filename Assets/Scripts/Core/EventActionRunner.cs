@@ -22,6 +22,8 @@ public static class EventActionRunner
 {
     public const string FORCED_ACTIVITY_FLAG_PREFIX = "forced_activity_";
     public const string FORCED_COMPANION_FLAG = "forced_activity_companion";
+    public const string FORCED_CANCEL_NODE_FLAG = "forced_activity_cancel_node";
+    public const string DEFERRED_DIALOGUE_FLAG = "deferred_dialogue_next_block";
     public const string HUD_BADGE_FLAG_PREFIX = "hud_badge_";
 
     private static readonly Dictionary<string, string> HudBadgeLabels =
@@ -46,6 +48,12 @@ public static class EventActionRunner
         for (int i = 0; i < actions.Count; i++)
         {
             var a = actions[i];
+            if (!string.IsNullOrEmpty(a.conditionExpr))
+            {
+                var evalCtx = DialogueConditionContext.CreateFromRuntime();
+                if (!DialogueConditionEvaluator.Evaluate(a.conditionExpr, evalCtx))
+                    continue;
+            }
             if (ExecuteSingle(a, cfg, sourceEvent, out bool transitioned, out bool tookDialogueNav))
             {
                 result.executedCount++;
@@ -176,8 +184,36 @@ public static class EventActionRunner
                 if (!string.IsNullOrEmpty(action.arg1) && FlagManager.Instance != null)
                 {
                     string flagKey = FORCED_ACTIVITY_FLAG_PREFIX + action.arg1.ToUpperInvariant();
-                    FlagManager.Instance.SetFlag(flagKey, 1, $"Aktivitas paksa blok Siang berikutnya: {action.arg1}");
+                    FlagManager.Instance.SetFlag(flagKey, 1, $"Aktivitas paksa blok berikutnya: {action.arg1}");
                     FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, action.targetNpcId, $"Pendamping aktivitas paksa ({action.arg1})");
+                    int cancelNode = 0;
+                    if (!string.IsNullOrEmpty(action.arg2))
+                        int.TryParse(action.arg2, out cancelNode);
+                    FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, cancelNode, $"Node batal aktivitas paksa ({action.arg1})");
+                }
+                return true;
+
+            case EventActionType.InitNpc:
+                if (action.targetNpcId > 0 && SocialManager.Instance != null)
+                {
+                    int initGx = 10;
+                    if (!string.IsNullOrEmpty(action.arg1))
+                        EventActionParser.TryResolveIntOrConfig(action.arg1, cfg, out initGx);
+                    SocialManager.Instance.EnsureOrInitNpcRelation(action.targetNpcId, initGx, markInteractedToday: false);
+                }
+                return true;
+
+            case EventActionType.DeferDialogueNextBlock:
+                if (FlagManager.Instance != null && int.TryParse(action.arg1, out int deferNodeId) && deferNodeId > 0)
+                {
+                    FlagManager.Instance.SetFlag(DEFERRED_DIALOGUE_FLAG, deferNodeId, $"Dialog tertunda ke blok berikutnya: {deferNodeId}");
+                }
+                return true;
+
+            case EventActionType.ConsumeSlotOnComplete:
+                if (EventManager.Instance != null)
+                {
+                    EventManager.Instance.RequestConsumeSlotOnComplete();
                 }
                 return true;
 
@@ -460,29 +496,25 @@ public static class EventActionRunner
     }
 
     /// <summary>
-    /// Memeriksa dan mengeksekusi aktivitas paksa (FORCE_ACTIVITY_NEXT_BLOCK) saat masuk blok Siang.
-    /// Dipanggil dari GameManager.GeserWaktu() setelah pindah ke TimeBlock.Siang.
+    /// Memeriksa dan mengeksekusi aktivitas paksa (FORCE_ACTIVITY_NEXT_BLOCK) pada blok Siang atau Malam.
+    /// Jika undangan sosial terjadwal (SO-*) batal karena Sakit/Burnout/terkunci, batalkan tanpa penalti dan putar node batal.
     /// </summary>
     public static bool TryExecutePendingForcedActivity()
     {
         if (FlagManager.Instance == null || ActivityExecutor.Instance == null || GameManager.Instance == null)
             return false;
 
-        if (GameManager.Instance.currentTimeBlock != TimeBlock.Siang)
+        TimeBlock tb = GameManager.Instance.currentTimeBlock;
+        if (tb != TimeBlock.Pagi && tb != TimeBlock.Siang && tb != TimeBlock.Malam)
             return false;
-
-        if (PlayerStats.Instance != null)
-        {
-            StatusFlag st = PlayerStats.Instance.GetActiveStatuses();
-            if ((st & StatusFlag.Burnout) != 0) return false;
-        }
 
         string pendingFlagName = null;
         string pendingCode = null;
         foreach (var kv in FlagManager.Instance.GetAllFlags())
         {
             if (kv.Value >= 1 && kv.Key.StartsWith(FORCED_ACTIVITY_FLAG_PREFIX, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase))
+                && !string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(kv.Key, FORCED_CANCEL_NODE_FLAG, StringComparison.OrdinalIgnoreCase))
             {
                 pendingFlagName = kv.Key;
                 pendingCode = kv.Key.Substring(FORCED_ACTIVITY_FLAG_PREFIX.Length).Trim().ToUpperInvariant();
@@ -492,26 +524,86 @@ public static class EventActionRunner
 
         if (string.IsNullOrEmpty(pendingCode)) return false;
 
-        // Pastikan tipe hari cocok (mis. UR-01/UR-06 hanya hari kerja)
         var def = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get(pendingCode) : null;
-        if (def != null && string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !GameManager.Instance.IsWorkday())
-        {
+        if (def != null && !def.IsBlockAllowed(tb.ToString()))
             return false;
-        }
+
+        if (def != null && string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !GameManager.Instance.IsWorkday())
+            return false;
 
         int companionId = FlagManager.Instance.GetFlag(FORCED_COMPANION_FLAG, 0);
+        int cancelNodeId = FlagManager.Instance.GetFlag(FORCED_CANCEL_NODE_FLAG, 0);
 
-        // Hapus flag sebelum eksekusi agar tidak re-entrant bila event AFTER_ACTIVITY menggeser waktu
-        FlagManager.Instance.SetFlag(pendingFlagName, 0, $"Aktivitas paksa {pendingCode} dieksekusi");
-        FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, 0, "Reset pendamping aktivitas paksa");
+        StatusFlag st = PlayerStats.Instance != null ? PlayerStats.Instance.GetActiveStatuses() : StatusFlag.None;
+        bool isUr = pendingCode.StartsWith("UR-", StringComparison.OrdinalIgnoreCase);
 
-        Debug.Log($"<color=yellow>[EventActionRunner]</color> Menjalankan aktivitas paksa Siang: <b>{pendingCode}</b> (pendamping: {companionId}).");
+        if (isUr)
+        {
+            if ((st & StatusFlag.Burnout) != 0) return false;
+        }
+        else
+        {
+            BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+            SimState simState = ActivityExecutor.Instance.BuildRuntimeState();
+            ActivityAvailability avail = def != null ? ActivityRules.Check(def, simState, cfg, companionId) : ActivityAvailability.Ok();
+            if ((st & StatusFlag.Sick) != 0 || (st & StatusFlag.Burnout) != 0 || !avail.isAvailable)
+            {
+                ClearForcedActivityFlags(pendingFlagName, $"Aktivitas paksa {pendingCode} batal tanpa penalti");
+                if (cancelNodeId > 0 && DialogueManager.Instance != null)
+                {
+                    DialogueManager.Instance.StartDialogue(cancelNodeId);
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        ClearForcedActivityFlags(pendingFlagName, $"Aktivitas paksa {pendingCode} dieksekusi");
+
+        Debug.Log($"<color=yellow>[EventActionRunner]</color> Menjalankan aktivitas paksa {tb}: <b>{pendingCode}</b> (pendamping: {companionId}).");
         var choice = new ActivityChoice
         {
-            companionNpcId = companionId,
-            forceSuccess = true
+            targetNpcId = isUr ? 0 : companionId,
+            companionNpcId = isUr ? companionId : 0,
+            forceSuccess = isUr
         };
         return ActivityExecutor.Instance.TryExecute(pendingCode, choice: choice, advanceTime: true);
+    }
+
+    private static void ClearForcedActivityFlags(string pendingFlagName, string reason)
+    {
+        if (FlagManager.Instance == null) return;
+        FlagManager.Instance.SetFlag(pendingFlagName, 0, reason);
+        FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, 0, "Reset pendamping aktivitas paksa");
+        FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, 0, "Reset node batal aktivitas paksa");
+    }
+
+    /// <summary>
+    /// Memutar dialog tertunda (DEFER_DIALOGUE_NEXT_BLOCK) setelah transisi blok jika tidak ada event/aktivitas paksa yang lebih dulu berjalan.
+    /// </summary>
+    public static bool TryExecutePendingDeferredDialogue()
+    {
+        if (FlagManager.Instance == null || DialogueManager.Instance == null) return false;
+        int deferNodeId = FlagManager.Instance.GetFlag(DEFERRED_DIALOGUE_FLAG, 0);
+        if (deferNodeId <= 0) return false;
+
+        FlagManager.Instance.SetFlag(DEFERRED_DIALOGUE_FLAG, 0, $"Dialog tertunda {deferNodeId} dijalankan");
+        DialogueManager.Instance.StartDialogue(deferNodeId);
+        return true;
+    }
+
+    /// <summary>
+    /// Menyelaraskan flag badge kalender HUD (mis. mematikan hud_badge_UTS setelah minggu UTS berakhir).
+    /// </summary>
+    public static void SyncCalendarHudBadgesForDay(int currentDay, BalanceConfig cfg = null)
+    {
+        if (FlagManager.Instance == null) return;
+        if (cfg == null) cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+
+        if (currentDay > cfg.CalUtsEnd && FlagManager.Instance.GetFlag(HUD_BADGE_FLAG_PREFIX + "UTS", 0) >= 1)
+        {
+            FlagManager.Instance.SetFlag(HUD_BADGE_FLAG_PREFIX + "UTS", 0, $"Minggu UTS berakhir pada Hari {currentDay}");
+        }
     }
 
     /// <summary>

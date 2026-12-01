@@ -182,11 +182,12 @@ UPDATE tbl_game_events
 SET is_npc_initiative = 1
 WHERE event_id IN (8, 9, 10, 1002, 1050);
 
--- 12. Status awal Yang Mei (103): belum dikenal (-1) sampai Event 104 Hari 4 (PREP_D4)
+-- 12. Status awal NPC belum dikenal (-1): Yang Mei (103) sampai Hari 4 (PREP_D4),
+--     Li Haoran (102) sampai Debut Hari 8+ (Event 1130: INIT_NPC:102:10).
 UPDATE tbl_npc_relations
 SET affection_state = -1,
     guanxi_score = 10,
     loneliness_meter = 0,
     days_since_last_interaction = 0,
     interacted_today = 0
-WHERE npc_id = 103;
+WHERE npc_id IN (102, 103);

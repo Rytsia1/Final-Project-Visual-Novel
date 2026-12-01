@@ -146,6 +146,7 @@ public class SocialStatusWindowUI : MonoBehaviour
         {
             foreach (var rel in SocialManager.Instance.relations)
             {
+                if (rel.affectionState < 0) continue;
                 GameObject cardGO = Instantiate(npcCardPrefab, cardsContainer);
                 cardGO.SetActive(true);
 

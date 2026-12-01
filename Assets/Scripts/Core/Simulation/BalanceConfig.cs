@@ -254,6 +254,8 @@ namespace Tokimemo.Simulation
             double pct;
             switch (responseCode?.ToUpperInvariant())
             {
+                case "GROUP_ARGUE_PUBLIC":
+                    return WeChatGroupArguePenalty;
                 case "DECLINE_SOFT_PROMISE": pct = pSoft; break;
                 case "DECLINE_BLUNT": pct = pBlunt; break;
                 case "DECLINE_PUBLIC_YES": pct = pPublic; break;
@@ -279,7 +281,7 @@ namespace Tokimemo.Simulation
         public int RestRecoverPh => GetInt("rest_recover_ph", 30);
         public int RestRecoverMh => GetInt("rest_recover_mh", 25);
         public int LateRecoverPh => GetInt("late_recover_ph", 8);
-        public int LateRecoverMh => GetInt("late_recover_mh", 4);
+        public int LateRecoverMh => GetInt("late_recover_mh", 1);
         public int NapRecoverPh => GetInt("nap_recover_ph", 15);
         public int NapRecoverMh => GetInt("nap_recover_mh", 5);
         public int BurnoutRecoverPh => GetInt("burnout_recover_ph", 25);
@@ -349,7 +351,7 @@ namespace Tokimemo.Simulation
         public int LpTier2 => GetInt("lp_tier2", 50);
         public int LpTier3 => GetInt("lp_tier3", 75);
         public int PassTheory => GetInt("pass_theory", 54);
-        public int PassPractice => GetInt("pass_practice", 54);
+        public int PassPractice => GetInt("pass_practice", 52);
 
         // Gerbang naskah & konfigurasi engine event (07_EVENT.md 5.1)
         public int GateD4Lp => _ak04DeltaLang.HasValue
@@ -373,7 +375,7 @@ namespace Tokimemo.Simulation
             ["start_ph"] = 100, ["start_mh"] = 70, ["start_lp"] = 5, ["start_ce"] = 10,
             ["start_at"] = 20, ["start_ap"] = 20, ["start_snack_stock"] = 5,
             ["rest_recover_ph"] = 30, ["rest_recover_mh"] = 25,
-            ["late_recover_ph"] = 8, ["late_recover_mh"] = 4,
+            ["late_recover_ph"] = 8, ["late_recover_mh"] = 1,
             ["nap_recover_ph"] = 15, ["nap_recover_mh"] = 5,
             ["burnout_recover_ph"] = 25, ["burnout_recover_mh"] = 45,
             ["burnout_penalty_ce"] = -5, ["burnout_penalty_at"] = -2,
@@ -408,7 +410,7 @@ namespace Tokimemo.Simulation
             ["bolos_at_penalty"] = -5, ["bolos_gx_penalty"] = -10, ["bolos_rumor"] = 5,
             ["admin_deadline_day"] = 7, ["admin_late_gx_penalty"] = -5, ["admin_late_mh_penalty"] = -10, ["admin_reminder_every_days"] = 3,
             ["lp_tier1"] = 25, ["lp_tier2"] = 50, ["lp_tier3"] = 75,
-            ["pass_theory"] = 54, ["pass_practice"] = 54,
+            ["pass_theory"] = 54, ["pass_practice"] = 52,
             ["gate_d4_lp"] = 9, ["gate_d4_ce"] = 15, ["gate_d4_ce_high"] = 25, ["gate_d6_ce_high"] = 25,
             ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
             ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,

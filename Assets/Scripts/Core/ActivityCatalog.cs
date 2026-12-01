@@ -126,6 +126,10 @@ public class ActivityCatalog : MonoBehaviour
 
         // Ikat katalog ke BalanceConfig agar gerbang turunan (gate_d4_lp, gate_d4_ce) dihitung dari rumus
         Config.BindActivityCatalog(_activities);
+        if (HeadlessSimulationRunner.DefaultEventDatasetProvider == null)
+        {
+            HeadlessSimulationRunner.DefaultEventDatasetProvider = () => SimEventDatasetLoader.LoadDefault();
+        }
 
         isLoaded = true;
         Debug.Log($"<color=cyan>[ActivityCatalog]</color> Memuat {_activities.Count} aktivitas dan konfigurasi balancing dari SQLite.");

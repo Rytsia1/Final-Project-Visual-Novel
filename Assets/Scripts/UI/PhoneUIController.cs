@@ -383,7 +383,11 @@ public class PhoneUIController : MonoBehaviour
         if (DatabaseManager.Instance == null) return contacts;
 
         DataTable dt = DatabaseManager.Instance.ExecuteQuery(
-            "SELECT n.npc_id, n.npc_name FROM tbl_npc_preferences p JOIN tbl_npc_list n ON n.npc_id = p.npc_id ORDER BY n.npc_id;");
+            "SELECT n.npc_id, n.npc_name FROM tbl_npc_preferences p " +
+            "JOIN tbl_npc_list n ON n.npc_id = p.npc_id " +
+            "LEFT JOIN tbl_npc_relations r ON r.npc_id = p.npc_id AND r.player_id = 1 " +
+            "WHERE COALESCE(r.affection_state, 0) >= 0 " +
+            "ORDER BY n.npc_id;");
         if (dt == null) return contacts;
 
         foreach (DataRow row in dt.Rows)
