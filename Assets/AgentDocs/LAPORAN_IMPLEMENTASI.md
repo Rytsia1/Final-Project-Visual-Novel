@@ -557,3 +557,28 @@ Kolom ganda warisan fase 7a–7i dirapikan **tanpa mengubah perilaku gameplay**.
 - **Opsional #4 (`tbl_dialogue_nodes.npc_id = 0`, 957 baris narator):** tidak dikerjakan. FK tidak ditegakkan (`PRAGMA foreign_keys` mati), dan mengganti ke NULL menuntut semua cek `npc_id == 0` di C# (mis. `SimEventDatasetLoader` membaca NULL sebagai 0) ikut diubah tanpa manfaat perilaku.
 - **Drift seed terpisah (bukan dari Fase B):** DB di StreamingAssets belum memuat 10 nilai `bg_texture` dari `background_textures_v1.sql` (mis. node `11001`, `11002`, `11010`, `12001`, `12062`). Muncul identik bila seed lama dijalankan ulang, jadi sengaja tidak ikut diterapkan di sini agar diff DB hanya berisi perapian skema.
 - `tbl_game_events` dan kolom Fase 7a-nya masih ada (16.3).
+
+---
+
+## 17. Audit Pra-Demo, Suite Tes Editor Penuh, & Build `.exe` Pertama
+
+### 17.1 Audit Teks Mentah (`survey_events_placeholders_v1.sql` & `06_KEPUTUSAN_TERBUKA.md`)
+- **`WeChatComposerUI.cs` (`06_KEPUTUSAN_TERBUKA.md` #10):** Tag literal `[TODO-NARASI]` pada kotak pratinjau pesan (`RefreshVisuals`) dihapus sehingga pratinjau menampilkan metadata waktu/format + draf pesan bersih saat komposer dibuka (termasuk pada `EV-02e` Hari 3 Malam, `1440` Hari 7, `SO-02`, dan `IZ-01`). Butir #1–#9 `06_KEPUTUSAN_TERBUKA.md` terverifikasi murni keputusan skema/config tanpa kebocoran teks mentah di UI.
+- **`survey_events_placeholders_v1.sql` & `Assets/StreamingAssets/game_database.db`:** Seluruh tag `[TODO-NARASI]` dan istilah teknis internal pada 7 node fallback (`11001`, `11002`, `11003`, `11010`, `11011`, `11012`, `11020`) dibersihkan tanpa menghapus baris/ID. Cadangan DB dibuat di `DbBackups/game_database.backup_20261202_pre_demo.db`, lalu seluruh urutan seed `DatabaseMigrationEditor.ApplySurveyActivitiesMigrationV1` dijalankan **2× berturut-turut** (idempoten). Event `1101` tetap nonaktif (`is_enabled = 0`) dan node `11010–11012` tetap menggunakan naskah penuh `ev130x_gagal_bahasa_v1.sql`.
+- **`ActivityExecutor.cs`:** Pesan toast fallback pada `TriggerFailDialogue` dibersihkan agar tidak mencetak kode internal mentah (`EVT_UR01_FAIL`, dsb.).
+- **Catatan Dialog Lama (tidak diubah sesuai `README.md`):** Node warisan `10304` (Hari 3 Pagi), `10702`/`10703` (Hari 7 Siang), dan `1002–1004` tetap dibiarkan apa adanya.
+
+### 17.2 Verifikasi Suite Tes EditMode Penuh (`156 / 156 PASSED`)
+- Tes regresi baru `RuntimeResourcesTests.Database_ContainsNoTodoNarasiPlaceholderText` ditambahkan untuk memastikan `0` kemunculan `TODO-NARASI`/`PLACEHOLDER` di `tbl_dialogue_nodes`, `tbl_dialogue_options`, dan `tbl_events.toast_text`.
+- Eksekusi `unity test "." --mode EditMode` lulus penuh: **156 / 156 PASSED**, **0 Failed**, **0 Skipped** (`16,10` detik) di seluruh 14 fixture:
+  - `RuntimeResourcesTests`: **18/18**, `EventManagerConditionTests`: **69/69**, `PriorityFixes08Tests`: **15/15**, `EventEngineAndDeterminismTests`: **10/10**, `SurveyActivitySimulationTests`: **10/10**, `EventScheduleTests`: **8/8**, `Day4AndDay6NarrativeTests`: **6/6**, `DatabaseRefreshTests`: **4/4**, `Fase7eScriptBvaTests`: **4/4**, `Fase7iMinorEventsBvaTests`: **4/4**, `BalancingTargetVerificationTests`: **2/2**, `Fase7fT10BvaTests`: **2/2**, `Fase7gZhongqiuTiaoxiuBvaTests`: **2/2**, `Fase7hLiburNasionalBvaTests`: **2/2**.
+
+### 17.3 Build Standalone Windows 64-bit (`.exe`) Pertama
+- Perintah: `unity build "." --target StandaloneWindows64 --output "./Build/Windows/UnderTheSameSky.exe" --log-file "./Logs/build-win64.log"`.
+- Status: **SUKSES** (`exit code 0`, 0 error kompilasi C#, ukuran total build `219,3 MB` / user assets `98,9 MB`).
+- Artefak terverifikasi lengkap:
+  - `Build/Windows/UnderTheSameSky.exe` (`667.648` byte)
+  - `Build/Windows/UnderTheSameSky_Data/StreamingAssets/game_database.db` (`602.112` byte, 0 `[TODO-NARASI]`)
+  - `Build/Windows/UnderTheSameSky_Data/Plugins/x86_64/SQLite.Interop.dll` (`2.005.688` byte)
+  - `Build/Windows/UnderTheSameSky_Data/Managed/System.Data.SQLite.dll` (`446.136` byte)
+

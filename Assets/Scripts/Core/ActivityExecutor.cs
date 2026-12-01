@@ -497,7 +497,7 @@ public class ActivityExecutor : MonoBehaviour
         }
         if (HUDController.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification($"Gagal ({failEventCode}). Tingkatkan Bahasa atau ajak pendamping!");
+            HUDController.Instance.ShowToastNotification("Aktivitas gagal karena kendala bahasa. Tingkatkan Bahasa Mandarin atau ajak rekan menemanimu.");
         }
     }
 

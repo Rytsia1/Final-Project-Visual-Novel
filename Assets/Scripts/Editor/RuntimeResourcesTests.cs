@@ -73,5 +73,28 @@ public class RuntimeResourcesTests
     {
         Assert.IsNotNull(Resources.Load<Sprite>(resPath), $"Sprite karakter '{resPath}' tidak ditemukan di Resources.");
     }
+
+    [Test]
+    public void Database_ContainsNoTodoNarasiPlaceholderText()
+    {
+        string dbPath = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        Assert.IsTrue(File.Exists(dbPath), "game_database.db tidak ditemukan di StreamingAssets.");
+
+        using (var conn = new SQLiteConnection("Data Source=" + dbPath + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT COUNT(*) FROM tbl_dialogue_nodes WHERE UPPER(COALESCE(dialogue_text, '')) LIKE '%TODO-NARASI%' OR UPPER(COALESCE(dialogue_text, '')) LIKE '%PLACEHOLDER%';";
+                Assert.AreEqual(0L, System.Convert.ToInt64(cmd.ExecuteScalar()), "Masih ada tag [TODO-NARASI]/PLACEHOLDER di tbl_dialogue_nodes.");
+
+                cmd.CommandText = "SELECT COUNT(*) FROM tbl_dialogue_options WHERE UPPER(COALESCE(option_text, '')) LIKE '%TODO-NARASI%' OR UPPER(COALESCE(option_text, '')) LIKE '%PLACEHOLDER%';";
+                Assert.AreEqual(0L, System.Convert.ToInt64(cmd.ExecuteScalar()), "Masih ada tag [TODO-NARASI]/PLACEHOLDER di tbl_dialogue_options.");
+
+                cmd.CommandText = "SELECT COUNT(*) FROM tbl_events WHERE UPPER(COALESCE(toast_text, '')) LIKE '%TODO-NARASI%' OR UPPER(COALESCE(toast_text, '')) LIKE '%PLACEHOLDER%';";
+                Assert.AreEqual(0L, System.Convert.ToInt64(cmd.ExecuteScalar()), "Masih ada tag [TODO-NARASI]/PLACEHOLDER di tbl_events.toast_text.");
+            }
+        }
+    }
 }
 #endif

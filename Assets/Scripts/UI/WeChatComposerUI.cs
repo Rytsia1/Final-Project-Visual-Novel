@@ -90,8 +90,8 @@ public class WeChatComposerUI : MonoBehaviour
         SetPairHighlight(_btnOpenFormal, _btnOpenDirect, !_choices.skipGreetingAndIdentity);
         SetPairHighlight(_btnFormatText, _btnFormatVoice, !_choices.useVoiceNote);
 
-        // Pratinjau pesan singkat bertanda [TODO-NARASI] (03 bagian D & 06 #10)
-        string waktu = _isNightBlock ? (_choices.sendLateAtNight ? "[Kirim 22.30]" : "[Jadwalkan Besok Pagi]") : "[Kirim Sekarang]";
+        // Pratinjau pesan berdasarkan 4 pilihan etika (03 bagian D & 06 #10)
+        string waktu = _isNightBlock ? (_choices.sendLateAtNight ? "Kirim 22.30" : "Jadwalkan Besok Pagi") : "Kirim Sekarang";
         string sapaan = _choices.useCasualNi ? "你 (nǐ)" : "您 (nín)";
         string pembuka = _choices.skipGreetingAndIdentity
             ? "(Langsung ke inti tanpa salam)"
@@ -99,9 +99,9 @@ public class WeChatComposerUI : MonoBehaviour
         string isi = _isIzin
             ? "Mohon izin tidak dapat mengikuti kelas hari ini karena sakit."
             : "Semoga sehat selalu, saya ingin menyapa dan melaporkan persiapan kuliah.";
-        string format = _choices.useVoiceNote ? "[Voice Note 0:18]" : "[Pesan Teks]";
+        string format = _choices.useVoiceNote ? "Voice Note 0:18" : "Pesan Teks";
 
-        _txtPreview.text = $"[TODO-NARASI] {waktu} {format}\n" +
+        _txtPreview.text = $"{waktu} · {format}\n" +
                            $"Sapaan: {sapaan}\n" +
                            $"\"{pembuka} {isi}\"";
     }
