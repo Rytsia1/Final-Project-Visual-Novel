@@ -11,6 +11,7 @@ namespace Tokimemo.Simulation
         public string appNameToLearn;
         public WeChatMessageChoices? weChatChoices;
         public List<int> partyNpcIds;
+        public bool forceSuccess; // true untuk jalur paksa FORCE_ACTIVITY_NEXT_BLOCK (UR-01/UR-06)
     }
 
     public struct ActivityAvailability
@@ -54,6 +55,7 @@ namespace Tokimemo.Simulation
         public bool clearsHomesick;
         public bool addsSickExtraDay;
         public bool marksUr01Done;
+        public bool marksCardCollected;
         public bool isSocialSlot;
         public bool recordsWeChatDailyLimit;
         public bool recordsQuickDailyLimit;
@@ -92,6 +94,51 @@ namespace Tokimemo.Simulation
     public static class ActivityRules
     {
         public const int LECTURER_NPC_ID = 101;
+
+        /// <summary>
+        /// Menghitung card_due_day = hari UR-01 selesai + card_due_offset_days (14),
+        /// digeser ke Senin berikutnya bila jatuh di Sabtu (index 5) atau Minggu (index 6).
+        /// </summary>
+        public static int ComputeCardDueDay(int completedDay, int offsetDays = 14)
+        {
+            int target = completedDay + offsetDays;
+            int dow = ((target - 1) % 7 + 7) % 7;
+            if (dow == 5) target += 2; // Sabtu -> Senin
+            else if (dow == 6) target += 1; // Minggu -> Senin
+            return target;
+        }
+
+        /// <summary>
+        /// Menghitung hari kerja ke-6 sejak card_due_day (hari pemicu EV-01d terlambat, event 1114).
+        /// Jendela pengambilan kartu = 5 hari kerja mulai card_due_day (inklusif).
+        /// </summary>
+        public static int ComputeCardOverdueDay(int cardDueDay)
+        {
+            if (cardDueDay <= 0) return int.MaxValue;
+            int workdaysSeen = 0;
+            int d = cardDueDay;
+            while (d <= 200)
+            {
+                int dow = ((d - 1) % 7 + 7) % 7;
+                if (dow < 5)
+                {
+                    workdaysSeen++;
+                    if (workdaysSeen == 6) return d;
+                }
+                d++;
+            }
+            return cardDueDay + 7;
+        }
+
+        /// <summary>
+        /// Aturan bersama runtime & simulator: apakah izin tinggal wajib dipaksa hari ini (EV-01c).
+        /// </summary>
+        public static bool ShouldForceAdmin(SimState state, BalanceConfig cfg)
+        {
+            if (state == null) return false;
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            return !state.ur01Completed && state.day > cfg.AdminDeadlineDay && state.IsWorkday;
+        }
 
         public static string GetActiveLockedSlotRule(SimState state, BalanceConfig cfg)
         {
@@ -236,6 +283,29 @@ namespace Tokimemo.Simulation
                 return ActivityAvailability.Locked("Administrasi / izin tinggal sudah selesai.");
             }
 
+            // 11b. UR-06: hanya tersedia setelah UR-01 selesai, kartu belum diambil, dan berada di jendela 5 hari kerja
+            if (string.Equals(def.activityCode, "UR-06", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!state.ur01Completed)
+                    return ActivityAvailability.Locked("Selesaikan pengurusan izin tinggal (UR-01) terlebih dahulu.");
+                if (state.cardCollected)
+                    return ActivityAvailability.Locked("Kartu izin tinggal sudah diambil.");
+                if (state.cardDueDay <= 0 || state.day < state.cardDueDay)
+                    return ActivityAvailability.Locked($"Kartu izin belum jadi (mulai Hari {state.cardDueDay}).");
+                if (state.day >= ComputeCardOverdueDay(state.cardDueDay))
+                    return ActivityAvailability.Locked("Jendela pengambilan mandiri sudah lewat; ikuti arahan dosen.");
+            }
+
+            // 11c. NPC target belum dikenal (affection_state < 0, mis. Yang Mei sebelum Hari 4)
+            if (targetNpcId > 0)
+            {
+                var targetRel = state.FindRelation(targetNpcId);
+                if (targetRel != null && targetRel.affectionState < 0)
+                {
+                    return ActivityAvailability.Locked("Belum mengenal NPC ini.");
+                }
+            }
+
             // 12. Batas harian
             if (def.dailyLimit > 0)
             {
@@ -250,7 +320,7 @@ namespace Tokimemo.Simulation
                         bool anyLeft = false;
                         foreach (var r in state.relations)
                         {
-                            if (!state.wechatGreetedNpcIdsToday.Contains(r.npcId)) { anyLeft = true; break; }
+                            if (r.affectionState >= 0 && !state.wechatGreetedNpcIdsToday.Contains(r.npcId)) { anyLeft = true; break; }
                         }
                         if (!anyLeft)
                             return ActivityAvailability.Locked("Semua NPC sudah disapa lewat WeChat hari ini.");
@@ -307,6 +377,14 @@ namespace Tokimemo.Simulation
 
             int targetNpcId = choice.targetNpcId > 0 ? choice.targetNpcId : def.GetFixedTargetNpcId();
             var avail = Check(def, state, cfg, targetNpcId);
+            // Jalur paksa FORCE_ACTIVITY_NEXT_BLOCK (UR-01 / UR-06) melewati kunci jendela/slot selama tidak Burnout
+            if (!avail.isAvailable && choice.forceSuccess &&
+                (string.Equals(def.activityCode, "UR-01", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(def.activityCode, "UR-06", StringComparison.OrdinalIgnoreCase)) &&
+                (state.GetStatuses(cfg) & StatusFlag.Burnout) == 0)
+            {
+                avail = ActivityAvailability.Ok("Dipaksa oleh event tenggat.");
+            }
 
             StatusFlag statuses = state.GetStatuses(cfg);
             CalendarModifierSet cal = CalendarModifiers.For(state.day, cfg);
@@ -380,7 +458,7 @@ namespace Tokimemo.Simulation
             // 2. Cek gerbang urusan harian (UR-01, UR-02, UR-03, UR-04)
             if (code == "UR-01" || code == "UR-02" || code == "UR-03" || code == "UR-04")
             {
-                bool passedGate = EvaluateUrGate(def, state, cfg, choice.companionNpcId);
+                bool passedGate = choice.forceSuccess || EvaluateUrGate(def, state, cfg, choice.companionNpcId);
                 if (!passedGate)
                 {
                     outcome.succeeded = false;
@@ -402,6 +480,13 @@ namespace Tokimemo.Simulation
                     if (code == "UR-01") outcome.marksUr01Done = true;
                     if (code == "UR-04") outcome.summaryNote = "Berhasil berobat di klinik.";
                 }
+            }
+
+            // 2b. UR-06 Ambil Kartu Izin: selalu menandai kartu sudah diambil
+            if (code == "UR-06")
+            {
+                outcome.marksCardCollected = true;
+                outcome.summaryNote = "Kartu izin tinggal berhasil diambil.";
             }
 
             // 3. UR-05: belajar 1 aplikasi lokal
@@ -579,7 +664,7 @@ namespace Tokimemo.Simulation
             var ids = new List<int>();
             foreach (var r in state.relations)
             {
-                if (r.IsPeer) ids.Add(r.npcId);
+                if (r.IsPeer && r.affectionState >= 0) ids.Add(r.npcId);
             }
             return ids;
         }
@@ -615,6 +700,12 @@ namespace Tokimemo.Simulation
             if (outcome.marksUr01Done)
             {
                 state.ur01Completed = true;
+                state.cardDueDay = ComputeCardDueDay(state.day, cfg.CardDueOffsetDays);
+            }
+
+            if (outcome.marksCardCollected)
+            {
+                state.cardCollected = true;
             }
 
             if (outcome.dSnackStock != 0)
@@ -739,13 +830,14 @@ namespace Tokimemo.Simulation
                 ApplyStatsDelta(state, dMh: cfg.NoSocialDayMhPenalty);
             }
 
-            // 2. Status Menarik Diri -> loneliness semua NPC +5 tambahan per hari
+            // 2. Status Menarik Diri -> loneliness semua NPC yang sudah dikenal +5 tambahan per hari
             StatusFlag statusesBeforeSleep = state.GetStatuses(cfg);
             if ((statusesBeforeSleep & StatusFlag.Withdrawn) != 0)
             {
                 eod.withdrawnExtraLoneliness = cfg.WithdrawnExtraLoneliness;
                 foreach (var rel in state.relations)
                 {
+                    if (rel.affectionState < 0) continue;
                     rel.lonelinessMeter = Clamp(rel.lonelinessMeter + cfg.WithdrawnExtraLoneliness, 0, 100);
                 }
             }
@@ -758,7 +850,7 @@ namespace Tokimemo.Simulation
                     p.status = 2; // Diingkari
                     eod.brokenPromiseNpcIds.Add(p.npcId);
                     var rel = state.FindRelation(p.npcId);
-                    if (rel != null)
+                    if (rel != null && rel.affectionState >= 0)
                     {
                         rel.guanxiScore = Clamp(rel.guanxiScore + cfg.PromiseBrokenGx, 0, 100);
                         UpdateAffectionState(rel);
@@ -766,26 +858,8 @@ namespace Tokimemo.Simulation
                 }
             }
 
-            // 4. Evaluasi tenggat wajib UR-01 (hari 7, lalu pengingat tiap 3 hari)
-            if (!state.ur01Completed && state.day >= cfg.AdminDeadlineDay)
-            {
-                if (state.day == cfg.AdminDeadlineDay)
-                {
-                    eod.ur01LatePenaltyApplied = true;
-                    state.ur01LastLatePenaltyDay = state.day;
-                    var xiang = state.FindRelation(LECTURER_NPC_ID);
-                    if (xiang != null)
-                    {
-                        xiang.guanxiScore = Clamp(xiang.guanxiScore + cfg.AdminLateGxPenalty, 0, 100);
-                        UpdateAffectionState(xiang);
-                    }
-                }
-                else if (cfg.AdminReminderEveryDays > 0 &&
-                         (state.day - cfg.AdminDeadlineDay) % cfg.AdminReminderEveryDays == 0)
-                {
-                    eod.ur01ReminderDue = true;
-                }
-            }
+            // 4. Tenggat wajib UR-01 kini ditangani oleh EV-01c (event 1112) pada hari kerja pertama
+            //    setelah admin_deadline_day agar penalti terjadi tepat sekali dan izin selalu selesai (07 6.1 / 08 P4.4).
 
             // 5. Decay loneliness & rumor (SocialManager.ProsesAkhirHari logic, ambang dari config)
             bool triggerExplosion = false;
@@ -793,6 +867,9 @@ namespace Tokimemo.Simulation
 
             foreach (var rel in state.relations)
             {
+                // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
+                if (rel.affectionState < 0) continue;
+
                 if (!rel.interactedToday)
                 {
                     rel.daysSinceLastInteract++;
@@ -834,6 +911,7 @@ namespace Tokimemo.Simulation
                     eod.rumorExplosionTriggered = true;
                     foreach (var rel in state.relations)
                     {
+                        if (rel.affectionState < 0) continue;
                         rel.guanxiScore = Math.Max(0, rel.guanxiScore - 15);
                         UpdateAffectionState(rel);
                     }
@@ -844,6 +922,7 @@ namespace Tokimemo.Simulation
                     // Pasca ledakan pertama pada krisis yang sama, terapkan efek pasif Level 2
                     foreach (var rel in state.relations)
                     {
+                        if (rel.affectionState < 0) continue;
                         rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
                         UpdateAffectionState(rel);
                     }
@@ -858,6 +937,7 @@ namespace Tokimemo.Simulation
                 {
                     foreach (var rel in state.relations)
                     {
+                        if (rel.affectionState < 0) continue;
                         rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
                         UpdateAffectionState(rel);
                     }
@@ -915,7 +995,7 @@ namespace Tokimemo.Simulation
             int count = 0;
             foreach (var rel in state.relations)
             {
-                if (rel.IsPeer && rel.lonelinessMeter >= cfg.LnMissInfo)
+                if (rel.IsPeer && rel.affectionState >= 0 && rel.lonelinessMeter >= cfg.LnMissInfo)
                 {
                     count++;
                 }
@@ -925,6 +1005,7 @@ namespace Tokimemo.Simulation
 
         public static void UpdateAffectionState(SimNpcRelation rel)
         {
+            if (rel == null || rel.affectionState < 0) return; // NPC belum dikenal tetap -1
             if (rel.guanxiScore >= 80) rel.affectionState = 3;
             else if (rel.guanxiScore >= 60) rel.affectionState = 2;
             else if (rel.guanxiScore >= 30) rel.affectionState = 1;

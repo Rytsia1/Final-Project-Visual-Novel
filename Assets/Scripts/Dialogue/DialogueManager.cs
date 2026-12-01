@@ -403,10 +403,11 @@ public class DialogueManager : MonoBehaviour
             FlagManager.Instance.SetFlag(opt.setFlagName, opt.setFlagVal, $"Dihasilkan dari pilihan ID {opt.optionId}");
         }
 
-        // 5b. Eksekusi action_code khusus opsi (mis. FULFILL_PROMISE:104 pada Hari 6 Adegan 4)
+        // 5b. Eksekusi action_code khusus opsi (FULFILL_PROMISE + seluruh aksi EventActionRunner)
+        bool actionTookNavigation = false;
         if (!string.IsNullOrEmpty(opt.actionCode))
         {
-            ExecuteOptionActionCode(opt.actionCode);
+            actionTookNavigation = ExecuteOptionActionCode(opt.actionCode);
         }
 
         // 6. Catat Telemetri Analitik
@@ -414,6 +415,11 @@ public class DialogueManager : MonoBehaviour
         {
             TelemetryLogger.Instance.RecordCriticalEvent("CHOICE_CONSEQUENCE", 
                 $"Option {opt.optionId} dipilih. Flag: {opt.setFlagName}={opt.setFlagVal}, Guanxi: {opt.deltaGuanxi}");
+        }
+
+        if (actionTookNavigation)
+        {
+            return;
         }
 
         // 7. Pindah ke Next Node
@@ -475,12 +481,15 @@ public class DialogueManager : MonoBehaviour
         SelectOption(opt);
     }
 
-    private void ExecuteOptionActionCode(string actionCode)
+    private bool ExecuteOptionActionCode(string actionCode)
     {
+        bool handledNav = false;
         string[] parts = actionCode.Split(';');
         foreach (string raw in parts)
         {
             string cmd = raw.Trim();
+            if (string.IsNullOrEmpty(cmd)) continue;
+
             if (cmd.StartsWith("FULFILL_PROMISE:", StringComparison.OrdinalIgnoreCase))
             {
                 string idStr = cmd.Substring("FULFILL_PROMISE:".Length).Trim();
@@ -509,7 +518,13 @@ public class DialogueManager : MonoBehaviour
                     }
                 }
             }
+            else
+            {
+                var res = EventActionRunner.Run(cmd);
+                if (res.handledDialogueNavigation) handledNav = true;
+            }
         }
+        return handledNav;
     }
 
     public void EndDialogue()

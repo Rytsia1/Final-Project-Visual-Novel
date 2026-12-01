@@ -66,7 +66,7 @@ public class TelemetryLogger : MonoBehaviour
     }
 
     // 0. Merekam Snapshot Aksi Granular (Automated Gameplay Telemetry Snapshot Engine)
-    public void LogActionSnapshot(string activityName, int? triggeredEventId = null)
+    public void LogActionSnapshot(string activityName, int? triggeredEventId = null, string modePlayed = "")
     {
         if (PlayerStats.Instance == null || GameManager.Instance == null || SocialManager.Instance == null) return;
         if (DatabaseManager.Instance == null) return;
@@ -112,10 +112,10 @@ public class TelemetryLogger : MonoBehaviour
                    $"session_id, day, time_block, day_type, activity_name, " +
                    $"physical_health, mental_health, language_proficiency, cultural_etiquette, " +
                    $"academic_theoretical, academic_practical, is_burned_out, " +
-                   $"avg_guanxi, max_loneliness, global_rumor_level, event_triggered_id, active_statuses, calendar_modifiers) " +
+                   $"avg_guanxi, max_loneliness, global_rumor_level, event_triggered_id, active_statuses, calendar_modifiers, event_mode_played) " +
                    $"VALUES ('{sessionId}', {day}, '{timeBlock}', '{dayType}', '{EscapeSQL(activityName)}', " +
                    $"{ph}, {mh}, {lang}, {etiq}, {theo}, {prac}, {burnedOut}, " +
-                   $"{avgGuanxiStr}, {maxLoneliness}, {rumor}, {eventVal}, '{EscapeSQL(activeStatuses)}', '{EscapeSQL(calMods)}');";
+                   $"{avgGuanxiStr}, {maxLoneliness}, {rumor}, {eventVal}, '{EscapeSQL(activeStatuses)}', '{EscapeSQL(calMods)}', '{EscapeSQL(modePlayed)}');";
 
         DatabaseManager.Instance.ExecuteNonQuery(q);
         Debug.Log($"<color=cyan>[Telemetry Snapshot]</color> Aksi '{activityName}' (Hari {day} {timeBlock} | Status: {activeStatuses} | Kalender: {calMods}) berhasil dicatat.");

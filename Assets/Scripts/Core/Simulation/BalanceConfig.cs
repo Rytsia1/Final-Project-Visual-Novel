@@ -13,6 +13,8 @@ namespace Tokimemo.Simulation
         private readonly Dictionary<string, double> _values = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _warnedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly Action<string> _warnLogger;
+        private int? _ak04DeltaLang;
+        private int? _so01DeltaEtiq;
 
         public bool SuppressMissingWarnings { get; set; }
 
@@ -28,7 +30,31 @@ namespace Tokimemo.Simulation
             {
                 cfg._values[kv.Key] = kv.Value;
             }
+            cfg.BindActivityCatalog(ActivityDefinition.CreateDefaultV1Catalog());
             return cfg;
+        }
+
+        /// <summary>
+        /// Mengikat katalog aktivitas agar gerbang naskah turunan (gate_d4_lp, gate_d4_ce)
+        /// dihitung langsung dari rumus sumber (AK-04.delta_lang & SO-01.delta_etiq), bukan angka statis.
+        /// </summary>
+        public void BindActivityCatalog(IReadOnlyDictionary<string, ActivityDefinition> catalog)
+        {
+            if (catalog == null) return;
+            if (catalog.TryGetValue("AK-04", out var ak04) && ak04 != null)
+            {
+                _ak04DeltaLang = ak04.deltaLang;
+            }
+            if (catalog.TryGetValue("SO-01", out var so01) && so01 != null)
+            {
+                _so01DeltaEtiq = so01.deltaEtiq;
+            }
+        }
+
+        public void BindActivityDeltas(int ak04DeltaLang, int so01DeltaEtiq)
+        {
+            _ak04DeltaLang = ak04DeltaLang;
+            _so01DeltaEtiq = so01DeltaEtiq;
         }
 
         public void LoadFromDataTable(DataTable dt)
@@ -51,7 +77,83 @@ namespace Tokimemo.Simulation
             _values[key] = value;
         }
 
-        public bool ContainsKey(string key) => _values.ContainsKey(key);
+        public bool ContainsKey(string key) => !string.IsNullOrEmpty(key) && _values.ContainsKey(key);
+
+        /// <summary>
+        /// Menyelesaikan kunci konfigurasi bertipe bilangan bulat untuk ekspresi @kunci
+        /// (memprioritaskan rumus dinamis untuk gate_d4_lp, gate_d4_ce, gate_hanzi_read, gate_ev01d_read).
+        /// Mengembalikan false bila kunci tidak terdaftar.
+        /// </summary>
+        public bool TryGetResolvedInt(string key, out int value)
+        {
+            value = 0;
+            if (string.IsNullOrWhiteSpace(key)) return false;
+
+            string norm = key.Trim().ToLowerInvariant();
+            switch (norm)
+            {
+                case "gate_d4_lp":
+                    if (_ak04DeltaLang.HasValue && _values.ContainsKey("start_lp"))
+                    {
+                        value = StartLp + 2 * _ak04DeltaLang.Value;
+                        return true;
+                    }
+                    break;
+                case "gate_d4_ce":
+                    if (_so01DeltaEtiq.HasValue && _values.ContainsKey("start_ce"))
+                    {
+                        value = StartCe + _so01DeltaEtiq.Value;
+                        return true;
+                    }
+                    break;
+                case "gate_hanzi_read":
+                    if (_values.ContainsKey("lp_tier1"))
+                    {
+                        value = LpTier1;
+                        return true;
+                    }
+                    break;
+                case "gate_ev01d_read":
+                    if (_values.ContainsKey("gate_lp_kuaidi"))
+                    {
+                        value = GateLpKuaidi;
+                        return true;
+                    }
+                    break;
+                case "gate_d6_ce_high":
+                    if (_values.TryGetValue("gate_d6_ce_high", out double d6High))
+                    {
+                        value = RoundHalfAwayFromZero(d6High);
+                        return true;
+                    }
+                    if (_values.TryGetValue("gate_d4_ce_high", out double d4HighAlias))
+                    {
+                        value = RoundHalfAwayFromZero(d4HighAlias);
+                        return true;
+                    }
+                    return false;
+                case "gate_d4_ce_high":
+                    if (_values.TryGetValue("gate_d4_ce_high", out double d4High))
+                    {
+                        value = RoundHalfAwayFromZero(d4High);
+                        return true;
+                    }
+                    if (_values.TryGetValue("gate_d6_ce_high", out double d6HighAlias))
+                    {
+                        value = RoundHalfAwayFromZero(d6HighAlias);
+                        return true;
+                    }
+                    return false;
+            }
+
+            if (_values.TryGetValue(norm, out double raw))
+            {
+                value = RoundHalfAwayFromZero(raw);
+                return true;
+            }
+
+            return false;
+        }
 
         public float Get(string key, float fallback)
         {
@@ -240,13 +342,31 @@ namespace Tokimemo.Simulation
         public int BolosRumor => GetInt("bolos_rumor", 5);
         public int AdminDeadlineDay => GetInt("admin_deadline_day", 7);
         public int AdminLateGxPenalty => GetInt("admin_late_gx_penalty", -5);
+        public int AdminLateMhPenalty => GetInt("admin_late_mh_penalty", -10);
         public int AdminReminderEveryDays => GetInt("admin_reminder_every_days", 3);
 
         public int LpTier1 => GetInt("lp_tier1", 25);
         public int LpTier2 => GetInt("lp_tier2", 50);
         public int LpTier3 => GetInt("lp_tier3", 75);
-        public int PassTheory => GetInt("pass_theory", 57);
+        public int PassTheory => GetInt("pass_theory", 54);
         public int PassPractice => GetInt("pass_practice", 54);
+
+        // Gerbang naskah & konfigurasi engine event (07_EVENT.md 5.1)
+        public int GateD4Lp => _ak04DeltaLang.HasValue
+            ? StartLp + 2 * _ak04DeltaLang.Value
+            : GetInt("gate_d4_lp", 9);
+        public int GateD4Ce => _so01DeltaEtiq.HasValue
+            ? StartCe + _so01DeltaEtiq.Value
+            : GetInt("gate_d4_ce", 15);
+        public int GateD4CeHigh => ContainsKey("gate_d4_ce_high")
+            ? GetInt("gate_d4_ce_high", 25)
+            : GetInt("gate_d6_ce_high", 25);
+        public int GateHanziRead => ContainsKey("lp_tier1") ? LpTier1 : GetInt("gate_hanzi_read", 25);
+        public int GateEv01dRead => ContainsKey("gate_lp_kuaidi") ? GateLpKuaidi : GetInt("gate_ev01d_read", 15);
+        public int CardLateGxPenalty => GetInt("card_late_gx_penalty", -5);
+        public int CardDueOffsetDays => GetInt("card_due_offset_days", 14);
+        public int EventMaxPerTrigger => Math.Max(1, GetInt("event_max_per_trigger", 2));
+        public int EvStatusCooldownDays => Math.Max(0, GetInt("ev_status_cooldown_days", 0));
 
         public static readonly Dictionary<string, double> DefaultSeedValues = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
@@ -286,9 +406,13 @@ namespace Tokimemo.Simulation
             ["decline_public_yes_laoshi_pct"] = 0.25, ["decline_silent_laoshi_pct"] = 0.0625,
             ["promise_window_days"] = 3, ["promise_kept_gx"] = 5, ["promise_broken_gx"] = -10,
             ["bolos_at_penalty"] = -5, ["bolos_gx_penalty"] = -10, ["bolos_rumor"] = 5,
-            ["admin_deadline_day"] = 7, ["admin_late_gx_penalty"] = -5, ["admin_reminder_every_days"] = 3,
+            ["admin_deadline_day"] = 7, ["admin_late_gx_penalty"] = -5, ["admin_late_mh_penalty"] = -10, ["admin_reminder_every_days"] = 3,
             ["lp_tier1"] = 25, ["lp_tier2"] = 50, ["lp_tier3"] = 75,
-            ["pass_theory"] = 57, ["pass_practice"] = 54
+            ["pass_theory"] = 54, ["pass_practice"] = 54,
+            ["gate_d4_lp"] = 9, ["gate_d4_ce"] = 15, ["gate_d4_ce_high"] = 25, ["gate_d6_ce_high"] = 25,
+            ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
+            ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,
+            ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0
         };
     }
 }

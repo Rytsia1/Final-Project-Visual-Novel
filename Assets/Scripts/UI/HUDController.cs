@@ -327,10 +327,15 @@ public class HUDController : MonoBehaviour
 
         if (txtStatusBadges != null)
         {
-            // Status yang menimpa Fisik/Mental sudah tampil di barisnya; di sini cukup ringkasan + periode kalender
+            var customBadges = EventActionRunner.GetActiveHudStatusBadges();
+            string customSuffix = customBadges.Count > 0 ? $" · {string.Join(" · ", customBadges)}" : "";
+
+            // Status yang menimpa Fisik/Mental sudah tampil di barisnya; di sini cukup ringkasan + periode kalender + HUD_STATUS
             txtStatusBadges.text = flags == StatusFlag.None
-                ? (cal.activePeriods == "Normal" ? "Kondisi stabil" : $"Periode: {cal.activePeriods}")
-                : $"Status: {string.Join(" · ", StatusEffects.GetActiveNames(flags))}";
+                ? (cal.activePeriods == "Normal"
+                    ? (customBadges.Count > 0 ? string.Join(" · ", customBadges) : "Kondisi stabil")
+                    : $"Periode: {cal.activePeriods}{customSuffix}")
+                : $"Status: {string.Join(" · ", StatusEffects.GetActiveNames(flags))}{customSuffix}";
             txtStatusBadges.color = flags == StatusFlag.None ? UITheme.TextDim : UITheme.Danger;
         }
 

@@ -560,8 +560,8 @@ public class BalancingAnalyticsWindow : EditorWindow
                     }
                     else
                     {
-                        // Pilih aktivitas semi-acak berbobot
-                        int choice = UnityEngine.Random.Range(0, activities.Length - 1);
+                        // Pilih aktivitas deterministik berbasis hari (bebas Random)
+                        int choice = (day - 1) % (activities.Length - 1);
                         act = activities[choice];
 
                         if (act.Contains("Bahasa")) { lang += 2; ph -= 5; mh -= 5; }

@@ -104,6 +104,7 @@ public class DatabaseManager : MonoBehaviour
     {
         "tbl_save_metadata", "tbl_save_player_stats", "tbl_save_npc_relations", "tbl_save_story_flags",
         "tbl_save_game_flags", "tbl_save_game_events", "tbl_save_character_events", "tbl_save_promises",
+        "tbl_save_event_log",
         "tbl_telemetry_logs", "tbl_telemetry_snapshots"
     };
 
@@ -180,7 +181,8 @@ public class DatabaseManager : MonoBehaviour
     private static readonly string[] SessionTables =
     {
         "tbl_player_profile", "tbl_player_stats", "tbl_npc_relations", "tbl_story_flags",
-        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events", "tbl_promises"
+        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events", "tbl_promises",
+        "tbl_event_log"
     };
 
     /// <summary>Mengembalikan state sesi DB runtime ke baseline template (dipakai New Game).</summary>
@@ -385,6 +387,30 @@ public class DatabaseManager : MonoBehaviour
             created_day INTEGER NOT NULL,
             deadline_day INTEGER NOT NULL,
             status INTEGER DEFAULT 0
+        );",
+        // Riwayat pemicu event terkondisi persisten (Fase 7a)
+        @"CREATE TABLE IF NOT EXISTS tbl_event_log (
+            log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_id INTEGER NOT NULL,
+            day INTEGER NOT NULL,
+            time_block TEXT NOT NULL,
+            trigger_point TEXT NOT NULL,
+            mode_played TEXT NOT NULL,
+            start_node_id INTEGER
+        );",
+        @"CREATE TABLE IF NOT EXISTS tbl_save_event_log (
+            slot_id INTEGER NOT NULL,
+            event_id INTEGER NOT NULL,
+            day INTEGER NOT NULL,
+            time_block TEXT NOT NULL,
+            trigger_point TEXT NOT NULL,
+            mode_played TEXT NOT NULL,
+            start_node_id INTEGER
+        );",
+        // Kalender cuaca tetap 60 hari deterministik (Fase 7a / 7c)
+        @"CREATE TABLE IF NOT EXISTS tbl_weather_calendar (
+            day INTEGER PRIMARY KEY,
+            weather TEXT NOT NULL
         );"
     };
 
@@ -407,6 +433,32 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_dialogue_options",   "action_code TEXT DEFAULT ''" },
         { "tbl_telemetry_snapshots","active_statuses TEXT DEFAULT ''" },
         { "tbl_telemetry_snapshots","calendar_modifiers TEXT DEFAULT ''" },
+        { "tbl_telemetry_snapshots","event_mode_played TEXT DEFAULT ''" },
+        // Kolom sistem event terkondisi (Fase 7a) pada tbl_events dan cermin legacy tbl_game_events
+        { "tbl_events",             "trigger_point TEXT NOT NULL DEFAULT 'BLOCK_START'" },
+        { "tbl_events",             "trigger_param TEXT DEFAULT NULL" },
+        { "tbl_events",             "repeat_mode TEXT NOT NULL DEFAULT 'ONCE'" },
+        { "tbl_events",             "cooldown_days INTEGER NOT NULL DEFAULT 0" },
+        { "tbl_events",             "toast_text TEXT DEFAULT NULL" },
+        { "tbl_events",             "chain_after INTEGER DEFAULT NULL" },
+        { "tbl_events",             "blocked_by_status TEXT DEFAULT NULL" },
+        { "tbl_events",             "is_npc_initiative INTEGER NOT NULL DEFAULT 0" },
+        { "tbl_events",             "condition_expr TEXT DEFAULT ''" },
+        { "tbl_events",             "on_start_action TEXT DEFAULT ''" },
+        { "tbl_events",             "on_complete_action TEXT DEFAULT ''" },
+        { "tbl_events",             "is_enabled INTEGER NOT NULL DEFAULT 1" },
+        { "tbl_game_events",        "trigger_point TEXT NOT NULL DEFAULT 'BLOCK_START'" },
+        { "tbl_game_events",        "trigger_param TEXT DEFAULT NULL" },
+        { "tbl_game_events",        "repeat_mode TEXT NOT NULL DEFAULT 'ONCE'" },
+        { "tbl_game_events",        "cooldown_days INTEGER NOT NULL DEFAULT 0" },
+        { "tbl_game_events",        "toast_text TEXT DEFAULT NULL" },
+        { "tbl_game_events",        "chain_after INTEGER DEFAULT NULL" },
+        { "tbl_game_events",        "blocked_by_status TEXT DEFAULT NULL" },
+        { "tbl_game_events",        "is_npc_initiative INTEGER NOT NULL DEFAULT 0" },
+        { "tbl_game_events",        "condition_expr TEXT DEFAULT ''" },
+        { "tbl_game_events",        "on_start_action TEXT DEFAULT ''" },
+        { "tbl_game_events",        "on_complete_action TEXT DEFAULT ''" },
+        { "tbl_game_events",        "is_enabled INTEGER NOT NULL DEFAULT 1" },
         // Tabel slot save: state simulasi yang sebelumnya tidak ikut tersimpan.
         { "tbl_save_metadata",      "global_rumor_level INTEGER DEFAULT 0" },
         { "tbl_save_metadata",      "current_weather TEXT DEFAULT 'Cerah'" },

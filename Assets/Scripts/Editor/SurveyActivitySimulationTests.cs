@@ -292,9 +292,11 @@ public class SurveyActivitySimulationTests
         state.timeBlock = SimTimeBlock.Pagi;
         Assert.IsTrue(ActivityRules.Check(_catalog["SO-07"], state, _cfg).isAvailable);
 
-        // SO-02: 1x/NPC/hari
+        // SO-02: 1x/NPC/hari (NPC belum dikenal affection_state < 0 terkunci)
         state.day = 8;
         state.timeBlock = SimTimeBlock.Siang;
+        Assert.IsFalse(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 103).isAvailable, "Yang Mei belum dikenal tidak bisa disapa sebelum Hari 4.");
+        state.FindRelation(103).affectionState = 0; // Setelah Hari 4 dikenal
         Assert.IsTrue(ActivityRules.Check(_catalog["SO-02"], state, _cfg, 102).isAvailable);
         var greetOut = ActivityRules.Resolve(_catalog["SO-02"], state, _cfg, new ActivityChoice { targetNpcId = 102 });
         ActivityRules.ApplyOutcome(state, greetOut, _cfg);
@@ -374,6 +376,7 @@ public class SurveyActivitySimulationTests
         // Janji kedua: tidak ditepati sampai akhir hari tenggat -> -10 GX
         state.promises.Add(new SimPromise { promiseId = 2, npcId = 103, createdDay = 11, deadlineDay = 14, status = 0 });
         var ym = state.FindRelation(103);
+        ym.affectionState = 0;
         ym.guanxiScore = 40;
         ym.interactedToday = true; // agar tidak kena rumor/no-social
         state.day = 14;
@@ -415,7 +418,10 @@ public class SurveyActivitySimulationTests
                 using (var cmd = conn.CreateCommand())
                 {
                     cmd.CommandText = "SELECT COUNT(*) FROM tbl_activities;";
-                    Assert.AreEqual(26L, Convert.ToInt64(cmd.ExecuteScalar()), "Harus ada 25 aktivitas survei + SO-90 = 26 baris.");
+                    Assert.AreEqual(27L, Convert.ToInt64(cmd.ExecuteScalar()), "Harus ada 25 aktivitas survei + SO-90 + UR-06 = 27 baris.");
+
+                    cmd.CommandText = "SELECT COUNT(*) FROM tbl_activities WHERE is_survey_derived = 1;";
+                    Assert.AreEqual(25L, Convert.ToInt64(cmd.ExecuteScalar()), "Aktivitas turunan survei (is_survey_derived = 1) harus tetap tepat 25 baris.");
 
                     cmd.CommandText = "SELECT COUNT(*) FROM tbl_balance_config;";
                     Assert.GreaterOrEqual(Convert.ToInt64(cmd.ExecuteScalar()), 60L, "Kunci tbl_balance_config harus terisi.");

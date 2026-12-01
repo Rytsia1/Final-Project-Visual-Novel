@@ -167,7 +167,8 @@ butuh bukti event mana yang benar-benar dilihat pemain.
 Perluas `DialogueConditionEvaluator`:
 
 - Sisi kanan boleh `@kunci` → nilai dari `tbl_balance_config`. Contoh: `LP >= @gate_d4_lp`.
-- Atom baru: `GX:<npcId>`, `LN:<npcId>`, `AL` (app_literacy), `DAY`, `STATUS:<nama>`, `DONE:<eventId>`.
+- Atom baru: `GX:<npcId>`, `LN:<npcId>`, `AL` (app_literacy), `DAY`, `STATUS:<nama>`, `DONE:<eventId>`,
+  `BLOCK:<Pagi|Siang|Malam>` (blok saat dialog berjalan; dipakai naskah status onset).
 
 Tambah kolom `condition_expr TEXT DEFAULT ''` ke `tbl_events` yang dievaluasi **setelah** 14 kondisi lama.
 Kolom lama (`min_lang`, dst.) tetap jalan. Event baru sebaiknya memakai `condition_expr`.
@@ -257,7 +258,7 @@ Status naskah:
 | 107 | Evaluasi mingguan | BLOCK_START | H7 Siang | — | 90 | ONCE | ADA |
 | 1127 | EV-02h Penutup | END_OF_DAY | H7 | — | 64 | ONCE | DOC. `on_complete: HUD_STATUS:ADAPT:off` |
 | 1112 | EV-01c Tenggat lewat | BLOCK_START | hari kerja pertama setelah `admin_deadline_day`, Pagi | `DAY > @admin_deadline_day && !FLAG:ur01_admin_done` | 94 | ONCE | DOC. **Sudah dipasang oleh `08` P4** (node 14100–14103, aksi penalti + UR-01 paksa). Fase 7 cukup memindahkan ke kolom baru |
-| 1130 | Debut Li Haoran | AFTER_ACTIVITY `AK-01` | H8 | — | 85 | ONCE | TODO (keputusan Dio: debut hari 8). Set `npc_known_102` |
+| 1130 | Debut Li Haoran | AFTER_ACTIVITY `AK-01` | H8–H12 | — | 85 | ONCE | DOC `events/ev1130_debut_haoran.md`. Set `npc_known_102`; init relasi 102 GX 10 |
 
 **Penggantian logika lama:** blok "d) Evaluasi tenggat wajib minggu 1" di `EvaluasiAkhirHari` (penalti
 −5 di akhir hari 7 + toast tiap 3 hari) tidak dipanggil lagi; tandai `[Obsolete]`. Penaltinya pindah ke
@@ -283,9 +284,9 @@ sebagai flag bernilai angka di `tbl_story_flags` (sudah mendukung `flag_value IN
 |---|---|---|---|---|---|---|
 | 2 → ubah | Burnout fisik | STATUS_ONSET `Burnout` | `PH <= 0` | 100 | FIRST_FULL_THEN_TOAST | Node 3010 ADA (Devano pingsan). Gantikan teks hardcode di `EksekusiBurnoutLock` |
 | 3 → ubah | Burnout mental | STATUS_ONSET `Burnout` | `MH <= 0` | 100 | FIRST_FULL_THEN_TOAST | Node 3020 ADA (konsentrasi runtuh). Idem |
-| 1203 | Sakit | STATUS_ONSET `Sick` | — | 75 | FIRST_FULL_THEN_TOAST | TODO. Setelah dialog, `ShowSickIzinPrompt` tetap jalan pagi berikutnya |
-| 1201 | Homesick | STATUS_ONSET `Homesick` | dicek di Malam | 74 | FIRST_FULL_THEN_TOAST | TODO. Membuka PU-04 (sheet: "event malam membuka PU-04") |
-| 1202 | Menarik Diri | STATUS_ONSET `Withdrawn` | — | 73 | FIRST_FULL_THEN_TOAST | TODO |
+| 1203 | Sakit | STATUS_ONSET `Sick` | — | 75 | FIRST_FULL_THEN_TOAST | DOC `events/ev120x_status_onset.md`. Setelah dialog, `ShowSickIzinPrompt` tetap jalan pagi berikutnya |
+| 1201 | Homesick | STATUS_ONSET `Homesick` | dicek di Malam, `DAY != 5` | 74 | FIRST_FULL_THEN_TOAST | DOC `events/ev120x_status_onset.md`. Opsi video call = `APPLY_ACTIVITY:PU-04` |
+| 1202 | Menarik Diri | STATUS_ONSET `Withdrawn` | — | 73 | FIRST_FULL_THEN_TOAST | DOC `events/ev120x_status_onset.md` |
 | — | Brain Fog | — | — | — | — | Bukan event VN. Cukup badge HUD + toast (status paling sering, 83% hari pada PureAcademic) |
 
 Ubah baris 2 dan 3: hapus `max_ph 10` / `max_mh 10`, set `trigger_point = 'STATUS_ONSET'`, pembeda fisik/mental
@@ -297,9 +298,9 @@ membaca config), jadi tidak ada angka ganda.
 
 | ID | Kode | TP | Syarat | P | Ulang | Node |
 |---|---|---|---|---|---|---|
-| 1301 | Salah menu | AFTER_ACTIVITY `UR-02:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11010 (placeholder) |
-| 1302 | Kuaidi tertahan | AFTER_ACTIVITY `UR-03:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11011 |
-| 1303 | Gagal di klinik | AFTER_ACTIVITY `UR-04:FAIL` | — | 72 | FIRST_FULL_THEN_TOAST | 11012 |
+| 1301 | Salah menu | AFTER_ACTIVITY `UR-02:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11010 + 15200-an. DOC `events/ev130x_gagal_bahasa.md` |
+| 1302 | Kuaidi tertahan | AFTER_ACTIVITY `UR-03:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11011 + 15200-an. DOC `events/ev130x_gagal_bahasa.md` |
+| 1303 | Gagal di klinik | AFTER_ACTIVITY `UR-04:FAIL` | — | 72 | FIRST_FULL_THEN_TOAST | 11012 + 15200-an. DOC `events/ev130x_gagal_bahasa.md` |
 | — | Lab LP < 30 | — | — | — | — | Bukan event. Pengali AP di aktivitas + tooltip |
 
 EV-01b menggantikan node 11003 (`EVT_UR01_FAIL`) untuk kegagalan UR-01. Biarkan node 11003 tidak terpanggil.
@@ -312,11 +313,11 @@ di baris **R10**. Ganti R01 → R10 di kedua tempat.
 
 | ID | Kode | TP | Jendela | Syarat | P | Ulang | Naskah |
 |---|---|---|---|---|---|---|---|
-| 1401 | Koreksi dosen di grup kelas (Q10, 37,5%) | BLOCK_START | H9–H12 Malam hari kerja | — | 55 | ONCE | TODO. Opsi pakai `response_code`; membantah → GX 101 dari `wechat_group_argue_pct` |
-| 1410–1412 | Ajakan NPC (Q11), satu per NPC: 104, 103, 102 | BLOCK_START | H8–H59 Siang | `GX:<npc> >= 30`, `npc_known_<npc>`, `is_npc_initiative 1` | 50 | ONCE_PER_DAY + `cooldown_days 7` | TODO. Opsi wajib memakai 4 `response_code` DECLINE_* + "terima" |
-| 1420 | Penanda minggu UTS | BLOCK_START | H`cal_uts_start` Pagi | — | 66 | ONCE | TODO. `HUD_STATUS:UTS:on` |
-| 1421 | Penanda musim dingin | BLOCK_START | H`cal_winter_start` Pagi | — | 66 | ONCE | TODO |
-| 1422 | Penanda minggu UAS | BLOCK_START | H`cal_uas_start` Pagi | — | 66 | ONCE | TODO |
+| 1401 | Koreksi dosen di grup kelas (Q10, 37,5%) | BLOCK_START | H10–H15 Malam hari kerja | `DONE:1130` | 55 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. Pakai `response_code` baru `GROUP_ARGUE_PUBLIC` (dari `wechat_group_argue_pct`) + kode Q11 Laoshi |
+| 1410–1412 | Ajakan NPC (Q11), satu per NPC: 104, 103, 102 | BLOCK_START | H8–H59 Siang | `GX:<npc> >= @companion_min_guanxi`, NPC dikenal, `is_npc_initiative 1` | 50 | ONCE_PER_DAY + `cooldown_days 7` | DOC `events/ev14xx_sosial_kalender.md`. Terima → SO-01 / SO-06 / SO-05; tolak → 4 `response_code` DECLINE_* |
+| 1420 | Penanda minggu UTS | BLOCK_START | H`cal_uts_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:UTS:on` |
+| 1421 | Penanda musim dingin | BLOCK_START | H`cal_winter_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:WINTER:on` |
+| 1422 | Penanda minggu UAS | BLOCK_START | H`cal_uas_start` Pagi | — | 66 | ONCE | DOC `events/ev14xx_sosial_kalender.md`. `HUD_STATUS:UAS:on` |
 | 1 | Ledakan rumor kampus | BLOCK_START | H1–H60 | `min_rumor_level 3` | 90 | ONCE_PER_ONSET | ADA (node 3001) |
 | 4 | Peringatan dini Edelweiss | BLOCK_START | H10–H20 Pagi | **perbaiki `npc_id` 101 → 104** (judulnya Edelweiss, NPC 101 = Xiang Bai) | 80→78 | ONCE | ADA |
 | 6, 7, 1001 | Festival, open house, UTS | — | tetap | — | 65, 65, 95 | ONCE | ADA |
@@ -349,6 +350,10 @@ Agent tidak bisa membaca dokumen di claude.ai. Sebelum Fase 7d, Dio mengekspor d
 
 - `Assets/AgentDocs/events/ev01_izin_tinggal.md` — dari dokumen "EV-01 Urus Izin Tinggal — Tokimemo TA"
 - `Assets/AgentDocs/events/ev02_culture_shock.md` — dari dokumen "EV-02 Minggu Culture Shock — Tokimemo TA"
+
+Naskah event lain sudah ada di folder yang sama (ditulis 1 Des 2026): `ev1130_debut_haoran.md`,
+`ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md`. Setiap file punya metadata,
+naskah, daftar flag, matriks efek, dan kasus uji. Salin teksnya apa adanya. Kasus uji di file-file itu masuk T10.
 
 Bila file belum ada saat agent sampai di Fase 7d, buat node `[TODO-NARASI]` dengan struktur cabang dan flag
 dari katalog di atas, lalu laporkan. Jangan mengarang teks.
@@ -411,7 +416,7 @@ Kerjakan per subfase, laporkan, berhenti bila subfase merusak alur lama.
 | 7b | Engine: titik cek, rantai, repeat mode, `@kunci` & atom baru di evaluator, `EventActionRunner`, pindahkan kasus khusus `if eventId` ke kolom aksi. | T7, T9 lulus; perilaku Hari 4/6/7/30 tidak berubah |
 | 7c | Determinisme (bagian 7). | T5 lulus |
 | 7d | Seed: remap prioritas, nonaktifkan/perbaiki event lama (6.6), event EV-01/EV-02 dari `events/*.md`, status onset, gagal bahasa, perbaikan R01 → R10, aktivitas UR-06. Ganti angka mati di `condition_expr` dengan `@kunci`. | T1–T4, T6, T8 lulus |
-| 7e | Placeholder `[TODO-NARASI]`: 1130, 1201, 1202, 1203, 1401, 1410–1412, 1420–1422. | Semua bisa dipicu dan selesai tanpa error |
+| 7e | Seed naskah dari `events/ev1130_debut_haoran.md`, `ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md` (1130, 1201–1203, 1301–1303, 1401, 1410–1412, 1420–1422). Atom `BLOCK:`, response code `GROUP_ARGUE_PUBLIC`, relasi Haoran "belum dikenal" sampai 1130 (pola `08` P3.2). | Semua bisa dipicu dan selesai tanpa error; kasus uji di keempat file lulus |
 | 7f | Simulator memakai evaluator event, balancing ulang, T10, laporan. | Semua tes lulus; laporan ditambah bagian "Fase 7" |
 
 Laporan Fase 7 ditambahkan ke `LAPORAN_IMPLEMENTASI.md` (bagian baru, jangan menimpa isi lama), berisi:
@@ -431,6 +436,6 @@ yang diubah, hasil T1–T10, perubahan angka balancing, dan daftar `[TODO-NARASI
 | K5 | Penalti EV-01c: naskah −10, config `admin_late_gx_penalty` −5 | Pakai config (−5). Ubah config bila ingin −10; jangan tulis angka di node |
 | K6 | Cuaca | Kalender tetap 60 hari dengan proporsi 60/25/15, hari badai bebas diedit Dio |
 | K7 | Gerbang Hari 4 | Rumus `start_lp + 2 × delta_lang(AK-04)` → LP 9; CE `start_ce + delta_etiq(SO-01)` → 15. Alternatif bila Dio ingin memperhitungkan Brain Fog minggu 1: `start_lp + 2 × FloorGainMin1(delta_lang, brainfog_gain_mult)` → LP 7 |
-| K8 | Debut Li Haoran | Hari 8 setelah kelas pagi, naskah TODO |
+| K8 | Debut Li Haoran | Hari 8 setelah kelas pagi; naskah di `events/ev1130_debut_haoran.md`. Haoran diperlakukan "belum dikenal" sampai event ini, sama seperti Yang Mei |
 | K9 | Event 103 lab Mianzi dengan gerbang CE 20 di Hari 3 | Dipertahankan; Dio memutuskan apakah gerbang diturunkan atau jalur gagal memang disengaja |
 | K10 | Brain Fog | Tanpa adegan VN, cukup badge + toast |

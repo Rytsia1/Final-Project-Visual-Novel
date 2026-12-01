@@ -14,7 +14,7 @@ INSERT INTO tbl_dialogue_nodes (
     condition_expr, alt_next_node_id, bg_texture
 ) VALUES
 (12001, 12001, 'D_DAY4_01', '', '', '', 12062, 0, 0, 0, 0, 10, 'FLAG:d4_ditunda', 12063, ''),
-(12002, 12002, 'D_DAY4_12002', '', '', '', 12064, 0, 0, 0, 0, 10, 'MH < 40', 12065, ''),
+(12002, 12002, 'D_DAY4_12002', '', '', '', 12064, 0, 0, 0, 0, 10, 'MH < @brainfog_mh_below', 12065, ''),
 (12003, 12003, 'D_DAY4_12003', '', 'Lampu minimarket di depan Gedung C sudah menyala. Dari kejauhan aku melihat dua orang keluar dari pintunya.', '', 12004, 0, 0, 0, 0, 10, '', 0, ''),
 (12004, 12004, 'D_DAY4_12004', '', 'Yang satu kukenali dari kuncir dua bergelombangnya, dan dari cara jalannya yang selalu sedikit terlalu cepat. Dia menenteng dua kantong belanja yang kelihatan terlalu berat untuk tangannya.', 'Assets/Character/Edelweiss/Edelweiss.png', 12005, 0, 0, 0, 0, 10, '', 0, ''),
 (12005, 12005, 'D_DAY4_12005', '', 'Yang satu lagi lebih tinggi. Rambut merah yang diikat tinggi, pita putih besar, punggung tegak seperti sedang difoto meski tidak ada yang memotret. Di bahunya ada tas kanvas besar, jenis yang dipakai untuk membawa papan lukis.', 'Assets/Character/Yang Mei/Yang Mei.png', 12006, 0, 0, 0, 0, 10, '', 0, ''),
@@ -33,19 +33,19 @@ INSERT INTO tbl_dialogue_nodes (
 (12017, 12017, 'D_DAY4_12017', '', 'Lalu dia berbalik padaku, dan suaranya naik satu oktaf.', 'Assets/Character/Edelweiss/Edelweiss.png', 12018, 0, 0, 0, 0, 10, '', 0, ''),
 (12018, 12018, 'D_DAY4_12018', 'Edelweiss', 'Dev, ini Yang Mei! Sahabatku. Ranking satu angkatan, tiap semester. Jago piano, jago viola, jago masak, jago lari, jago melukis juga! Bahasa Inggrisnya lancar banget, kayak orang bule. Pokoknya kalau ada lomba apa pun di kampus, tanya dia aja.', 'Assets/Character/Edelweiss/Edelweiss.png', 12019, 0, 104, 0, 0, 10, '', 0, ''),
 (12019, 12019, 'D_DAY4_12019', '', 'Gadis itu tersenyum. Senyum yang rapi, tenang, seperti sudah diatur sebelum keluar rumah.', 'Assets/Character/Yang Mei/Yang Mei.png', 12020, 0, 0, 0, 0, 10, '', 0, ''),
-(12020, 12020, 'D_DAY4_12020', '', '', '', 12083, 0, 0, 0, 0, 10, 'CE >= 15', 12084, ''),
+(12020, 12020, 'D_DAY4_12020', '', '', '', 12083, 0, 0, 0, 0, 10, 'CE >= @gate_d4_ce', 12084, ''),
 (12021, 12021, 'D_DAY4_12021', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (12022, 12022, 'D_DAY4_12022', '', 'Yang Mei memindahkan kantong belanja ke satu tangan dan mengulurkan tangan yang lain.', 'Assets/Character/Yang Mei/Yang Mei.png', 12023, 0, 0, 0, 0, 10, '', 0, ''),
-(12023, 12023, 'D_DAY4_12023', '', '', '', 12111, 0, 0, 0, 0, 10, 'LP >= 10', 12116, ''),
+(12023, 12023, 'D_DAY4_12023', '', '', '', 12111, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12116, ''),
 (12024, 12024, 'D_DAY4_12024', 'Edelweiss', 'Buah merah kecil, asem-manis. Musimnya pas awal musim panas.', 'Assets/Character/Edelweiss/Edelweiss.png', 12025, 0, 104, 0, 0, 10, '', 0, ''),
 (12025, 12025, 'D_DAY4_12025', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (12026, 12026, 'D_DAY4_12026', '', 'Dia mencoba namaku perlahan, seperti mencicipi sesuatu.', 'Assets/Character/Yang Mei/Yang Mei.png', 12027, 0, 0, 0, 0, 10, '', 0, ''),
 (12027, 12027, 'D_DAY4_12027', 'Yang Mei', 'Devano…… De… wa… nuo?', 'Assets/Character/Yang Mei/Yang Mei.png', 12028, 0, 103, 0, 0, 10, '', 0, ''),
 (12028, 12028, 'D_DAY4_12028', '', 'Edelweiss tertawa keras. Yang Mei meliriknya dengan tatapan yang jelas berarti <i>diam</i>.', 'Assets/Character/Yang Mei/Yang Mei.png', 12029, 0, 0, 0, 0, 10, '', 0, ''),
-(12029, 12029, 'D_DAY4_12029', '', '', '', 12141, 0, 0, 0, 0, 10, 'LP >= 10', 12145, ''),
+(12029, 12029, 'D_DAY4_12029', '', '', '', 12141, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12145, ''),
 (12030, 12030, 'D_DAY4_12030', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (12031, 12031, 'D_DAY4_12031', '', 'Yang Mei memiringkan kepala, memandangku seperti sedang mengukur sesuatu. Seperti pelukis yang melihat kanvas kosong.', 'Assets/Character/Yang Mei/Yang Mei.png', 12032, 0, 0, 0, 0, 10, '', 0, ''),
-(12032, 12032, 'D_DAY4_12032', '', '', '', 12163, 0, 0, 0, 0, 10, 'LP >= 10', 12166, ''),
+(12032, 12032, 'D_DAY4_12032', '', '', '', 12163, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12166, ''),
 (12033, 12033, 'D_DAY4_12033', '', 'Di sebelahnya, Edelweiss tersenyum. Tapi ada sesuatu yang tertahan di wajahnya, seperti dia sendiri tidak menyangka tawaran itu.', 'Assets/Character/Edelweiss/Edelweiss.png', 12034, 0, 0, 0, 0, 10, '', 0, ''),
 (12034, 12034, 'D_DAY4_12034', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (12035, 12035, 'D_DAY4_12035', '', '', '', 12191, 0, 0, 0, 0, 10, 'FLAG:d4_nama_terima_langsung || FLAG:d4_nama_terima_kedua', 12192, ''),
@@ -63,7 +63,7 @@ INSERT INTO tbl_dialogue_nodes (
 (12047, 12047, 'D_DAY4_12047', 'Edelweiss', 'Udah ah, es krimnya meleleh beneran nanti.', 'Assets/Character/Edelweiss/Edelweiss.png', 12048, 0, 104, 0, 0, 10, '', 0, ''),
 (12048, 12048, 'D_DAY4_12048', '', 'Dia mulai melangkah, lalu berhenti dan berbalik.', 'Assets/Character/Edelweiss/Edelweiss.png', 12049, 0, 0, 0, 0, 10, '', 0, ''),
 (12049, 12049, 'D_DAY4_12049', 'Edelweiss', 'Spot fotonya Sabtu, ya! Janji! Kali ini beneran!', 'Assets/Character/Edelweiss/Edelweiss.png', 12050, 0, 104, 0, 0, 10, '', 0, ''),
-(12050, 12050, 'D_DAY4_12050', '', '', '', 12193, 0, 0, 0, 0, 10, 'LP >= 10', 12195, ''),
+(12050, 12050, 'D_DAY4_12050', '', '', '', 12193, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12195, ''),
 (12051, 12051, 'D_DAY4_12051', '', 'Dia mengangguk kecil padaku. Sopan. Tapi sudut bibirnya masih sedikit naik, sisa dari tadi.', 'Assets/Character/Yang Mei/Yang Mei.png', 12052, 0, 0, 0, 0, 10, '', 0, ''),
 (12052, 12052, 'D_DAY4_12052', '', 'Edelweiss sudah hampir berbalik ketika matanya jatuh ke tanganku. Ke plester baru di jari tengahku.', 'Assets/Character/Edelweiss/Edelweiss.png', 12053, 0, 0, 0, 0, 10, '', 0, ''),
 (12053, 12053, 'D_DAY4_12053', '', 'Mulutnya terbuka sedikit.', 'Assets/Character/Edelweiss/Edelweiss.png', 12054, 0, 0, 0, 0, 10, '', 0, ''),
@@ -99,7 +99,7 @@ INSERT INTO tbl_dialogue_nodes (
 (12083, 12083, 'D_DAY4_12083', '', 'Tapi bahunya naik sedikit setiap kali Edelweiss menyebut kata "jago". Tangannya mengeratkan pegangan di tali tas kanvas. Dia tersenyum seperti orang yang sedang menunggu sesuatu cepat selesai.', 'Assets/Character/Yang Mei/Yang Mei.png', 12021, 0, 0, 0, 0, 10, '', 0, ''),
 (12084, 12084, 'D_DAY4_12084', '', 'Sempurna, persis seperti kata Edelweiss. Sulit membayangkan orang seperti dia pernah salah tingkah.', 'Assets/Character/Yang Mei/Yang Mei.png', 12021, 0, 0, 0, 0, 10, '', 0, ''),
 (12085, 12085, 'D_DAY4_12085', 'Devano', 'Serius ranking satu tiap semester? Keren banget!', '', 12086, 0, 0, 0, 0, 10, '', 0, ''),
-(12086, 12086, 'D_DAY4_12086', '', '', '', 12091, 0, 0, 0, 0, 10, 'LP >= 10', 12087, ''),
+(12086, 12086, 'D_DAY4_12086', '', '', '', 12091, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12087, ''),
 (12087, 12087, 'D_DAY4_12087', '', 'Senyum Yang Mei bertahan, tapi jadi sedikit lebih kaku di ujungnya. Dia menggeleng cepat.', 'Assets/Character/Yang Mei/Yang Mei.png', 12088, 0, 0, 0, 0, 10, '', 0, ''),
 (12088, 12088, 'D_DAY4_12088', 'Yang Mei', '没有没有。
 <size=80%><i>Méiyǒu méiyǒu. — "Nggak, nggak."</i></size>
@@ -115,9 +115,9 @@ She is exaggerating. Really.', 'Assets/Character/Yang Mei/Yang Mei.png', 12089, 
 (12096, 12096, 'D_DAY4_12096', 'Edelweiss', '他说我像在卖东西！
 <size=80%><i>Tā shuō wǒ xiàng zài mài dōngxi! — "Katanya aku kayak lagi jualan!"</i></size>', 'Assets/Character/Edelweiss/Edelweiss.png', 12097, 0, 104, 0, 0, 10, '', 0, ''),
 (12097, 12097, 'D_DAY4_12097', '', 'Yang Mei menutup mulut dengan punggung tangan. Matanya menyipit. Dia menahan tawa, dan untuk sesaat bahunya turun.', 'Assets/Character/Yang Mei/Yang Mei.png', 12022, 0, 0, 0, 0, 10, '', 0, ''),
-(12098, 12098, 'D_DAY4_12098', '', '', '', 12101, 0, 0, 0, 0, 10, 'LP >= 10', 12103, ''),
+(12098, 12098, 'D_DAY4_12098', '', '', '', 12101, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12103, ''),
 (12099, 12099, 'D_DAY4_12099', '', 'Yang Mei mengangguk sopan. Tangannya di tali tas sedikit mengendur.', 'Assets/Character/Yang Mei/Yang Mei.png', 12100, 0, 0, 0, 0, 10, '', 0, ''),
-(12100, 12100, 'D_DAY4_12100', '', '', '', 12104, 0, 0, 0, 0, 10, 'LP >= 10', 12105, ''),
+(12100, 12100, 'D_DAY4_12100', '', '', '', 12104, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12105, ''),
 (12101, 12101, 'D_DAY4_12101', 'Devano', '你好，我叫 Devano。
 <size=80%><i>Nǐ hǎo, wǒ jiào Devano. — "Halo, namaku Devano."</i></size>', '', 12102, 0, 0, 0, 0, 10, '', 0, ''),
 (12102, 12102, 'D_DAY4_12102', '', 'Kalimat pertama di aplikasiku. Aku sudah mengulangnya sampai bosan di kamar.', 'Assets/Character/Yang Mei/Yang Mei.png', 12099, 0, 0, 0, 0, 10, '', 0, ''),
@@ -125,7 +125,7 @@ She is exaggerating. Really.', 'Assets/Character/Yang Mei/Yang Mei.png', 12089, 
 (12104, 12104, 'D_DAY4_12104', 'Yang Mei', '你好！
 <size=80%><i>Nǐ hǎo! — "Halo!"</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 12022, 0, 103, 0, 0, 10, '', 0, ''),
 (12105, 12105, 'D_DAY4_12105', 'Yang Mei', 'Nice to meet you, Devano.', 'Assets/Character/Yang Mei/Yang Mei.png', 12022, 0, 103, 0, 0, 10, '', 0, ''),
-(12106, 12106, 'D_DAY4_12106', '', '', '', 12110, 0, 0, 0, 0, 10, 'LP >= 10', 12107, ''),
+(12106, 12106, 'D_DAY4_12106', '', '', '', 12110, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12107, ''),
 (12107, 12107, 'D_DAY4_12107', 'Devano', 'Do you paint?', '', 12108, 0, 0, 0, 0, 10, '', 0, ''),
 (12108, 12108, 'D_DAY4_12108', '', 'Mata Yang Mei bergerak ke tasnya sendiri, lalu kembali padaku. Ada yang berubah di wajahnya. Senyumnya tidak lagi diatur.', 'Assets/Character/Yang Mei/Yang Mei.png', 12109, 0, 0, 0, 0, 10, '', 0, ''),
 (12109, 12109, 'D_DAY4_12109', 'Yang Mei', 'Yes. I just came back from the studio.', 'Assets/Character/Yang Mei/Yang Mei.png', 12022, 0, 103, 0, 0, 10, '', 0, ''),
@@ -150,7 +150,7 @@ That is how most people remember it.', 'Assets/Character/Yang Mei/Yang Mei.png',
 (12125, 12125, 'D_DAY4_12125', '', 'Senyumnya tetap di tempat, tapi suaranya datar. Edelweiss melirikku sekilas.', 'Assets/Character/Yang Mei/Yang Mei.png', 12026, 0, 0, 0, 0, 10, '', 0, ''),
 (12126, 12126, 'D_DAY4_12126', 'Devano', 'Why did your parents choose that name?', '', 12127, 0, 0, 0, 0, 10, '', 0, ''),
 (12127, 12127, 'D_DAY4_12127', '', 'Yang Mei kelihatan sedikit kaget ditanya. Lalu wajahnya melunak.', 'Assets/Character/Yang Mei/Yang Mei.png', 12128, 0, 0, 0, 0, 10, '', 0, ''),
-(12128, 12128, 'D_DAY4_12128', '', '', '', 12131, 0, 0, 0, 0, 10, 'LP >= 10', 12129, ''),
+(12128, 12128, 'D_DAY4_12128', '', '', '', 12131, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12129, ''),
 (12129, 12129, 'D_DAY4_12129', 'Yang Mei', 'My grandmother has a yangmei tree in her yard. My father said that when I was born, it was the only thing he could think of.', 'Assets/Character/Yang Mei/Yang Mei.png', 12130, 0, 103, 0, 0, 10, '', 0, ''),
 (12130, 12130, 'D_DAY4_12130', 'Edelweiss', 'Aku baru tahu ceritanya, lho. Dua tahun temenan.', 'Assets/Character/Edelweiss/Edelweiss.png', 12026, 0, 104, 0, 0, 10, '', 0, ''),
 (12131, 12131, 'D_DAY4_12131', '', 'Untuk cerita ini dia langsung memakai bahasa Inggris. Terlalu panjang untuk halaman pertama aplikasiku.', 'Assets/Character/Yang Mei/Yang Mei.png', 12129, 0, 0, 0, 0, 10, '', 0, ''),
@@ -167,17 +167,17 @@ That is how most people remember it.', 'Assets/Character/Yang Mei/Yang Mei.png',
 (12141, 12141, 'D_DAY4_12141', '', 'Selama perkenalan tadi aku sudah memakai lebih banyak Mandarin daripada yang kupakai tiga hari terakhir digabung. Yang Mei tampaknya memperhatikan.', 'Assets/Character/Yang Mei/Yang Mei.png', 12142, 0, 0, 0, 0, 10, '', 0, ''),
 (12142, 12142, 'D_DAY4_12142', 'Yang Mei', '你的中文很好！
 <size=80%><i>Nǐ de Zhōngwén hěn hǎo! — "Mandarinmu bagus!"</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 12143, 0, 103, 0, 0, 10, '', 0, ''),
-(12143, 12143, 'D_DAY4_12143', '', '', '', 12144, 0, 0, 0, 0, 10, 'CE >= 15', 12030, ''),
+(12143, 12143, 'D_DAY4_12143', '', '', '', 12144, 0, 0, 0, 0, 10, 'CE >= @gate_d4_ce', 12030, ''),
 (12144, 12144, 'D_DAY4_12144', '', 'Aku baru mengucapkan tiga kalimat, dan semuanya dari halaman pertama aplikasi. Entah kenapa aku curiga semua orang asing yang bisa bilang <i>nǐ hǎo</i> pernah mendengar kalimat ini.', 'Assets/Character/Yang Mei/Yang Mei.png', 12030, 0, 0, 0, 0, 10, '', 0, ''),
 (12145, 12145, 'D_DAY4_12145', 'Edelweiss', '梅，他是摄影师哦，走到哪儿都带着相机。
 <size=80%><i>Méi, tā shì shèyǐngshī o, zǒu dào nǎr dōu dàizhe xiàngjī. — "Mei, dia fotografer lho, bawa kamera ke mana-mana."</i></size>', 'Assets/Character/Edelweiss/Edelweiss.png', 12146, 0, 104, 0, 0, 10, '', 0, ''),
 (12146, 12146, 'D_DAY4_12146', 'Yang Mei', 'Really? A photographer? That is amazing.', 'Assets/Character/Yang Mei/Yang Mei.png', 12030, 0, 103, 0, 0, 10, '', 0, ''),
-(12147, 12147, 'D_DAY4_12147', '', '', '', 12149, 0, 0, 0, 0, 10, 'LP >= 10', 12150, ''),
+(12147, 12147, 'D_DAY4_12147', '', '', '', 12149, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12150, ''),
 (12148, 12148, 'D_DAY4_12148', '', 'Yang Mei mengangguk. Wajar, ringan, tidak ada yang aneh.', 'Assets/Character/Yang Mei/Yang Mei.png', 12031, 0, 0, 0, 0, 10, '', 0, ''),
 (12149, 12149, 'D_DAY4_12149', 'Devano', '谢谢！
 <size=80%><i>Xièxie! — "Makasih!"</i></size>', '', 12148, 0, 0, 0, 0, 10, '', 0, ''),
 (12150, 12150, 'D_DAY4_12150', 'Devano', 'Thanks.', '', 12148, 0, 0, 0, 0, 10, '', 0, ''),
-(12151, 12151, 'D_DAY4_12151', '', '', '', 12152, 0, 0, 0, 0, 10, 'LP >= 10', 12157, ''),
+(12151, 12151, 'D_DAY4_12151', '', '', '', 12152, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12157, ''),
 (12152, 12152, 'D_DAY4_12152', 'Devano', '哪里哪里。
 <size=80%><i>Nǎlǐ nǎlǐ. — "Ah, nggak juga."</i></size>', '', 12153, 0, 0, 0, 0, 10, '', 0, ''),
 (12153, 12153, 'D_DAY4_12153', '', 'Ungkapan itu ada di bab "Sopan Santun" di aplikasi. Aku tidak pernah menyangka akan memakainya secepat ini.', 'Assets/Character/Yang Mei/Yang Mei.png', 12154, 0, 0, 0, 0, 10, '', 0, ''),
@@ -186,7 +186,7 @@ That is how most people remember it.', 'Assets/Character/Yang Mei/Yang Mei.png',
 (12156, 12156, 'D_DAY4_12156', 'Yang Mei', '(masih tertawa) Very polite!', 'Assets/Character/Yang Mei/Yang Mei.png', 12031, 0, 103, 0, 0, 10, '', 0, ''),
 (12157, 12157, 'D_DAY4_12157', 'Devano', 'I''m still an amateur. I just like it.', '', 12158, 0, 0, 0, 0, 10, '', 0, ''),
 (12158, 12158, 'D_DAY4_12158', '', 'Yang Mei tersenyum, kali ini sampai ke matanya, dan mengangguk pelan seperti sedang menyetujui sesuatu.', 'Assets/Character/Yang Mei/Yang Mei.png', 12031, 0, 0, 0, 0, 10, '', 0, ''),
-(12159, 12159, 'D_DAY4_12159', '', '', '', 12161, 0, 0, 0, 0, 10, 'LP >= 10', 12162, ''),
+(12159, 12159, 'D_DAY4_12159', '', '', '', 12161, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12162, ''),
 (12160, 12160, 'D_DAY4_12160', '', 'Yang Mei mengangguk dengan senyum sopan. Tidak ada yang salah. Tapi juga tidak ada yang terbuka.', 'Assets/Character/Yang Mei/Yang Mei.png', 12031, 0, 0, 0, 0, 10, '', 0, ''),
 (12161, 12161, 'D_DAY4_12161', 'Devano', '对！我……每天……学。
 <size=80%><i>Duì! Wǒ… měitiān… xué. — "Iya! Aku… tiap hari… belajar."</i></size>', '', 12160, 0, 0, 0, 0, 10, '', 0, ''),
@@ -196,17 +196,17 @@ That is how most people remember it.', 'Assets/Character/Yang Mei/Yang Mei.png',
 (12164, 12164, 'D_DAY4_12164', '', 'Aku menangkap <i>míngzi</i>. Nama. Dia mencari kata berikutnya, lalu menyerah dan tersenyum.', 'Assets/Character/Yang Mei/Yang Mei.png', 12165, 0, 0, 0, 0, 10, '', 0, ''),
 (12165, 12165, 'D_DAY4_12165', 'Yang Mei', 'Would you like a Chinese name? I could think of one for you.', 'Assets/Character/Yang Mei/Yang Mei.png', 12033, 0, 103, 0, 0, 10, '', 0, ''),
 (12166, 12166, 'D_DAY4_12166', 'Yang Mei', 'Would you like a Chinese name? I could think of one for you.', 'Assets/Character/Yang Mei/Yang Mei.png', 12033, 0, 103, 0, 0, 10, '', 0, ''),
-(12167, 12167, 'D_DAY4_12167', '', '', '', 12169, 0, 0, 0, 0, 10, 'LP >= 10', 12170, ''),
+(12167, 12167, 'D_DAY4_12167', '', '', '', 12169, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12170, ''),
 (12168, 12168, 'D_DAY4_12168', 'Yang Mei', 'Okay. I will give it proper thought.', 'Assets/Character/Yang Mei/Yang Mei.png', 12035, 0, 103, 0, 0, 10, '', 0, ''),
 (12169, 12169, 'D_DAY4_12169', 'Devano', '好！谢谢！
 <size=80%><i>Hǎo! Xièxie! — "Boleh! Makasih!"</i></size>', '', 12168, 0, 0, 0, 0, 10, '', 0, ''),
 (12170, 12170, 'D_DAY4_12170', 'Devano', 'Sure! Thank you.', '', 12168, 0, 0, 0, 0, 10, '', 0, ''),
-(12171, 12171, 'D_DAY4_12171', '', '', '', 12176, 0, 0, 0, 0, 10, 'LP >= 10', 12177, ''),
+(12171, 12171, 'D_DAY4_12171', '', '', '', 12176, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12177, ''),
 (12172, 12172, 'D_DAY4_12172', '', 'Yang Mei menggeleng, seperti sudah menduga jawaban itu.', 'Assets/Character/Yang Mei/Yang Mei.png', 12173, 0, 0, 0, 0, 10, '', 0, ''),
 (12173, 12173, 'D_DAY4_12173', 'Yang Mei', '没事没事。
 <size=80%><i>Méi shì méi shì. — "Nggak apa-apa."</i></size>
 It is no trouble at all. I enjoy thinking of names.', 'Assets/Character/Yang Mei/Yang Mei.png', 12174, 0, 103, 0, 0, 10, '', 0, ''),
-(12174, 12174, 'D_DAY4_12174', '', '', '', 12178, 0, 0, 0, 0, 10, 'CE >= 15', 12179, ''),
+(12174, 12174, 'D_DAY4_12174', '', '', '', 12178, 0, 0, 0, 0, 10, 'CE >= @gate_d4_ce', 12179, ''),
 (12175, 12175, 'D_DAY4_12175', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (12176, 12176, 'D_DAY4_12176', 'Devano', '不用，不用……
 <size=80%><i>Búyòng, búyòng… — "Nggak usah, nggak usah…"</i></size>
@@ -214,7 +214,7 @@ I don''t want to trouble you.', '', 12172, 0, 0, 0, 0, 10, '', 0, ''),
 (12177, 12177, 'D_DAY4_12177', 'Devano', 'Oh, no, it''s okay. I don''t want to trouble you.', '', 12172, 0, 0, 0, 0, 10, '', 0, ''),
 (12178, 12178, 'D_DAY4_12178', '', 'Dia menawarkan untuk kedua kalinya. Tawaran kedua biasanya bukan basa-basi lagi.', 'Assets/Character/Yang Mei/Yang Mei.png', 12175, 0, 0, 0, 0, 10, '', 0, ''),
 (12179, 12179, 'D_DAY4_12179', '', 'Dia menawarkan lagi. Aku masih merasa tidak enak.', 'Assets/Character/Yang Mei/Yang Mei.png', 12175, 0, 0, 0, 0, 10, '', 0, ''),
-(12180, 12180, 'D_DAY4_12180', '', '', '', 12183, 0, 0, 0, 0, 10, 'LP >= 10', 12184, ''),
+(12180, 12180, 'D_DAY4_12180', '', '', '', 12183, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12184, ''),
 (12181, 12181, 'D_DAY4_12181', '', 'Yang Mei tersenyum, puas, seperti satu langkah dalam sebuah tarian yang baru saja diselesaikan dengan benar.', 'Assets/Character/Yang Mei/Yang Mei.png', 12182, 0, 0, 0, 0, 10, '', 0, ''),
 (12182, 12182, 'D_DAY4_12182', 'Yang Mei', '好！
 <size=80%><i>Hǎo! — "Sip!"</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 12035, 0, 103, 0, 0, 10, '', 0, ''),
@@ -222,7 +222,7 @@ I don''t want to trouble you.', '', 12172, 0, 0, 0, 0, 10, '', 0, ''),
 <size=80%><i>Nà… xièxie. — "Kalau gitu… makasih."</i></size>
 Sorry for the trouble.', '', 12181, 0, 0, 0, 0, 10, '', 0, ''),
 (12184, 12184, 'D_DAY4_12184', 'Devano', 'Then… okay. Sorry for the trouble, and thank you.', '', 12181, 0, 0, 0, 0, 10, '', 0, ''),
-(12185, 12185, 'D_DAY4_12185', '', '', '', 12189, 0, 0, 0, 0, 10, 'LP >= 10', 12190, ''),
+(12185, 12185, 'D_DAY4_12185', '', '', '', 12189, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 12190, ''),
 (12186, 12186, 'D_DAY4_12186', '', 'Yang Mei diam satu detik.', 'Assets/Character/Yang Mei/Yang Mei.png', 12187, 0, 0, 0, 0, 10, '', 0, ''),
 (12187, 12187, 'D_DAY4_12187', 'Yang Mei', '…Okay, then.', 'Assets/Character/Yang Mei/Yang Mei.png', 12188, 0, 103, 0, 0, 10, '', 0, ''),
 (12188, 12188, 'D_DAY4_12188', '', 'Senyumnya kembali rapi. Rapi seperti di awal tadi, sebelum aku membuatnya tertawa.', 'Assets/Character/Yang Mei/Yang Mei.png', 12035, 0, 0, 0, 0, 10, '', 0, ''),
@@ -252,12 +252,12 @@ INSERT INTO tbl_dialogue_options (
 (12004, 12021, 12021, '[Kagum] "Serius ranking satu tiap semester? Keren banget!"', 12085, 12085, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_puji_kagum', 'd4_puji_kagum', 1, 1, '', ''),
 (12005, 12021, 12021, '[Bercanda ke Edelweiss] "Kamu ngenalin dia kayak lagi jualan."', 12093, 12093, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd4_puji_canda', 'd4_puji_canda', 1, 1, '', ''),
 (12006, 12021, 12021, '[Netral] Langsung memperkenalkan diri.', 12098, 12098, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_puji_netral', 'd4_puji_netral', 1, 1, '', ''),
-(12007, 12021, 12021, '[Mengalihkan ke minatnya] Tunjuk tas kanvasnya. "Do you paint?"', 12106, 12106, 103, 103, 3, 3, 3, 1, 1, 1, 0, 0, 0, 'd4_puji_alih', 'd4_puji_alih', 1, 1, 'CE >= 15', ''),
-(12008, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12118, 12118, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE >= 15', ''),
-(12009, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12122, 12122, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE < 15', ''),
+(12007, 12021, 12021, '[Mengalihkan ke minatnya] Tunjuk tas kanvasnya. "Do you paint?"', 12106, 12106, 103, 103, 3, 3, 3, 1, 1, 1, 0, 0, 0, 'd4_puji_alih', 'd4_puji_alih', 1, 1, 'CE >= @gate_d4_ce', ''),
+(12008, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12118, 12118, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE >= @gate_d4_ce', ''),
+(12009, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12122, 12122, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE < @gate_d4_ce', ''),
 (12010, 12025, 12025, '[Tanya artinya] "Why did your parents choose that name?"', 12126, 12126, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd4_nama_tanya', 'd4_nama_tanya', 1, 1, '', ''),
-(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= 10', ''),
-(12012, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12135, 12135, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP < 10', ''),
+(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= @gate_d4_lp', ''),
+(12012, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12135, 12135, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP < @gate_d4_lp', ''),
 (12013, 12030, 12030, '[Berterima kasih] Terima pujiannya dengan santai.', 12147, 12147, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_pujian_terima', 'd4_pujian_terima', 1, 1, '', ''),
 (12014, 12030, 12030, '[Merendah] Menangkis pujiannya dengan rendah hati.', 12151, 12151, 103, 103, 2, 2, 2, 1, 1, 1, 0, 0, 0, 'd4_pujian_rendah', 'd4_pujian_rendah', 1, 1, '', ''),
 (12015, 12030, 12030, '[Bangga] Mengiyakan pujiannya dengan percaya diri.', 12159, 12159, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd4_pujian_bangga', 'd4_pujian_bangga', 1, 1, '', ''),
@@ -274,7 +274,9 @@ INSERT OR REPLACE INTO tbl_events (
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
     event_name, day_trigger, day_end, time_slot, is_workday,
     required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id
+    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
+    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
     104, 'Hari 4: Dua Wajah', NULL, 4, 60, 'Malam', 'Any',
     0, 0, 0, 100, 0, 100, 0, 0,
@@ -282,7 +284,9 @@ INSERT OR REPLACE INTO tbl_events (
     NULL, 1, 88, 12001, 0, 0,
     'EVT_DAY4_DUA_WAJAH', 4, 60, 'Night', 1,
     0, 0, NULL, 1,
-    12001, 0, 0
+    12001, 0, 0,
+    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
+    'Burnout', 0, '', 'PREP_D4; SET_BG:Textures/Backgrounds/bg_minimarket_evening', 'BG_BEDROOM', 1
 );
 
 INSERT OR REPLACE INTO tbl_game_events (
@@ -290,11 +294,15 @@ INSERT OR REPLACE INTO tbl_game_events (
     req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
     req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
     req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block
+    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
+    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
+    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
     104, 'EVT_DAY4_DUA_WAJAH', 'Hari 4: Dua Wajah', 88, 4, 60, 'Malam', 0,
     NULL, 0, 0, 0, 100,
     0, 100, 0, 0,
     0, 0, -1, NULL, NULL,
-    12001, 0, 0, 0, 0
+    12001, 0, 0, 0, 0,
+    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
+    'Burnout', 0, '', 'PREP_D4; SET_BG:Textures/Backgrounds/bg_minimarket_evening', 'BG_BEDROOM', 1
 );

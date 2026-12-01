@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using UnityEngine;
+using Tokimemo.Simulation;
 
 [System.Serializable]
 public class GameEvent
@@ -14,7 +15,8 @@ public class GameEvent
     public string dayType;
     
     public int minLang, minEtiq;
-    public int minMh, maxMh, minPh;
+    public int minMh, minPh;
+    public int maxMh = 100; // default "terbuka" agar object initializer yang tidak mengisinya tetap lolos
     public int maxPh = 100; // default "terbuka" agar object initializer yang tidak mengisinya tetap lolos
     public int minTheory, minPractice;
     
@@ -31,6 +33,23 @@ public class GameEvent
     public int failMianziNodeId;
     public bool isRepeatable;
     public bool isCompleted;
+
+    // Kolom sistem event terkondisi (Fase 7a/7b) dengan default kompatibel tes lama
+    public string triggerPoint = "BLOCK_START";
+    public string triggerParam = null;
+    public string repeatMode = "ONCE";
+    public int cooldownDays = 0;
+    public string toastText = null;
+    public int? chainAfter = null;
+    public string blockedByStatus = null;
+    public bool isNpcInitiative = false;
+    public string conditionExpr = "";
+    public string onStartAction = "";
+    public string onCompleteAction = "";
+    public bool isEnabled = true;
+
+    public EventTriggerPoint GetTriggerPoint() => EventTriggerMatcher.ParseTriggerPoint(triggerPoint);
+    public EventRepeatMode GetEffectiveRepeatMode() => EventTriggerMatcher.ParseRepeatMode(repeatMode, isRepeatable);
 
     // Alias properti untuk menjaga kompatibilitas ke belakang
     public string eventName => eventTitle;
@@ -155,6 +174,40 @@ public class GameEvent
 
         evt.isRepeatable = row.Table.Columns.Contains("is_repeatable") && row["is_repeatable"] != DBNull.Value && Convert.ToInt32(row["is_repeatable"]) == 1;
         evt.isCompleted = row.Table.Columns.Contains("is_completed") && row["is_completed"] != DBNull.Value && Convert.ToInt32(row["is_completed"]) == 1;
+
+        // Kolom Fase 7a/7b (pembacaan aman untuk tabel lama maupun baru)
+        evt.triggerPoint = row.Table.Columns.Contains("trigger_point") && row["trigger_point"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["trigger_point"].ToString())
+            ? row["trigger_point"].ToString().Trim()
+            : "BLOCK_START";
+        evt.triggerParam = row.Table.Columns.Contains("trigger_param") && row["trigger_param"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["trigger_param"].ToString())
+            ? row["trigger_param"].ToString().Trim()
+            : null;
+        evt.repeatMode = row.Table.Columns.Contains("repeat_mode") && row["repeat_mode"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["repeat_mode"].ToString())
+            ? row["repeat_mode"].ToString().Trim()
+            : (evt.isRepeatable ? "ONCE_PER_DAY" : "ONCE");
+        evt.cooldownDays = row.Table.Columns.Contains("cooldown_days") && row["cooldown_days"] != DBNull.Value
+            ? Convert.ToInt32(row["cooldown_days"])
+            : 0;
+        evt.toastText = row.Table.Columns.Contains("toast_text") && row["toast_text"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["toast_text"].ToString())
+            ? row["toast_text"].ToString()
+            : null;
+        evt.chainAfter = row.Table.Columns.Contains("chain_after") && row["chain_after"] != DBNull.Value && Convert.ToInt32(row["chain_after"]) > 0
+            ? (int?)Convert.ToInt32(row["chain_after"])
+            : null;
+        evt.blockedByStatus = row.Table.Columns.Contains("blocked_by_status") && row["blocked_by_status"] != DBNull.Value && !string.IsNullOrWhiteSpace(row["blocked_by_status"].ToString())
+            ? row["blocked_by_status"].ToString().Trim()
+            : null;
+        evt.isNpcInitiative = row.Table.Columns.Contains("is_npc_initiative") && row["is_npc_initiative"] != DBNull.Value && Convert.ToInt32(row["is_npc_initiative"]) == 1;
+        evt.conditionExpr = row.Table.Columns.Contains("condition_expr") && row["condition_expr"] != DBNull.Value
+            ? row["condition_expr"].ToString().Trim()
+            : "";
+        evt.onStartAction = row.Table.Columns.Contains("on_start_action") && row["on_start_action"] != DBNull.Value
+            ? row["on_start_action"].ToString().Trim()
+            : "";
+        evt.onCompleteAction = row.Table.Columns.Contains("on_complete_action") && row["on_complete_action"] != DBNull.Value
+            ? row["on_complete_action"].ToString().Trim()
+            : "";
+        evt.isEnabled = !row.Table.Columns.Contains("is_enabled") || row["is_enabled"] == DBNull.Value || Convert.ToInt32(row["is_enabled"]) == 1;
 
         return evt;
     }

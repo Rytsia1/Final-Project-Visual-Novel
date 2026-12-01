@@ -147,7 +147,7 @@ public class SocialManager : MonoBehaviour
         int count = 0;
         foreach (var rel in relations)
         {
-            if (rel.npcId != 101 && rel.lonelinessMeter >= cfg.LnMissInfo)
+            if (rel.npcId != 101 && rel.affectionState >= 0 && rel.lonelinessMeter >= cfg.LnMissInfo)
             {
                 count++;
             }
@@ -159,7 +159,7 @@ public class SocialManager : MonoBehaviour
     {
         foreach (var rel in relations)
         {
-            if (rel.interactedToday) return true;
+            if (rel.affectionState >= 0 && rel.interactedToday) return true;
         }
         return false;
     }
@@ -169,10 +169,41 @@ public class SocialManager : MonoBehaviour
         if (extraAmount <= 0) return;
         foreach (var rel in relations)
         {
+            if (rel.affectionState < 0) continue;
             rel.lonelinessMeter = Mathf.Clamp(rel.lonelinessMeter + extraAmount, 0, 100);
             SimpanRelasiKeDatabase(rel);
         }
-        Debug.LogWarning($"<color=orange>[Menarik Diri]</color> Loneliness seluruh NPC bertambah +{extraAmount} karena status Menarik Diri.");
+        Debug.LogWarning($"<color=orange>[Menarik Diri]</color> Loneliness seluruh NPC dikenal bertambah +{extraAmount} karena status Menarik Diri.");
+    }
+
+    /// <summary>
+    /// Mereset days_since_last_interaction tanpa menambah Guanxi (dipakai opsi 1203-C, 1302-B, 1303-C).
+    /// </summary>
+    public void ResetDaysSinceInteract(int npcId)
+    {
+        var rel = relations.Find(x => x.npcId == npcId);
+        if (rel == null || rel.affectionState < 0) return;
+        rel.daysSinceLastInteract = 0;
+        rel.interactedToday = true;
+        SimpanRelasiKeDatabase(rel);
+    }
+
+    /// <summary>
+    /// Mengembalikan peer (bukan dosen 101) yang sudah dikenal dengan Guanxi tertinggi (seri -> npcId terkecil).
+    /// </summary>
+    public int GetTopKnownPeerNpcId()
+    {
+        NPCRelationData best = null;
+        foreach (var rel in relations)
+        {
+            if (rel.npcId == 101 || rel.affectionState < 0) continue;
+            if (best == null || rel.guanxiScore > best.guanxiScore ||
+                (rel.guanxiScore == best.guanxiScore && rel.npcId < best.npcId))
+            {
+                best = rel;
+            }
+        }
+        return best != null ? best.npcId : 104;
     }
 
     // Dipanggil oleh GameManager saat Devano tidur di akhir hari
@@ -187,6 +218,9 @@ public class SocialManager : MonoBehaviour
 
         foreach (var rel in relations)
         {
+            // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
+            if (rel.affectionState < 0) continue;
+
             if (!rel.interactedToday)
             {
                 // Persamaan 3.2: Loneliness bertambah sesuai laju pembusukan dasar (R)
@@ -271,6 +305,7 @@ public class SocialManager : MonoBehaviour
         // Penalti pasif: Guanxi semua NPC turun -1, PH & MH turun ekstra -1
         foreach (var rel in relations)
         {
+            if (rel.affectionState < 0) continue;
             rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 1);
             EvaluasiAffectionState(rel);
         }
@@ -285,6 +320,7 @@ public class SocialManager : MonoBehaviour
 
         foreach (var rel in relations)
         {
+            if (rel.affectionState < 0) continue;
             rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 15);
             EvaluasiAffectionState(rel);
         }
@@ -427,6 +463,15 @@ public class SocialManager : MonoBehaviour
     // Evaluasi State Tokimeki berdasarkan nilai Guanxi
     public void EvaluasiAffectionState(NPCRelationData rel)
     {
+        // Konvensi belum dikenal (08 P3.2): affectionState < 0 tidak boleh dinaikkan di sini;
+        // hanya EnsureOrInitNpcRelation yang membuat NPC menjadi dikenal.
+        if (rel == null) return;
+        if (rel.affectionState < 0)
+        {
+            SimpanRelasiKeDatabase(rel);
+            return;
+        }
+
         int newState = 0;
 
         if (rel.guanxiScore >= 80) newState = 3;      // Tokimeki / Inti

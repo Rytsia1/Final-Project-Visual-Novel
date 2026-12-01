@@ -16,7 +16,7 @@ INSERT INTO tbl_dialogue_nodes (
 (13001, 13001, 'D_DAY6_01', '', 'Yang Mei sudah ada di gerbang waktu aku datang. Berdiri di sisi pilar kiri, tas kanvas di bahu, pita putihnya rapi seperti baru diikat semenit yang lalu. Dari caranya berdiri, dia sudah di situ lebih dari lima menit dan tidak keberatan sama sekali.', 'Assets/Character/Yang Mei/Yang Mei.png', 13002, 0, 0, 0, 0, 10, '', 0, ''),
 (13002, 13002, 'D_DAY6_13002', '', 'Edelweiss belum kelihatan.', 'Assets/Character/Yang Mei/Yang Mei.png', 13003, 0, 0, 0, 0, 10, '', 0, ''),
 (13003, 13003, 'D_DAY6_13003', '', 'Kamera ada di bahuku. Bukan di dalam tas, di bahu, dengan tali yang sudah kulonggarkan semalam. Enam hari di sini dan ini pertama kalinya aku membawanya keluar dengan niat memakainya.', 'Assets/Character/Yang Mei/Yang Mei.png', 13004, 0, 0, 0, 0, 10, '', 0, ''),
-(13004, 13004, 'D_DAY6_13004', '', '', '', 13073, 0, 0, 0, 0, 10, 'MH < 40', 13074, ''),
+(13004, 13004, 'D_DAY6_13004', '', '', '', 13073, 0, 0, 0, 0, 10, 'MH < @brainfog_mh_below', 13074, ''),
 (13005, 13005, 'D_DAY6_13005', '', 'Yang Mei melihatku dan mengangguk kecil.', 'Assets/Character/Yang Mei/Yang Mei.png', 13006, 0, 0, 0, 0, 10, '', 0, ''),
 (13006, 13006, 'D_DAY6_13006', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (13007, 13007, 'D_DAY6_13007', '', '', '', 13084, 0, 0, 0, 0, 10, 'FLAG:d4_nama_terima_langsung || FLAG:d4_nama_terima_kedua', 13089, ''),
@@ -44,7 +44,7 @@ INSERT INTO tbl_dialogue_nodes (
 (13027, 13027, 'D_DAY6_13027', '', 'Ada pohon platanus tua di atas mereka. Cahayanya tembus dari sela daun, jatuh berbintik di atas papan. Tangan kakek itu, keriput, menahan bidak merah di udara.', '', 13028, 0, 0, 0, 0, 10, '', 0, ''),
 (13028, 13028, 'D_DAY6_13028', '', 'Aku sudah mengangkat kamera setengah jalan.', '', 13029, 0, 0, 0, 0, 10, '', 0, ''),
 (13029, 13029, 'D_DAY6_13029', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(13030, 13030, 'D_DAY6_13030', '', '', '', 13131, 0, 0, 0, 0, 10, 'CE >= 25', 13031, ''),
+(13030, 13030, 'D_DAY6_13030', '', '', '', 13131, 0, 0, 0, 0, 10, 'CE >= @gate_d4_ce_high', 13031, ''),
 (13031, 13031, 'D_DAY6_13031', '', 'Edelweiss sudah dua puluh meter di depan, melambai-lambai.', 'Assets/Character/Edelweiss/Edelweiss.png', 13032, 0, 0, 0, 0, 10, '', 0, ''),
 (13032, 13032, 'D_DAY6_13032', 'Edelweiss', 'Woi! Laper! Ayo!', 'Assets/Character/Edelweiss/Edelweiss.png', 13033, 0, 104, 0, 0, 10, '', 0, ''),
 (13033, 13033, 'D_DAY6_13033', '', 'Restoran mi Lanzhou, enam meja, papan nama hijau dengan tulisan 清真 di pojoknya. Edelweiss bilang ini restoran pertama yang dia hafal di kota ini, karena di mana pun kamu tersesat di Qingdao, selalu ada satu restoran mi Lanzhou dalam jarak lima menit.', '', 13034, 0, 0, 0, 0, 10, '', 0, ''),
@@ -56,7 +56,7 @@ INSERT INTO tbl_dialogue_nodes (
 (13039, 13039, 'D_DAY6_13039', '', 'Waktu kami keluar, langit di atas laut sudah berubah warna. Abu-abu tebal, menggantung rendah di atas atap-atap merah.', '', 13040, 0, 0, 0, 0, 10, '', 0, ''),
 (13040, 13040, 'D_DAY6_13040', '', 'Dari jauh, petir. Pelan. Lebih mirip suara perut daripada suara langit.', '', 13041, 0, 0, 0, 0, 10, '', 0, ''),
 (13041, 13041, 'D_DAY6_13041', '', 'Yang Mei mengeluarkan ponsel, membuka aplikasi cuaca, lalu menutupnya. Sepuluh langkah kemudian, dia membukanya lagi.', 'Assets/Character/Yang Mei/Yang Mei.png', 13042, 0, 0, 0, 0, 10, '', 0, ''),
-(13042, 13042, 'D_DAY6_13042', '', '', '', 13188, 0, 0, 0, 0, 10, 'LP >= 10', 13189, ''),
+(13042, 13042, 'D_DAY6_13042', '', '', '', 13188, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13189, ''),
 (13043, 13043, 'D_DAY6_13043', '', 'Tangannya menggenggam tali tas kanvas sampai buku-buku jarinya putih.', 'Assets/Character/Yang Mei/Yang Mei.png', 13044, 0, 0, 0, 0, 10, '', 0, ''),
 (13044, 13044, 'D_DAY6_13044', 'Edelweiss', 'Mau aku temenin?', 'Assets/Character/Edelweiss/Edelweiss.png', 13045, 0, 104, 0, 0, 10, '', 0, ''),
 (13045, 13045, 'D_DAY6_13045', 'Yang Mei', '(tersenyum, rapi sekali) 不用，不用。下次见。
@@ -102,7 +102,7 @@ INSERT INTO tbl_dialogue_nodes (
 (13082, 13082, 'D_DAY6_13082', 'Yang Mei', 'Pa… gi. Selamat pagi.', 'Assets/Character/Yang Mei/Yang Mei.png', 13083, 0, 103, 0, 0, 10, '', 0, ''),
 (13083, 13083, 'D_DAY6_13083', '', 'Dia kelihatan puas dengan dirinya sendiri, lalu buru-buru menyembunyikannya.', 'Assets/Character/Yang Mei/Yang Mei.png', 13007, 0, 0, 0, 0, 10, '', 0, ''),
 (13084, 13084, 'D_DAY6_13084', '', 'Aku melihat ujung kertas terlipat menyembul dari saku tas kanvasnya. Dia melihatku melihatnya.', 'Assets/Character/Yang Mei/Yang Mei.png', 13085, 0, 0, 0, 0, 10, '', 0, ''),
-(13085, 13085, 'D_DAY6_13085', '', '', '', 13087, 0, 0, 0, 0, 10, 'LP >= 10', 13088, ''),
+(13085, 13085, 'D_DAY6_13085', '', '', '', 13087, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13088, ''),
 (13086, 13086, 'D_DAY6_13086', '', 'Dia menepuk saku itu sekali, lalu menutupnya dengan telapak tangan.', 'Assets/Character/Yang Mei/Yang Mei.png', 13008, 0, 0, 0, 0, 10, '', 0, ''),
 (13087, 13087, 'D_DAY6_13087', 'Yang Mei', '名字……吃完饭再说。
 <size=80%><i>Míngzi… chī wán fàn zài shuō. — "Namanya… nanti setelah makan."</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13086, 0, 103, 0, 0, 10, '', 0, ''),
@@ -116,11 +116,11 @@ INSERT INTO tbl_dialogue_nodes (
 (13095, 13095, 'D_DAY6_13095', '', 'Di layar kamera, fotonya bagus. Mungkin foto terbaik yang kuambil tahun ini.', 'Assets/Character/Yang Mei/Yang Mei.png', 13023, 0, 0, 0, 0, 10, '', 0, ''),
 (13096, 13096, 'D_DAY6_13096', '', 'Tanganku tetap di tiang. Aku cuma melihat.', 'Assets/Character/Yang Mei/Yang Mei.png', 13097, 0, 0, 0, 0, 10, '', 0, ''),
 (13097, 13097, 'D_DAY6_13097', '', 'Tawa mereka reda sendiri. Yang Mei merapikan pita, tapi pelan, tanpa terburu-buru.', 'Assets/Character/Yang Mei/Yang Mei.png', 13023, 0, 0, 0, 0, 10, '', 0, ''),
-(13098, 13098, 'D_DAY6_13098', '', '', '', 13103, 0, 0, 0, 0, 10, 'LP >= 10', 13105, ''),
+(13098, 13098, 'D_DAY6_13098', '', '', '', 13103, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13105, ''),
 (13099, 13099, 'D_DAY6_13099', '', 'Kakek berjaket kulit melihatku dari atas ke bawah. Lalu dia melambai, menegakkan punggung, dan menatap lurus ke lensa dengan wajah seperti foto KTP.', '', 13100, 0, 0, 0, 0, 10, '', 0, ''),
 (13100, 13100, 'D_DAY6_13100', '', 'Aku memotret. Fotonya rapi, dan mati.', '', 13101, 0, 0, 0, 0, 10, '', 0, ''),
 (13101, 13101, 'D_DAY6_13101', '', 'Lalu dia kembali ke papan, lupa padaku dalam lima detik, dan wajahnya berubah lagi. Serius, mengerut, hidup. Aku memotret lagi. Yang ini benar.', '', 13102, 0, 0, 0, 0, 10, '', 0, ''),
-(13102, 13102, 'D_DAY6_13102', '', '', '', 13106, 0, 0, 0, 0, 10, 'LP >= 10', 13107, ''),
+(13102, 13102, 'D_DAY6_13102', '', '', '', 13106, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13107, ''),
 (13103, 13103, 'D_DAY6_13103', '', 'Aku mendekat dan menunjuk kamera.', '', 13104, 0, 0, 0, 0, 10, '', 0, ''),
 (13104, 13104, 'D_DAY6_13104', 'Devano', '可以……拍吗？
 <size=80%><i>Kěyǐ… pāi ma? — "Boleh… difoto?"</i></size>', '', 13099, 0, 0, 0, 0, 10, '', 0, ''),
@@ -134,7 +134,7 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>Búyào pāi. — "Jangan difoto."</i></size>', '', 13111, 0, 0, 0, 0, 10, '', 0, ''),
 (13111, 13111, 'D_DAY6_13111', '', 'Sebelum aku sempat bereaksi, Yang Mei sudah maju setengah langkah dan membungkuk sedikit ke arahnya. Dia mengatakan sesuatu yang cepat dan lembut. Kakek itu menggerutu, lalu kembali ke papannya.', 'Assets/Character/Yang Mei/Yang Mei.png', 13112, 0, 0, 0, 0, 10, '', 0, ''),
 (13112, 13112, 'D_DAY6_13112', '', 'Yang Mei kembali ke sampingku. Dia tidak menegurku. Dia cuma bilang, dengan nada orang yang menjelaskan cuaca:', 'Assets/Character/Yang Mei/Yang Mei.png', 13113, 0, 0, 0, 0, 10, '', 0, ''),
-(13113, 13113, 'D_DAY6_13113', '', '', '', 13117, 0, 0, 0, 0, 10, 'LP >= 10', 13118, ''),
+(13113, 13113, 'D_DAY6_13113', '', '', '', 13117, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13118, ''),
 (13114, 13114, 'D_DAY6_13114', '', 'Tapi dia yang membungkuk tadi. Bukan aku.', 'Assets/Character/Yang Mei/Yang Mei.png', 13115, 0, 0, 0, 0, 10, '', 0, ''),
 (13115, 13115, 'D_DAY6_13115', '', 'Kakek itu masih melirikku sesekali dari balik papannya. Fotonya ada di layar kameraku. Tajam.', '', 13116, 0, 0, 0, 0, 10, '', 0, ''),
 (13116, 13116, 'D_DAY6_13116', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
@@ -142,7 +142,7 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>Lǎorénjiā… yǒu de rén bù xǐhuan. — "Orang tua… ada yang tidak suka."</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13114, 0, 103, 0, 0, 10, '', 0, ''),
 (13118, 13118, 'D_DAY6_13118', 'Yang Mei', 'Some older people do not like it. It is alright.', 'Assets/Character/Yang Mei/Yang Mei.png', 13114, 0, 103, 0, 0, 10, '', 0, ''),
 (13119, 13119, 'D_DAY6_13119', '', 'Aku mendekat dua langkah, memutar layar kamera ke arahnya, lalu menekan tombol hapus sampai fotonya hilang.', '', 13120, 0, 0, 0, 0, 10, '', 0, ''),
-(13120, 13120, 'D_DAY6_13120', '', '', '', 13123, 0, 0, 0, 0, 10, 'LP >= 10', 13124, ''),
+(13120, 13120, 'D_DAY6_13120', '', '', '', 13123, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13124, ''),
 (13121, 13121, 'D_DAY6_13121', '', 'Kakek itu melihat layar, lalu melihatku. Dia mendengus, tapi tangannya melambai dengan cara yang berbeda dari tadi. Lalu dia kembali menggeser bidak.', '', 13122, 0, 0, 0, 0, 10, '', 0, ''),
 (13122, 13122, 'D_DAY6_13122', '', 'Yang Mei tidak berkata apa-apa. Tapi waktu kami berjalan pergi, dia berjalan di sampingku lagi, bukan setengah langkah di depan.', 'Assets/Character/Yang Mei/Yang Mei.png', 13030, 0, 0, 0, 0, 10, '', 0, ''),
 (13123, 13123, 'D_DAY6_13123', 'Devano', '不好意思。删了。
@@ -177,12 +177,12 @@ INSERT INTO tbl_dialogue_nodes (
 <b>戴文诺</b>', 'Assets/Character/Yang Mei/Yang Mei.png', 13149, 0, 0, 0, 0, 10, '', 0, ''),
 (13149, 13149, 'D_DAY6_13149', 'Yang Mei', 'Dài Wénnuò.', 'Assets/Character/Yang Mei/Yang Mei.png', 13150, 0, 103, 0, 0, 10, '', 0, ''),
 (13150, 13150, 'D_DAY6_13150', '', 'Dia menunjuk karakter pertama.', 'Assets/Character/Yang Mei/Yang Mei.png', 13151, 0, 0, 0, 0, 10, '', 0, ''),
-(13151, 13151, 'D_DAY6_13151', '', '', '', 13158, 0, 0, 0, 0, 10, 'LP >= 10', 13159, ''),
+(13151, 13151, 'D_DAY6_13151', '', '', '', 13158, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13159, ''),
 (13152, 13152, 'D_DAY6_13152', '', 'Lalu dia diam di karakter ketiga.', 'Assets/Character/Yang Mei/Yang Mei.png', 13153, 0, 0, 0, 0, 10, '', 0, ''),
 (13153, 13153, 'D_DAY6_13153', 'Yang Mei', '诺……
 <size=80%><i>Nuò… — "Nuò…"</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13154, 0, 103, 0, 0, 10, '', 0, ''),
 (13154, 13154, 'D_DAY6_13154', '', 'Dia melirik Edelweiss. Edelweiss sedang sibuk mengaduk sisa kuah yang sudah tidak perlu diaduk.', 'Assets/Character/Edelweiss/Edelweiss.png', 13155, 0, 0, 0, 0, 10, '', 0, ''),
-(13155, 13155, 'D_DAY6_13155', '', '', '', 13160, 0, 0, 0, 0, 10, 'LP >= 10', 13161, ''),
+(13155, 13155, 'D_DAY6_13155', '', '', '', 13160, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13161, ''),
 (13156, 13156, 'D_DAY6_13156', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
 (13157, 13157, 'D_DAY6_13157', '', 'Aku melipat kertas itu dan menyimpannya di saku dalam jaket. Bukan di tas.', 'Assets/Character/Yang Mei/Yang Mei.png', 13039, 0, 0, 0, 0, 10, '', 0, ''),
 (13158, 13158, 'D_DAY6_13158', 'Yang Mei', '戴，像你名字的''De''。文……你看东西的样子，像在读书。
@@ -192,12 +192,12 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>Nuò, shì shuōhuà suànshù de yìsi. — "Nuò artinya orang yang kata-katanya bisa dipegang."</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13156, 0, 103, 0, 0, 10, '', 0, ''),
 (13161, 13161, 'D_DAY6_13161', 'Yang Mei', 'Nuò means a promise. Someone whose word can be trusted.', 'Assets/Character/Yang Mei/Yang Mei.png', 13156, 0, 103, 0, 0, 10, '', 0, ''),
 (13162, 13162, 'D_DAY6_13162', 'Devano', 'Dài… Wén… nuò.', '', 13163, 0, 0, 0, 0, 10, '', 0, ''),
-(13163, 13163, 'D_DAY6_13163', '', '', '', 13164, 0, 0, 0, 0, 10, 'LP >= 25', 13165, ''),
+(13163, 13163, 'D_DAY6_13163', '', '', '', 13164, 0, 0, 0, 0, 10, 'LP >= @lp_tier1', 13165, ''),
 (13164, 13164, 'D_DAY6_13164', '', 'Nadanya pas. Yang Mei mengangguk sekali, tegas, seperti guru yang tidak mau terlihat terlalu senang.', 'Assets/Character/Yang Mei/Yang Mei.png', 13157, 0, 0, 0, 0, 10, '', 0, ''),
 (13165, 13165, 'D_DAY6_13165', '', 'Nada ketiganya meleset jauh. Yang Mei menutup mulut dengan punggung tangan. Edelweiss tidak menutup apa-apa dan tertawa keras.', 'Assets/Character/Yang Mei/Yang Mei.png', 13157, 0, 0, 0, 0, 10, '', 0, ''),
 (13166, 13166, 'D_DAY6_13166', 'Devano', 'Kenapa nuò?', '', 13167, 0, 0, 0, 0, 10, '', 0, ''),
 (13167, 13167, 'D_DAY6_13167', '', 'Yang Mei menatap kertasnya, bukan aku.', 'Assets/Character/Yang Mei/Yang Mei.png', 13168, 0, 0, 0, 0, 10, '', 0, ''),
-(13168, 13168, 'D_DAY6_13168', '', '', '', 13170, 0, 0, 0, 0, 10, 'LP >= 10', 13171, ''),
+(13168, 13168, 'D_DAY6_13168', '', '', '', 13170, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13171, ''),
 (13169, 13169, 'D_DAY6_13169', '', 'Dia tidak menjelaskan harapan siapa.', 'Assets/Character/Yang Mei/Yang Mei.png', 13157, 0, 0, 0, 0, 10, '', 0, ''),
 (13170, 13170, 'D_DAY6_13170', 'Yang Mei', '名字是希望。
 <size=80%><i>Míngzi shì xīwàng. — "Nama itu harapan."</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13169, 0, 103, 0, 0, 10, '', 0, ''),
@@ -216,7 +216,7 @@ INSERT INTO tbl_dialogue_nodes (
 
 <b>戴文诺</b>', 'Assets/Character/Yang Mei/Yang Mei.png', 13183, 0, 0, 0, 0, 10, '', 0, ''),
 (13183, 13183, 'D_DAY6_13183', '', 'Dia melipat tisu itu dan menggesernya ke arahku.', 'Assets/Character/Yang Mei/Yang Mei.png', 13184, 0, 0, 0, 0, 10, '', 0, ''),
-(13184, 13184, 'D_DAY6_13184', '', '', '', 13185, 0, 0, 0, 0, 10, 'LP >= 10', 13186, ''),
+(13184, 13184, 'D_DAY6_13184', '', '', '', 13185, 0, 0, 0, 0, 10, 'LP >= @gate_d4_lp', 13186, ''),
 (13185, 13185, 'D_DAY6_13185', 'Yang Mei', '万一你改变主意。
 <size=80%><i>Wànyī nǐ gǎibiàn zhǔyì. — "Kalau-kalau kamu berubah pikiran."</i></size>', 'Assets/Character/Yang Mei/Yang Mei.png', 13039, 0, 103, 0, 0, 10, '', 0, ''),
 (13186, 13186, 'D_DAY6_13186', 'Yang Mei', 'In case you change your mind.', 'Assets/Character/Yang Mei/Yang Mei.png', 13039, 0, 103, 0, 0, 10, '', 0, ''),
@@ -264,7 +264,7 @@ INSERT INTO tbl_dialogue_options (
     set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     condition_expr, action_code
 ) VALUES
-(13001, 13006, 13006, '[Mandarin] "早上好。" (Zǎoshang hǎo.)', 13075, 13075, 103, 103, 2, 2, 2, 0, 0, 0, 1, 1, 1, 'd6_sapa_mandarin', 'd6_sapa_mandarin', 1, 1, 'LP >= 10', ''),
+(13001, 13006, 13006, '[Mandarin] "早上好。" (Zǎoshang hǎo.)', 13075, 13075, 103, 103, 2, 2, 2, 0, 0, 0, 1, 1, 1, 'd6_sapa_mandarin', 'd6_sapa_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
 (13002, 13006, 13006, '[Inggris] "Morning. Sorry, have you been waiting long?"', 13078, 13078, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd6_sapa_inggris', 'd6_sapa_inggris', 1, 1, '', ''),
 (13003, 13006, 13006, '[Bahasa Indonesia, iseng] "Pagi, Mei."', 13080, 13080, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd6_sapa_indo', 'd6_sapa_indo', 1, 1, '', ''),
 (13004, 13022, 13022, '[Angkat kamera]', 13091, 13091, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_foto_yangmei', 'd6_foto_yangmei', 1, 1, '', ''),
@@ -281,7 +281,7 @@ INSERT INTO tbl_dialogue_options (
 (13015, 13156, 13156, '[Mengucapkannya] "Dài… Wén… nuò."', 13162, 13162, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd6_nama_ucap', 'd6_nama_ucap', 1, 1, '', ''),
 (13016, 13156, 13156, '[Bertanya kenapa "janji"] "Kenapa nuò?"', 13166, 13166, 103, 103, 3, 3, 3, 1, 1, 1, 0, 0, 0, 'd6_nama_tanya', 'd6_nama_tanya', 1, 1, '', ''),
 (13017, 13156, 13156, '[Bercanda] "Berat juga ya, nama ini. Harus nepatin janji terus."', 13172, 13172, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd6_nama_canda', 'd6_nama_canda', 1, 1, '', ''),
-(13018, 13156, 13156, '[Menerima kertasnya dengan dua tangan]', 13175, 13175, 103, 103, 4, 4, 4, 1, 1, 1, 0, 0, 0, 'd6_nama_duatangan', 'd6_nama_duatangan', 1, 1, 'CE >= 25', ''),
+(13018, 13156, 13156, '[Menerima kertasnya dengan dua tangan]', 13175, 13175, 103, 103, 4, 4, 4, 1, 1, 1, 0, 0, 0, 'd6_nama_duatangan', 'd6_nama_duatangan', 1, 1, 'CE >= @gate_d4_ce_high', ''),
 (13019, 13179, 13179, '[Mengungkitnya duluan] "Mei. Soal nama waktu itu… aku nolak bukan karena nggak mau."', 13180, 13180, 103, 103, 4, 4, 4, 0, 0, 0, 0, 0, 0, 'd6_nama_perbaiki', 'd6_nama_perbaiki', 1, 1, '', ''),
 (13020, 13179, 13179, '[Diam]', 13187, 13187, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd6_nama_diam', 'd6_nama_diam', 1, 1, '', ''),
 (13021, 13061, 13061, '[Minta maaf] "Soal waktu itu, di tangga asrama. Aku nolak bukan karena nggak butuh."', 13190, 13190, 104, 104, 5, 5, 5, 0, 0, 0, 0, 0, 0, 'd6_maaf', 'd6_maaf', 1, 1, '', ''),
@@ -300,7 +300,9 @@ INSERT OR REPLACE INTO tbl_events (
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
     event_name, day_trigger, day_end, time_slot, is_workday,
     required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id
+    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
+    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
     106, 'Hari 6: Kota Lama', NULL, 6, 6, 'Pagi', 'Weekend',
     0, 0, 0, 100, 0, 100, 0, 0,
@@ -308,7 +310,9 @@ INSERT OR REPLACE INTO tbl_events (
     NULL, 1, 88, 13001, 0, 0,
     'EVT_DAY6_KOTA_LAMA', 6, 6, 'Morning', 0,
     0, 0, NULL, 1,
-    13001, 0, 0
+    13001, 0, 0,
+    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
+    NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
 );
 
 INSERT OR REPLACE INTO tbl_game_events (
@@ -316,11 +320,15 @@ INSERT OR REPLACE INTO tbl_game_events (
     req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
     req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
     req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block
+    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
+    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
+    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
     106, 'EVT_DAY6_KOTA_LAMA', 'Hari 6: Kota Lama', 88, 6, 6, 'Pagi', 0,
     NULL, 0, 0, 0, 100,
     0, 100, 0, 0,
     0, 0, -1, NULL, NULL,
-    13001, 0, 0, 0, 0
+    13001, 0, 0, 0, 0,
+    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
+    NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
 );

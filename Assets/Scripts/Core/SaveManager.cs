@@ -259,6 +259,13 @@ public class SaveManager : MonoBehaviour
                 cmd.CommandText = $"INSERT INTO tbl_save_promises (slot_id, npc_id, created_day, deadline_day, status) " +
                                   $"SELECT {slotId}, npc_id, created_day, deadline_day, status FROM tbl_promises WHERE player_id = 1;";
                 cmd.ExecuteNonQuery();
+
+                // H. Simpan Riwayat Pemicu Event Persisten (tbl_event_log -> tbl_save_event_log)
+                cmd.CommandText = $"DELETE FROM tbl_save_event_log WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"INSERT INTO tbl_save_event_log (slot_id, event_id, day, time_block, trigger_point, mode_played, start_node_id) " +
+                                  $"SELECT {slotId}, event_id, day, time_block, trigger_point, mode_played, start_node_id FROM tbl_event_log ORDER BY log_id ASC;";
+                cmd.ExecuteNonQuery();
             });
 
             if (TelemetryLogger.Instance != null)
@@ -461,6 +468,13 @@ public class SaveManager : MonoBehaviour
                 cmd.CommandText = $"INSERT INTO tbl_promises (player_id, npc_id, created_day, deadline_day, status) " +
                                   $"SELECT 1, npc_id, created_day, deadline_day, status FROM tbl_save_promises WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
+
+                // H. Riwayat Pemicu Event Persisten (tbl_save_event_log -> tbl_event_log)
+                cmd.CommandText = "DELETE FROM tbl_event_log;";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"INSERT INTO tbl_event_log (event_id, day, time_block, trigger_point, mode_played, start_node_id) " +
+                                  $"SELECT event_id, day, time_block, trigger_point, mode_played, start_node_id FROM tbl_save_event_log WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
             });
 
             // =====================================================================
@@ -521,10 +535,14 @@ public class SaveManager : MonoBehaviour
                 }
             }
 
-            // Refresh cache memori FlagManager
+            // Refresh cache memori FlagManager & reset state rangkaian sementara EventManager
             if (FlagManager.Instance != null)
             {
                 FlagManager.Instance.LoadAllFlagsFromDatabase();
+            }
+            if (EventManager.Instance != null)
+            {
+                EventManager.Instance.ResetRuntimeSequenceState();
             }
 
             // Sinkronkan Tampilan UI jika aktif
@@ -576,6 +594,8 @@ public class SaveManager : MonoBehaviour
                 cmd.CommandText = $"DELETE FROM tbl_save_character_events WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
                 cmd.CommandText = $"DELETE FROM tbl_save_promises WHERE slot_id = {slotId};";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = $"DELETE FROM tbl_save_event_log WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
             });
             Debug.Log($"[SAVE SYSTEM] Slot {slotId} berhasil dihapus.");

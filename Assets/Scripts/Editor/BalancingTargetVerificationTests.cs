@@ -51,6 +51,8 @@ public class BalancingTargetVerificationTests
                 }
             }
         }
+
+        _cfg.BindActivityCatalog(_catalog);
     }
 
     [Test]
@@ -108,6 +110,12 @@ public class BalancingTargetVerificationTests
                 Assert.AreEqual(0, def.deltaPractice, $"{def.activityCode} tidak boleh memberi gain AP.");
             }
         }
+
+        // Invarian 8 (Fase 7a / 07_EVENT.md 5.1): Gerbang naskah mengikuti rumus sumbernya
+        Assert.AreEqual(_cfg.StartLp + 2 * _catalog["AK-04"].deltaLang, _cfg.GateD4Lp,
+            "gate_d4_lp wajib sama dengan start_lp + 2 * AK-04.delta_lang.");
+        Assert.AreEqual(_cfg.StartCe + _catalog["SO-01"].deltaEtiq, _cfg.GateD4Ce,
+            "gate_d4_ce wajib sama dengan start_ce + SO-01.delta_etiq.");
     }
 
     [Test]

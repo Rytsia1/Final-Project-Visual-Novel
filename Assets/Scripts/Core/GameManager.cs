@@ -474,11 +474,11 @@ public class GameManager : MonoBehaviour
         return dayOfWeek < 5;
     }
 
-    // Sistem cuaca harian acak (Persona Style). Perhitungan roll didelegasikan ke
-    // WeatherSystem; GameManager tetap memutuskan kapan cuaca berubah dan efek sampingnya.
+    // Sistem cuaca harian deterministik berbasis tbl_weather_calendar (Fase 7c).
+    // GameManager tetap memutuskan kapan cuaca diperbarui dan efek samping flag-nya.
     public void RollDailyWeather()
     {
-        currentWeather = WeatherSystem.RollDailyWeather();
+        currentWeather = WeatherSystem.GetWeatherForDay(currentDay);
 
         if (FlagManager.Instance != null)
         {
@@ -493,10 +493,11 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log($"<color=green>=== MEMULAI {GetFormattedDay()} ({currentTimeBlock}) ===</color>");
 
-        // Roll cuaca harian jika di blok Pagi
+        // Roll cuaca harian jika di blok Pagi & cek jendela pengambilan kartu izin (UR-06 / EV-01d)
         if (currentTimeBlock == TimeBlock.Pagi)
         {
             RollDailyWeather();
+            SyncCardCollectionFlagsForMorning();
         }
 
         // Sinkronkan latar kamar asrama dengan blok waktu aktif sebelum evaluasi event
@@ -639,6 +640,12 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
+
+        // Eksekusi aktivitas paksa blok Siang (FORCE_ACTIVITY_NEXT_BLOCK, mis. UR-01/UR-06)
+        if (currentTimeBlock == TimeBlock.Siang && EventActionRunner.TryExecutePendingForcedActivity())
+        {
+            return;
+        }
     }
 
     // =========================================================
@@ -703,6 +710,21 @@ public class GameManager : MonoBehaviour
     // Evaluasi Akhir Hari (Malam -> Tidur -> Pagi Hari Berikutnya)
     public void EvaluasiAkhirHari(bool sleptEarly = true)
     {
+        // Titik cek END_OF_DAY (07_EVENT.md bagian 2): sebelum ProsesAkhirHari dan pemulihan tidur
+        if (EventManager.Instance != null &&
+            EventManager.Instance.TryTriggerEligibleEvent(
+                Tokimemo.Simulation.EventTriggerPoint.END_OF_DAY,
+                null,
+                () => ContinueEvaluasiAkhirHari(sleptEarly)))
+        {
+            return;
+        }
+
+        ContinueEvaluasiAkhirHari(sleptEarly);
+    }
+
+    private void ContinueEvaluasiAkhirHari(bool sleptEarly)
+    {
         Debug.Log($"<color=purple>=== EVALUASI AKHIR HARI {currentDay} (Tidur Awal: {sleptEarly}) ===</color>");
 
         var cfg = ActivityCatalog.Instance != null
@@ -746,30 +768,9 @@ public class GameManager : MonoBehaviour
             PromiseManager.Instance.ProcessExpiredPromises(currentDay);
         }
 
-        //    d) Evaluasi tenggat wajib minggu 1 (UR-01 Izin Tinggal)
-        bool ur01Done = FlagManager.Instance != null && FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
-        if (!ur01Done && currentDay >= cfg.AdminDeadlineDay)
-        {
-            if (currentDay == cfg.AdminDeadlineDay)
-            {
-                if (SocialManager.Instance != null)
-                {
-                    SocialManager.Instance.ModifyGuanxi(101, cfg.AdminLateGxPenalty);
-                }
-                if (TelemetryLogger.Instance != null)
-                {
-                    TelemetryLogger.Instance.RecordCriticalEvent("UR01_OVERDUE", $"Izin tinggal UR-01 belum tuntas di akhir Hari {currentDay} (GX Xiang Bai {cfg.AdminLateGxPenalty}).");
-                }
-                Debug.LogWarning($"<color=orange>[UR-01 Terlambat]</color> Izin tinggal belum tuntas di Hari {currentDay}. GX Xiang Bai {cfg.AdminLateGxPenalty}.");
-            }
-            else if (cfg.AdminReminderEveryDays > 0 && (currentDay - cfg.AdminDeadlineDay) % cfg.AdminReminderEveryDays == 0)
-            {
-                if (HUDController.Instance != null)
-                {
-                    HUDController.Instance.ShowToastNotification("Pengingat: Segera selesaikan Urus Administrasi / Imigrasi (UR-01)!");
-                }
-            }
-        }
+        //    d) Evaluasi tenggat wajib minggu 1 (UR-01) kini ditangani oleh EV-01c (event 1112)
+        //       lewat on_complete_action + FORCE_ACTIVITY_NEXT_BLOCK (07_EVENT.md 6.1 / 08 P4.4).
+        //       Logika lama dipindahkan ke method [Obsolete] EvaluateLegacyUr01Deadline() di bawah.
 
         // Rekam status harian sebelum status di-reset untuk pemulihan malam
         if (TelemetryLogger.Instance != null)
@@ -808,6 +809,40 @@ public class GameManager : MonoBehaviour
 
         Debug.Log($"<color=green>Devano telah tidur. Memasuki Hari ke-{currentDay}.</color>");
         MulaiHari();
+    }
+
+    private void SyncCardCollectionFlagsForMorning()
+    {
+        if (FlagManager.Instance == null) return;
+        bool ur01Done = FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
+        bool cardCollected = FlagManager.Instance.GetFlag("card_collected", 0) >= 1;
+        int cardDueDay = FlagManager.Instance.GetFlag("card_due_day", 0);
+
+        if (!ur01Done || cardCollected || cardDueDay <= 0) return;
+
+        if (currentDay == cardDueDay && HUDController.Instance != null)
+        {
+            HUDController.Instance.ShowToastNotification("Kartu izin tinggal sudah bisa diambil. Bawa tanda terima (回执).");
+        }
+
+        int overdueDay = Tokimemo.Simulation.ActivityRules.ComputeCardOverdueDay(cardDueDay);
+        if (currentDay >= overdueDay && IsWorkday())
+        {
+            FlagManager.Instance.SetFlag("card_overdue", 1, "Jendela 5 hari kerja pengambilan kartu izin telah lewat (EV-01d terlambat)");
+        }
+    }
+
+    [Obsolete("Digantikan oleh Event 1112 (EV-01c) di tbl_events agar penalti terjadi tepat sekali dan izin selalu selesai (07_EVENT.md 6.1).")]
+    private void EvaluateLegacyUr01Deadline(Tokimemo.Simulation.BalanceConfig cfg)
+    {
+        bool ur01Done = FlagManager.Instance != null && FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
+        if (!ur01Done && currentDay >= cfg.AdminDeadlineDay)
+        {
+            if (currentDay == cfg.AdminDeadlineDay)
+            {
+                if (SocialManager.Instance != null) SocialManager.Instance.ModifyGuanxi(101, cfg.AdminLateGxPenalty);
+            }
+        }
     }
 
     // Menyimpan state waktu ke SQLite

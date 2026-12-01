@@ -275,9 +275,15 @@ public class DatabaseMigrationEditor : Editor
         {
             Path.Combine(seedsDir, "activities_v1.sql"),
             Path.Combine(seedsDir, "balance_config_v1.sql"),
+            Path.Combine(seedsDir, "weather_calendar_v1.sql"),
             Path.Combine(seedsDir, "survey_events_placeholders_v1.sql"),
             Path.Combine(seedsDir, "day4_dua_wajah.sql"),
             Path.Combine(seedsDir, "day6_kota_lama.sql"),
+            Path.Combine(seedsDir, "ev01_izin_tinggal_v1.sql"),
+            Path.Combine(seedsDir, "ev02_culture_shock_v1.sql"),
+            Path.Combine(seedsDir, "ev120x_status_onset_v1.sql"),
+            Path.Combine(seedsDir, "ev130x_gagal_bahasa_v1.sql"),
+            Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "background_textures_v1.sql"),
             Path.Combine(seedsDir, "character_sprites_v1.sql")
         };
@@ -295,6 +301,60 @@ public class DatabaseMigrationEditor : Editor
             catch (System.Exception ex)
             {
                 Debug.LogError($"<color=red>[Migrasi Aktivitas v1 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
+        }
+
+        if (ActivityCatalog.Instance != null)
+        {
+            ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+    }
+
+    [MenuItem("Game Database/Terapkan Migrasi Event Engine (Fase 7a)")]
+    public static void ApplyEventEngineMigrationPhase7a()
+    {
+        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
+
+        if (File.Exists(streamingDb))
+        {
+            string stamp = System.DateTime.Now.ToString("yyyyMMdd");
+            string backupPath = Path.Combine(Application.streamingAssetsPath, $"game_database.backup_{stamp}.db");
+            if (!File.Exists(backupPath))
+            {
+                File.Copy(streamingDb, backupPath, false);
+                Debug.Log($"<color=cyan>[Migrasi Fase 7a]</color> Cadangan DB dibuat di: {backupPath}");
+            }
+        }
+
+        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
+        string[] seedFiles = new string[]
+        {
+            Path.Combine(seedsDir, "activities_v1.sql"),
+            Path.Combine(seedsDir, "balance_config_v1.sql"),
+            Path.Combine(seedsDir, "weather_calendar_v1.sql"),
+            Path.Combine(seedsDir, "survey_events_placeholders_v1.sql"),
+            Path.Combine(seedsDir, "day4_dua_wajah.sql"),
+            Path.Combine(seedsDir, "day6_kota_lama.sql"),
+            Path.Combine(seedsDir, "ev01_izin_tinggal_v1.sql"),
+            Path.Combine(seedsDir, "ev02_culture_shock_v1.sql"),
+            Path.Combine(seedsDir, "ev120x_status_onset_v1.sql"),
+            Path.Combine(seedsDir, "ev130x_gagal_bahasa_v1.sql"),
+            Path.Combine(seedsDir, "event_engine_v1.sql"),
+            Path.Combine(seedsDir, "character_sprites_v1.sql")
+        };
+
+        foreach (string dbPath in new[] { streamingDb, persistentDb })
+        {
+            if (!File.Exists(dbPath)) continue;
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
+                Debug.Log($"<color=green>[Migrasi Fase 7a]</color> Skema event engine, kalender cuaca, & config berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Migrasi Fase 7a Error]</color> Gagal pada {dbPath}: {ex.Message}");
             }
         }
 

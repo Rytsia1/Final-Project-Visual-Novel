@@ -384,7 +384,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
             {
                 foreach (var rel in SocialManager.Instance.relations)
                 {
-                    if (rel.npcId == 101) continue; // Pendamping teman/senior (bukan dosen)
+                    if (rel.npcId == 101 || rel.affectionState < 0) continue; // Pendamping teman/senior yang sudah dikenal (bukan dosen)
                     int cid = rel.npcId;
                     string tag = rel.guanxiScore >= cfg.CompanionMinGuanxi ? "memenuhi" : $"butuh Guanxi {cfg.CompanionMinGuanxi}";
                     items.Add(($"Ajak {rel.npcName} (Guanxi {rel.guanxiScore}, {tag})", () =>

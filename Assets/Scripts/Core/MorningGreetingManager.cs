@@ -45,6 +45,39 @@ public class MorningGreetingManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Memilih NPC secara deterministik: Guanxi tertinggi, seri -> npc_id terkecil (07_EVENT.md bagian 7).
+    /// Murni C# agar dapat diuji langsung di EditMode.
+    /// </summary>
+    public static NPCRelationData SelectDeterministicNpc(List<NPCRelationData> candidates)
+    {
+        if (candidates == null || candidates.Count == 0) return null;
+
+        NPCRelationData best = candidates[0];
+        for (int i = 1; i < candidates.Count; i++)
+        {
+            var cur = candidates[i];
+            if (cur == null) continue;
+            if (best == null ||
+                cur.guanxiScore > best.guanxiScore ||
+                (cur.guanxiScore == best.guanxiScore && cur.npcId < best.npcId))
+            {
+                best = cur;
+            }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Memilih indeks baris sapaan secara deterministik: (currentDay - 1) mod rowCount.
+    /// </summary>
+    public static int SelectDeterministicGreetingIndex(int currentDay, int rowCount)
+    {
+        if (rowCount <= 0) return 0;
+        int mod = (currentDay - 1) % rowCount;
+        return mod < 0 ? mod + rowCount : mod;
+    }
+
+    /// <summary>
     /// Mengevaluasi apakah ada NPC dengan relasi tinggi (Guanxi >= 60 atau Affection State >= 2)
     /// yang akan menyapa Devano di pagi hari sebelum jadwal kelas/otonomi dimulai.
     /// </summary>
@@ -61,6 +94,7 @@ public class MorningGreetingManager : MonoBehaviour
         List<NPCRelationData> candidates = new List<NPCRelationData>();
         foreach (var rel in SocialManager.Instance.relations)
         {
+            if (rel.affectionState < 0) continue; // Lewati NPC yang belum dikenal (08 P3.2)
             if (SocialManager.Instance.StopsInviting(rel.npcId)) continue;
             if (rel.guanxiScore >= 60 || rel.affectionState >= 2)
             {
@@ -73,20 +107,18 @@ public class MorningGreetingManager : MonoBehaviour
             return false;
         }
 
-        // 2. Pilih NPC dengan Guanxi tertinggi (acak jika ada nilai seimbang di tingkat teratas)
-        candidates.Sort((a, b) => b.guanxiScore.CompareTo(a.guanxiScore));
-        int highestGuanxi = candidates[0].guanxiScore;
-        List<NPCRelationData> topCandidates = candidates.FindAll(c => c.guanxiScore == highestGuanxi);
-        NPCRelationData selectedNpc = topCandidates[UnityEngine.Random.Range(0, topCandidates.Count)];
+        // 2. Pilih NPC deterministik: Guanxi tertinggi, seri -> npc_id terkecil
+        NPCRelationData selectedNpc = SelectDeterministicNpc(candidates);
+        if (selectedNpc == null) return false;
 
         // Pastikan affectionState selalu mutakhir
         SocialManager.Instance.EvaluasiAffectionState(selectedNpc);
 
-        // 3. Kueri dialog sapaan dari tbl_morning_greetings berdasarkan npc_id dan batas minimum affection state
+        // 3. Kueri dialog sapaan dari tbl_morning_greetings terurut deterministik berdasarkan greeting_id
         string query = $"SELECT greeting_id, min_affection_state, greeting_text, bonus_mh, bonus_guanxi " +
                        $"FROM tbl_morning_greetings " +
                        $"WHERE npc_id = {selectedNpc.npcId} AND min_affection_state <= {selectedNpc.affectionState} " +
-                       $"ORDER BY min_affection_state DESC;";
+                       $"ORDER BY min_affection_state DESC, greeting_id ASC;";
 
         DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
         if (dt == null || dt.Rows.Count == 0)
@@ -105,7 +137,10 @@ public class MorningGreetingManager : MonoBehaviour
                 matchingRows.Add(row);
             }
         }
-        DataRow chosenRow = matchingRows[UnityEngine.Random.Range(0, matchingRows.Count)];
+
+        int currentDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        int chosenIdx = SelectDeterministicGreetingIndex(currentDay, matchingRows.Count);
+        DataRow chosenRow = matchingRows[chosenIdx];
 
         string greetingText = chosenRow["greeting_text"].ToString();
         int bonusMh = Convert.ToInt32(chosenRow["bonus_mh"]);

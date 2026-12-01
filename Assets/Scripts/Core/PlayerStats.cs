@@ -191,6 +191,7 @@ public class PlayerStats : MonoBehaviour
         int dPractical = 0,
         int dAppLiteracy = 0)
     {
+        StatusFlag prevStatuses = GetActiveStatuses();
         int prevMh = mentalHealth;
 
         languageProficiency = Mathf.Clamp(languageProficiency + dLanguage, 0, MAX_STAT);
@@ -222,6 +223,14 @@ public class PlayerStats : MonoBehaviour
         if (HUDController.Instance != null)
         {
             HUDController.Instance.UpdateHUD();
+        }
+
+        // Titik cek STATUS_ONSET (07_EVENT.md bagian 2): hanya terpicu pada transisi tidak aktif -> aktif
+        StatusFlag nowStatuses = GetActiveStatuses();
+        StatusFlag newlyOnset = nowStatuses & ~prevStatuses;
+        if (newlyOnset != StatusFlag.None && EventManager.Instance != null)
+        {
+            EventManager.Instance.NotifyStatusOnset(newlyOnset);
         }
     }
 

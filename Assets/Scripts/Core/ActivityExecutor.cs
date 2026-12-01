@@ -57,6 +57,14 @@ public class ActivityExecutor : MonoBehaviour
 
     public bool HasGreetedNpcToday(int npcId) => _wechatGreetedNpcIdsToday.Contains(npcId);
 
+    public void MarkWeChatGreetedToday(int npcId)
+    {
+        if (npcId > 0)
+        {
+            _wechatGreetedNpcIdsToday.Add(npcId);
+        }
+    }
+
     /// <summary>
     /// Membangun snapshot SimState terkini dari seluruh singleton runtime.
     /// </summary>
@@ -115,6 +123,8 @@ public class ActivityExecutor : MonoBehaviour
         if (FlagManager.Instance != null)
         {
             state.ur01Completed = FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
+            state.cardDueDay = FlagManager.Instance.GetFlag("card_due_day", 0);
+            state.cardCollected = FlagManager.Instance.GetFlag("card_collected", 0) >= 1;
         }
 
         if (PromiseManager.Instance != null)
@@ -295,6 +305,13 @@ public class ActivityExecutor : MonoBehaviour
         }
 
         // 1. Terapkan seluruh perubahan stat lewat SATU panggilan PlayerStats.ModifyStats
+        //    Bungkus dengan BeginActivityScope agar STATUS_ONSET di tengah aktivitas dievaluasi
+        //    bersama kandidat AFTER_ACTIVITY setelah outcome diterapkan (07_EVENT.md bagian 2 #3).
+        if (EventManager.Instance != null)
+        {
+            EventManager.Instance.BeginActivityScope();
+        }
+
         if (PlayerStats.Instance != null)
         {
             if (outcome.clearsHomesick)
@@ -363,15 +380,47 @@ public class ActivityExecutor : MonoBehaviour
             }
         }
 
-        // 3. Pelacakan batas harian aksi cepat & flag UR-01 selesai
+        // 3. Pelacakan batas harian aksi cepat & flag UR-01 / UR-06 / EV-02d
         if (outcome.recordsQuickDailyLimit)
         {
             _quickActionCountToday.TryGetValue(def.activityCode, out int c);
             _quickActionCountToday[def.activityCode] = c + 1;
         }
-        if (outcome.marksUr01Done && FlagManager.Instance != null)
+        if (FlagManager.Instance != null)
         {
-            FlagManager.Instance.SetFlag("ur01_admin_done", 1, "Administrasi izin tinggal UR-01 tuntas");
+            int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+
+            if (codeUpper == "UR-01")
+            {
+                bool hadValidCompanion = choice.forceSuccess ||
+                    (choice.companionNpcId > 0 && SocialManager.Instance != null &&
+                     SocialManager.Instance.relations.Exists(r => r.npcId == choice.companionNpcId && r.guanxiScore >= cfg.CompanionMinGuanxi));
+                FlagManager.Instance.SetFlag("ur01_last_companion", hadValidCompanion ? 1 : 0, "Status pendamping kunjungan UR-01 terakhir");
+            }
+            if (codeUpper == "UR-06")
+            {
+                bool hadValidCompanion = choice.companionNpcId > 0 && SocialManager.Instance != null &&
+                     SocialManager.Instance.relations.Exists(r => r.npcId == choice.companionNpcId && r.guanxiScore >= cfg.CompanionMinGuanxi);
+                FlagManager.Instance.SetFlag("ur06_last_companion", hadValidCompanion ? 1 : 0, "Status pendamping kunjungan UR-06 terakhir");
+            }
+            if (outcome.marksUr01Done)
+            {
+                FlagManager.Instance.SetFlag("ur01_admin_done", 1, "Administrasi izin tinggal UR-01 tuntas");
+                int dueDay = ActivityRules.ComputeCardDueDay(curDay, cfg.CardDueOffsetDays);
+                FlagManager.Instance.SetFlag("card_due_day", dueDay, $"Hari pengambilan kartu izin tinggal (UR-06, +{cfg.CardDueOffsetDays} hari kerja)");
+            }
+            if (codeUpper == "SO-01" && choice.targetNpcId == 104 && curDay >= 3 && curDay <= 7)
+            {
+                FlagManager.Instance.SetFlag("ev02d_bersama_edelweiss", 1, "Makan bersama Edelweiss pada jendela EV-02d");
+            }
+            if (codeUpper == "AK-06" && FlagManager.Instance.HasFlag("missed_lab_report", 1))
+            {
+                if (PlayerStats.Instance != null && cfg.LnMissInfoAcadPenalty != 0)
+                {
+                    PlayerStats.Instance.ModifyStats(dPractical: cfg.LnMissInfoAcadPenalty);
+                }
+                FlagManager.Instance.SetFlag("missed_lab_report", 0, "Penalti ketinggalan info laporan praktikum (EV-02c) telah diterapkan pada AK-06");
+            }
         }
 
         // 4. Catat telemetri dengan kode aktivitas (AK-01, SO-01, dsb.)
@@ -382,7 +431,44 @@ public class ActivityExecutor : MonoBehaviour
 
         Debug.Log($"<color=cyan>[ActivityExecutor]</color> Eksekusi <b>{def.activityCode}</b> ({def.activityName}) — {(outcome.succeeded ? "SUKSES" : "GAGAL")}. {outcome.summaryNote}");
 
-        // 5. Picu dialog/event gagal bila gagal melewati gerbang bahasa
+        // 5. Titik cek AFTER_ACTIVITY (+ STATUS_ONSET tertunda) sebelum GeserWaktu (07_EVENT.md bagian 2)
+        Action finishActivity = () =>
+        {
+            if (outcome.marksCardCollected && FlagManager.Instance != null)
+            {
+                FlagManager.Instance.SetFlag("card_collected", 1, "Kartu izin tinggal UR-06 sudah diambil");
+                FlagManager.Instance.SetFlag("card_overdue", 0, "Reset status terlambat ambil kartu");
+            }
+
+            OnActivityExecuted?.Invoke(outcome);
+
+            // 6. Majukan blok waktu sesuai slots_used
+            if (advanceTime && outcome.slotsUsed > 0 && GameManager.Instance != null)
+            {
+                for (int s = 0; s < outcome.slotsUsed; s++)
+                {
+                    GameManager.Instance.GeserWaktu();
+                }
+            }
+            else if (HUDController.Instance != null)
+            {
+                HUDController.Instance.UpdateHUD();
+            }
+        };
+
+        string afterParam = $"{codeUpper}:{(outcome.succeeded ? "OK" : "FAIL")}";
+        bool eventHandledFlow = false;
+        if (EventManager.Instance != null)
+        {
+            eventHandledFlow = EventManager.Instance.EndActivityScopeAndTriggerAfterActivity(afterParam, finishActivity);
+        }
+
+        if (eventHandledFlow)
+        {
+            return true;
+        }
+
+        // Fallback perilaku lama bila belum ada baris event AFTER_ACTIVITY yang cocok di tbl_events
         if (!outcome.succeeded && !string.IsNullOrEmpty(outcome.failEventCode))
         {
             TriggerFailDialogue(outcome.failEventCode, codeUpper);
@@ -394,21 +480,7 @@ public class ActivityExecutor : MonoBehaviour
             RelationshipProgressionManager.Instance.StartCasualInteraction(choice.targetNpcId);
         }
 
-        OnActivityExecuted?.Invoke(outcome);
-
-        // 6. Majukan blok waktu sesuai slots_used
-        if (advanceTime && outcome.slotsUsed > 0 && GameManager.Instance != null)
-        {
-            for (int s = 0; s < outcome.slotsUsed; s++)
-            {
-                GameManager.Instance.GeserWaktu();
-            }
-        }
-        else if (HUDController.Instance != null)
-        {
-            HUDController.Instance.UpdateHUD();
-        }
-
+        finishActivity();
         return true;
     }
 

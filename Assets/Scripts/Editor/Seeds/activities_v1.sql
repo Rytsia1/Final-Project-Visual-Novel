@@ -234,7 +234,7 @@ INSERT OR REPLACE INTO tbl_activities (
  20, 0, 0, NULL, NULL, NULL,
  0, -5, 'EVT_SALAH_MENU',
  1, NULL, 0, 1,
- 'Q9 44%; cerita responden R01 (pesan rice bowl ayam, dapat braised pork)',
+ 'Q9 44%; cerita responden R10 (pesan rice bowl ayam, dapat braised pork)',
  'Aksi cepat memesan makanan halal di kantin/aplikasi lokal. Bila Bahasa < 20, berisiko salah menu (MH -5).',
  320, 1),
 
@@ -270,6 +270,17 @@ INSERT OR REPLACE INTO tbl_activities (
  'Q14 69%',
  'Mempelajari 1 dari 4 aplikasi lokal penting (WeChat Pay, Alipay, Taobao, Baidu Maps). Menaikkan Literasi Aplikasi +1.',
  350, 1),
+
+('UR-06', 'Ambil Kartu Izin', 'Urusan', 'Siang', 'Workday',
+ 1, 0,
+ -5, 5, 1, 0, 0, 0, 0,
+ 0, 'none', 0,
+ 0, 0, 0, NULL, NULL, NULL,
+ 0, 0, NULL,
+ 0, NULL, 0, 0,
+ 'Lanjutan UR-01 (desain)',
+ 'Mengambil kartu izin tinggal di Kantor Mahasiswa Internasional (tersedia 5 hari kerja sejak 14 hari setelah UR-01 selesai).',
+ 360, 1),
 
 -- E. IZIN & ETIKA (SAAT STATUS SAKIT DI PAGI HARI KERJA)
 ('IZ-01', 'Izin via WeChat ke Laoshi', 'Izin', 'Pagi', 'Workday',

@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Collections.Generic;
 using UnityEngine;
+using Tokimemo.Simulation;
 
 public class EventManager : MonoBehaviour
 {
@@ -42,9 +43,18 @@ public class EventManager : MonoBehaviour
     private GameEvent _activeEvent = null;
     public bool IsEventInProgress => _activeEvent != null;
 
-    // ponytail: hanya di memori (event_id -> hari terakhir terpicu); hilang saat scene dimuat ulang,
-    // jadi bisa terpicu sekali lagi di hari yang sama setelah load. Simpan ke SQLite bila itu mengganggu.
-    private readonly Dictionary<int, int> _repeatableLastDay = new Dictionary<int, int>();
+    // State rangkaian pemicu aktif untuk dukungan chain_after & event_max_per_trigger (07_EVENT.md 3.2)
+    private EventTriggerPoint _currentTriggerPoint = EventTriggerPoint.BLOCK_START;
+    private string _currentTriggerParam = null;
+    private int _eventsPlayedInCurrentTrigger = 0;
+    private Action _pendingSequenceCallback = null;
+
+    // Penunda STATUS_ONSET yang terjadi di tengah eksekusi aktivitas (07_EVENT.md bagian 2 aturan #3)
+    private bool _inActivityScope = false;
+    private StatusFlag _queuedStatusOnsets = StatusFlag.None;
+
+    // Pelacakan kondisi ONCE_PER_ONSET pada sesi berjalan (transisi false -> true)
+    private readonly HashSet<int> _onsetConditionWasTrue = new HashSet<int>();
 
     void Awake()
     {
@@ -58,6 +68,20 @@ public class EventManager : MonoBehaviour
         {
             Destroy(this);
         }
+    }
+
+    /// <summary>
+    /// Mereset state rangkaian sementara di memori (dipanggil setelah SaveManager.LoadGame()).
+    /// Riwayat pemicu utama tetap dibaca persisten dari tbl_event_log.
+    /// </summary>
+    public void ResetRuntimeSequenceState()
+    {
+        _activeEvent = null;
+        _eventsPlayedInCurrentTrigger = 0;
+        _pendingSequenceCallback = null;
+        _inActivityScope = false;
+        _queuedStatusOnsets = StatusFlag.None;
+        _onsetConditionWasTrue.Clear();
     }
 
     void Update()
@@ -94,78 +118,291 @@ public class EventManager : MonoBehaviour
     }
 
     // =========================================================================
-    // 1. DATA-DRIVEN EVENT CONDITION ENGINE (EVALUASI & PEMILIHAN)
+    // 1. DATA-DRIVEN EVENT CONDITION ENGINE (EVALUASI, TITIK CEK & RANTAI)
     // =========================================================================
 
     /// <summary>
-    /// Mengambil kandidat event dari SQLite (tbl_events), mengevaluasi 14 parameter kondisi,
-    /// memilih event dengan prioritas tertinggi, dan mengeksekusinya via DialogueManager.
+    /// Overload kompatibilitas lama: mengevaluasi titik cek BLOCK_START.
     /// </summary>
     public bool TryTriggerEligibleEvent()
     {
-        if (DatabaseManager.Instance == null) return false;
+        return TryTriggerEligibleEvent(EventTriggerPoint.BLOCK_START, null, null);
+    }
 
-        // Jangan mengevaluasi/memicu event baru selagi satu event masih berjalan
-        // (dialog/gameplay-nya belum mencapai CompleteEvent).
+    /// <summary>
+    /// Mengambil kandidat event aktif dari SQLite (tbl_events) pada titik cek tertentu,
+    /// mengevaluasi seluruh kondisi (14 kolom lama + blocked_by_status + is_npc_initiative + condition_expr)
+    /// serta repeat_mode berbasis tbl_event_log, lalu mengeksekusi kandidat prioritas tertinggi.
+    /// </summary>
+    public bool TryTriggerEligibleEvent(
+        EventTriggerPoint triggerPoint,
+        string triggerParam = null,
+        Action onSequenceFinished = null)
+    {
+        return TryTriggerInternal(
+            new[] { (triggerPoint, triggerParam) },
+            primaryTriggerPoint: triggerPoint,
+            primaryTriggerParam: triggerParam,
+            onSequenceFinished: onSequenceFinished);
+    }
+
+    /// <summary>
+    /// Membungkus fase mutasi stat di ActivityExecutor agar STATUS_ONSET yang muncul
+    /// di tengah aktivitas diantrekan dan dievaluasi bersama kandidat AFTER_ACTIVITY.
+    /// </summary>
+    public void BeginActivityScope()
+    {
+        _inActivityScope = true;
+    }
+
+    /// <summary>
+    /// Dipanggil PlayerStats.ModifyStats saat terjadi transisi status dari tidak aktif ke aktif.
+    /// </summary>
+    public void NotifyStatusOnset(StatusFlag newlyAddedStatuses)
+    {
+        if (newlyAddedStatuses == StatusFlag.None) return;
+
+        if (_inActivityScope || _activeEvent != null || (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive))
+        {
+            _queuedStatusOnsets |= newlyAddedStatuses;
+            return;
+        }
+
+        string statusParam = EventTriggerMatcher.FormatStatusFlagsParam(newlyAddedStatuses);
+        if (!string.IsNullOrEmpty(statusParam))
+        {
+            TryTriggerEligibleEvent(EventTriggerPoint.STATUS_ONSET, statusParam, null);
+        }
+    }
+
+    /// <summary>
+    /// Mengakhiri scope aktivitas dan mengevaluasi kandidat AFTER_ACTIVITY bersamaan dengan
+    /// kandidat STATUS_ONSET yang sempat tertunda di tengah aktivitas (07_EVENT.md bagian 2 #3).
+    /// Mengembalikan true bila ada event VN penuh yang menahan alur (callback onFinished akan dipanggil
+    /// setelah rantai event selesai); false bila langsung selesai (tidak ada event atau hanya TOAST).
+    /// </summary>
+    public bool EndActivityScopeAndTriggerAfterActivity(string activityParam, Action onFinished)
+    {
+        _inActivityScope = false;
+        StatusFlag queued = _queuedStatusOnsets;
+        _queuedStatusOnsets = StatusFlag.None;
+
+        var checks = new List<(EventTriggerPoint tp, string param)>
+        {
+            (EventTriggerPoint.AFTER_ACTIVITY, activityParam)
+        };
+
+        if (queued != StatusFlag.None)
+        {
+            string statusParam = EventTriggerMatcher.FormatStatusFlagsParam(queued);
+            if (!string.IsNullOrEmpty(statusParam))
+            {
+                checks.Add((EventTriggerPoint.STATUS_ONSET, statusParam));
+            }
+        }
+
+        return TryTriggerInternal(checks, EventTriggerPoint.AFTER_ACTIVITY, activityParam, onFinished);
+    }
+
+    private bool TryTriggerInternal(
+        IList<(EventTriggerPoint tp, string param)> triggerChecks,
+        EventTriggerPoint primaryTriggerPoint,
+        string primaryTriggerParam,
+        Action onSequenceFinished)
+    {
+        if (DatabaseManager.Instance == null) return false;
         if (_activeEvent != null) return false;
 
         try
         {
             int currentDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+            BalanceConfig cfg = ActivityCatalog.Instance != null
+                ? ActivityCatalog.Instance.Config
+                : BalanceConfig.CreateDefaults();
+            EventEvaluationContext ctx = MockContext ?? EventEvaluationContext.CreateFromRuntime();
+            EventHistorySnapshot history = LoadEventHistory();
 
-            // 1. Ambil seluruh kandidat event dari SQLite yang belum selesai (atau repeatable) dan berada di rentang hari ini
-            string query = $"SELECT * FROM tbl_events " +
-                           $"WHERE (is_completed = 0 OR is_repeatable = 1) " +
-                           $"  AND min_day <= {currentDay} AND max_day >= {currentDay} " +
-                           $"ORDER BY priority DESC, event_id ASC;";
-            DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
+            List<GameEvent> candidates = QueryEnabledEventsForDay(currentDay);
+            if (candidates.Count == 0) return false;
 
-            if (dt == null || dt.Rows.Count == 0) return false;
+            var eligible = new List<(GameEvent evt, EventLogMode mode, EventTriggerPoint matchedTp, string matchedParam)>();
 
-            List<GameEvent> eligibleEvents = new List<GameEvent>();
-
-            // 2. Evaluasi 14 kondisi untuk setiap kandidat
-            foreach (DataRow row in dt.Rows)
+            for (int i = 0; i < candidates.Count; i++)
             {
-                GameEvent candidate = GameEvent.FromDataRow(row);
-                if (candidate == null) continue;
+                GameEvent candidate = candidates[i];
+                if (candidate == null || !candidate.isEnabled) continue;
 
-                // Event repeatable maksimal sekali per hari; tanpa ini ia menang di setiap
-                // evaluasi blok waktu selama kondisinya bertahan dan menutup event lain.
-                if (candidate.isRepeatable && _repeatableLastDay.TryGetValue(candidate.eventId, out int lastDay) && lastDay == currentDay) continue;
+                // Event berantai (chain_after != null) hanya boleh jalan setelah induknya selesai di CompleteEvent
+                if (candidate.chainAfter.HasValue && candidate.chainAfter.Value > 0) continue;
 
-                if (EvaluateConditions(candidate))
+                EventTriggerPoint candTp = candidate.GetTriggerPoint();
+                bool matchedTrigger = false;
+                string matchedParam = null;
+
+                for (int t = 0; t < triggerChecks.Count; t++)
                 {
-                    eligibleEvents.Add(candidate);
+                    if (EventTriggerMatcher.Matches(candTp, candidate.triggerParam, triggerChecks[t].tp, triggerChecks[t].param))
+                    {
+                        matchedTrigger = true;
+                        matchedParam = triggerChecks[t].param;
+                        break;
+                    }
                 }
+                if (!matchedTrigger) continue;
+
+                bool condPassed = EvaluateConditions(candidate, ctx);
+                EventRepeatMode repMode = candidate.GetEffectiveRepeatMode();
+
+                if (repMode == EventRepeatMode.ONCE_PER_ONSET)
+                {
+                    if (!condPassed)
+                    {
+                        _onsetConditionWasTrue.Remove(candidate.eventId);
+                        continue;
+                    }
+                }
+                else if (!condPassed)
+                {
+                    continue;
+                }
+
+                if (!EventRepeatRules.CanTrigger(
+                    candidate.eventId,
+                    repMode,
+                    candidate.isCompleted,
+                    candTp,
+                    candidate.cooldownDays,
+                    currentDay,
+                    history,
+                    cfg,
+                    out EventLogMode modeToPlay))
+                {
+                    continue;
+                }
+
+                eligible.Add((candidate, modeToPlay, candTp, matchedParam));
             }
 
-            if (eligibleEvents.Count == 0) return false;
+            if (eligible.Count == 0) return false;
 
-            // 3. Urutkan berdasarkan priority DESC (tertinggi dieksekusi pertama)
-            eligibleEvents.Sort((a, b) => b.priority.CompareTo(a.priority));
+            // Urutkan deterministik: priority DESC, event_id ASC
+            eligible.Sort((a, b) =>
+            {
+                int cmp = b.evt.priority.CompareTo(a.evt.priority);
+                return cmp != 0 ? cmp : a.evt.eventId.CompareTo(b.evt.eventId);
+            });
 
-            // 4. Ambil dan eksekusi event prioritas teratas
-            GameEvent topEvent = eligibleEvents[0];
-            ExecuteEvent(topEvent);
+            var top = eligible[0];
+            if (top.evt.GetEffectiveRepeatMode() == EventRepeatMode.ONCE_PER_ONSET)
+            {
+                _onsetConditionWasTrue.Add(top.evt.eventId);
+            }
+
+            if (top.mode == EventLogMode.TOAST)
+            {
+                ExecuteToastEvent(top.evt, top.matchedTp);
+                // TOAST tidak menahan alur dialog: langsung lanjutkan (false -> pemanggil menjalankan lanjutan sinkron)
+                return false;
+            }
+
+            _currentTriggerPoint = primaryTriggerPoint;
+            _currentTriggerParam = primaryTriggerParam;
+            _eventsPlayedInCurrentTrigger = 1;
+            _pendingSequenceCallback = onSequenceFinished;
+
+            ExecuteEvent(top.evt, top.matchedTp);
             return true;
         }
         catch (Exception ex)
         {
             Debug.LogError($"[EventManager] Terjadi kesalahan saat evaluasi event: {ex.Message}");
-            // ExecuteEvent() bisa gagal setelah menandai event aktif. Tanpa ini _activeEvent
-            // tertinggal terisi dan tidak ada event lain yang bisa terpicu sampai game ditutup.
             _activeEvent = null;
+            _pendingSequenceCallback = null;
         }
 
         return false;
+    }
+
+    private List<GameEvent> QueryEnabledEventsForDay(int currentDay)
+    {
+        var list = new List<GameEvent>();
+        string query = $"SELECT * FROM tbl_events " +
+                       $"WHERE is_enabled = 1 " +
+                       $"  AND min_day <= {currentDay} AND max_day >= {currentDay} " +
+                       $"ORDER BY priority DESC, event_id ASC;";
+        DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
+        if (dt == null || dt.Rows.Count == 0) return list;
+
+        foreach (DataRow row in dt.Rows)
+        {
+            GameEvent evt = GameEvent.FromDataRow(row);
+            if (evt != null) list.Add(evt);
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Memuat riwayat pemicu event persisten dari tbl_event_log ke EventHistorySnapshot.
+    /// </summary>
+    public EventHistorySnapshot LoadEventHistory()
+    {
+        var snap = new EventHistorySnapshot();
+        foreach (int activeOnsetId in _onsetConditionWasTrue)
+        {
+            snap.SetOnsetActive(activeOnsetId, true);
+        }
+
+        if (DatabaseManager.Instance == null) return snap;
+
+        try
+        {
+            DataTable dt = DatabaseManager.Instance.ExecuteQuery(
+                "SELECT event_id, day, mode_played FROM tbl_event_log ORDER BY log_id ASC;");
+            if (dt != null)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    int eid = Convert.ToInt32(row["event_id"]);
+                    int day = Convert.ToInt32(row["day"]);
+                    string mode = row["mode_played"]?.ToString() ?? "FULL";
+                    snap.Record(eid, day, mode);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"<color=orange>[EventManager]</color> Gagal membaca tbl_event_log: {ex.Message}");
+        }
+
+        return snap;
+    }
+
+    private void RecordEventLog(GameEvent e, EventTriggerPoint tp, EventLogMode mode, int startNodeId)
+    {
+        if (DatabaseManager.Instance == null || e == null) return;
+
+        int day = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        string block = GameManager.Instance != null ? GameManager.Instance.currentTimeBlock.ToString() : "Pagi";
+        string tpStr = tp.ToString();
+        string modeStr = mode.ToString();
+
+        try
+        {
+            string q = $"INSERT INTO tbl_event_log (event_id, day, time_block, trigger_point, mode_played, start_node_id) " +
+                       $"VALUES ({e.eventId}, {day}, '{block}', '{tpStr}', '{modeStr}', {startNodeId});";
+            DatabaseManager.Instance.ExecuteNonQuery(q);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"<color=orange>[EventManager]</color> Gagal menulis tbl_event_log: {ex.Message}");
+        }
     }
 
     // Mock context untuk automated testing & BVA Test Suite
     public static EventEvaluationContext MockContext = null;
 
     /// <summary>
-    /// Mengevaluasi 14 parameter kondisi satu GameEvent secara deklaratif dan modular.
+    /// Mengevaluasi seluruh parameter kondisi satu GameEvent secara deklaratif dan modular.
     /// Menggunakan MockContext jika aktif (Black-box testing) atau snapshot runtime.
     /// </summary>
     public bool EvaluateConditions(GameEvent e)
@@ -183,6 +420,7 @@ public class EventManager : MonoBehaviour
     public bool EvaluateConditions(GameEvent e, EventEvaluationContext ctx)
     {
         if (e == null || ctx == null) return false;
+        if (!e.isEnabled) return false;
 
         // 1. Kondisi Rentang Hari
         if (ctx.currentDay < e.minDay || ctx.currentDay > e.maxDay) return false;
@@ -201,7 +439,7 @@ public class EventManager : MonoBehaviour
             if (e.dayType.Equals("Weekend", StringComparison.OrdinalIgnoreCase) && ctx.isWorkday) return false;
         }
 
-        // 4. Kondisi Player Stats (Language, Etiquette, MH [min,max], PH, Theory, Practice)
+        // 4. Kondisi Player Stats (Language, Etiquette, MH [min,max], PH [min,max], Theory, Practice)
         if (ctx.languageProficiency < e.minLang) return false;
         if (ctx.culturalEtiquette < e.minEtiq) return false;
         if (ctx.mentalHealth < e.minMh || ctx.mentalHealth > e.maxMh) return false;
@@ -217,7 +455,7 @@ public class EventManager : MonoBehaviour
                 if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
                 {
                     var liveRel = SocialManager.Instance.relations.Find(x => x.npcId == e.npcId.Value);
-                    if (liveRel == null || liveRel.guanxiScore < e.minGuanxi || liveRel.affectionState < e.minAffectionState)
+                    if (liveRel == null || liveRel.affectionState < 0 || liveRel.guanxiScore < e.minGuanxi || liveRel.affectionState < e.minAffectionState)
                         return false;
                 }
                 else
@@ -227,17 +465,18 @@ public class EventManager : MonoBehaviour
             }
             else
             {
+                if (rel.affection < 0) return false;
                 if (rel.guanxi < e.minGuanxi) return false;
                 if (rel.affection < e.minAffectionState) return false;
             }
 
-            // Q13 (03 bagian C): Rekan berhenti mengajak saat loneliness >= ln_stop_invite (40)
-            // Hanya berlaku pada event inisiatif NPC (priority < 70, bukan pengingat sistem/wajib)
-            if (e.priority < 70 && e.eventId != 1101 && ctx.npcLoneliness.TryGetValue(e.npcId.Value, out int ln))
+            // Q13 (07_EVENT.md 3.4 / perbaikan M7): Rekan berhenti mengajak saat loneliness >= ln_stop_invite
+            // Hanya berlaku pada event bertanda is_npc_initiative = 1 (tidak lagi menebak dari priority < 70)
+            if (e.isNpcInitiative && ctx.npcLoneliness.TryGetValue(e.npcId.Value, out int ln))
             {
-                int stopInviteThreshold = ActivityCatalog.Instance != null
-                    ? ActivityCatalog.Instance.Config.LnStopInvite
-                    : 40;
+                int stopInviteThreshold = ctx.config != null
+                    ? ctx.config.LnStopInvite
+                    : BalanceConfig.CreateDefaults(suppressWarnings: true).LnStopInvite;
                 if (ln >= stopInviteThreshold) return false;
             }
         }
@@ -245,21 +484,14 @@ public class EventManager : MonoBehaviour
         // 6. Kondisi Level Rumor Kampus
         if (ctx.globalRumorLevel < e.minRumorLevel) return false;
 
-        // 7. Kondisi Prerequisite Event (Event Chaining).
-        // ctx.completedEvents adalah satu-satunya sumber kebenaran di sini (diisi penuh oleh
-        // EventEvaluationContext.CreateFromRuntime() untuk evaluasi runtime). Sebelumnya method
-        // ini juga memanggil IsEventCompleted() (query SQLite langsung) setiap kali
-        // ctx.completedEvents TIDAK berisi id prasyarat — artinya path evaluasi "murni" via
-        // MockContext/ctx eksplisit tetap diam-diam menyentuh database asli setiap kali sebuah
-        // prasyarat diuji sebagai "belum selesai", sehingga tidak bisa diuji secara deterministik
-        // tanpa database nyata. Dihapus agar ctx yang di-mock benar-benar terisolasi.
+        // 7. Kondisi Prerequisite Event (Event Chaining) — ctx.completedEvents sebagai sumber tunggal
         if (e.prereqEventId.HasValue && e.prereqEventId.Value > 0)
         {
             if (!ctx.completedEvents.Contains(e.prereqEventId.Value))
                 return false;
         }
 
-        // 8. Kondisi Story Flag Naratif
+        // 8. Kondisi Story Flag Naratif (kolom lama req_flag_name)
         if (!string.IsNullOrEmpty(e.reqFlagName))
         {
             if (ctx.flags.TryGetValue(e.reqFlagName, out int fVal))
@@ -276,28 +508,24 @@ public class EventManager : MonoBehaviour
             }
         }
 
-        // 9. Aturan khusus Event Cerita Hari 4 (104: Dua Wajah) & Hari 6 (106: Kota Lama)
-        // Hari 4 ditunda jika status Burnout sedang aktif (d4_ditunda)
-        if (e.eventId == 104 && ctx.isBurnedOut)
+        // 9. Pemblokiran berbasis status (kolom blocked_by_status, menggantikan if eventId == 104)
+        if (!string.IsNullOrEmpty(e.blockedByStatus))
         {
-            return false;
+            StatusFlag effectiveStatuses = ctx.GetEffectiveStatuses();
+            if (EventTriggerMatcher.IsBlockedByStatus(e.blockedByStatus, effectiveStatuses))
+            {
+                return false;
+            }
         }
 
-        // Hari 6 Kota Lama hanya terpicu jika pemain menerima ajakan EV-02g (d6_outing_accepted)
-        // atau fallback flag event Hari 5 (weekend_outing_accepted)
-        if (e.eventId == 106)
+        // 10. Ekspresi kondisi deklaratif lanjutan (kolom condition_expr, dievaluasi setelah 14 kondisi lama)
+        if (!string.IsNullOrWhiteSpace(e.conditionExpr))
         {
-            bool accepted =
-                (ctx.flags.TryGetValue("d6_outing_accepted", out int v1) && v1 >= 1) ||
-                (ctx.flags.TryGetValue("weekend_outing_accepted", out int v2) && v2 >= 1);
-
-            if (!accepted && FlagManager.Instance != null && ctx.flags.Count == 0)
+            var dlgCtx = ctx.ToDialogueConditionContext();
+            if (!DialogueConditionEvaluator.Evaluate(e.conditionExpr, dlgCtx))
             {
-                accepted = FlagManager.Instance.HasFlag("d6_outing_accepted", 1) ||
-                           FlagManager.Instance.HasFlag("weekend_outing_accepted", 1);
+                return false;
             }
-
-            if (!accepted) return false;
         }
 
         return true;
@@ -308,36 +536,56 @@ public class EventManager : MonoBehaviour
     // =========================================================================
 
     /// <summary>
-    /// Mengeksekusi event terpilih, memicu dialog, dan menandai status di database.
+    /// Mengeksekusi event mode TOAST (kejadian ke-2+ pada repeat_mode FIRST_FULL_THEN_TOAST):
+    /// tidak membuka VN, hanya menampilkan toast + menjalankan aksi stat + mencatat log persisten.
     /// </summary>
-    public void ExecuteEvent(GameEvent e)
+    private void ExecuteToastEvent(GameEvent e, EventTriggerPoint tp)
     {
-        Debug.Log($"<color=yellow>[EVENT ENGINE]</color> <b>Event Dipicu:</b> '{e.eventTitle}' " +
-                  $"(ID: {e.eventId}, Priority: {e.priority}, Node: {e.startNodeId})");
+        string toastMsg = !string.IsNullOrEmpty(e.toastText) ? e.toastText : $"[EVENT] {e.eventTitle}";
+        Debug.Log($"<color=yellow>[EVENT TOAST]</color> Event '{e.eventTitle}' (ID: {e.eventId}) dijalankan dalam mode TOAST.");
 
-        // Tandai event sedang berjalan. Penyelesaian (dan penulisan is_completed ke
-        // SQLite) baru terjadi di CompleteEvent(), setelah dialog/gameplay-nya benar-benar
-        // selesai — bukan di sini, saat event baru dipicu.
-        _activeEvent = e;
-        if (e.isRepeatable && GameManager.Instance != null)
+        RecordEventLog(e, tp, EventLogMode.TOAST, 0);
+
+        if (!string.IsNullOrWhiteSpace(e.onStartAction))
         {
-            _repeatableLastDay[e.eventId] = GameManager.Instance.currentDay;
+            EventActionRunner.Run(e.onStartAction, e);
+        }
+        if (!string.IsNullOrWhiteSpace(e.onCompleteAction))
+        {
+            EventActionRunner.Run(e.onCompleteAction, e);
         }
 
-        // 2. Tampilkan notifikasi HUD
         if (HUDController.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification($"[EVENT] {e.eventTitle}");
+            HUDController.Instance.ShowToastNotification(toastMsg);
+            HUDController.Instance.UpdateHUD();
         }
 
-        // 3. Catat log telemetri
         if (TelemetryLogger.Instance != null)
         {
-            TelemetryLogger.Instance.RecordCriticalEvent("TRIGGER_EVENT", $"Event {e.eventTitle} (ID: {e.eventId}) triggered.");
-            TelemetryLogger.Instance.LogActionSnapshot($"Event: {e.eventTitle}", e.eventId);
+            TelemetryLogger.Instance.RecordCriticalEvent("TRIGGER_EVENT", $"Event {e.eventTitle} (ID: {e.eventId}) triggered [mode_played=TOAST].");
+            TelemetryLogger.Instance.LogActionSnapshot($"Event: {e.eventTitle}", e.eventId, "TOAST");
         }
 
         OnEventTriggered?.Invoke(e);
+        OnEventCompleted?.Invoke(e);
+    }
+
+    /// <summary>
+    /// Mengeksekusi event terpilih dalam mode FULL, menjalankan on_start_action,
+    /// memicu dialog, dan mencatat status di tbl_event_log.
+    /// </summary>
+    public void ExecuteEvent(GameEvent e)
+    {
+        ExecuteEvent(e, e != null ? e.GetTriggerPoint() : EventTriggerPoint.BLOCK_START);
+    }
+
+    private void ExecuteEvent(GameEvent e, EventTriggerPoint matchedTp)
+    {
+        Debug.Log($"<color=yellow>[EVENT ENGINE]</color> <b>Event Dipicu:</b> '{e.eventTitle}' " +
+                  $"(ID: {e.eventId}, Priority: {e.priority}, TP: {matchedTp}, Node: {e.startNodeId})");
+
+        _activeEvent = e;
 
         int startingNode = e.startNodeId;
 
@@ -354,44 +602,31 @@ public class EventManager : MonoBehaviour
             }
         }
 
-        // Kasus khusus penanganan efek rumor krisis
-        if (e.startNodeId == 3001 && SocialManager.Instance != null && SocialManager.Instance.globalRumorLevel >= 3)
+        // 1. Catat ke tbl_event_log persisten (mode FULL)
+        RecordEventLog(e, matchedTp, EventLogMode.FULL, startingNode);
+
+        // 2. Tampilkan notifikasi HUD
+        if (HUDController.Instance != null)
         {
-            SocialManager.Instance.globalRumorLevel = 2;
+            HUDController.Instance.ShowToastNotification($"[EVENT] {e.eventTitle}");
         }
 
-        // Kasus khusus Hari 4 (Dua Wajah): inisialisasi Yang Mei GX=10, capture DS Edelweiss, reset decay Edelweiss
-        if (e.eventId == 104)
+        // 3. Catat log telemetri beserta mode_played
+        if (TelemetryLogger.Instance != null)
         {
-            PrepareDay4DuaWajahEvent();
+            TelemetryLogger.Instance.RecordCriticalEvent("TRIGGER_EVENT", $"Event {e.eventTitle} (ID: {e.eventId}) triggered [mode_played=FULL].");
+            TelemetryLogger.Instance.LogActionSnapshot($"Event: {e.eventTitle}", e.eventId, "FULL");
         }
 
-        // Kasus khusus Hari 6 (Kota Lama): set latar luar ruangan sebelum masuk Adegan 1
-        if (e.eventId == 106 && GameManager.Instance != null)
+        OnEventTriggered?.Invoke(e);
+
+        // 4. Jalankan hook on_start_action deklaratif (menggantikan seluruh if eventId lama)
+        if (!string.IsNullOrWhiteSpace(e.onStartAction))
         {
-            GameManager.Instance.SetPrologueBackground();
+            EventActionRunner.Run(e.onStartAction, e);
         }
 
-        // Kasus khusus Hari 7: Evaluasi Kuis/Ujian Mingguan AcademicEvaluationSystem
-        if (e.eventId == 107)
-        {
-            bool lulus = AcademicEvaluationSystem.EvaluateWeeklyExam();
-            int targetNode = lulus ? 10702 : 10703;
-            if (DatabaseManager.Instance != null)
-            {
-                DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_options SET next_node_id = {targetNode} WHERE option_id = 1071;");
-                DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_nodes SET next_dialogue_id = {targetNode} WHERE node_id = 10701;");
-            }
-        }
-
-        // Kasus khusus Hari 30: Evaluasi Tengah Semester. Tanpa ini opsi 5011 selalu menuju node
-        // "lulus" bawaan seed dan reward/penalti UTS tidak pernah diterapkan di alur normal.
-        if (e.eventId == 1001 && GameManager.Instance != null)
-        {
-            GameManager.Instance.SiapkanEvaluasiTengahSemester();
-        }
-
-        // 4. Buka dialog melalui DialogueManager
+        // 5. Buka dialog melalui DialogueManager
         if (DialogueManager.Instance != null && startingNode > 0)
         {
             DialogueManager.Instance.StartDialogue(startingNode, () =>
@@ -407,27 +642,21 @@ public class EventManager : MonoBehaviour
 
     /// <summary>
     /// Dipanggil otomatis ketika percakapan dialog event selesai.
+    /// Menandai selesai (untuk ONCE), menjalankan on_complete_action, mengecek rantai chain_after
+    /// hingga batas event_max_per_trigger, lalu melanjutkan alur titik cek.
     /// </summary>
     public void CompleteEvent(GameEvent e)
     {
         Debug.Log($"<color=green>[EVENT COMPLETED]</color> Event '{e.eventTitle}' selesai dijalankan.");
 
-        // Tandai event selesai di SQLite jika !isRepeatable. Ini baru terjadi sekarang,
-        // setelah dialog/gameplay event benar-benar selesai (bukan saat trigger), agar
-        // crash/keluar sebelum selesai tidak meninggalkan event non-repeatable dalam
-        // status "completed" padahal sequence-nya belum pernah tuntas.
-        if (!e.isRepeatable && DatabaseManager.Instance != null)
+        EventRepeatMode repMode = e.GetEffectiveRepeatMode();
+        if (repMode == EventRepeatMode.ONCE && !e.isRepeatable && DatabaseManager.Instance != null)
         {
             e.isCompleted = true;
-            // tbl_events is the source of truth for event completion (read by
-            // TryTriggerEligibleEvent/IsEventCompleted above). tbl_game_events is a
-            // legacy table kept only for save-file backward compatibility — it is never
-            // read by gameplay code, so this write is a mirror, not a second authority.
             DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_events SET is_completed = 1 WHERE event_id = {e.eventId};");
             DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_game_events SET is_completed = 1 WHERE event_id = {e.eventId};");
         }
 
-        // Event sudah selesai berjalan; event baru boleh dievaluasi/dipicu lagi.
         if (_activeEvent == e)
         {
             _activeEvent = null;
@@ -440,28 +669,40 @@ public class EventManager : MonoBehaviour
 
         OnEventCompleted?.Invoke(e);
 
-        // Penutupan khusus Hari 4 (Dua Wajah): kembalikan latar kamar, tetap di blok Malam
-        if (e.eventId == 104 && GameManager.Instance != null)
+        // Jalankan hook on_complete_action deklaratif (menggantikan seluruh if eventId lama)
+        EventActionExecutionResult completeActions = new EventActionExecutionResult();
+        if (!string.IsNullOrWhiteSpace(e.onCompleteAction))
         {
-            GameManager.Instance.SetBedroomBackground();
-            if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+            completeActions = EventActionRunner.Run(e.onCompleteAction, e);
+        }
+
+        // Cek apakah ada event berantai (chain_after = e.eventId) pada titik cek yang sama
+        if (TryTriggerChainedEvent(e.eventId))
+        {
             return;
         }
 
-        // Penutupan khusus Hari 6 (Kota Lama): terapkan 2-slot SO-07 (Pagi+Siang) untuk party {103, 104}
-        // lalu geser langsung ke awal Malam (Adegan 7 Galeri tidak memakai slot Malam).
-        if (e.eventId == 106)
+        // Rangkaian pada titik cek ini selesai
+        EventTriggerPoint finishedTp = _currentTriggerPoint;
+        Action callback = _pendingSequenceCallback;
+        _pendingSequenceCallback = null;
+        _eventsPlayedInCurrentTrigger = 0;
+
+        if (callback != null)
         {
-            ApplyDay6OutingSlotEffects();
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.AdvanceDirectlyToEvening();
-            }
+            callback.Invoke();
             return;
         }
 
-        // Jika event terjadi di blok Pagi, lanjutkan alur rutin pagi (kelas wajib / otonomi)
-        if (GameManager.Instance != null && GameManager.Instance.currentTimeBlock == TimeBlock.Pagi)
+        if (completeActions.handledTimeTransition)
+        {
+            return;
+        }
+
+        // Perilaku standar BLOCK_START di Pagi: lanjutkan rutinitas pagi (kelas wajib / otonomi)
+        if (finishedTp == EventTriggerPoint.BLOCK_START &&
+            GameManager.Instance != null &&
+            GameManager.Instance.currentTimeBlock == TimeBlock.Pagi)
         {
             GameManager.Instance.LanjutRutinitasPagi();
         }
@@ -471,121 +712,80 @@ public class EventManager : MonoBehaviour
         }
     }
 
-    private void PrepareDay4DuaWajahEvent()
+    private bool TryTriggerChainedEvent(int completedEventId)
     {
-        if (SocialManager.Instance != null)
-        {
-            var edel = SocialManager.Instance.relations.Find(x => x.npcId == 104);
-            bool greetedBefore =
-                (FlagManager.Instance != null && FlagManager.Instance.HasFlag("d1_3_greeted_edelweiss", 1)) ||
-                (edel != null && edel.interactedToday);
+        if (DatabaseManager.Instance == null) return false;
 
-            if (FlagManager.Instance != null)
+        int currentDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        BalanceConfig cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : BalanceConfig.CreateDefaults();
+        int maxPerTrigger = cfg.EventMaxPerTrigger;
+
+        EventEvaluationContext ctx = MockContext ?? EventEvaluationContext.CreateFromRuntime();
+        EventHistorySnapshot history = LoadEventHistory();
+
+        List<GameEvent> candidates = QueryEnabledEventsForDay(currentDay);
+        var chained = new List<(GameEvent evt, EventLogMode mode, EventTriggerPoint tp)>();
+
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            GameEvent cand = candidates[i];
+            if (cand == null || !cand.isEnabled) continue;
+            if (!cand.chainAfter.HasValue || cand.chainAfter.Value != completedEventId) continue;
+
+            EventTriggerPoint candTp = cand.GetTriggerPoint();
+            if (!EventTriggerMatcher.Matches(candTp, cand.triggerParam, _currentTriggerPoint, _currentTriggerParam))
+                continue;
+
+            if (!EvaluateConditions(cand, ctx)) continue;
+
+            if (!EventRepeatRules.CanTrigger(
+                cand.eventId,
+                cand.GetEffectiveRepeatMode(),
+                cand.isCompleted,
+                candTp,
+                cand.cooldownDays,
+                currentDay,
+                history,
+                cfg,
+                out EventLogMode modeToPlay))
             {
-                FlagManager.Instance.SetFlag("d4_edelweiss_chat", greetedBefore ? 1 : 0,
-                    "Snapshot apakah pemain sempat menyapa Edelweiss sebelum Hari 4");
+                continue;
             }
 
-            // Reset decay Edelweiss (104) saat event mulai
-            if (edel != null)
+            chained.Add((cand, modeToPlay, candTp));
+        }
+
+        if (chained.Count == 0) return false;
+
+        chained.Sort((a, b) =>
+        {
+            int cmp = b.evt.priority.CompareTo(a.evt.priority);
+            return cmp != 0 ? cmp : a.evt.eventId.CompareTo(b.evt.eventId);
+        });
+
+        var next = chained[0];
+        if (next.mode == EventLogMode.TOAST)
+        {
+            ExecuteToastEvent(next.evt, next.tp);
+            return false;
+        }
+
+        if (_eventsPlayedInCurrentTrigger >= maxPerTrigger)
+        {
+            Debug.Log($"<color=orange>[EVENT CAP]</color> Event berantai '{next.evt.eventTitle}' (ID: {next.evt.eventId}) dilewati karena batas event_max_per_trigger ({maxPerTrigger}).");
+            RecordEventLog(next.evt, next.tp, EventLogMode.SKIPPED_CAP, next.evt.startNodeId);
+            if (TelemetryLogger.Instance != null)
             {
-                edel.daysSinceLastInteract = 0;
-                edel.interactedToday = true;
-                SocialManager.Instance.EvaluasiAffectionState(edel);
+                TelemetryLogger.Instance.LogActionSnapshot($"Event Skipped Cap: {next.evt.eventTitle}", next.evt.eventId, "SKIPPED_CAP");
             }
-
-            // Inisialisasi baris Yang Mei (103) dengan Guanxi awal 10 sesuai day4_dua_wajah_v2.md
-            bool alreadyMet = FlagManager.Instance != null && FlagManager.Instance.HasFlag("d4_yangmei_met", 1);
-            if (!alreadyMet)
-            {
-                SocialManager.Instance.EnsureOrInitNpcRelation(103, initialGuanxi: 10, initialLoneliness: 0, initialDs: 0, markInteractedToday: true);
-                if (FlagManager.Instance != null)
-                {
-                    FlagManager.Instance.SetFlag("d4_yangmei_met", 1, "Perkenalan pertama Yang Mei pada Hari 4");
-                }
-            }
+            return false;
         }
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.SetCustomBackground("Textures/Backgrounds/bg_minimarket_evening");
-        }
-    }
-
-    private void ApplyDay6OutingSlotEffects()
-    {
-        if (ActivityCatalog.Instance == null || ActivityExecutor.Instance == null) return;
-
-        var def = ActivityCatalog.Instance.Get("SO-07");
-        if (def == null) return;
-
-        var state = ActivityExecutor.Instance.BuildRuntimeState();
-        var cfg = ActivityCatalog.Instance.Config;
-        var choice = new Tokimemo.Simulation.ActivityChoice
-        {
-            partyNpcIds = new List<int> { 103, 104 }
-        };
-
-        var outcome = Tokimemo.Simulation.ActivityRules.Resolve(def, state, cfg, choice);
-        int dPh, dMh, dLang, dEtiq, dTheory, dPractice;
-        if (outcome.valid)
-        {
-            dPh = outcome.dPh;
-            dMh = outcome.dMh;
-            dLang = outcome.dLang;
-            dEtiq = outcome.dEtiq;
-            dTheory = outcome.dTheory;
-            dPractice = outcome.dPractice;
-        }
-        else
-        {
-            // Fallback bila status sementara (mis. Withdrawn) memblokir Check(): outing sudah dijalankan,
-            // tetap terapkan efek dasar SO-07 dari tbl_activities dengan modifier kalender aktif.
-            var cal = Tokimemo.Simulation.CalendarModifiers.For(state.day, cfg);
-            dPh = def.deltaPh < 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(def.deltaPh, cal.phAllMult) : def.deltaPh;
-            dMh = def.deltaMh < 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(def.deltaMh, cal.GetEffectiveMhMult(def.category)) : def.deltaMh;
-            dLang = def.deltaLang;
-            dEtiq = def.deltaEtiq;
-            dTheory = def.deltaTheory;
-            dPractice = def.deltaPractice;
-        }
-
-        if (PlayerStats.Instance != null)
-        {
-            PlayerStats.Instance.ModifyStats(
-                dLanguage: dLang,
-                dEtiquette: dEtiq,
-                dMental: dMh,
-                dPhysical: dPh,
-                dTheoretical: dTheory,
-                dPractical: dPractice
-            );
-        }
-
-        // Terapkan Guanxi & reduksi kesepian SO-07 ke Yang Mei (103) & Edelweiss (104)
-        // Catatan: pemenuhan janji traktir Edelweiss (EV-02d) dikelola eksplisit oleh Pilihan 4a/4b di Adegan 4.
-        if (SocialManager.Instance != null)
-        {
-            if (outcome.valid && outcome.npcDeltas.Count > 0)
-            {
-                foreach (var nd in outcome.npcDeltas)
-                {
-                    SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
-                }
-            }
-            else
-            {
-                SocialManager.Instance.TambahGuanxi(103, def.deltaGuanxi, def.lonelinessReduction);
-                SocialManager.Instance.TambahGuanxi(104, def.deltaGuanxi, def.lonelinessReduction);
-            }
-        }
-
-        if (TelemetryLogger.Instance != null)
-        {
-            TelemetryLogger.Instance.LogActionSnapshot("SO-07 (Hari 6 Kota Lama)", 106);
-        }
-
-        Debug.Log($"<color=green>[Hari 6 Kota Lama]</color> Efek 2-slot SO-07 diterapkan: PH {dPh}, MH {dMh}, LP {dLang}, CE {dEtiq}.");
+        _eventsPlayedInCurrentTrigger++;
+        ExecuteEvent(next.evt, next.tp);
+        return true;
     }
 
     // =========================================================================
@@ -631,10 +831,9 @@ public class EventManager : MonoBehaviour
     public void ResetEvent(int eventId)
     {
         if (DatabaseManager.Instance == null) return;
-        // See CompleteEvent(): tbl_events is authoritative, tbl_game_events is the
-        // legacy backward-compat mirror kept in lockstep for save-file compatibility.
         DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_events SET is_completed = 0 WHERE event_id = {eventId};");
         DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_game_events SET is_completed = 0 WHERE event_id = {eventId};");
+        DatabaseManager.Instance.ExecuteNonQuery($"DELETE FROM tbl_event_log WHERE event_id = {eventId};");
     }
 
     public void SetFlag(string flagName, int value = 1, string description = "")
@@ -692,17 +891,65 @@ public class EventEvaluationContext
     public int physicalHealth = 50;
     public int academicTheoretical = 50;
     public int academicPractical = 50;
+    public int appLiteracy = 0;
     public bool isBurnedOut = false;
+
+    public StatusFlag activeStatuses = StatusFlag.None;
+    public BalanceConfig config = null;
 
     public int globalRumorLevel = 1;
     public Dictionary<int, (int guanxi, int affection)> npcRelations = new Dictionary<int, (int, int)>();
     public Dictionary<int, int> npcLoneliness = new Dictionary<int, int>();
+    public Dictionary<int, int> npcDaysSinceInteract = new Dictionary<int, int>();
+    public HashSet<int> activePromiseNpcIds = new HashSet<int>();
     public HashSet<int> completedEvents = new HashSet<int>();
     public Dictionary<string, int> flags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+    public StatusFlag GetEffectiveStatuses()
+    {
+        StatusFlag st = activeStatuses;
+        if (isBurnedOut) st |= StatusFlag.Burnout;
+        return st;
+    }
+
+    public DialogueConditionContext ToDialogueConditionContext()
+    {
+        var dCtx = new DialogueConditionContext
+        {
+            lp = languageProficiency,
+            ce = culturalEtiquette,
+            mh = mentalHealth,
+            ph = physicalHealth,
+            at = academicTheoretical,
+            ap = academicPractical,
+            al = appLiteracy,
+            day = currentDay,
+            timeBlock = currentTimeBlock.ToString(),
+            isBurnedOut = isBurnedOut,
+            activeStatuses = GetEffectiveStatuses(),
+            config = config ?? BalanceConfig.CreateDefaults(suppressWarnings: true)
+        };
+
+        foreach (var kv in flags) dCtx.flags[kv.Key] = kv.Value;
+        foreach (var kv in npcRelations)
+        {
+            dCtx.npcGuanxi[kv.Key] = kv.Value.guanxi;
+            dCtx.npcAffection[kv.Key] = kv.Value.affection;
+        }
+        foreach (var kv in npcLoneliness) dCtx.npcLoneliness[kv.Key] = kv.Value;
+        foreach (var kv in npcDaysSinceInteract) dCtx.npcDaysSinceInteract[kv.Key] = kv.Value;
+        foreach (int id in activePromiseNpcIds) dCtx.activePromiseNpcIds.Add(id);
+        foreach (int eid in completedEvents) dCtx.completedEvents.Add(eid);
+
+        return dCtx;
+    }
 
     public static EventEvaluationContext CreateFromRuntime()
     {
         var ctx = new EventEvaluationContext();
+        ctx.config = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : BalanceConfig.CreateDefaults();
 
         if (GameManager.Instance != null)
         {
@@ -720,7 +967,9 @@ public class EventEvaluationContext
             ctx.physicalHealth = PlayerStats.Instance.physicalHealth;
             ctx.academicTheoretical = PlayerStats.Instance.academicTheoretical;
             ctx.academicPractical = PlayerStats.Instance.academicPractical;
+            ctx.appLiteracy = PlayerStats.Instance.appLiteracy;
             ctx.isBurnedOut = PlayerStats.Instance.isBurnedOut;
+            ctx.activeStatuses = PlayerStats.Instance.GetActiveStatuses();
         }
 
         if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
@@ -729,6 +978,15 @@ public class EventEvaluationContext
             {
                 ctx.npcRelations[r.npcId] = (r.guanxiScore, r.affectionState);
                 ctx.npcLoneliness[r.npcId] = r.lonelinessMeter;
+                ctx.npcDaysSinceInteract[r.npcId] = r.daysSinceLastInteract;
+            }
+        }
+
+        if (PromiseManager.Instance != null && PromiseManager.Instance.promises != null)
+        {
+            foreach (var p in PromiseManager.Instance.promises)
+            {
+                if (p.status == 0) ctx.activePromiseNpcIds.Add(p.npcId);
             }
         }
 
@@ -740,10 +998,6 @@ public class EventEvaluationContext
             }
         }
 
-        // Muat seluruh event yang sudah selesai sekali di sini agar EvaluateConditions()
-        // bisa memakai ctx.completedEvents sebagai satu-satunya sumber kebenaran untuk
-        // pengecekan prasyarat (lihat EvaluateConditions bagian 7), tanpa perlu query
-        // tambahan per kandidat event.
         if (DatabaseManager.Instance != null)
         {
             DataTable dtCompleted = DatabaseManager.Instance.ExecuteQuery("SELECT event_id FROM tbl_events WHERE is_completed = 1;");
@@ -764,6 +1018,8 @@ public class EventEvaluationContext
         var copy = (EventEvaluationContext)this.MemberwiseClone();
         copy.npcRelations = new Dictionary<int, (int, int)>(this.npcRelations);
         copy.npcLoneliness = new Dictionary<int, int>(this.npcLoneliness);
+        copy.npcDaysSinceInteract = new Dictionary<int, int>(this.npcDaysSinceInteract);
+        copy.activePromiseNpcIds = new HashSet<int>(this.activePromiseNpcIds);
         copy.completedEvents = new HashSet<int>(this.completedEvents);
         copy.flags = new Dictionary<string, int>(this.flags, StringComparer.OrdinalIgnoreCase);
         return copy;

@@ -1,0 +1,537 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Tokimemo.Simulation;
+
+/// <summary>
+/// Hasil eksekusi rangkaian aksi on_start_action / on_complete_action dari EventActionRunner.
+/// </summary>
+public struct EventActionExecutionResult
+{
+    public bool handledTimeTransition;
+    public bool handledDialogueNavigation;
+    public int executedCount;
+}
+
+/// <summary>
+/// Eksekutor runtime untuk kolom on_start_action dan on_complete_action pada tbl_events (07_EVENT.md 5.2).
+/// Parsing ekspresi berada di EventActionParser (murni C#); kelas ini hanya menerjemahkan aksi
+/// terurai ke pemanggilan manager runtime.
+/// </summary>
+public static class EventActionRunner
+{
+    public const string FORCED_ACTIVITY_FLAG_PREFIX = "forced_activity_";
+    public const string FORCED_COMPANION_FLAG = "forced_activity_companion";
+    public const string HUD_BADGE_FLAG_PREFIX = "hud_badge_";
+
+    private static readonly Dictionary<string, string> HudBadgeLabels =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "ADAPT", "Masa Adaptasi" },
+            { "UTS", "Minggu UTS" },
+            { "UAS", "Minggu UAS" },
+            { "WINTER", "Musim Dingin" }
+        };
+
+    public static EventActionExecutionResult Run(string actionExpr, GameEvent sourceEvent = null)
+    {
+        var result = new EventActionExecutionResult();
+        if (string.IsNullOrWhiteSpace(actionExpr)) return result;
+
+        var actions = EventActionParser.Parse(actionExpr);
+        BalanceConfig cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : BalanceConfig.CreateDefaults();
+
+        for (int i = 0; i < actions.Count; i++)
+        {
+            var a = actions[i];
+            if (ExecuteSingle(a, cfg, sourceEvent, out bool transitioned, out bool tookDialogueNav))
+            {
+                result.executedCount++;
+                if (transitioned) result.handledTimeTransition = true;
+                if (tookDialogueNav) result.handledDialogueNavigation = true;
+            }
+        }
+
+        return result;
+    }
+
+    private static bool ExecuteSingle(
+        ParsedEventAction action,
+        BalanceConfig cfg,
+        GameEvent sourceEvent,
+        out bool handledTimeTransition,
+        out bool handledDialogueNavigation)
+    {
+        handledTimeTransition = false;
+        handledDialogueNavigation = false;
+        if (action == null) return false;
+
+        switch (action.type)
+        {
+            case EventActionType.PrepD4:
+                ExecutePrepDay4();
+                return true;
+
+            case EventActionType.SetBg:
+                if (GameManager.Instance != null && !string.IsNullOrEmpty(action.arg1))
+                {
+                    GameManager.Instance.SetCustomBackground(action.arg1);
+                }
+                return true;
+
+            case EventActionType.BgPrologue:
+                if (GameManager.Instance != null)
+                {
+                    GameManager.Instance.SetPrologueBackground();
+                }
+                return true;
+
+            case EventActionType.BgBedroom:
+                if (GameManager.Instance != null)
+                {
+                    GameManager.Instance.SetBedroomBackground();
+                }
+                return true;
+
+            case EventActionType.ApplyActivity:
+                ExecuteApplyActivity(action, sourceEvent);
+                return true;
+
+            case EventActionType.AdvanceTo:
+                if (GameManager.Instance != null)
+                {
+                    if (string.Equals(action.arg1, "Malam", StringComparison.OrdinalIgnoreCase))
+                    {
+                        GameManager.Instance.AdvanceDirectlyToEvening();
+                        handledTimeTransition = true;
+                    }
+                    else if (Enum.TryParse(action.arg1, true, out TimeBlock targetBlock))
+                    {
+                        GameManager.Instance.currentTimeBlock = targetBlock;
+                        GameManager.Instance.SetBedroomBackground();
+                        GameManager.Instance.SaveGameState();
+                        if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+                        handledTimeTransition = true;
+                    }
+                }
+                return true;
+
+            case EventActionType.EvalWeekly:
+                ExecuteEvalWeekly();
+                return true;
+
+            case EventActionType.EvalMidterm:
+                if (GameManager.Instance != null)
+                {
+                    GameManager.Instance.SiapkanEvaluasiTengahSemester();
+                }
+                return true;
+
+            case EventActionType.RumorReset:
+                if (SocialManager.Instance != null && int.TryParse(action.arg1, out int resetLevel))
+                {
+                    if (SocialManager.Instance.globalRumorLevel > resetLevel)
+                    {
+                        SocialManager.Instance.globalRumorLevel = resetLevel;
+                    }
+                }
+                return true;
+
+            case EventActionType.SetFlag:
+                if (!string.IsNullOrEmpty(action.arg1) && FlagManager.Instance != null)
+                {
+                    if (EventActionParser.TryResolveIntOrConfig(action.arg2, cfg, out int flagVal))
+                    {
+                        string note = sourceEvent != null
+                            ? $"Diset oleh aksi event {sourceEvent.eventId} ({sourceEvent.eventTitle})"
+                            : "Diset oleh EventActionRunner";
+                        FlagManager.Instance.SetFlag(action.arg1, flagVal, note);
+                    }
+                }
+                return true;
+
+            case EventActionType.AddGx:
+                if (action.targetNpcId > 0 && SocialManager.Instance != null)
+                {
+                    if (EventActionParser.TryResolveIntOrConfig(action.arg2, cfg, out int deltaGx))
+                    {
+                        SocialManager.Instance.ModifyGuanxi(action.targetNpcId, deltaGx);
+                    }
+                }
+                return true;
+
+            case EventActionType.AddStat:
+                if (!string.IsNullOrEmpty(action.arg1) && PlayerStats.Instance != null)
+                {
+                    if (EventActionParser.TryResolveIntOrConfig(action.arg2, cfg, out int deltaStat))
+                    {
+                        ApplySingleStatDelta(action.arg1, deltaStat);
+                    }
+                }
+                return true;
+
+            case EventActionType.ForceActivityNextBlock:
+                if (!string.IsNullOrEmpty(action.arg1) && FlagManager.Instance != null)
+                {
+                    string flagKey = FORCED_ACTIVITY_FLAG_PREFIX + action.arg1.ToUpperInvariant();
+                    FlagManager.Instance.SetFlag(flagKey, 1, $"Aktivitas paksa blok Siang berikutnya: {action.arg1}");
+                    FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, action.targetNpcId, $"Pendamping aktivitas paksa ({action.arg1})");
+                }
+                return true;
+
+            case EventActionType.HudStatus:
+                if (!string.IsNullOrEmpty(action.arg1) && FlagManager.Instance != null)
+                {
+                    bool turnOn = string.Equals(action.arg2, "on", StringComparison.OrdinalIgnoreCase)
+                               || string.Equals(action.arg2, "1", StringComparison.OrdinalIgnoreCase);
+                    string badgeFlag = HUD_BADGE_FLAG_PREFIX + action.arg1.ToUpperInvariant();
+                    FlagManager.Instance.SetFlag(badgeFlag, turnOn ? 1 : 0, $"Badge HUD {action.arg1}: {(turnOn ? "ON" : "OFF")}");
+                    if (HUDController.Instance != null)
+                    {
+                        HUDController.Instance.UpdateHUD();
+                    }
+                }
+                return true;
+
+            case EventActionType.CreatePromise:
+                if (action.targetNpcId > 0 && PromiseManager.Instance != null)
+                {
+                    int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                    PromiseManager.Instance.CreatePromise(action.targetNpcId, curDay);
+                }
+                return true;
+
+            case EventActionType.AddSnack:
+                if (PlayerStats.Instance != null && EventActionParser.TryResolveIntOrConfig(action.arg1, cfg, out int dSnack))
+                {
+                    PlayerStats.Instance.snackStock = Mathf.Max(0, PlayerStats.Instance.snackStock + dSnack);
+                    PlayerStats.Instance.SaveProfileInventoryToDatabase();
+                    if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+                }
+                return true;
+
+            case EventActionType.ResetDs:
+                if (SocialManager.Instance != null)
+                {
+                    int targetId = action.targetNpcId;
+                    if (targetId <= 0 && string.Equals(action.arg1, "TOP_KNOWN_PEER", StringComparison.OrdinalIgnoreCase))
+                    {
+                        targetId = SocialManager.Instance.GetTopKnownPeerNpcId();
+                    }
+                    if (targetId > 0)
+                    {
+                        SocialManager.Instance.ResetDaysSinceInteract(targetId);
+                    }
+                }
+                return true;
+
+            case EventActionType.OpenWeChatComposer:
+            {
+                int passNode = 0, failNode = 0;
+                int.TryParse(action.arg1, out passNode);
+                int.TryParse(action.arg2, out failNode);
+                int npcId = action.targetNpcId > 0 ? action.targetNpcId : 101;
+                bool isNight = GameManager.Instance == null || GameManager.Instance.currentTimeBlock == TimeBlock.Malam;
+
+                if (WeChatComposerUI.Instance != null)
+                {
+                    handledDialogueNavigation = true;
+                    WeChatComposerUI.Instance.Open(isNight, isIzin: true, wc =>
+                    {
+                        var wcEval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin: true, cfg);
+                        if (SocialManager.Instance != null && wcEval.totalGuanxiPenalty != 0)
+                        {
+                            SocialManager.Instance.ModifyGuanxi(npcId, wcEval.totalGuanxiPenalty);
+                        }
+                        if (PlayerStats.Instance != null && wcEval.bonusEtiquette != 0)
+                        {
+                            PlayerStats.Instance.ModifyStats(dEtiquette: wcEval.bonusEtiquette);
+                        }
+                        if (DialogueManager.Instance != null)
+                        {
+                            int nextNode = wcEval.passedAll ? passNode : failNode;
+                            if (nextNode > 0) DialogueManager.Instance.StartDialogue(nextNode);
+                            else DialogueManager.Instance.EndDialogue();
+                        }
+                    });
+                }
+                return true;
+            }
+
+            default:
+                Debug.LogWarning($"<color=orange>[EventActionRunner]</color> Aksi tidak dikenal: '{action.rawToken}'");
+                return false;
+        }
+    }
+
+    private static void ApplySingleStatDelta(string statCode, int delta)
+    {
+        if (PlayerStats.Instance == null || delta == 0) return;
+
+        switch (statCode.ToUpperInvariant())
+        {
+            case "MH": PlayerStats.Instance.ModifyStats(dMental: delta); break;
+            case "PH": PlayerStats.Instance.ModifyStats(dPhysical: delta); break;
+            case "LP": PlayerStats.Instance.ModifyStats(dLanguage: delta); break;
+            case "CE": PlayerStats.Instance.ModifyStats(dEtiquette: delta); break;
+            case "AT": PlayerStats.Instance.ModifyStats(dTheoretical: delta); break;
+            case "AP": PlayerStats.Instance.ModifyStats(dPractical: delta); break;
+            case "AL": PlayerStats.Instance.ModifyStats(dAppLiteracy: delta); break;
+            default:
+                Debug.LogWarning($"<color=orange>[EventActionRunner]</color> Kode stat tidak dikenal pada ADD_STAT: '{statCode}'");
+                break;
+        }
+    }
+
+    private static void ExecutePrepDay4()
+    {
+        if (SocialManager.Instance != null)
+        {
+            var edel = SocialManager.Instance.relations.Find(x => x.npcId == 104);
+            bool greetedBefore =
+                (FlagManager.Instance != null && FlagManager.Instance.HasFlag("d1_3_greeted_edelweiss", 1)) ||
+                (edel != null && edel.interactedToday);
+
+            if (FlagManager.Instance != null)
+            {
+                FlagManager.Instance.SetFlag("d4_edelweiss_chat", greetedBefore ? 1 : 0,
+                    "Snapshot apakah pemain sempat menyapa Edelweiss sebelum Hari 4");
+            }
+
+            if (edel != null)
+            {
+                edel.daysSinceLastInteract = 0;
+                edel.interactedToday = true;
+                SocialManager.Instance.EvaluasiAffectionState(edel);
+            }
+
+            bool alreadyMet = FlagManager.Instance != null && FlagManager.Instance.HasFlag("d4_yangmei_met", 1);
+            if (!alreadyMet)
+            {
+                SocialManager.Instance.EnsureOrInitNpcRelation(103, initialGuanxi: 10, initialLoneliness: 0, initialDs: 0, markInteractedToday: true);
+                if (FlagManager.Instance != null)
+                {
+                    FlagManager.Instance.SetFlag("d4_yangmei_met", 1, "Perkenalan pertama Yang Mei pada Hari 4");
+                }
+            }
+        }
+    }
+
+    private static void ExecuteEvalWeekly()
+    {
+        bool lulus = AcademicEvaluationSystem.EvaluateWeeklyExam();
+        int targetNode = lulus ? 10702 : 10703;
+        if (DatabaseManager.Instance != null)
+        {
+            DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_options SET next_node_id = {targetNode} WHERE option_id = 1071;");
+            DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_dialogue_nodes SET next_dialogue_id = {targetNode} WHERE node_id = 10701;");
+        }
+    }
+
+    private static void ExecuteApplyActivity(ParsedEventAction action, GameEvent sourceEvent)
+    {
+        if (ActivityCatalog.Instance == null || ActivityExecutor.Instance == null) return;
+        string code = action.arg1;
+        var def = ActivityCatalog.Instance.Get(code);
+        if (def == null)
+        {
+            Debug.LogWarning($"<color=orange>[EventActionRunner]</color> APPLY_ACTIVITY gagal: aktivitas '{code}' tidak ditemukan di katalog.");
+            return;
+        }
+
+        var state = ActivityExecutor.Instance.BuildRuntimeState();
+        var cfg = ActivityCatalog.Instance.Config;
+        int resolvedNpcId = action.targetNpcId;
+        if (resolvedNpcId <= 0 && string.Equals(action.arg2, "TOP_KNOWN_PEER", StringComparison.OrdinalIgnoreCase) && SocialManager.Instance != null)
+        {
+            resolvedNpcId = SocialManager.Instance.GetTopKnownPeerNpcId();
+        }
+
+        // Khusus SO-02 Sapa Duluan: jika sudah dipakai hari ini ke NPC yang sama,
+        // Guanxi tidak ditambah lagi tetapi DS tetap direset (naskah EV-02c & 1202).
+        if (string.Equals(code, "SO-02", StringComparison.OrdinalIgnoreCase)
+            && resolvedNpcId > 0
+            && state.wechatGreetedNpcIdsToday.Contains(resolvedNpcId))
+        {
+            if (SocialManager.Instance != null)
+            {
+                SocialManager.Instance.ResetDaysSinceInteract(resolvedNpcId);
+            }
+            Debug.Log($"<color=green>[EventActionRunner]</color> APPLY_ACTIVITY SO-02 ke NPC {resolvedNpcId}: sudah disapa hari ini, DS direset tanpa Guanxi.");
+            return;
+        }
+
+        var choice = new ActivityChoice
+        {
+            targetNpcId = resolvedNpcId,
+            partyNpcIds = action.partyNpcIds != null && action.partyNpcIds.Count > 0
+                ? new List<int>(action.partyNpcIds)
+                : null
+        };
+
+        var outcome = ActivityRules.Resolve(def, state, cfg, choice);
+        int dPh, dMh, dLang, dEtiq, dTheory, dPractice;
+        bool clearsHomesick = false;
+
+        if (outcome.valid)
+        {
+            dPh = outcome.dPh;
+            dMh = outcome.dMh;
+            dLang = outcome.dLang;
+            dEtiq = outcome.dEtiq;
+            dTheory = outcome.dTheory;
+            dPractice = outcome.dPractice;
+            clearsHomesick = outcome.clearsHomesick;
+        }
+        else
+        {
+            // Fallback jika event sudah terjadi walau blok/status sementara menahan Check()
+            var cal = CalendarModifiers.For(state.day, cfg);
+            dPh = def.deltaPh < 0 ? BalanceConfig.CeilCost(def.deltaPh, cal.phAllMult) : def.deltaPh;
+            dMh = def.deltaMh < 0 ? BalanceConfig.CeilCost(def.deltaMh, cal.GetEffectiveMhMult(def.category)) : def.deltaMh;
+            if (string.Equals(code, "PU-04", StringComparison.OrdinalIgnoreCase) &&
+                (state.GetStatuses(cfg) & StatusFlag.Homesick) != 0)
+            {
+                dMh = cfg.Pu04HomesickMh;
+                clearsHomesick = true;
+            }
+            dLang = def.deltaLang;
+            dEtiq = def.deltaEtiq;
+            dTheory = def.deltaTheory;
+            dPractice = def.deltaPractice;
+        }
+
+        if (PlayerStats.Instance != null)
+        {
+            if (clearsHomesick)
+            {
+                PlayerStats.Instance.homesickSuppressed = true;
+            }
+            PlayerStats.Instance.ModifyStats(
+                dLanguage: dLang,
+                dEtiquette: dEtiq,
+                dMental: dMh,
+                dPhysical: dPh,
+                dTheoretical: dTheory,
+                dPractical: dPractice
+            );
+        }
+
+        if (SocialManager.Instance != null)
+        {
+            if (outcome.valid && outcome.npcDeltas.Count > 0)
+            {
+                foreach (var nd in outcome.npcDeltas)
+                {
+                    SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
+                }
+            }
+            else if (action.partyNpcIds != null && action.partyNpcIds.Count > 0)
+            {
+                foreach (int pid in action.partyNpcIds)
+                {
+                    SocialManager.Instance.TambahGuanxi(pid, def.deltaGuanxi, def.lonelinessReduction);
+                }
+            }
+            else if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
+            {
+                SocialManager.Instance.TambahGuanxi(resolvedNpcId, def.deltaGuanxi, def.lonelinessReduction);
+            }
+        }
+
+        if (string.Equals(code, "SO-02", StringComparison.OrdinalIgnoreCase) && resolvedNpcId > 0)
+        {
+            ActivityExecutor.Instance.MarkWeChatGreetedToday(resolvedNpcId);
+            if (FlagManager.Instance != null && resolvedNpcId == 104 && GameManager.Instance != null && GameManager.Instance.currentDay <= 3)
+            {
+                FlagManager.Instance.SetFlag("d1_3_greeted_edelweiss", 1, "Menyapa Edelweiss via SO-02 pada Hari 1-3");
+            }
+        }
+
+        if (TelemetryLogger.Instance != null)
+        {
+            string label = sourceEvent != null ? $"{code} ({sourceEvent.eventTitle})" : $"{code} (Event)";
+            TelemetryLogger.Instance.LogActionSnapshot(label, sourceEvent != null ? (int?)sourceEvent.eventId : null);
+        }
+
+        Debug.Log($"<color=green>[EventActionRunner]</color> APPLY_ACTIVITY {code}: PH {dPh}, MH {dMh}, LP {dLang}, CE {dEtiq}, AT {dTheory}, AP {dPractice}.");
+    }
+
+    /// <summary>
+    /// Memeriksa dan mengeksekusi aktivitas paksa (FORCE_ACTIVITY_NEXT_BLOCK) saat masuk blok Siang.
+    /// Dipanggil dari GameManager.GeserWaktu() setelah pindah ke TimeBlock.Siang.
+    /// </summary>
+    public static bool TryExecutePendingForcedActivity()
+    {
+        if (FlagManager.Instance == null || ActivityExecutor.Instance == null || GameManager.Instance == null)
+            return false;
+
+        if (GameManager.Instance.currentTimeBlock != TimeBlock.Siang)
+            return false;
+
+        if (PlayerStats.Instance != null)
+        {
+            StatusFlag st = PlayerStats.Instance.GetActiveStatuses();
+            if ((st & StatusFlag.Burnout) != 0) return false;
+        }
+
+        string pendingFlagName = null;
+        string pendingCode = null;
+        foreach (var kv in FlagManager.Instance.GetAllFlags())
+        {
+            if (kv.Value >= 1 && kv.Key.StartsWith(FORCED_ACTIVITY_FLAG_PREFIX, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase))
+            {
+                pendingFlagName = kv.Key;
+                pendingCode = kv.Key.Substring(FORCED_ACTIVITY_FLAG_PREFIX.Length).Trim().ToUpperInvariant();
+                break;
+            }
+        }
+
+        if (string.IsNullOrEmpty(pendingCode)) return false;
+
+        // Pastikan tipe hari cocok (mis. UR-01/UR-06 hanya hari kerja)
+        var def = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get(pendingCode) : null;
+        if (def != null && string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !GameManager.Instance.IsWorkday())
+        {
+            return false;
+        }
+
+        int companionId = FlagManager.Instance.GetFlag(FORCED_COMPANION_FLAG, 0);
+
+        // Hapus flag sebelum eksekusi agar tidak re-entrant bila event AFTER_ACTIVITY menggeser waktu
+        FlagManager.Instance.SetFlag(pendingFlagName, 0, $"Aktivitas paksa {pendingCode} dieksekusi");
+        FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, 0, "Reset pendamping aktivitas paksa");
+
+        Debug.Log($"<color=yellow>[EventActionRunner]</color> Menjalankan aktivitas paksa Siang: <b>{pendingCode}</b> (pendamping: {companionId}).");
+        var choice = new ActivityChoice
+        {
+            companionNpcId = companionId,
+            forceSuccess = true
+        };
+        return ActivityExecutor.Instance.TryExecute(pendingCode, choice: choice, advanceTime: true);
+    }
+
+    /// <summary>
+    /// Mengembalikan label badge HUD aktif yang dipasang lewat aksi HUD_STATUS:&lt;kode&gt;:on/off.
+    /// </summary>
+    public static List<string> GetActiveHudStatusBadges()
+    {
+        var badges = new List<string>();
+        if (FlagManager.Instance == null) return badges;
+
+        foreach (var kv in FlagManager.Instance.GetAllFlags())
+        {
+            if (kv.Value < 1 || !kv.Key.StartsWith(HUD_BADGE_FLAG_PREFIX, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            string code = kv.Key.Substring(HUD_BADGE_FLAG_PREFIX.Length).Trim();
+            if (string.IsNullOrEmpty(code)) continue;
+            badges.Add(HudBadgeLabels.TryGetValue(code, out string label) ? label : code);
+        }
+        badges.Sort(StringComparer.Ordinal);
+        return badges;
+    }
+}

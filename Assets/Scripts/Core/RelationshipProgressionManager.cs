@@ -213,6 +213,16 @@ public class RelationshipProgressionManager : MonoBehaviour
     // 2. CASUAL DIALOGUE POOL (IDLE / FREE TIME CHAT)
     // =========================================================================
     /// <summary>
+    /// Memilih indeks baris dialog kasual secara deterministik: (currentDay + npcId) mod rowCount (07_EVENT.md bagian 7).
+    /// </summary>
+    public static int SelectDeterministicCasualIndex(int currentDay, int npcId, int rowCount)
+    {
+        if (rowCount <= 0) return 0;
+        int mod = (currentDay + npcId) % rowCount;
+        return mod < 0 ? mod + rowCount : mod;
+    }
+
+    /// <summary>
     /// Menarik node dialog kasual/santai yang sesuai dengan affection_state saat ini
     /// serta memprioritaskan callback konsekuensial berbasis Story Flag jika tersedia.
     /// </summary>
@@ -229,7 +239,7 @@ public class RelationshipProgressionManager : MonoBehaviour
                                    $"AND req_flag_name IN (" +
                                    $"    SELECT flag_name FROM tbl_story_flags WHERE flag_value = tbl_dialogue_nodes.req_flag_val" +
                                    $") " +
-                                   $"ORDER BY priority DESC, req_affection_state DESC LIMIT 1;";
+                                   $"ORDER BY priority DESC, req_affection_state DESC, node_id ASC LIMIT 1;";
             DataTable dtCallback = DatabaseManager.Instance.ExecuteQuery(callbackQuery);
 
             if (dtCallback != null && dtCallback.Rows.Count > 0)
@@ -239,17 +249,19 @@ public class RelationshipProgressionManager : MonoBehaviour
                 return callbackNodeId;
             }
 
-            // 2. Dialog Kasual Normal (Sesuai affection_state saat ini tanpa syarat flag)
+            // 2. Dialog Kasual Normal (Sesuai affection_state saat ini tanpa syarat flag, terurut node_id ASC)
             string query = $"SELECT node_id FROM tbl_dialogue_nodes " +
                            $"WHERE npc_id = {npcId} AND req_affection_state = {currentAffectionState} " +
                            $"AND req_flag_name IS NULL " +
-                           $"AND node_id BETWEEN 1100 AND 1999;";
+                           $"AND node_id BETWEEN 1100 AND 1999 " +
+                           $"ORDER BY node_id ASC;";
             DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
 
             if (dt != null && dt.Rows.Count > 0)
             {
-                int randomIndex = UnityEngine.Random.Range(0, dt.Rows.Count);
-                return Convert.ToInt32(dt.Rows[randomIndex]["node_id"]);
+                int currentDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                int deterministicIndex = SelectDeterministicCasualIndex(currentDay, npcId, dt.Rows.Count);
+                return Convert.ToInt32(dt.Rows[deterministicIndex]["node_id"]);
             }
 
             // 3. Fallback ke affection state yang lebih rendah jika belum ada dialog khusus
@@ -258,11 +270,14 @@ public class RelationshipProgressionManager : MonoBehaviour
                 string fallbackQ = $"SELECT node_id FROM tbl_dialogue_nodes " +
                                    $"WHERE npc_id = {npcId} AND req_affection_state = {s} " +
                                    $"AND req_flag_name IS NULL " +
-                                   $"AND node_id BETWEEN 1100 AND 1999;";
+                                   $"AND node_id BETWEEN 1100 AND 1999 " +
+                                   $"ORDER BY node_id ASC;";
                 DataTable dtFallback = DatabaseManager.Instance.ExecuteQuery(fallbackQ);
                 if (dtFallback != null && dtFallback.Rows.Count > 0)
                 {
-                    return Convert.ToInt32(dtFallback.Rows[0]["node_id"]);
+                    int currentDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                    int idx = SelectDeterministicCasualIndex(currentDay, npcId, dtFallback.Rows.Count);
+                    return Convert.ToInt32(dtFallback.Rows[idx]["node_id"]);
                 }
             }
         }

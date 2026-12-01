@@ -109,11 +109,24 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('bolos_rumor', 5, '02_AKTIVITAS.md (IZ-03)', 'Tambahan rumor_contribution semua relasi saat Bolos'),
 ('admin_deadline_day', 7, '02_AKTIVITAS.md (UR-01)', 'Batas hari wajib penyelesaian UR-01 izin tinggal'),
 ('admin_late_gx_penalty', -5, '02_AKTIVITAS.md (UR-01)', 'Penalti GX Xiang Bai bila UR-01 belum selesai lewat hari 7'),
-('admin_reminder_every_days', 3, '02_AKTIVITAS.md (UR-01)', 'Interval hari pengingat ulang UR-01 bila belum selesai'),
+('admin_late_mh_penalty', -10, 'EV-01c (teguran Xiang Bai)', 'Penalti MH saat teguran keterlambatan izin tinggal EV-01c'),
+('admin_reminder_every_days', 3, '02_AKTIVITAS.md (UR-01)', 'Interval hari pengingat ulang UR-01 bila belum selesai (legacy, diganti EV-01c)'),
 
 -- 11. Tier HSK & Ambang Kelulusan Akademik
 ('lp_tier1', 25, '01_STAT.md (HSK 1-2)', 'Batas bawah LP untuk HSK 1-2'),
 ('lp_tier2', 50, '01_STAT.md (HSK 3-4)', 'Batas bawah LP untuk HSK 3-4'),
 ('lp_tier3', 75, '01_STAT.md (HSK 5-6)', 'Batas bawah LP untuk HSK 5-6'),
-('pass_theory', 57, '05_BALANCING / Rebalance 60d', 'Ambang kelulusan AT saat UTS Hari 30'),
-('pass_practice', 54, '05_BALANCING / Rebalance 60d', 'Ambang kelulusan AP saat UTS Hari 30');
+('pass_theory', 54, '05_BALANCING / Rebalance 60d (57->54 pasca EV-01c Hari 8)', 'Ambang kelulusan AT saat UTS Hari 30'),
+('pass_practice', 54, '05_BALANCING / Rebalance 60d', 'Ambang kelulusan AP saat UTS Hari 30'),
+
+-- 12. Gerbang Naskah & Engine Event Terkondisi (07_EVENT.md 5.1)
+('gate_d4_lp', 9, 'Naskah Hari 4: start_lp + 2 * delta_lang(AK-04)', 'Fallback rumus dinamis gerbang Mandarin Hari 4 & 6 (Keputusan K7)'),
+('gate_d4_ce', 15, 'Naskah Hari 4: start_ce + delta_etiq(SO-01)', 'Fallback rumus dinamis gerbang Etika Hari 4'),
+('gate_d4_ce_high', 25, '07_EVENT.md 5.1 / Naskah Hari 6', 'Gerbang CE tinggi pada naskah Hari 6'),
+('gate_d6_ce_high', 25, '08_PERBAIKAN_PRIORITAS.md P2.1 (alias gate_d4_ce_high)', 'Alias kompatibilitas gerbang CE tinggi Hari 6'),
+('gate_hanzi_read', 25, '07_EVENT.md 5.1 (lp_tier1)', 'Ambang baca hanzi tanpa terjemahan (EV-01, EV-02c)'),
+('gate_ev01d_read', 15, '07_EVENT.md 5.1 (gate_lp_kuaidi)', 'Ambang baca nama dokumen pada EV-01d'),
+('card_late_gx_penalty', -5, '07_EVENT.md 5.1 (Naskah EV-01d)', 'Penalti Guanxi saat terlambat ambil kartu izin tinggal'),
+('card_due_offset_days', 14, '07_EVENT.md 5.1 (Naskah EV-01d)', 'Jarak hari dari UR-01 selesai hingga jadwal ambil kartu izin'),
+('event_max_per_trigger', 2, '07_EVENT.md 3.2', 'Maksimal jumlah event VN berantai dalam satu titik cek'),
+('ev_status_cooldown_days', 0, '07_EVENT.md 5.1', 'Jeda minimal hari antar pemicu ulang event STATUS_ONSET');

@@ -63,6 +63,7 @@ namespace Tokimemo.Simulation
         public int maxGlobalRumorLevel;
         public bool ur01SucceededBeforeDay7;
         public int ur01CompletedDay;
+        public int ur01LatePenaltyCount;
         public int maxConsecutiveSoftlockDays;
 
         public int[] finalGuanxi = new int[4];
@@ -98,6 +99,7 @@ namespace Tokimemo.Simulation
             int freeWorkdaySlotCounter = 0;
             int pureSocialNightToggle = 0;
             int consecutiveNoActionDays = 0;
+            bool ev01cTriggered = false;
             bool currentlySick = (state.GetStatuses(cfg) & StatusFlag.Sick) != 0;
 
             void TrackSickTransition()
@@ -140,10 +142,10 @@ namespace Tokimemo.Simulation
                         if (state.ph <= 0) report.burnoutFromPhCount++;
                     }
                     TrackSickTransition();
-                    if (outc.marksUr01Done && day <= cfg.AdminDeadlineDay)
+                    if (outc.marksUr01Done)
                     {
-                        report.ur01SucceededBeforeDay7 = true;
-                        report.ur01CompletedDay = day;
+                        if (report.ur01CompletedDay == 0) report.ur01CompletedDay = day;
+                        if (day <= cfg.AdminDeadlineDay) report.ur01SucceededBeforeDay7 = true;
                     }
                     if (outc.endsDay)
                     {
@@ -181,6 +183,31 @@ namespace Tokimemo.Simulation
                 // BLOK 1: PAGI
                 // =========================================================
                 state.timeBlock = SimTimeBlock.Pagi;
+
+                // EV-01c (event 1112 / 08 P4.3): hari kerja pertama setelah admin_deadline_day jika UR-01 belum selesai
+                if (!ev01cTriggered && ActivityRules.ShouldForceAdmin(state, cfg))
+                {
+                    ev01cTriggered = true;
+                    state.forcedUr01Pending = true;
+                    report.ur01LatePenaltyCount++;
+                    var xiang = state.FindRelation(ActivityRules.LECTURER_NPC_ID);
+                    if (xiang != null)
+                    {
+                        xiang.guanxiScore = Math.Max(0, Math.Min(100, xiang.guanxiScore + cfg.AdminLateGxPenalty));
+                        ActivityRules.UpdateAffectionState(xiang);
+                    }
+                    bool prevBo = state.isBurnedOut;
+                    ActivityRules.ApplyStatsDelta(state, dMh: cfg.AdminLateMhPenalty);
+                    if (!prevBo && state.isBurnedOut)
+                    {
+                        hadBurnoutToday = true;
+                        report.burnoutCount++;
+                        if (state.mh <= 0) report.burnoutFromMhCount++;
+                        if (state.ph <= 0) report.burnoutFromPhCount++;
+                    }
+                    actionsToday.Add("EV-01c");
+                }
+
                 if (state.isBurnedOut)
                 {
                     DoAct("PU-01");
@@ -213,8 +240,8 @@ namespace Tokimemo.Simulation
                         case SurveyArchetype.Balanced:
                             if (isSaturday)
                             {
-                                // Sabtu: SO-07 (2 slot: Pagi + Siang)
-                                DoAct("SO-07", new ActivityChoice { partyNpcIds = new List<int> { 102, 103, 104 } });
+                                // Sabtu: SO-07 (2 slot: Pagi + Siang) untuk semua peer yang sudah dikenal
+                                DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
                             }
                             else
                             {
@@ -230,7 +257,7 @@ namespace Tokimemo.Simulation
                         case SurveyArchetype.PureSocial:
                             if (isSaturday)
                             {
-                                DoAct("SO-07", new ActivityChoice { partyNpcIds = new List<int> { 102, 103, 104 } });
+                                DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
                             }
                             else
                             {
@@ -238,7 +265,7 @@ namespace Tokimemo.Simulation
                                 int target = PickSocialTarget(state);
                                 if (!DoAct("SO-03", new ActivityChoice { targetNpcId = target }))
                                 {
-                                    if (!DoAct("SO-07", new ActivityChoice { partyNpcIds = new List<int> { 102, 103, 104 } }))
+                                    if (!DoAct("SO-07", new ActivityChoice { partyNpcIds = null }))
                                         DoAct("PU-03");
                                 }
                             }
@@ -281,6 +308,15 @@ namespace Tokimemo.Simulation
                     {
                         DoAct("PU-01");
                     }
+                    else if (state.IsWorkday && state.forcedUr01Pending && !state.ur01Completed)
+                    {
+                        // EV-01c FORCE_ACTIVITY_NEXT_BLOCK:UR-01:companion=101 (selalu berhasil agar tidak softlock)
+                        if (DoAct("UR-01", new ActivityChoice { companionNpcId = ActivityRules.LECTURER_NPC_ID, forceSuccess = true }))
+                        {
+                            state.forcedUr01Pending = false;
+                            if (!state.IsTuesdayOrThursday) freeWorkdaySlotCounter++;
+                        }
+                    }
                     else if (state.IsWorkday && state.IsTuesdayOrThursday)
                     {
                         // Siang Selasa & Kamis terkunci ke AK-02 (jadwal lab)
@@ -315,18 +351,18 @@ namespace Tokimemo.Simulation
                                 break;
 
                             case SurveyArchetype.Penyendiri:
-                                // Seperti Balanced tapi tanpa aktivitas sosial -> UR-05 hari 1-4, lalu AK-03 / PU-02
+                                // Seperti Balanced tapi tanpa aktivitas sosial -> UR-05 hari 1-4, lalu AK-03 / PU-02 (dan PU-02 bila MH kritis <= 15)
                                 if (day <= 4 && state.GetNextUnlearnedApp() != null)
                                 {
                                     DoAct("UR-05");
                                 }
-                                else if (freeWorkdaySlotCounter % 3 == 0)
+                                else if (freeWorkdaySlotCounter % 3 == 0 || state.mh <= 15)
                                 {
                                     DoAct("PU-02");
                                 }
                                 else
                                 {
-                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
                                 }
                                 freeWorkdaySlotCounter++;
                                 break;
@@ -363,6 +399,20 @@ namespace Tokimemo.Simulation
                 if (!sleptEarlyToday)
                 {
                     state.timeBlock = SimTimeBlock.Malam;
+
+                    // Event 104 (Hari 4: Dua Wajah / PREP_D4): mengenalkan Yang Mei (103) pada malam non-Burnout >= Hari 4
+                    if (day >= 4 && !state.isBurnedOut)
+                    {
+                        var ym = state.FindRelation(103);
+                        if (ym != null && ym.affectionState < 0)
+                        {
+                            ym.guanxiScore = 10;
+                            ym.lonelinessMeter = 0;
+                            ym.daysSinceLastInteract = 0;
+                            ym.affectionState = 0;
+                        }
+                    }
+
                     if (state.isBurnedOut)
                     {
                         DoAct("PU-01");
@@ -648,25 +698,29 @@ namespace Tokimemo.Simulation
         {
             if (state.relations.Count == 0) return 0;
 
-            // Di hari 1-4 prioritaskan Li Haoran (102) agar GX >= 30 cepat tercapai untuk pendamping UR-01
+            // Di hari 1-4 prioritaskan Edelweiss (104) / Li Haoran (102) yang dikenal agar GX >= 30 cepat tercapai untuk UR-01
             if (day <= 4)
             {
+                var edel = state.FindRelation(104);
+                if (edel != null && edel.affectionState >= 0 && edel.guanxiScore < 30 && !state.wechatGreetedNpcIdsToday.Contains(104))
+                    return 104;
                 var li = state.FindRelation(102);
-                if (li != null && li.guanxiScore < 30 && !state.wechatGreetedNpcIdsToday.Contains(102))
+                if (li != null && li.affectionState >= 0 && li.guanxiScore < 30 && !state.wechatGreetedNpcIdsToday.Contains(102))
                     return 102;
             }
 
-            // Setelah itu pilih NPC dengan loneliness tertinggi agar tidak ada yang menyentuh >= 75
+            // Setelah itu pilih NPC dikenal dengan loneliness tertinggi agar tidak ada yang menyentuh >= 75
             SimNpcRelation best = null;
             foreach (var r in state.relations)
             {
+                if (r.affectionState < 0) continue;
                 if (state.wechatGreetedNpcIdsToday.Contains(r.npcId)) continue;
                 if (best == null || r.lonelinessMeter > best.lonelinessMeter)
                 {
                     best = r;
                 }
             }
-            return best != null ? best.npcId : state.relations[0].npcId;
+            return best != null ? best.npcId : 104;
         }
 
         private static int PickSocialTarget(SimState state)
@@ -674,20 +728,20 @@ namespace Tokimemo.Simulation
             SimNpcRelation best = null;
             foreach (var r in state.relations)
             {
-                if (r.IsLecturer) continue; // Prioritaskan peer untuk makan/game/belajar bareng
+                if (r.IsLecturer || r.affectionState < 0) continue; // Prioritaskan peer yang sudah dikenal
                 if (best == null || r.lonelinessMeter > best.lonelinessMeter)
                 {
                     best = r;
                 }
             }
-            return best != null ? best.npcId : 102;
+            return best != null ? best.npcId : 104;
         }
 
         private static int FindValidCompanion(SimState state, BalanceConfig cfg)
         {
             foreach (var r in state.relations)
             {
-                if (r.IsPeer && r.guanxiScore >= cfg.CompanionMinGuanxi)
+                if (r.IsPeer && r.affectionState >= 0 && r.guanxiScore >= cfg.CompanionMinGuanxi)
                     return r.npcId;
             }
             return 0;

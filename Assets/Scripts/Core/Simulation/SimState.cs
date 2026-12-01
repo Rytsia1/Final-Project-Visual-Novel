@@ -75,6 +75,9 @@ namespace Tokimemo.Simulation
 
         public bool ur01Completed = false;
         public int ur01LastLatePenaltyDay = 0;
+        public int cardDueDay = 0;
+        public bool cardCollected = false;
+        public bool forcedUr01Pending = false;
         public int globalRumorLevel = 0;
         public bool rumorLevel3ExplodedOnce = false;
 
@@ -105,7 +108,7 @@ namespace Tokimemo.Simulation
         {
             for (int i = 0; i < relations.Count; i++)
             {
-                if (relations[i].interactedToday) return true;
+                if (relations[i].affectionState >= 0 && relations[i].interactedToday) return true;
             }
             return false;
         }
@@ -156,7 +159,8 @@ namespace Tokimemo.Simulation
 
             state.relations.Add(new SimNpcRelation { npcId = 101, npcName = "Xiang Bai", baseDecayRate = 2, guanxiScore = 15, affectionState = 1 });
             state.relations.Add(new SimNpcRelation { npcId = 102, npcName = "Li Haoran", baseDecayRate = 5, guanxiScore = 20, affectionState = 0 });
-            state.relations.Add(new SimNpcRelation { npcId = 103, npcName = "Yang Mei", baseDecayRate = 5, guanxiScore = 20, affectionState = 1 });
+            // Yang Mei belum dikenal sebelum Hari 4 (08 P3.2 & naskah day4_dua_wajah_v2.md)
+            state.relations.Add(new SimNpcRelation { npcId = 103, npcName = "Yang Mei", baseDecayRate = 5, guanxiScore = 10, affectionState = -1 });
             state.relations.Add(new SimNpcRelation { npcId = 104, npcName = "Edelweiss", baseDecayRate = 3, guanxiScore = 20, affectionState = 0 });
 
             return state;
@@ -184,6 +188,9 @@ namespace Tokimemo.Simulation
                 quickActionCountToday = new Dictionary<string, int>(quickActionCountToday, StringComparer.OrdinalIgnoreCase),
                 ur01Completed = ur01Completed,
                 ur01LastLatePenaltyDay = ur01LastLatePenaltyDay,
+                cardDueDay = cardDueDay,
+                cardCollected = cardCollected,
+                forcedUr01Pending = forcedUr01Pending,
                 globalRumorLevel = globalRumorLevel,
                 rumorLevel3ExplodedOnce = rumorLevel3ExplodedOnce
             };

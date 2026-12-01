@@ -21,7 +21,7 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
  0, 0, 'EVT_UR01_FAIL'),
 
 (11010, 0, 'Sistem',
- '[TODO-NARASI] Salah menu! Karena keterbatasan Mandarin, pesanan makanan halalmu tertukar dengan hidangan non-halal (cerita responden R01: pesan rice bowl ayam, dapat braised pork). Mental Health turun.',
+ '[TODO-NARASI] Salah menu! Karena keterbatasan Mandarin, pesanan makanan halalmu tertukar dengan hidangan non-halal (cerita responden R10: pesan rice bowl ayam, dapat braised pork). Mental Health turun.',
  0, 0, 'EVT_SALAH_MENU'),
 
 (11011, 0, 'Sistem',
