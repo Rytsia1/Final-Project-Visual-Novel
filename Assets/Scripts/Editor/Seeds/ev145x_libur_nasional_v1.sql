@@ -136,43 +136,39 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- 1450 B Pilihan 1 (node 15773)
-(15771, 15773, 15773, '[Terjemahkan seluruhnya dengan fitur terjemahan WeChat]', 15774, 15774, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_baca', 'lb18_baca', 1, 1, '', '', ''),
-(15772, 15773, 15773, '[Cukup tahu bahwa libur]', 15776, 15776, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_lewati', 'lb18_lewati', 1, 1, '', '', ''),
+(15771, 15773, 15773, '[Terjemahkan seluruhnya dengan fitur terjemahan WeChat]', 15774, 15774, NULL, 0, 0, 0, 0, 'lb18_baca', 'lb18_baca', 1, 1, '', '', ''),
+(15772, 15773, 15773, '[Cukup tahu bahwa libur]', 15776, 15776, NULL, 0, 0, 0, 0, 'lb18_lewati', 'lb18_lewati', 1, 1, '', '', ''),
 
 -- 1451 Pilihan 1 (node 15786)
-(15781, 15786, 15786, '[Pesan lewat aplikasi]', 15787, 15787, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:UR-02; CONSUME_SLOT_ON_COMPLETE'),
-(15782, 15786, 15786, '[Makan camilan atau bekal]', 15788, 15788, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_camilan', 'lb18_camilan', 1, 1, '', 'SNACK >= 1 || FLAG:lb17_bekal', 'IF:!FLAG:lb17_bekal => ADD_SNACK:-1'),
-(15783, 15786, 15786, '[Terima ajakan Edelweiss]', 15789, 15789, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_edel_makan', 'lb18_edel_makan', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
-(15784, 15786, 15786, '[Lewati makan siang]', 15793, 15793, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb18_lapar', 'lb18_lapar', 1, 1, '', '', 'ADD_STAT:MH:@ur02_fail_mh'),
+(15781, 15786, 15786, '[Pesan lewat aplikasi]', 15787, 15787, NULL, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:UR-02; CONSUME_SLOT_ON_COMPLETE'),
+(15782, 15786, 15786, '[Makan camilan atau bekal]', 15788, 15788, NULL, 0, 0, 0, 0, 'lb18_camilan', 'lb18_camilan', 1, 1, '', 'SNACK >= 1 || FLAG:lb17_bekal', 'IF:!FLAG:lb17_bekal => ADD_SNACK:-1'),
+(15783, 15786, 15786, '[Terima ajakan Edelweiss]', 15789, 15789, 104, 0, 0, 0, 0, 'lb18_edel_makan', 'lb18_edel_makan', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
+(15784, 15786, 15786, '[Lewati makan siang]', 15793, 15793, NULL, 0, 0, 0, 0, 'lb18_lapar', 'lb18_lapar', 1, 1, '', '', 'ADD_STAT:MH:@ur02_fail_mh'),
 
 -- 1452 Pilihan 1 (node 15809)
-(15801, 15809, 15809, '[Balas Edelweiss]', 15811, 15811, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:104:15811:15813:sapa:SET_FLAG:lb19_edel_ajak; APPLY_ACTIVITY:SO-02:npc=104'),
-(15802, 15809, 15809, '[Video call keluarga]', 15814, 15814, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb19_videocall', 'lb19_videocall', 1, 1, '', '', 'APPLY_ACTIVITY:PU-04; CONSUME_SLOT_ON_COMPLETE'),
-(15803, 15809, 15809, '[Tahan sendiri]', 15815, 15815, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb19_sendiri', 'lb19_sendiri', 1, 1, '', '', ''),
+(15801, 15809, 15809, '[Balas Edelweiss]', 15811, 15811, 104, 0, 0, 0, 0, '', '', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'OPEN_WECHAT_COMPOSER:104:15811:15813:sapa:SET_FLAG:lb19_edel_ajak; APPLY_ACTIVITY:SO-02:npc=104'),
+(15802, 15809, 15809, '[Video call keluarga]', 15814, 15814, NULL, 0, 0, 0, 0, 'lb19_videocall', 'lb19_videocall', 1, 1, '', '', 'APPLY_ACTIVITY:PU-04; CONSUME_SLOT_ON_COMPLETE'),
+(15803, 15809, 15809, '[Tahan sendiri]', 15815, 15815, NULL, 0, 0, 0, 0, 'lb19_sendiri', 'lb19_sendiri', 1, 1, '', '', ''),
 
 -- 1453 Pilihan 1 (node 15831)
-(15831, 15831, 15831, '[Ke perpustakaan]', 15832, 15832, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
-(15832, 15831, 15831, '[Tetap di kamar]', 15839, 15839, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb20_kamar', 'lb20_kamar', 1, 1, '', '', ''),
+(15831, 15831, 15831, '[Ke perpustakaan]', 15832, 15832, NULL, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
+(15832, 15831, 15831, '[Tetap di kamar]', 15839, 15839, NULL, 0, 0, 0, 0, 'lb20_kamar', 'lb20_kamar', 1, 1, '', '', ''),
 
 -- 1453 Pilihan 2 (node 15838)
-(15841, 15838, 15838, '[Belajar bersama]', 15842, 15842, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb20_belajar', 'lb20_belajar', 1, 1, '', '', 'APPLY_ACTIVITY:SO-04:npc=104; CONSUME_SLOT_ON_COMPLETE'),
-(15842, 15838, 15838, '[Mampir sebentar saja]', 15843, 15843, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb20_mampir', 'lb20_mampir', 1, 1, '', '', ''),
+(15841, 15838, 15838, '[Belajar bersama]', 15842, 15842, 104, 0, 0, 0, 0, 'lb20_belajar', 'lb20_belajar', 1, 1, '', '', 'APPLY_ACTIVITY:SO-04:npc=104; CONSUME_SLOT_ON_COMPLETE'),
+(15842, 15838, 15838, '[Mampir sebentar saja]', 15843, 15843, NULL, 0, 0, 0, 0, 'lb20_mampir', 'lb20_mampir', 1, 1, '', '', ''),
 
 -- 1454 Pilihan 1 (node 15862)
-(15861, 15862, 15862, '[Datang]', 15863, 15863, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
-(15862, 15862, 15862, '[Abaikan pesannya]', 15872, 15872, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb22_abaikan_haoran', 'lb22_abaikan_haoran', 1, 1, '', '', ''),
+(15861, 15862, 15862, '[Datang]', 15863, 15863, 102, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
+(15862, 15862, 15862, '[Abaikan pesannya]', 15872, 15872, 102, 0, 0, 0, 0, 'lb22_abaikan_haoran', 'lb22_abaikan_haoran', 1, 1, '', '', ''),
 
 -- 1454 Pilihan 2 (node 15867)
-(15871, 15867, 15867, '[Bantu dia]', 15868, 15868, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb22_bantu_haoran', 'lb22_bantu_haoran', 1, 1, '', '', 'APPLY_ACTIVITY:SO-04:npc=102; CONSUME_SLOT_ON_COMPLETE'),
-(15872, 15867, 15867, '[Antar dia masuk, lalu pergi]', 15869, 15869, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'lb22_antar_haoran', 'lb22_antar_haoran', 1, 1, '', '', '');
+(15871, 15867, 15867, '[Bantu dia]', 15868, 15868, 102, 0, 0, 0, 0, 'lb22_bantu_haoran', 'lb22_bantu_haoran', 1, 1, '', '', 'APPLY_ACTIVITY:SO-04:npc=102; CONSUME_SLOT_ON_COMPLETE'),
+(15872, 15867, 15867, '[Antar dia masuk, lalu pergi]', 15869, 15869, 102, 0, 0, 0, 0, 'lb22_antar_haoran', 'lb22_antar_haoran', 1, 1, '', '', '');
 
 -- ==================== REGISTRASI EVENT 1450-1455 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -180,81 +176,42 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1450, 'Libur Nasional: Roda Koper', NULL, 18, 18, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 92, 15750, 0, 0,
- 'EV1450_LIBUR_RODA_KOPER', 18, 18, 'Morning', 0, 0, 0, NULL, 1, 15750, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 18', '',
  'IF:LP >= @lp_tier1 => SET_FLAG:lb18_tahu_kantin=1; IF:KNOWN:104 => SET_FLAG:lb18_pesan_edel=1; IF:TAHU_INFO_GRUP => SET_FLAG:lb18_baca=1', 1),
 
 (1451, 'Libur Nasional: Kantin Tutup', NULL, 18, 18, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 80, 15780, 0, 0,
- 'EV1451_LIBUR_KANTIN_TUTUP', 18, 18, 'Afternoon', 0, 0, 0, NULL, 1, 15780, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 18', '', '', 1),
 
 (1452, 'Libur Nasional: Petir di Asrama Kosong', NULL, 19, 19, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 80, 15800, 0, 0,
- 'EV1452_LIBUR_PETIR_ASRAMA', 19, 19, 'Evening', 0, 0, 0, NULL, 1, 15800, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 19', '',
  'IF:KNOWN:104 && GX:104 >= @companion_min_guanxi => SET_FLAG:lb19_pesan_edel=1', 1),
 
 (1453, 'Libur Nasional: Perpustakaan Setengah Terang', NULL, 20, 20, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 70, 15830, 0, 0,
- 'EV1453_LIBUR_PERPUS', 20, 20, 'Afternoon', 0, 0, 0, NULL, 1, 15830, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 20 && KNOWN:104', '',
  'IF:!FLAG:lb20_kamar && GX:104 < @companion_min_guanxi => SET_FLAG:lb20_permen=1; IF:!FLAG:lb20_kamar && GX:104 < @companion_min_guanxi => ADD_GX:104:@lib_candy_gx', 1),
 
 (1454, 'Libur Nasional: Haoran Lupa Kartu', NULL, 22, 22, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 60, 15860, 0, 0,
- 'EV1454_LIBUR_HAORAN_LAB', 22, 22, 'Afternoon', 0, 0, 0, NULL, 1, 15860, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 22 && DONE:1130', '', '', 1),
 
 (1455, 'Libur Nasional: Semua Pulang', NULL, 24, 24, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 85, 15880, 0, 0,
- 'EV1455_LIBUR_SEMUA_PULANG', 24, 24, 'Evening', 0, 0, 0, NULL, 1, 15880, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 24', '',
  'IF:KNOWN:103 => SET_FLAG:lb24_oleh_yangmei=1; IF:KNOWN:104 && FLAG:lb18_baca => SET_FLAG:lb24_ingatkan_sabtu=1; SET_FLAG:lb_libur_selesai=1', 1);
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1450, 'EV1450_LIBUR_RODA_KOPER', 'Libur Nasional: Roda Koper', 92, 18, 18, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15750, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 18', '',
- 'IF:LP >= @lp_tier1 => SET_FLAG:lb18_tahu_kantin=1; IF:KNOWN:104 => SET_FLAG:lb18_pesan_edel=1; IF:TAHU_INFO_GRUP => SET_FLAG:lb18_baca=1', 1),
-
-(1451, 'EV1451_LIBUR_KANTIN_TUTUP', 'Libur Nasional: Kantin Tutup', 80, 18, 18, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15780, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 18', '', '', 1),
-
-(1452, 'EV1452_LIBUR_PETIR_ASRAMA', 'Libur Nasional: Petir di Asrama Kosong', 80, 19, 19, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15800, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 19', '',
- 'IF:KNOWN:104 && GX:104 >= @companion_min_guanxi => SET_FLAG:lb19_pesan_edel=1', 1),
-
-(1453, 'EV1453_LIBUR_PERPUS', 'Libur Nasional: Perpustakaan Setengah Terang', 70, 20, 20, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15830, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 20 && KNOWN:104', '',
- 'IF:!FLAG:lb20_kamar && GX:104 < @companion_min_guanxi => SET_FLAG:lb20_permen=1; IF:!FLAG:lb20_kamar && GX:104 < @companion_min_guanxi => ADD_GX:104:@lib_candy_gx', 1),
-
-(1454, 'EV1454_LIBUR_HAORAN_LAB', 'Libur Nasional: Haoran Lupa Kartu', 60, 22, 22, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15860, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 22 && DONE:1130', '', '', 1),
-
-(1455, 'EV1455_LIBUR_SEMUA_PULANG', 'Libur Nasional: Semua Pulang', 85, 24, 24, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15880, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 24', '',
- 'IF:KNOWN:103 => SET_FLAG:lb24_oleh_yangmei=1; IF:KNOWN:104 && FLAG:lb18_baca => SET_FLAG:lb24_ingatkan_sabtu=1; SET_FLAG:lb_libur_selesai=1', 1);

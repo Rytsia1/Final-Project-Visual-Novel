@@ -181,7 +181,7 @@ public class DatabaseManager : MonoBehaviour
     private static readonly string[] SessionTables =
     {
         "tbl_player_profile", "tbl_player_stats", "tbl_npc_relations", "tbl_story_flags",
-        "tbl_game_flags", "tbl_events", "tbl_game_events", "tbl_character_events", "tbl_promises",
+        "tbl_game_flags", "tbl_events", "tbl_character_events", "tbl_promises",
         "tbl_event_log"
     };
 
@@ -521,8 +521,87 @@ public class DatabaseManager : MonoBehaviour
                 }
 
                 MigrateSaveGameEventsSourceTable(cmd);
+                CleanupLegacySchemaColumns(conn, cmd);
             }
         }
+    }
+
+    // Kolom ganda warisan penamaan lama (fase 7a-7i). Runtime (GameEvent/DialogueOption.FromDataRow)
+    // selalu membaca kolom "dipertahankan" lebih dulu; kolom "dibuang" hanya dipakai bila kolom
+    // dipertahankan bernilai NULL/kosong. Nilainya dilipat dulu dengan aturan yang sama, baru dibuang,
+    // sehingga perilaku gameplay tidak berubah.
+    // { tabel, kolom dibuang, kolom dipertahankan, ekspresi nilai, kondisi fallback dulu berlaku }
+    private static readonly string[,] LegacyColumnDrops = new string[,]
+    {
+        { "tbl_events", "event_name", "event_title", "event_name", "(event_title IS NULL OR event_title = '') AND event_name IS NOT NULL" },
+        { "tbl_events", "day_trigger", "min_day", "day_trigger", "min_day IS NULL AND day_trigger IS NOT NULL" },
+        { "tbl_events", "day_end", "max_day", "day_end", "max_day IS NULL AND day_end IS NOT NULL" },
+        { "tbl_events", "time_slot", "time_block", "CASE lower(time_slot) WHEN 'morning' THEN 'Pagi' WHEN 'afternoon' THEN 'Siang' WHEN 'night' THEN 'Malam' ELSE time_slot END", "time_block IS NULL AND time_slot IS NOT NULL" },
+        { "tbl_events", "is_workday", "day_type", "CASE WHEN is_workday = 1 THEN 'Workday' ELSE 'Weekend' END", "day_type IS NULL AND is_workday IS NOT NULL" },
+        { "tbl_events", "required_language", "min_lang", "required_language", "min_lang IS NULL AND required_language IS NOT NULL" },
+        { "tbl_events", "required_etiquette", "min_etiq", "required_etiquette", "min_etiq IS NULL AND required_etiquette IS NOT NULL" },
+        { "tbl_events", "required_flag_key", "req_flag_name", "required_flag_key", "(req_flag_name IS NULL OR req_flag_name = '') AND required_flag_key IS NOT NULL AND required_flag_key <> ''" },
+        { "tbl_events", "required_flag_value", "req_flag_val", "required_flag_value", "req_flag_val IS NULL AND required_flag_value IS NOT NULL" },
+        { "tbl_events", "start_dialogue_id", "start_node_id", "start_dialogue_id", "start_node_id IS NULL AND start_dialogue_id IS NOT NULL" },
+        // Urutan effect_* sebelum stat_* = urutan fallback lama di DialogueOption.
+        { "tbl_dialogue_options", "effect_physical", "delta_ph", "effect_physical", "delta_ph IS NULL AND effect_physical IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_mental", "delta_mh", "effect_mental", "delta_mh IS NULL AND effect_mental IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_theoretical", "delta_theory", "effect_theoretical", "delta_theory IS NULL AND effect_theoretical IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_practical", "delta_practice", "effect_practical", "delta_practice IS NULL AND effect_practical IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_language", "delta_lang", "effect_language", "delta_lang IS NULL AND effect_language IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_etiquette", "delta_etiq", "effect_etiquette", "delta_etiq IS NULL AND effect_etiquette IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_guanxi", "delta_guanxi", "effect_guanxi", "delta_guanxi IS NULL AND effect_guanxi IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_loneliness", "delta_loneliness", "effect_loneliness", "delta_loneliness IS NULL AND effect_loneliness IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_rumor", "delta_rumor", "effect_rumor", "delta_rumor IS NULL AND effect_rumor IS NOT NULL" },
+        { "tbl_dialogue_options", "effect_mianzi_penalty", null, null, null }, // tidak pernah dibaca kode mana pun
+        { "tbl_dialogue_options", "stat_cost_ph", "delta_ph", "-stat_cost_ph", "delta_ph IS NULL AND stat_cost_ph IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_cost_mh", "delta_mh", "-stat_cost_mh", "delta_mh IS NULL AND stat_cost_mh IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_theory", "delta_theory", "stat_gain_theory", "delta_theory IS NULL AND stat_gain_theory IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_practice", "delta_practice", "stat_gain_practice", "delta_practice IS NULL AND stat_gain_practice IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_language", "delta_lang", "stat_gain_language", "delta_lang IS NULL AND stat_gain_language IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_etiquette", "delta_etiq", "stat_gain_etiquette", "delta_etiq IS NULL AND stat_gain_etiquette IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_guanxi_amount", "delta_guanxi", "stat_gain_guanxi_amount", "delta_guanxi IS NULL AND stat_gain_guanxi_amount IS NOT NULL" },
+        { "tbl_dialogue_options", "stat_gain_guanxi_npc_id", "target_npc_id", "stat_gain_guanxi_npc_id", "(target_npc_id IS NULL OR target_npc_id <= 0) AND stat_gain_guanxi_npc_id > 0" }
+    };
+
+    /// <summary>
+    /// Fase B: melipat lalu membuang kolom ganda di tbl_events / tbl_dialogue_options, dan membuang
+    /// baris snapshot tbl_game_events (tabel cermin legacy yang dipensiunkan) dari slot save.
+    /// Idempoten: kolom yang sudah tidak ada dilewati. Butuh SQLite >= 3.35 (DROP COLUMN).
+    /// </summary>
+    private static void CleanupLegacySchemaColumns(SQLiteConnection conn, SQLiteCommand cmd)
+    {
+        var colsByTable = new Dictionary<string, List<string>>();
+        int dropped = 0;
+        using (var tx = conn.BeginTransaction())
+        {
+            cmd.Transaction = tx;
+            for (int i = 0; i < LegacyColumnDrops.GetLength(0); i++)
+            {
+                string table = LegacyColumnDrops[i, 0], legacy = LegacyColumnDrops[i, 1], kept = LegacyColumnDrops[i, 2];
+                if (!colsByTable.TryGetValue(table, out List<string> cols))
+                    colsByTable[table] = cols = GetColumns(cmd, "main", table);
+                if (!cols.Contains(legacy)) continue;
+
+                if (kept != null && cols.Contains(kept))
+                {
+                    cmd.CommandText = $"UPDATE {table} SET {kept} = {LegacyColumnDrops[i, 3]} WHERE {LegacyColumnDrops[i, 4]};";
+                    cmd.ExecuteNonQuery();
+                }
+                cmd.CommandText = $"ALTER TABLE {table} DROP COLUMN {legacy};";
+                cmd.ExecuteNonQuery();
+                cols.Remove(legacy);
+                dropped++;
+            }
+
+            cmd.CommandText = "DELETE FROM tbl_save_game_events WHERE source_table = 'tbl_game_events';";
+            cmd.ExecuteNonQuery();
+            tx.Commit();
+        }
+        cmd.Transaction = null;
+
+        if (dropped > 0)
+            Debug.Log($"<color=green>[DatabaseManager]</color> Skema dirapikan: {dropped} kolom ganda warisan dibuang dari tbl_events/tbl_dialogue_options.");
     }
 
     /// <summary>

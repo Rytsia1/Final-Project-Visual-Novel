@@ -128,41 +128,37 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- 1431 P1 (node 15566)
-(15561, 15566, 15566, '[Terima dengan dua tangan]', 15567, 15567, 103, 103, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 'zq_terima', 'zq_terima', 1, 1, '', '', ''),
-(15562, 15566, 15566, '[Tanya isinya] "What''s inside? Is there any pork?"', 15569, 15569, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_tanya_isi', 'zq_tanya_isi', 1, 1, '', '', ''),
-(15563, 15566, 15566, '[Tanya soal minyaknya] "皮里……有猪油吗？"', 15572, 15572, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_tanya_minyak', 'zq_tanya_minyak', 1, 1, '', 'LP >= @lp_tier1 || FLAG:s1301_catat_kata', ''),
+(15561, 15566, 15566, '[Terima dengan dua tangan]', 15567, 15567, 103, 0, 1, 0, 0, 'zq_terima', 'zq_terima', 1, 1, '', '', ''),
+(15562, 15566, 15566, '[Tanya isinya] "What''s inside? Is there any pork?"', 15569, 15569, 103, 0, 0, 0, 0, 'zq_tanya_isi', 'zq_tanya_isi', 1, 1, '', '', ''),
+(15563, 15566, 15566, '[Tanya soal minyaknya] "皮里……有猪油吗？"', 15572, 15572, 103, 0, 0, 0, 0, 'zq_tanya_minyak', 'zq_tanya_minyak', 1, 1, '', 'LP >= @lp_tier1 || FLAG:s1301_catat_kata', ''),
 
 -- 1431 P2-tahu (node 15586)
-(15571, 15586, 15586, '[Tanya Yang Mei lewat WeChat] "Thank you again! Can I ask what the crust is made of?"', 15587, 15587, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_tahu_minyak', 'zq_tahu_minyak', 1, 1, '', '', ''),
-(15572, 15586, 15586, '[Simpan, tidak dimakan, tidak bertanya]', 15591, 15591, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_simpan_diam', 'zq_simpan_diam', 1, 1, '', '', ''),
+(15571, 15586, 15586, '[Tanya Yang Mei lewat WeChat] "Thank you again! Can I ask what the crust is made of?"', 15587, 15587, 103, 0, 0, 0, 0, 'zq_tahu_minyak', 'zq_tahu_minyak', 1, 1, '', '', ''),
+(15572, 15586, 15586, '[Simpan, tidak dimakan, tidak bertanya]', 15591, 15591, 103, 0, 0, 0, 0, 'zq_simpan_diam', 'zq_simpan_diam', 1, 1, '', '', ''),
 
 -- 1431 P2 Versi Langsung (node 15595)
-(15581, 15595, 15595, '[Jujur, lalu tawarkan ganti] "It''s okay, really. Teach me to make them with oil one day? And this weekend, tea?"', 15596, 15596, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_jujur_janji', 'zq_jujur_janji', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(15582, 15595, 15595, '[Jujur, singkat] "Sorry, I can''t eat lard."', 15598, 15598, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_jujur_singkat', 'zq_jujur_singkat', 1, 1, 'DECLINE_BLUNT', '', ''),
-(15583, 15595, 15595, '[Terima saja, bilang tidak apa-apa] "No, no, it''s fine. I''ll keep them. Thank you."', 15599, 15599, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_iyakan', 'zq_iyakan', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
+(15581, 15595, 15595, '[Jujur, lalu tawarkan ganti] "It''s okay, really. Teach me to make them with oil one day? And this weekend, tea?"', 15596, 15596, 103, 0, 0, 0, 0, 'zq_jujur_janji', 'zq_jujur_janji', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(15582, 15595, 15595, '[Jujur, singkat] "Sorry, I can''t eat lard."', 15598, 15598, 103, 0, 0, 0, 0, 'zq_jujur_singkat', 'zq_jujur_singkat', 1, 1, 'DECLINE_BLUNT', '', ''),
+(15583, 15595, 15595, '[Terima saja, bilang tidak apa-apa] "No, no, it''s fine. I''ll keep them. Thank you."', 15599, 15599, 103, 0, 0, 0, 0, 'zq_iyakan', 'zq_iyakan', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
 
 -- 1431 P2 Versi WeChat (node 15602)
-(15584, 15602, 15602, '[Jujur, lalu tawarkan ganti] "Teach me to make them with oil one day? And this weekend, tea?"', 15603, 15603, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_jujur_janji', 'zq_jujur_janji', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(15585, 15602, 15602, '[Jujur, singkat] "Sorry, I can''t eat lard."', 15605, 15605, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_jujur_singkat', 'zq_jujur_singkat', 1, 1, 'DECLINE_BLUNT', '', ''),
-(15586, 15602, 15602, '[Terima saja, bilang tidak apa-apa] "No, no, it''s fine. I''ll keep them. Thank you."', 15606, 15606, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_iyakan', 'zq_iyakan', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
+(15584, 15602, 15602, '[Jujur, lalu tawarkan ganti] "Teach me to make them with oil one day? And this weekend, tea?"', 15603, 15603, 103, 0, 0, 0, 0, 'zq_jujur_janji', 'zq_jujur_janji', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(15585, 15602, 15602, '[Jujur, singkat] "Sorry, I can''t eat lard."', 15605, 15605, 103, 0, 0, 0, 0, 'zq_jujur_singkat', 'zq_jujur_singkat', 1, 1, 'DECLINE_BLUNT', '', ''),
+(15586, 15602, 15602, '[Terima saja, bilang tidak apa-apa] "No, no, it''s fine. I''ll keep them. Thank you."', 15606, 15606, 103, 0, 0, 0, 0, 'zq_iyakan', 'zq_iyakan', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
 
 -- 1431 V2 Tetangga (node 15621)
-(15601, 15621, 15621, '[Jelaskan, balas dengan camilan Indonesia]', 15622, 15622, NULL, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 'zq_tetangga_balas', 'zq_tetangga_balas', 1, 1, '', 'SNACK >= 1', 'ADD_SNACK:-1'),
-(15602, 15621, 15621, '[Jelaskan, kembalikan] "不好意思，我不吃猪肉。"', 15626, 15626, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_tetangga_tolak', 'zq_tetangga_tolak', 1, 1, '', '', ''),
-(15603, 15621, 15621, '[Terima, lalu berikan ke orang lain]', 15628, 15628, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_tetangga_diam', 'zq_tetangga_diam', 1, 1, '', '', ''),
+(15601, 15621, 15621, '[Jelaskan, balas dengan camilan Indonesia]', 15622, 15622, NULL, 0, 1, 0, 0, 'zq_tetangga_balas', 'zq_tetangga_balas', 1, 1, '', 'SNACK >= 1', 'ADD_SNACK:-1'),
+(15602, 15621, 15621, '[Jelaskan, kembalikan] "不好意思，我不吃猪肉。"', 15626, 15626, NULL, 0, 0, 0, 0, 'zq_tetangga_tolak', 'zq_tetangga_tolak', 1, 1, '', '', ''),
+(15603, 15621, 15621, '[Terima, lalu berikan ke orang lain]', 15628, 15628, NULL, 0, 0, 0, 0, 'zq_tetangga_diam', 'zq_tetangga_diam', 1, 1, '', '', ''),
 
 -- 1432 Malam Zhongqiu (node 15639)
-(15631, 15639, 15639, '[Turun ke lapangan]', 15640, 15640, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_lapangan', 'zq_lapangan', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'IF:DONE:106 => APPLY_ACTIVITY:SO-01:party=104,103; IF:!DONE:106 => APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
-(15632, 15639, 15639, '[Foto bulan, kirim ke grup keluarga]', 15647, 15647, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_foto_bulan', 'zq_foto_bulan', 1, 1, '', '', ''),
-(15633, 15639, 15639, '[Video call keluarga]', 0, 0, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'zq_videocall', 'zq_videocall', 1, 1, '', 'STATUS:Homesick', 'APPLY_ACTIVITY:PU-04; CONSUME_SLOT_ON_COMPLETE');
+(15631, 15639, 15639, '[Turun ke lapangan]', 15640, 15640, 104, 0, 0, 0, 0, 'zq_lapangan', 'zq_lapangan', 1, 1, '', 'GX:104 >= @companion_min_guanxi', 'IF:DONE:106 => APPLY_ACTIVITY:SO-01:party=104,103; IF:!DONE:106 => APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
+(15632, 15639, 15639, '[Foto bulan, kirim ke grup keluarga]', 15647, 15647, NULL, 0, 0, 0, 0, 'zq_foto_bulan', 'zq_foto_bulan', 1, 1, '', '', ''),
+(15633, 15639, 15639, '[Video call keluarga]', 0, 0, NULL, 0, 0, 0, 0, 'zq_videocall', 'zq_videocall', 1, 1, '', 'STATUS:Homesick', 'APPLY_ACTIVITY:PU-04; CONSUME_SLOT_ON_COMPLETE');
 
 -- ==================== REGISTRASI EVENT 1430-1432 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -170,50 +166,25 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1430, 'Zhongqiu: Pagi Libur', NULL, 12, 12, 'Pagi', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 90, 15550, 0, 0,
- 'EV1430_ZHONGQIU_PAGI', 12, 12, 'Morning', 0, 0, 0, NULL, 1, 15550, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '',
  'IF:!TAHU_INFO_GRUP => SET_FLAG:zq_tidak_tahu=1', 1),
 
 (1431, 'Zhongqiu: Kue Bulan', NULL, 12, 12, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 80, 15560, 0, 0,
- 'EV1431_ZHONGQIU_KUE', 12, 12, 'Afternoon', 0, 0, 0, NULL, 1, 15560, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '',
  'IF:DONE:106 && !FLAG:zq_tanya_minyak && !FLAG:zq_simpan_diam && (AL >= 1 || GX:104 >= @companion_min_guanxi) => SET_FLAG:zq_tahu_minyak=1', 1),
 
 (1432, 'Zhongqiu: Bulan', NULL, 12, 12, 'Malam', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 80, 15630, 0, 0,
- 'EV1432_ZHONGQIU_BULAN', 12, 12, 'Evening', 0, 0, 0, NULL, 1, 15630, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '', '', 1);
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1430, 'EV1430_ZHONGQIU_PAGI', 'Zhongqiu: Pagi Libur', 90, 12, 12, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15550, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '',
- 'IF:!TAHU_INFO_GRUP => SET_FLAG:zq_tidak_tahu=1', 1),
-
-(1431, 'EV1431_ZHONGQIU_KUE', 'Zhongqiu: Kue Bulan', 80, 12, 12, 'Siang', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15560, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '',
- 'IF:DONE:106 && !FLAG:zq_tanya_minyak && !FLAG:zq_simpan_diam && (AL >= 1 || GX:104 >= @companion_min_guanxi) => SET_FLAG:zq_tahu_minyak=1', 1),
-
-(1432, 'EV1432_ZHONGQIU_BULAN', 'Zhongqiu: Bulan', 80, 12, 12, 'Malam', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL, 15630, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 12', '', '', 1);

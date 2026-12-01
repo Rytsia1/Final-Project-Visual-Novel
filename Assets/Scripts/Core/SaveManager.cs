@@ -233,17 +233,12 @@ public class SaveManager : MonoBehaviour
                                   $"SELECT {slotId}, flag_name, flag_value FROM tbl_story_flags;";
                 cmd.ExecuteNonQuery();
 
-                // E. Simpan Status Completion Events dari KEDUA tabel event, dibedakan via source_table
-                //    (tbl_events dan tbl_game_events berbagi rentang event_id yang sama tapi berbeda makna).
-                //    tbl_events is authoritative for gameplay; tbl_game_events is a legacy table
-                //    mirrored here only for backward compatibility with older save data.
+                // E. Simpan Status Completion Events dari tbl_events (source_table = 'tbl_events').
+                //    Cermin legacy tbl_game_events dipensiunkan (Fase B): tidak lagi disimpan/dipulihkan.
                 cmd.CommandText = $"DELETE FROM tbl_save_game_events WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
                 cmd.CommandText = $"INSERT INTO tbl_save_game_events (slot_id, source_table, event_id, is_completed) " +
                                   $"SELECT {slotId}, 'tbl_events', event_id, is_completed FROM tbl_events;";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = $"INSERT INTO tbl_save_game_events (slot_id, source_table, event_id, is_completed) " +
-                                  $"SELECT {slotId}, 'tbl_game_events', event_id, is_completed FROM tbl_game_events;";
                 cmd.ExecuteNonQuery();
 
                 // F. Simpan Status Milestone Karakter (unlock & completion)
@@ -441,17 +436,10 @@ public class SaveManager : MonoBehaviour
                 cmd.CommandText = "INSERT INTO tbl_game_flags (flag_name, flag_value) SELECT flag_name, flag_value FROM tbl_story_flags;";
                 cmd.ExecuteNonQuery();
 
-                // E. Status Completion Events, dipulihkan terpisah per tabel sumber.
-                // tbl_events is what EventManager reads for eligibility/completion;
-                // tbl_game_events is the legacy backward-compat mirror restored alongside
-                // it but never read by gameplay.
+                // E. Status Completion Events (tbl_events, yang dibaca EventManager).
                 cmd.CommandText = $"UPDATE tbl_events SET is_completed = (" +
                     $"SELECT IFNULL((SELECT is_completed FROM tbl_save_game_events " +
                     $"WHERE tbl_save_game_events.event_id = tbl_events.event_id AND tbl_save_game_events.source_table = 'tbl_events' AND slot_id = {slotId}), 0));";
-                cmd.ExecuteNonQuery();
-                cmd.CommandText = $"UPDATE tbl_game_events SET is_completed = (" +
-                    $"SELECT IFNULL((SELECT is_completed FROM tbl_save_game_events " +
-                    $"WHERE tbl_save_game_events.event_id = tbl_game_events.event_id AND tbl_save_game_events.source_table = 'tbl_game_events' AND slot_id = {slotId}), 0));";
                 cmd.ExecuteNonQuery();
 
                 // F. Status Milestone Karakter (is_unlocked & is_completed)

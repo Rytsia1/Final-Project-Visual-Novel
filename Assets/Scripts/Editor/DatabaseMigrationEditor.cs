@@ -83,7 +83,7 @@ public class DatabaseMigrationEditor : Editor
             (6204, 103, 'Yang Mei', 'Uhuk! Uhuk... Pedas sekali! Air... tolong air! Kenapa kamu malah tertawa dan memaksaku makan sebanyak ini?!', 0, 0);";
 
         string seedDilemmaOptions = @"
-            INSERT OR REPLACE INTO tbl_dialogue_options (option_id, node_id, option_text, next_node_id, effect_guanxi, effect_etiquette, effect_loneliness, effect_rumor, effect_mental, effect_physical, effect_theoretical, effect_practical, effect_language) VALUES
+            INSERT OR REPLACE INTO tbl_dialogue_options (option_id, node_id, option_text, next_node_id, delta_guanxi, delta_etiq, delta_loneliness, delta_rumor, delta_mh, delta_ph, delta_theory, delta_practice, delta_lang) VALUES
             (601, 6001, 'Tuangkan cangkir Dosen Xiang Bai terlebih dahulu dengan kedua tangan, lalu ketuk jari meja sebagai tanda hormat.', 6002, 25, 10, 50, 0, 5, 0, 0, 0, 0),
             (602, 6001, 'Tunggu dosen menuang sendiri, lalu isi cangkirmu sendiri dengan sopan.', 6003, 10, 0, 25, 0, 0, 0, 0, 0, 0),
             (603, 6001, 'Langsung seruput teh dari teko karena terburu-buru dan haus.', 6004, -20, -10, 0, 15, -10, 0, 0, 0, 0),
@@ -149,12 +149,6 @@ public class DatabaseMigrationEditor : Editor
             DatabaseManager.Instance.ExecuteNonQuery(ddlHangoutEvents);
             DatabaseManager.Instance.ExecuteNonQuery(seedHangoutEvents);
             DatabaseManager.Instance.ExecuteNonQuery(seedDilemmaNodes);
-
-            string[] optCols = new string[] { "effect_etiquette", "effect_loneliness", "effect_rumor", "effect_mental", "effect_physical", "effect_theoretical", "effect_practical", "effect_language" };
-            foreach (var col in optCols)
-            {
-                try { DatabaseManager.Instance.ExecuteNonQuery($"ALTER TABLE tbl_dialogue_options ADD COLUMN {col} INTEGER DEFAULT 0;"); } catch { }
-            }
             DatabaseManager.Instance.ExecuteNonQuery(seedDilemmaOptions);
 
             try
@@ -204,12 +198,6 @@ public class DatabaseMigrationEditor : Editor
                             cmd.CommandText = ddlHangoutEvents; cmd.ExecuteNonQuery();
                             cmd.CommandText = seedHangoutEvents; cmd.ExecuteNonQuery();
                             cmd.CommandText = seedDilemmaNodes; cmd.ExecuteNonQuery();
-
-                            string[] optCols = new string[] { "effect_etiquette", "effect_loneliness", "effect_rumor", "effect_mental", "effect_physical", "effect_theoretical", "effect_practical", "effect_language" };
-                            foreach (var col in optCols)
-                            {
-                                try { cmd.CommandText = $"ALTER TABLE tbl_dialogue_options ADD COLUMN {col} INTEGER DEFAULT 0;"; cmd.ExecuteNonQuery(); } catch { }
-                            }
                             cmd.CommandText = seedDilemmaOptions; cmd.ExecuteNonQuery();
 
                             try

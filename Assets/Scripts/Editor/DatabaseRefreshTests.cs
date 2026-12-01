@@ -136,5 +136,36 @@ public class DatabaseRefreshTests
         Assert.AreEqual(12L, Scalar(runtime, "SELECT current_day FROM tbl_player_profile WHERE player_id = 1;"),
             "Jika penyegaran gagal, DB lama harus kembali utuh.");
     }
+
+    [Test]
+    public void ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent()
+    {
+        // Fase B: kolom ganda lama dilipat ke kolom yang dibaca runtime (hanya bila kolom itu kosong), lalu dibuang.
+        string db = Path.Combine(_dir, "legacy.db");
+        Exec(db, @"
+            CREATE TABLE tbl_events (event_id INTEGER PRIMARY KEY, event_title TEXT, time_block TEXT, time_slot TEXT,
+                req_flag_name TEXT, required_flag_key TEXT, min_day INTEGER, day_trigger INTEGER);
+            INSERT INTO tbl_events VALUES (1, 'A', NULL, 'Morning', '', 'flag_x', 3, 9);
+            CREATE TABLE tbl_dialogue_options (option_id INTEGER PRIMARY KEY, delta_ph INTEGER, effect_physical INTEGER,
+                stat_cost_ph INTEGER, delta_mh INTEGER, effect_mental INTEGER, target_npc_id INTEGER, stat_gain_guanxi_npc_id INTEGER);
+            INSERT INTO tbl_dialogue_options VALUES (1, NULL, NULL, 7, 4, 99, 0, 103);
+            CREATE TABLE tbl_save_game_events (slot_id INTEGER NOT NULL, source_table TEXT NOT NULL DEFAULT 'tbl_events',
+                event_id INTEGER NOT NULL, is_completed INTEGER DEFAULT 0, PRIMARY KEY (slot_id, source_table, event_id));
+            INSERT INTO tbl_save_game_events VALUES (1, 'tbl_events', 1, 1), (1, 'tbl_game_events', 1, 1);");
+
+        DatabaseManager.ApplySaveSchemaTo(db);
+        DatabaseManager.ApplySaveSchemaTo(db); // kedua kali tanpa error
+
+        Assert.AreEqual(0L, Scalar(db, "SELECT COUNT(*) FROM pragma_table_info('tbl_events') WHERE name IN ('time_slot','required_flag_key','day_trigger');"));
+        Assert.AreEqual(0L, Scalar(db, "SELECT COUNT(*) FROM pragma_table_info('tbl_dialogue_options') WHERE name IN ('effect_physical','stat_cost_ph','effect_mental','stat_gain_guanxi_npc_id');"));
+        Assert.AreEqual("Pagi", Scalar(db, "SELECT time_block FROM tbl_events;"), "time_block NULL -> fallback time_slot diterjemahkan.");
+        Assert.AreEqual("flag_x", Scalar(db, "SELECT req_flag_name FROM tbl_events;"), "req_flag_name kosong -> fallback required_flag_key.");
+        Assert.AreEqual(3L, Scalar(db, "SELECT min_day FROM tbl_events;"), "min_day terisi -> day_trigger diabaikan seperti runtime lama.");
+        Assert.AreEqual(-7L, Scalar(db, "SELECT delta_ph FROM tbl_dialogue_options;"), "delta_ph NULL -> -stat_cost_ph.");
+        Assert.AreEqual(4L, Scalar(db, "SELECT delta_mh FROM tbl_dialogue_options;"), "delta_mh terisi -> effect_mental diabaikan.");
+        Assert.AreEqual(103L, Scalar(db, "SELECT target_npc_id FROM tbl_dialogue_options;"));
+        Assert.AreEqual(0L, Scalar(db, "SELECT COUNT(*) FROM tbl_save_game_events WHERE source_table = 'tbl_game_events';"));
+        Assert.AreEqual(1L, Scalar(db, "SELECT COUNT(*) FROM tbl_save_game_events WHERE source_table = 'tbl_events';"));
+    }
 }
 #endif

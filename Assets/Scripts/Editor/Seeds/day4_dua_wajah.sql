@@ -240,41 +240,36 @@ Sorry for the trouble.', '', 12181, 0, 0, 0, 0, 10, '', 0, ''),
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     condition_expr, action_code
 ) VALUES
-(12001, 12013, 12013, '[Jujur] "Kelas. Tiap hari kelas, pulang, tidur."', 12073, 12073, 104, 104, 5, 5, 5, 0, 0, 0, 0, 0, 0, 'd4_sapa_jujur', 'd4_sapa_jujur', 1, 1, '', ''),
-(12002, 12013, 12013, '[Bercanda] "Nyari spot foto sendiri. Soalnya ada yang janji mau nunjukin, tapi nggak muncul-muncul."', 12076, 12076, 104, 104, 5, 5, 5, 0, 0, 0, 0, 0, 0, 'd4_sapa_canda', 'd4_sapa_canda', 1, 1, '', ''),
-(12003, 12013, 12013, '[Balik bertanya] "Kamu sendiri ke mana aja?"', 12079, 12079, 104, 104, 5, 5, 5, 0, 0, 0, 0, 0, 0, 'd4_sapa_tanya', 'd4_sapa_tanya', 1, 1, '', ''),
-(12004, 12021, 12021, '[Kagum] "Serius ranking satu tiap semester? Keren banget!"', 12085, 12085, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_puji_kagum', 'd4_puji_kagum', 1, 1, '', ''),
-(12005, 12021, 12021, '[Bercanda ke Edelweiss] "Kamu ngenalin dia kayak lagi jualan."', 12093, 12093, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd4_puji_canda', 'd4_puji_canda', 1, 1, '', ''),
-(12006, 12021, 12021, '[Netral] Langsung memperkenalkan diri.', 12098, 12098, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_puji_netral', 'd4_puji_netral', 1, 1, '', ''),
-(12007, 12021, 12021, '[Mengalihkan ke minatnya] Tunjuk tas kanvasnya. "Do you paint?"', 12106, 12106, 103, 103, 3, 3, 3, 1, 1, 1, 0, 0, 0, 'd4_puji_alih', 'd4_puji_alih', 1, 1, 'CE >= @gate_d4_ce', ''),
-(12008, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12118, 12118, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE >= @gate_d4_ce', ''),
-(12009, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12122, 12122, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE < @gate_d4_ce', ''),
-(12010, 12025, 12025, '[Tanya artinya] "Why did your parents choose that name?"', 12126, 12126, 103, 103, 3, 3, 3, 0, 0, 0, 0, 0, 0, 'd4_nama_tanya', 'd4_nama_tanya', 1, 1, '', ''),
-(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= @gate_d4_lp', ''),
-(12012, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12135, 12135, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP < @gate_d4_lp', ''),
-(12013, 12030, 12030, '[Berterima kasih] Terima pujiannya dengan santai.', 12147, 12147, 103, 103, 1, 1, 1, 0, 0, 0, 0, 0, 0, 'd4_pujian_terima', 'd4_pujian_terima', 1, 1, '', ''),
-(12014, 12030, 12030, '[Merendah] Menangkis pujiannya dengan rendah hati.', 12151, 12151, 103, 103, 2, 2, 2, 1, 1, 1, 0, 0, 0, 'd4_pujian_rendah', 'd4_pujian_rendah', 1, 1, '', ''),
-(12015, 12030, 12030, '[Bangga] Mengiyakan pujiannya dengan percaya diri.', 12159, 12159, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'd4_pujian_bangga', 'd4_pujian_bangga', 1, 1, '', ''),
-(12016, 12034, 12034, '[Terima] Langsung menerima tawarannya.', 12167, 12167, 103, 103, 2, 2, 2, 0, 0, 0, 0, 0, 0, 'd4_nama_terima_langsung', 'd4_nama_terima_langsung', 1, 1, '', ''),
-(12017, 12175, 12175, '[Terima] Menerima tawarannya kali ini.', 12180, 12180, 103, 103, 4, 4, 4, 1, 1, 1, 0, 0, 0, 'd4_nama_terima_kedua', 'd4_nama_terima_kedua', 1, 1, '', ''),
-(12018, 12175, 12175, '[Menolak lagi] "Beneran nggak usah, makasih."', 12185, 12185, 103, 103, -2, -2, -2, 0, 0, 0, 0, 0, 0, 'd4_nama_tolak', 'd4_nama_tolak', 1, 1, '', ''),
-(12019, 12034, 12034, '[Menolak sopan] "Nggak usah, nggak mau merepotkan."', 12171, 12171, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 1, 1, '', '');
+(12001, 12013, 12013, '[Jujur] "Kelas. Tiap hari kelas, pulang, tidur."', 12073, 12073, 104, 5, 0, 0, 'd4_sapa_jujur', 'd4_sapa_jujur', 1, 1, '', ''),
+(12002, 12013, 12013, '[Bercanda] "Nyari spot foto sendiri. Soalnya ada yang janji mau nunjukin, tapi nggak muncul-muncul."', 12076, 12076, 104, 5, 0, 0, 'd4_sapa_canda', 'd4_sapa_canda', 1, 1, '', ''),
+(12003, 12013, 12013, '[Balik bertanya] "Kamu sendiri ke mana aja?"', 12079, 12079, 104, 5, 0, 0, 'd4_sapa_tanya', 'd4_sapa_tanya', 1, 1, '', ''),
+(12004, 12021, 12021, '[Kagum] "Serius ranking satu tiap semester? Keren banget!"', 12085, 12085, 103, -2, 0, 0, 'd4_puji_kagum', 'd4_puji_kagum', 1, 1, '', ''),
+(12005, 12021, 12021, '[Bercanda ke Edelweiss] "Kamu ngenalin dia kayak lagi jualan."', 12093, 12093, 103, 3, 0, 0, 'd4_puji_canda', 'd4_puji_canda', 1, 1, '', ''),
+(12006, 12021, 12021, '[Netral] Langsung memperkenalkan diri.', 12098, 12098, 103, 1, 0, 0, 'd4_puji_netral', 'd4_puji_netral', 1, 1, '', ''),
+(12007, 12021, 12021, '[Mengalihkan ke minatnya] Tunjuk tas kanvasnya. "Do you paint?"', 12106, 12106, 103, 3, 1, 0, 'd4_puji_alih', 'd4_puji_alih', 1, 1, 'CE >= @gate_d4_ce', ''),
+(12008, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12118, 12118, 103, 2, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE >= @gate_d4_ce', ''),
+(12009, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12122, 12122, 103, -2, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE < @gate_d4_ce', ''),
+(12010, 12025, 12025, '[Tanya artinya] "Why did your parents choose that name?"', 12126, 12126, 103, 3, 0, 0, 'd4_nama_tanya', 'd4_nama_tanya', 1, 1, '', ''),
+(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 2, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= @gate_d4_lp', ''),
+(12012, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12135, 12135, 103, 1, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP < @gate_d4_lp', ''),
+(12013, 12030, 12030, '[Berterima kasih] Terima pujiannya dengan santai.', 12147, 12147, 103, 1, 0, 0, 'd4_pujian_terima', 'd4_pujian_terima', 1, 1, '', ''),
+(12014, 12030, 12030, '[Merendah] Menangkis pujiannya dengan rendah hati.', 12151, 12151, 103, 2, 1, 0, 'd4_pujian_rendah', 'd4_pujian_rendah', 1, 1, '', ''),
+(12015, 12030, 12030, '[Bangga] Mengiyakan pujiannya dengan percaya diri.', 12159, 12159, 103, 0, 0, 0, 'd4_pujian_bangga', 'd4_pujian_bangga', 1, 1, '', ''),
+(12016, 12034, 12034, '[Terima] Langsung menerima tawarannya.', 12167, 12167, 103, 2, 0, 0, 'd4_nama_terima_langsung', 'd4_nama_terima_langsung', 1, 1, '', ''),
+(12017, 12175, 12175, '[Terima] Menerima tawarannya kali ini.', 12180, 12180, 103, 4, 1, 0, 'd4_nama_terima_kedua', 'd4_nama_terima_kedua', 1, 1, '', ''),
+(12018, 12175, 12175, '[Menolak lagi] "Beneran nggak usah, makasih."', 12185, 12185, 103, -2, 0, 0, 'd4_nama_tolak', 'd4_nama_tolak', 1, 1, '', ''),
+(12019, 12034, 12034, '[Menolak sopan] "Nggak usah, nggak mau merepotkan."', 12171, 12171, NULL, 0, 0, 0, NULL, NULL, 1, 1, '', '');
 
--- Registrasi Event 104 (Hari 4: Dua Wajah) di tbl_events (otoritatif) dan cermin tbl_game_events
+-- Registrasi Event 104 (Hari 4: Dua Wajah) di tbl_events
 INSERT OR REPLACE INTO tbl_events (
     event_id, event_title, npc_id, min_day, max_day, time_block, day_type,
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
     blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
 ) VALUES (
@@ -282,27 +277,8 @@ INSERT OR REPLACE INTO tbl_events (
     0, 0, 0, 100, 0, 100, 0, 0,
     0, 0, 0, NULL,
     NULL, 1, 88, 12001, 0, 0,
-    'EVT_DAY4_DUA_WAJAH', 4, 60, 'Night', 1,
-    0, 0, NULL, 1,
-    12001, 0, 0,
+    0, 0,
     'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
     'Burnout', 0, '', 'PREP_D4; SET_BG:Textures/Backgrounds/bg_minimarket_evening', 'BG_BEDROOM', 1
 );
 
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text, chain_after,
-    blocked_by_status, is_npc_initiative, condition_expr, on_start_action, on_complete_action, is_enabled
-) VALUES (
-    104, 'EVT_DAY4_DUA_WAJAH', 'Hari 4: Dua Wajah', 88, 4, 60, 'Malam', 0,
-    NULL, 0, 0, 0, 100,
-    0, 100, 0, 0,
-    0, 0, -1, NULL, NULL,
-    12001, 0, 0, 0, 0,
-    'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
-    'Burnout', 0, '', 'PREP_D4; SET_BG:Textures/Backgrounds/bg_minimarket_evening', 'BG_BEDROOM', 1
-);

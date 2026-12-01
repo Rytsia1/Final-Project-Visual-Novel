@@ -139,42 +139,38 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
     response_code, condition_expr, action_code
 ) VALUES
 -- Pilihan 1401 Koreksi Dosen di Grup Kelas (node 15310)
-(15301, 15310, 15310, '[Jelaskan di grup] "老师，我用的是群里的模板。"', 15312, 15312, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'e1401_bantah_grup', 'e1401_bantah_grup', 1, 1, 'GROUP_ARGUE_PUBLIC', '', 'ADD_GX:102:-2'),
-(15302, 15310, 15310, '[Iyakan di grup, jelaskan lewat chat pribadi]', 15320, 15320, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'e1401_iyakan_privat', 'e1401_iyakan_privat', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
-(15303, 15310, 15310, '[Iyakan, perbaiki diam-diam]', 15327, 15327, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'e1401_diam_perbaiki', 'e1401_diam_perbaiki', 1, 1, '', '', ''),
-(15304, 15310, 15310, '[Tanya Haoran dulu lewat chat pribadi]', 15331, 15331, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'e1401_lewat_haoran', 'e1401_lewat_haoran', 1, 1, 'DECLINE_SILENT', '', 'ADD_GX:102:2; RESET_DS:102'),
+(15301, 15310, 15310, '[Jelaskan di grup] "老师，我用的是群里的模板。"', 15312, 15312, 101, 0, 0, 0, 0, 'e1401_bantah_grup', 'e1401_bantah_grup', 1, 1, 'GROUP_ARGUE_PUBLIC', '', 'ADD_GX:102:-2'),
+(15302, 15310, 15310, '[Iyakan di grup, jelaskan lewat chat pribadi]', 15320, 15320, 101, 0, 0, 0, 0, 'e1401_iyakan_privat', 'e1401_iyakan_privat', 1, 1, 'DECLINE_PUBLIC_YES', '', ''),
+(15303, 15310, 15310, '[Iyakan, perbaiki diam-diam]', 15327, 15327, 0, 0, 0, 0, 0, 'e1401_diam_perbaiki', 'e1401_diam_perbaiki', 1, 1, '', '', ''),
+(15304, 15310, 15310, '[Tanya Haoran dulu lewat chat pribadi]', 15331, 15331, 101, 0, 0, 0, 0, 'e1401_lewat_haoran', 'e1401_lewat_haoran', 1, 1, 'DECLINE_SILENT', '', 'ADD_GX:102:2; RESET_DS:102'),
 
 -- Opsi pembuka WeChat Composer di cabang 1401-B (node 15322)
-(15311, 15322, 15322, 'Susun pesan WeChat pribadi ke Dosen Xiang Bai', 15323, 15323, 101, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15323:15324'),
+(15311, 15322, 15322, 'Susun pesan WeChat pribadi ke Dosen Xiang Bai', 15323, 15323, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15323:15324'),
 
 -- Pilihan 1410 Ajakan Edelweiss (node 15360)
-(15351, 15360, 15360, 'Otw.', 15361, 15361, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
-(15352, 15360, 15360, 'Siang ini ada tugas. Minggu ini kita ke sana ya, aku yang traktir.', 15362, 15362, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(15353, 15360, 15360, 'Nggak dulu.', 15363, 15363, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
-(15354, 15360, 15360, 'Boleh, bentar ya. (batalkan satu blok kemudian)', 15364, 15364, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15365'),
-(15355, 15360, 15360, '[Tidak membalas]', 15367, 15367, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', ''),
+(15351, 15360, 15360, 'Otw.', 15361, 15361, 104, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
+(15352, 15360, 15360, 'Siang ini ada tugas. Minggu ini kita ke sana ya, aku yang traktir.', 15362, 15362, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(15353, 15360, 15360, 'Nggak dulu.', 15363, 15363, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
+(15354, 15360, 15360, 'Boleh, bentar ya. (batalkan satu blok kemudian)', 15364, 15364, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15365'),
+(15355, 15360, 15360, '[Tidak membalas]', 15367, 15367, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', ''),
 
 -- Pilihan 1411 Ajakan Yang Mei (node 15410)
-(15401, 15410, 15410, 'I''m in. See you tonight.', 15411, 15411, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'FORCE_ACTIVITY_NEXT_BLOCK:SO-06:npc=103:cancel=15418'),
-(15402, 15410, 15410, 'I have an assignment tonight. Next week, I promise.', 15412, 15412, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(15403, 15410, 15410, 'Not tonight, sorry.', 15413, 15413, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
-(15404, 15410, 15410, 'Sure, I''ll come. (batalkan satu blok kemudian)', 15414, 15414, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15415'),
-(15405, 15410, 15410, '[Tidak membalas]', 15417, 15417, 103, 103, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', ''),
+(15401, 15410, 15410, 'I''m in. See you tonight.', 15411, 15411, 103, 0, 0, 0, 0, '', '', 1, 1, '', '', 'FORCE_ACTIVITY_NEXT_BLOCK:SO-06:npc=103:cancel=15418'),
+(15402, 15410, 15410, 'I have an assignment tonight. Next week, I promise.', 15412, 15412, 103, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(15403, 15410, 15410, 'Not tonight, sorry.', 15413, 15413, 103, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
+(15404, 15410, 15410, 'Sure, I''ll come. (batalkan satu blok kemudian)', 15414, 15414, 103, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15415'),
+(15405, 15410, 15410, '[Tidak membalas]', 15417, 15417, 103, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', ''),
 
 -- Pilihan 1412 Ajakan Li Haoran (node 15461)
-(15451, 15461, 15461, 'I''m in.', 15462, 15462, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', '', 'FORCE_ACTIVITY_NEXT_BLOCK:SO-05:npc=102:cancel=15469'),
-(15452, 15461, 15461, 'Got an assignment tonight. Next week for sure.', 15463, 15463, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
-(15453, 15461, 15461, 'Not tonight.', 15464, 15464, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
-(15454, 15461, 15461, 'Sure. (batalkan satu blok kemudian)', 15465, 15465, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15466'),
-(15455, 15461, 15461, '[Tidak membalas]', 15468, 15468, 102, 102, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', '');
+(15451, 15461, 15461, 'I''m in.', 15462, 15462, 102, 0, 0, 0, 0, '', '', 1, 1, '', '', 'FORCE_ACTIVITY_NEXT_BLOCK:SO-05:npc=102:cancel=15469'),
+(15452, 15461, 15461, 'Got an assignment tonight. Next week for sure.', 15463, 15463, 102, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
+(15453, 15461, 15461, 'Not tonight.', 15464, 15464, 102, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
+(15454, 15461, 15461, 'Sure. (batalkan satu blok kemudian)', 15465, 15465, 102, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15466'),
+(15455, 15461, 15461, '[Tidak membalas]', 15468, 15468, 102, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SILENT', '', '');
 
 -- ==================== REGISTRASI EVENT 1401, 1410-1412, 1420-1422 ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -182,9 +178,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -193,9 +187,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 55, 15300, 0, 0,
- 'EV1401_KOREKSI_DOSEN', 10, 15, 'Evening', 1,
- 0, 0, NULL, 1,
- 15300, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'DONE:1130',
  '', '', 1),
@@ -204,9 +196,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15350, 1, 0,
- 'EV1410_AJAKAN_EDELWEISS', 8, 59, 'Afternoon', 0,
- 0, 0, NULL, 1,
- 15350, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL,
  NULL, 'Burnout', 1, 'GX:104 >= @companion_min_guanxi',
  '', '', 1),
@@ -215,9 +205,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15400, 1, 0,
- 'EV1411_AJAKAN_YANGMEI', 8, 59, 'Afternoon', 0,
- 0, 0, NULL, 1,
- 15400, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL,
  NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi && !AWAY:103',
  '', '', 1),
@@ -226,9 +214,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15450, 1, 0,
- 'EV1412_AJAKAN_HAORAN', 8, 59, 'Afternoon', 0,
- 0, 0, NULL, 1,
- 15450, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL,
  NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi && !AWAY:102',
  '', '', 1),
@@ -237,9 +223,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 66, 15500, 0, 0,
- 'EV1420_CAL_UTS', 1, 60, 'Morning', 0,
- 0, 0, NULL, 1,
- 15500, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'DAY == @cal_uts_start',
  'HUD_STATUS:UTS:on', '', 1),
@@ -248,9 +232,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 66, 15515, 0, 0,
- 'EV1421_CAL_WINTER', 1, 60, 'Morning', 0,
- 0, 0, NULL, 1,
- 15515, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'DAY == @cal_winter_start',
  'HUD_STATUS:WINTER:on', '', 1),
@@ -259,55 +241,8 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 66, 15530, 0, 0,
- 'EV1422_CAL_UAS', 1, 60, 'Morning', 0,
- 0, 0, NULL, 1,
- 15530, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'DAY == @cal_uas_start',
  'HUD_STATUS:UAS:on', '', 1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1401, 'EV1401_KOREKSI_DOSEN', 'Koreksi Dosen di Grup Kelas', 55, 10, 15, 'Malam', 1,
- 101, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15300, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'DONE:1130', '', '', 1),
-
-(1410, 'EV1410_AJAKAN_EDELWEISS', 'Ajakan WeChat Edelweiss (Q11)', 50, 8, 59, 'Siang', 0,
- 104, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15350, 0, 1, 0, 0,
- 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:104 >= @companion_min_guanxi', '', '', 1),
-
-(1411, 'EV1411_AJAKAN_YANGMEI', 'Ajakan WeChat Yang Mei (Q11)', 50, 8, 59, 'Siang', 0,
- 103, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15400, 0, 1, 0, 0,
- 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi && !AWAY:103', '', '', 1),
-
-(1412, 'EV1412_AJAKAN_HAORAN', 'Ajakan WeChat Li Haoran (Q11)', 50, 8, 59, 'Siang', 0,
- 102, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15450, 0, 1, 0, 0,
- 'BLOCK_START', '', 'ONCE_PER_DAY', 7, NULL, NULL, 'Burnout', 1, 'GX:102 >= @companion_min_guanxi && !AWAY:102', '', '', 1),
-
-(1420, 'EV1420_CAL_UTS', 'Penanda Kalender: Minggu UTS', 66, 1, 60, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15500, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'DAY == @cal_uts_start', 'HUD_STATUS:UTS:on', '', 1),
-
-(1421, 'EV1421_CAL_WINTER', 'Penanda Kalender: Musim Dingin', 66, 1, 60, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15515, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'DAY == @cal_winter_start', 'HUD_STATUS:WINTER:on', '', 1),
-
-(1422, 'EV1422_CAL_UAS', 'Penanda Kalender: Minggu UAS', 66, 1, 60, 'Pagi', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 15530, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'DAY == @cal_uas_start', 'HUD_STATUS:UAS:on', '', 1);

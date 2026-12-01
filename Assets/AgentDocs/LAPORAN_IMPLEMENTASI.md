@@ -516,5 +516,44 @@ Kebutuhan **K11–K12** dari `Assets/AgentDocs/07_EVENT.md` beserta seluruh nask
   - **`Penyendiri`:** Burnout `1` (`MH:0, PH:0`), BrainFog `21d` (`win:13d`), Sakit `0`, UTS **LULUS** (`AT 78/54, AP 78/52`), H60 LP `34`, AT `91`, AP `91`, AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False`, Softlock `0`.
 - **Verifikasi EditMode (`unity test . --mode EditMode --json`):** **154 / 154 PASSED (`16.47s`), 0 Failed, 0 Skipped** di seluruh 14 fixture (`Fase7iMinorEventsBvaTests` **4/4**, `Fase7hLiburNasionalBvaTests` **2/2**, `BalancingTargetVerificationTests` **2/2**, `EventEngineAndDeterminismTests` **10/10**, `PriorityFixes08Tests` **15/15**, `SurveyActivitySimulationTests` **10/10**, `EventScheduleTests` **8/8**, `Fase7gZhongqiuTiaoxiuBvaTests` **2/2**, `Fase7fT10BvaTests` **2/2**, `Fase7eScriptBvaTests` **4/4**, `EventManagerConditionTests` **69/69**, `Day4AndDay6NarrativeTests` **6/6**, `DatabaseRefreshTests` **3/3**, `RuntimeResourcesTests` **17/17**). Pengecekan statik `Random.` di luar `Editor/` & `Debug/` = **0 kecocokan**.
 
+---
 
+## 16. Fase B: Perapian Drift Skema (`tbl_events`, `tbl_dialogue_options`, `tbl_game_events`)
 
+Kolom ganda warisan fase 7a–7i dirapikan **tanpa mengubah perilaku gameplay**. Prinsipnya: runtime (`GameEvent.FromDataRow`, `DialogueOption.FromDataRow`) selalu membaca satu kolom lebih dulu dan hanya jatuh ke kolom lain bila kolom itu NULL/kosong; kolom yang dibaca dipertahankan, nilai fallback dilipat ke dalamnya dengan aturan yang sama, lalu kolom lainnya dibuang. Cadangan sebelum migrasi: `DbBackups/game_database.backup_20261201_phaseB_pre.db` (StreamingAssets) dan `DbBackups/persistent_game_database.backup_20261201_phaseB_pre.db` (DB runtime `persistentDataPath`).
+
+### 16.1 Kolom yang Dipertahankan vs Dibuang
+- **`tbl_events` (dipertahankan ← dibuang):** `event_title` ← `event_name`, `min_day` ← `day_trigger`, `max_day` ← `day_end`, `time_block` ← `time_slot` (`Morning/Afternoon/Night` → `Pagi/Siang/Malam`), `day_type` ← `is_workday` (`1` → `Workday`, lainnya `Weekend`), `min_lang` ← `required_language`, `min_etiq` ← `required_etiquette`, `req_flag_name` ← `required_flag_key`, `req_flag_val` ← `required_flag_value`, `start_node_id` ← `start_dialogue_id`. 49 → 39 kolom.
+- **`tbl_dialogue_options`:** `delta_ph/mh/theory/practice/lang/etiq/guanxi/loneliness/rumor` ← `effect_*` lalu `stat_cost_*` (dinegasikan) / `stat_gain_*`; `target_npc_id` ← `stat_gain_guanxi_npc_id`; `effect_mianzi_penalty` dibuang (tidak pernah dibaca kode mana pun). 47 → 29 kolom. Fallback `set_flag_key`/`dialogue_id`/`next_dialogue_id` di luar cakupan dan tidak diubah.
+- **Temuan data:** pada DB saat ini kolom yang dipertahankan **tidak pernah** NULL/kosong pada baris yang fallback-nya berisi, jadi pelipatan tidak mengubah satu nilai pun — runtime memang sudah mengabaikan kolom yang dibuang. Selisih `time_block`/`time_slot` (70/80 baris) dan `start_node_id`/`start_dialogue_id` (13 baris) adalah data mati.
+- **Nilai mati yang ikut terbuang (dicatat untuk Dio):** 22 opsi menyimpan `effect_*`/`stat_*` berbeda dari `delta_*` yang dipakai runtime: `1011–1062` (Hari 1–6, `effect_*` = 0, `stat_*` = salinan lama `delta_*`), `3041–3081`, `7501`, `7502`, `7511` (`effect_*` = angka pra-balancing yang lebih besar, mis. `3051` `effect_practical 20` vs `delta_practice 4`), `4101–4102` (`effect_*` = 0). `effect_mianzi_penalty` bernilai `20` (opsi `1`) dan `15` (opsi `401`). Semua nilai tetap ada di cadangan dan riwayat git.
+
+### 16.2 Migrasi Idempoten (`DatabaseManager.CleanupLegacySchemaColumns`)
+- Dipanggil di akhir `DatabaseManager.ApplySaveSchemaTo`, sehingga berjalan di semua jalur migrasi (boot runtime `EnsureSaveSchema`, `RefreshFromTemplate`, menu `Terapkan Migrasi Skema Save/Load`, dan `ApplySurveyMigrationToDatabase` milik semua menu Fase 7a). Tabel `LegacyColumnDrops` berisi `{tabel, kolom dibuang, kolom dipertahankan, ekspresi, kondisi}`; per kolom yang masih ada: `UPDATE ... WHERE <kondisi fallback lama>` lalu `ALTER TABLE ... DROP COLUMN` (SQLite 3.46 bawaan System.Data.SQLite 1.0.119), semuanya dalam satu transaksi. Kolom yang sudah tidak ada dilewati → idempoten.
+- Ikut dibersihkan: baris `tbl_save_game_events` dengan `source_table = 'tbl_game_events'`.
+
+### 16.3 `tbl_game_events` Dipensiunkan
+- Semua penulisan dihapus: `EventManager.CompleteEvent` / `ResetEvent`, `SaveManager` (snapshot langkah E dan restore langkah E), `SessionTables` (salin ulang saat New Game), blok `INSERT OR REPLACE INTO tbl_game_events` di 14 seed event, `UPDATE tbl_game_events` di `event_engine_v1.sql` (16 pernyataan) dan `calendar_days_v1.sql` (1).
+- **Tabel tidak dihapus** (aturan README "Jangan menghapus file atau tabel"); isinya beku dan tidak dibaca kode mana pun. Kolom Fase 7a-nya tetap di `SaveSchemaColumns` karena `EventEngineAndDeterminismTests.Phase7a_...` masih memeriksanya. Bila Dio setuju, `DROP TABLE tbl_game_events` bisa dilakukan terpisah.
+
+### 16.4 Berkas yang Diubah
+- `Database/DatabaseManager.cs` — `LegacyColumnDrops` + `CleanupLegacySchemaColumns`; `tbl_game_events` keluar dari `SessionTables`.
+- `Core/GameEvent.cs`, `Dialogue/DialogueOption.cs` — cabang fallback kolom lama dihapus; masing-masing kini membaca satu kolom (`DialogueOption.ReadInt`).
+- `Core/EventManager.cs`, `Core/SaveManager.cs` — penulisan `tbl_game_events` dihapus.
+- `Editor/DatabaseMigrationEditor.cs` — `ApplyTokiMemoMigration` tidak lagi menambah kolom `effect_*`; opsi hangout `601–623` kini ditulis ke `delta_*` (nilai identik dengan DB; sebelumnya menjalankan ulang menu ini justru me-reset `delta_*` opsi tersebut ke 0).
+- `Editor/VerticalSliceDatabaseSeeder.cs` — kolom lama dikeluarkan dari `EnsureTableColumns` dan dari `INSERT` event `101–107` / opsi `1011–1071`.
+- `Editor/Seeds/*.sql` (16 berkas) — kolom/nilai lama dikeluarkan dari `INSERT` (tata letak baris dipertahankan) dan penulisan `tbl_game_events` dihapus. `day0_prologue.sql` tidak disentuh.
+- `Editor/DatabaseRefreshTests.cs` — tes baru `ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent` (pelipatan fallback, pembuangan kolom, pembersihan baris save, aman dijalankan 2×).
+- `StreamingAssets/game_database.db` — dimigrasikan lewat `DatabaseManager.ApplySaveSchemaMigrationEditor` (hanya langkah skema, tanpa menjalankan ulang seed; lihat 16.6).
+
+### 16.5 Verifikasi
+- **Migrasi 2× berturut-turut (`unity run -executeMethod DatabaseManager.ApplySaveSchemaMigrationEditor`):** jalan 1 mencatat `Skema dirapikan: 28 kolom ganda warisan dibuang` pada DB StreamingAssets dan DB runtime; jalan 2 tanpa pembuangan dan tanpa error. `PRAGMA integrity_check` = `ok`; `tbl_events` 39 kolom, `tbl_dialogue_options` 29 kolom.
+- **Kesetaraan data:** dibandingkan dengan cadangan pra-migrasi, nilai efektif seluruh 80 event dan 311 opsi (port Python dari `FromDataRow`) identik, dan seluruh tabel identik pada kolom yang tersisa (termasuk `tbl_game_events`). Uji luring tambahan: seed lama dijalankan ulang vs migrasi + seed baru (dua kali) → hasil identik di semua tabel.
+- **EditMode (`unity test . --mode EditMode`):** **155 / 155 PASSED**, 0 Failed (sebelum perubahan 154 / 154; +1 tes baru). `EventScheduleTests` 8/8, `DatabaseRefreshTests` 4/4, `EventEngineAndDeterminismTests` 10/10, `Fase7iMinorEventsBvaTests` 4/4, `BalancingTargetVerificationTests` 2/2.
+- **`TokimekiIntegrityValidator.RunAllValidations` (Edit Mode, batch):** 3/3 `[PASS]` + `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!` (cek runtime/Save-Load round-trip hanya jalan di Play Mode, tidak dijalankan).
+- **Simulasi 60 hari:** `telemetry_survey_{balanced,pureacademic,puresocial,penyendiri}.csv` dan `balancing_60d_summary.txt` yang ditulis ulang oleh `BalancingTargetVerificationTests` **identik byte-per-byte** dengan hasil sebelum perubahan (dan dengan versi di git).
+
+### 16.6 Tidak Dikerjakan / Catatan Lanjutan
+- **Opsional #4 (`tbl_dialogue_nodes.npc_id = 0`, 957 baris narator):** tidak dikerjakan. FK tidak ditegakkan (`PRAGMA foreign_keys` mati), dan mengganti ke NULL menuntut semua cek `npc_id == 0` di C# (mis. `SimEventDatasetLoader` membaca NULL sebagai 0) ikut diubah tanpa manfaat perilaku.
+- **Drift seed terpisah (bukan dari Fase B):** DB di StreamingAssets belum memuat 10 nilai `bg_texture` dari `background_textures_v1.sql` (mis. node `11001`, `11002`, `11010`, `12001`, `12062`). Muncul identik bila seed lama dijalankan ulang, jadi sengaja tidak ikut diterapkan di sini agar diff DB hanya berisi perapian skema.
+- `tbl_game_events` dan kolom Fase 7a-nya masih ada (16.3).

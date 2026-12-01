@@ -98,26 +98,22 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1301 Salah Menu (node 15207)
-(15201, 15207, 15207, 'Kembali ke kantin', 15208, 15208, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1301_kembali', 's1301_kembali', 1, 1, '', ''),
-(15202, 15207, 15207, 'Berikan ke tetangga kamar', 15212, 15212, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1301_tetangga', 's1301_tetangga', 1, 1, '', ''),
-(15203, 15207, 15207, 'Cari tahu kata-katanya', 15218, 15218, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 's1301_catat_kata', 's1301_catat_kata', 1, 1, '', ''),
+(15201, 15207, 15207, 'Kembali ke kantin', 15208, 15208, 0, 0, 0, 0, 0, 's1301_kembali', 's1301_kembali', 1, 1, '', ''),
+(15202, 15207, 15207, 'Berikan ke tetangga kamar', 15212, 15212, 0, 0, 0, 0, 0, 's1301_tetangga', 's1301_tetangga', 1, 1, '', ''),
+(15203, 15207, 15207, 'Cari tahu kata-katanya', 15218, 15218, 0, 0, 0, 1, 0, 's1301_catat_kata', 's1301_catat_kata', 1, 1, '', ''),
 
 -- Pilihan 1302 Paket Kuaidi (node 15239)
-(15231, 15239, 15239, 'Foto papan petunjuk di dinding', 15240, 15240, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1302_foto_papan', 's1302_foto_papan', 1, 1, '', ''),
-(15232, 15239, 15239, 'Tanya teman lewat WeChat', 15241, 15241, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1302_tanya_teman', 's1302_tanya_teman', 1, 1, '', 'RESET_DS:TOP_KNOWN_PEER'),
-(15233, 15239, 15239, 'Pulang', 15247, 15247, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1302_pulang', 's1302_pulang', 1, 1, '', ''),
+(15231, 15239, 15239, 'Foto papan petunjuk di dinding', 15240, 15240, 0, 0, 0, 0, 0, 's1302_foto_papan', 's1302_foto_papan', 1, 1, '', ''),
+(15232, 15239, 15239, 'Tanya teman lewat WeChat', 15241, 15241, 0, 0, 0, 0, 0, 's1302_tanya_teman', 's1302_tanya_teman', 1, 1, '', 'RESET_DS:TOP_KNOWN_PEER'),
+(15233, 15239, 15239, 'Pulang', 15247, 15247, 0, 0, 0, 0, 0, 's1302_pulang', 's1302_pulang', 1, 1, '', ''),
 
 -- Pilihan 1303 Gagal di Klinik (node 15268)
-(15261, 15268, 15268, 'Tanya sekali lagi dengan isyarat', 15269, 15269, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 's1303_isyarat', 's1303_isyarat', 1, 1, '', ''),
-(15262, 15268, 15268, 'Foto petunjuk obat, terjemahkan di kamar', 15272, 15272, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1303_foto', 's1303_foto', 1, 1, '', ''),
-(15263, 15268, 15268, 'Kirim foto ke Edelweiss', 15273, 15273, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 's1303_tanya_edelweiss', 's1303_tanya_edelweiss', 1, 1, 'GX:104 >= @companion_min_guanxi', 'RESET_DS:104');
+(15261, 15268, 15268, 'Tanya sekali lagi dengan isyarat', 15269, 15269, 0, 0, 1, 0, 0, 's1303_isyarat', 's1303_isyarat', 1, 1, '', ''),
+(15262, 15268, 15268, 'Foto petunjuk obat, terjemahkan di kamar', 15272, 15272, 0, 0, 0, 0, 0, 's1303_foto', 's1303_foto', 1, 1, '', ''),
+(15263, 15268, 15268, 'Kirim foto ke Edelweiss', 15273, 15273, 104, 0, 0, 0, 0, 's1303_tanya_edelweiss', 's1303_tanya_edelweiss', 1, 1, 'GX:104 >= @companion_min_guanxi', 'RESET_DS:104');
 
 -- ==================== REGISTRASI EVENT 1301-1303 DI tbl_events ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -125,9 +121,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -136,9 +130,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 70, 11010, 1, 0,
- 'EV1301_SALAH_MENU', 1, 60, 'Any', 0,
- 0, 0, NULL, 1,
- 11010, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'UR-02:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
  'Pesanan tertukar lagi. Cari tanda 清真 (qīngzhēn, halal) di jendela kantin.',
  NULL, '', 0, '',
@@ -148,9 +140,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 70, 11011, 1, 0,
- 'EV1302_KUAIDI_TERTAHAN', 1, 60, 'Any', 0,
- 0, 0, NULL, 1,
- 11011, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'UR-03:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
  'Paket belum bisa diambil. Siapkan 取件码 (kode ambil) atau empat digit terakhir nomor ponselmu.',
  NULL, '', 0, '',
@@ -160,42 +150,9 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 72, 11012, 1, 0,
- 'EV1303_GAGAL_KLINIK', 1, 60, 'Any', 0,
- 0, 0, NULL, 1,
- 11012, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'UR-04:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
  'Berobat tanpa pendamping sulit dengan Mandarin terbatas. Sakit bertahan satu hari lagi.',
  NULL, '', 0, '',
  '', '', 1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1301, 'EV1301_SALAH_MENU', 'Salah Menu Kantin (R10)', 70, 1, 60, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 11010, 0, 1, 0, 0,
- 'AFTER_ACTIVITY', 'UR-02:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
- 'Pesanan tertukar lagi. Cari tanda 清真 (qīngzhēn, halal) di jendela kantin.',
- NULL, '', 0, '', '', '', 1),
-
-(1302, 'EV1302_KUAIDI_TERTAHAN', 'Paket Kuaidi Tertahan', 70, 1, 60, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 11011, 0, 1, 0, 0,
- 'AFTER_ACTIVITY', 'UR-03:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
- 'Paket belum bisa diambil. Siapkan 取件码 (kode ambil) atau empat digit terakhir nomor ponselmu.',
- NULL, '', 0, '', '', '', 1),
-
-(1303, 'EV1303_GAGAL_KLINIK', 'Gagal di Klinik Kampus', 72, 1, 60, 'Any', 0,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 11012, 0, 1, 0, 0,
- 'AFTER_ACTIVITY', 'UR-04:FAIL', 'FIRST_FULL_THEN_TOAST', 0,
- 'Berobat tanpa pendamping sulit dengan Mandarin terbatas. Sakit bertahan satu hari lagi.',
- NULL, '', 0, '', '', '', 1);

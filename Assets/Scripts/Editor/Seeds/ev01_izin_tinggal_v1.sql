@@ -110,30 +110,26 @@ INSERT INTO tbl_dialogue_nodes (
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
-    target_npc_id, stat_gain_guanxi_npc_id, delta_guanxi, effect_guanxi, stat_gain_guanxi_amount,
-    delta_etiq, effect_etiquette, stat_gain_etiquette,
-    delta_lang, effect_language, stat_gain_language,
-    delta_mh, effect_mental,
-    set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan sapaan EV-01b (node 14024)
-(14021, 14024, 14024, '「您好」(nín hǎo)', 14025, 14025, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
-(14022, 14024, 14024, '「你好」(nǐ hǎo)', 14027, 14027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
-(14023, 14024, 14024, '"Hello, excuse me…"', 14026, 14026, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
+(14021, 14024, 14024, '「您好」(nín hǎo)', 14025, 14025, 0, 0, 1, 0, 0, '', '', 1, 1, '', ''),
+(14022, 14024, 14024, '「你好」(nǐ hǎo)', 14027, 14027, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
+(14023, 14024, 14024, '"Hello, excuse me…"', 14026, 14026, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
 
 -- Pilihan berterima kasih EV-01b Rute B (node 14046)
-(14041, 14046, 14046, '「谢谢！明天我请你喝奶茶。」 (Makasih! Besok aku traktir milk tea.)', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'CREATE_PROMISE:104'),
-(14042, 14046, 14046, '「谢谢你。」 (Terima kasih.)', 0, 0, 104, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '', '', 1, 1, '', ''),
+(14041, 14046, 14046, '「谢谢！明天我请你喝奶茶。」 (Makasih! Besok aku traktir milk tea.)', 0, 0, 104, 0, 0, 0, 0, '', '', 1, 1, '', 'CREATE_PROMISE:104'),
+(14042, 14046, 14046, '「谢谢你。」 (Terima kasih.)', 0, 0, 104, 0, 0, 0, 0, '', '', 1, 1, '', ''),
 
 -- Pilihan dokumen EV-01d dengan terjemahan (node 14124)
-(14121, 14124, 14124, '「回执」 tanda terima', 14128, 14128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'card_collected', 'card_collected', 1, 1, '', ''),
-(14122, 14124, 14124, '「录取通知书」 surat penerimaan', 14126, 14126, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -5, '', '', 1, 1, '', ''),
-(14123, 14124, 14124, '「护照」 paspor saja', 14126, 14126, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -5, '', '', 1, 1, '', ''),
+(14121, 14124, 14124, '「回执」 tanda terima', 14128, 14128, 0, 0, 0, 0, 0, 'card_collected', 'card_collected', 1, 1, '', ''),
+(14122, 14124, 14124, '「录取通知书」 surat penerimaan', 14126, 14126, 0, 0, 0, 0, -5, '', '', 1, 1, '', ''),
+(14123, 14124, 14124, '「护照」 paspor saja', 14126, 14126, 0, 0, 0, 0, -5, '', '', 1, 1, '', ''),
 
 -- Pilihan dokumen EV-01d hanzi saja (node 14125)
-(14124, 14125, 14125, '「回执」', 14128, 14128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'card_collected', 'card_collected', 1, 1, '', ''),
-(14125, 14125, 14125, '「录取通知书」', 14127, 14127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -5, '', '', 1, 1, '', ''),
-(14126, 14125, 14125, '「护照」', 14127, 14127, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -5, -5, '', '', 1, 1, '', '');
+(14124, 14125, 14125, '「回执」', 14128, 14128, 0, 0, 0, 0, 0, 'card_collected', 'card_collected', 1, 1, '', ''),
+(14125, 14125, 14125, '「录取通知书」', 14127, 14127, 0, 0, 0, 0, -5, '', '', 1, 1, '', ''),
+(14126, 14125, 14125, '「护照」', 14127, 14127, 0, 0, 0, 0, -5, '', '', 1, 1, '', '');
 
 -- ==================== REGISTRASI EVENT 1110-1114 DI tbl_events ====================
 INSERT OR REPLACE INTO tbl_events (
@@ -141,9 +137,7 @@ INSERT OR REPLACE INTO tbl_events (
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
     min_guanxi, min_affection_state, min_rumor_level, prereq_event_id,
     req_flag_name, req_flag_val, priority, start_node_id, is_repeatable, is_completed,
-    event_name, day_trigger, day_end, time_slot, is_workday,
-    required_language, required_etiquette, required_flag_key, required_flag_value,
-    start_dialogue_id, fail_language_node_id, fail_mianzi_node_id,
+    fail_language_node_id, fail_mianzi_node_id,
     trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
     chain_after, blocked_by_status, is_npc_initiative, condition_expr,
     on_start_action, on_complete_action, is_enabled
@@ -152,9 +146,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 95, 14000, 0, 0,
- 'EV01A_PEMBERITAHUAN', 1, 1, 'Morning', 1,
- 0, 0, NULL, 1,
- 14000, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  1120, '', 0, '',
  '', '', 1),
@@ -163,9 +155,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 92, 14020, 1, 0,
- 'EV01B_DI_LOKET', 1, 5, 'Afternoon', 1,
- 0, 0, NULL, 1,
- 14020, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'UR-01', 'ONCE_PER_DAY', 0, NULL,
  NULL, '', 0, '',
  '', '', 1),
@@ -174,9 +164,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 94, 14100, 0, 0,
- 'EV01C_TENGGAT_LEWAT', 8, 60, 'Morning', 1,
- 0, 0, NULL, 1,
- 14100, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'DAY > @admin_deadline_day && !FLAG:ur01_admin_done',
  '', 'ADD_GX:101:@admin_late_gx_penalty; ADD_STAT:MH:@admin_late_mh_penalty; SET_FLAG:residence_late=1; FORCE_ACTIVITY_NEXT_BLOCK:UR-01:companion=101', 1),
@@ -185,9 +173,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 80, 14120, 0, 0,
- 'EV01D_AMBIL_KARTU', 1, 60, 'Afternoon', 1,
- 0, 0, NULL, 1,
- 14120, 0, 0,
+ 0, 0,
  'AFTER_ACTIVITY', 'UR-06', 'ONCE', 0, NULL,
  NULL, '', 0, 'FLAG:ur01_admin_done && !FLAG:card_collected',
  '', 'SET_FLAG:card_collected=1; SET_FLAG:card_overdue=0', 1),
@@ -196,48 +182,8 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 93, 14170, 0, 0,
- 'EV01D_TERLAMBAT', 1, 60, 'Morning', 1,
- 0, 0, NULL, 1,
- 14170, 0, 0,
+ 0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL,
  NULL, '', 0, 'FLAG:ur01_admin_done && !FLAG:card_collected && FLAG:card_overdue',
  '', 'ADD_GX:101:@card_late_gx_penalty; FORCE_ACTIVITY_NEXT_BLOCK:UR-06', 1);
 
--- ==================== CERMIN tbl_game_events ====================
-INSERT OR REPLACE INTO tbl_game_events (
-    event_id, event_code, event_name, priority, start_day, end_day, time_block, day_type,
-    req_npc_id, req_min_affection_state, req_min_guanxi, req_min_ph, req_max_ph,
-    req_min_mh, req_max_mh, req_min_acad_theory, req_min_acad_practice,
-    req_min_lang, req_min_etiquette, req_rumor_level, req_flags, set_flags,
-    dialogue_node_id, prereq_event_id, is_repeatable, is_completed, cost_time_block,
-    trigger_point, trigger_param, repeat_mode, cooldown_days, toast_text,
-    chain_after, blocked_by_status, is_npc_initiative, condition_expr,
-    on_start_action, on_complete_action, is_enabled
-) VALUES
-(1110, 'EV01A_PEMBERITAHUAN', 'EV-01a Pemberitahuan Izin Tinggal', 95, 1, 1, 'Pagi', 1,
- 101, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14000, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, 1120, '', 0, '', '', '', 1),
-
-(1111, 'EV01B_DI_LOKET', 'EV-01b Urus Izin Tinggal di Loket', 92, 1, 5, 'Siang', 1,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14020, 0, 1, 0, 0,
- 'AFTER_ACTIVITY', 'UR-01', 'ONCE_PER_DAY', 0, NULL, NULL, '', 0, '', '', '', 1),
-
-(1112, 'EV01C_TENGGAT_LEWAT', 'EV-01c Tenggat Izin Tinggal Lewat', 94, 1, 60, 'Pagi', 1,
- 101, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, 'residence_late',
- 14100, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'DAY > @admin_deadline_day && !FLAG:ur01_admin_done',
- '', 'ADD_GX:101:@admin_late_gx_penalty; ADD_STAT:MH:@admin_late_mh_penalty; SET_FLAG:residence_late=1; FORCE_ACTIVITY_NEXT_BLOCK:UR-01:companion=101', 1),
-
-(1113, 'EV01D_AMBIL_KARTU', 'EV-01d Ambil Kartu Izin Tinggal', 80, 1, 60, 'Siang', 1,
- 0, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, 'card_collected',
- 14120, 0, 0, 0, 0,
- 'AFTER_ACTIVITY', 'UR-06', 'ONCE', 0, NULL, NULL, '', 0, 'FLAG:ur01_admin_done && !FLAG:card_collected',
- '', 'SET_FLAG:card_collected=1; SET_FLAG:card_overdue=0', 1),
-
-(1114, 'EV01D_TERLAMBAT', 'EV-01d Terlambat Ambil Kartu Izin', 93, 1, 60, 'Pagi', 1,
- 101, 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, -1, NULL, NULL,
- 14170, 0, 0, 0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, '', 0, 'FLAG:ur01_admin_done && !FLAG:card_collected && FLAG:card_overdue',
- '', 'ADD_GX:101:@card_late_gx_penalty; FORCE_ACTIVITY_NEXT_BLOCK:UR-06', 1);
