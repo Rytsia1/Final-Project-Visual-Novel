@@ -253,7 +253,8 @@ public static class MainMenuSceneBuilder
     {
         GameObject modalGO = CreateUIObject(name, parent);
         StretchFull((RectTransform)modalGO.transform);
-        modalGO.AddComponent<Image>().color = UITheme.Scrim;
+        // Backdrop scrim gelap penuh agar judul dan tombol menu di belakang modal tidak mengganggu fokus
+        modalGO.AddComponent<Image>().color = new Color(UITheme.Base.r, UITheme.Base.g, UITheme.Base.b, 0.86f);
 
         window = CreateUIObject("Panel_Window", modalGO.transform);
         RectTransform rtWin = (RectTransform)window.transform;
@@ -321,14 +322,16 @@ public static class MainMenuSceneBuilder
 
     private static GameObject BuildModalConfig(Transform parent, UIThemeEditor.FontSet F, out Button btnClose, out Slider slBgm, out Slider slSfx, out Slider slSpeed)
     {
-        GameObject modalGO = BuildModalShell("Modal_Config", parent, "Pengaturan", null, new Vector2(720f, 520f), F, out GameObject winGO);
+        GameObject modalGO = BuildModalShell("Modal_Config", parent, "Pengaturan", null, new Vector2(740f, 440f), F, out GameObject winGO);
 
         GameObject settingsCont = CreateUIObject("SettingsContainer", winGO.transform);
         RectTransform rtSettings = (RectTransform)settingsCont.transform;
         rtSettings.anchorMin = rtSettings.anchorMax = rtSettings.pivot = new Vector2(0.5f, 0.5f);
-        rtSettings.sizeDelta = new Vector2(620f, 300f);
-        VerticalLayoutGroup vlg = AddVertical(settingsCont, 24f);
-        vlg.childControlHeight = false;
+        rtSettings.anchoredPosition = new Vector2(0f, 8f);
+        rtSettings.sizeDelta = new Vector2(640f, 220f);
+        VerticalLayoutGroup vlg = AddVertical(settingsCont, 22f);
+        vlg.childControlHeight = true;
+        vlg.childForceExpandHeight = false;
         vlg.childForceExpandWidth = true;
         vlg.childAlignment = TextAnchor.MiddleCenter;
 
@@ -347,19 +350,27 @@ public static class MainMenuSceneBuilder
     {
         GameObject rowGO = CreateUIObject(name + "_Row", parent);
         HorizontalLayoutGroup hlg = rowGO.AddComponent<HorizontalLayoutGroup>();
-        hlg.spacing = 24f;
+        hlg.spacing = 20f;
         hlg.childAlignment = TextAnchor.MiddleLeft;
-        hlg.childControlWidth = hlg.childControlHeight = true;
+        hlg.childControlWidth = true;
+        hlg.childControlHeight = true;
         hlg.childForceExpandWidth = false;
-        rowGO.AddComponent<LayoutElement>().preferredHeight = 46f;
+        hlg.childForceExpandHeight = false;
+        LayoutElement rowLe = rowGO.AddComponent<LayoutElement>();
+        rowLe.preferredHeight = 46f;
+        rowLe.minHeight = 46f;
 
         TextMeshProUGUI txtLbl = Text("Label", rowGO.transform, label, F.bold, UITheme.SizeLabel, UITheme.Text);
-        txtLbl.gameObject.AddComponent<LayoutElement>().preferredWidth = 220f;
+        txtLbl.alignment = TextAlignmentOptions.MidlineLeft;
+        LayoutElement lblLe = txtLbl.gameObject.AddComponent<LayoutElement>();
+        lblLe.preferredWidth = 200f;
+        lblLe.preferredHeight = 32f;
 
         GameObject sliderGO = CreateUIObject(name, rowGO.transform);
         LayoutElement leSlider = sliderGO.AddComponent<LayoutElement>();
         leSlider.flexibleWidth = 1f;
-        leSlider.preferredHeight = 8f;
+        leSlider.preferredHeight = 10f;
+        leSlider.minHeight = 10f;
 
         Slider slider = sliderGO.AddComponent<Slider>();
         slider.minValue = min;
@@ -374,17 +385,29 @@ public static class MainMenuSceneBuilder
         StretchFull((RectTransform)fillArea.transform);
         GameObject fillGO = CreateUIObject("Fill", fillArea.transform);
         StretchFull((RectTransform)fillGO.transform);
-        UITheme.StyleRounded(fillGO.AddComponent<Image>(), UITheme.Text, 2f);
+        UITheme.StyleRounded(fillGO.AddComponent<Image>(), UITheme.Accent, 2f);
         slider.fillRect = (RectTransform)fillGO.transform;
 
-        // Pegangan bulat agar slider bisa diseret & difokus keyboard
+        // Pegangan bulat proporsional (tinggi tetap 22px, tidak ikut ketarik tinggi track)
         GameObject handleArea = CreateUIObject("Handle Slide Area", sliderGO.transform);
         StretchFull((RectTransform)handleArea.transform);
         GameObject handle = CreateUIObject("Handle", handleArea.transform);
-        ((RectTransform)handle.transform).sizeDelta = new Vector2(22f, 22f);
-        Image hImg = UITheme.StyleRounded(handle.AddComponent<Image>(), UITheme.Text, 0.3f);
-        slider.handleRect = (RectTransform)handle.transform;
+        RectTransform rtHandle = (RectTransform)handle.transform;
+        rtHandle.anchorMin = new Vector2(0f, 0.5f);
+        rtHandle.anchorMax = new Vector2(0f, 0.5f);
+        rtHandle.pivot = new Vector2(0.5f, 0.5f);
+        rtHandle.sizeDelta = new Vector2(22f, 22f);
+        Image hImg = UITheme.StyleRounded(handle.AddComponent<Image>(), UITheme.Text, 0.25f);
+        slider.handleRect = rtHandle;
         slider.targetGraphic = hImg;
+
+        // Pembacaan nilai numerik di kanan slider (diperbarui MainMenuController)
+        TextMeshProUGUI txtVal = Text("Txt_Value", rowGO.transform, "", F.regular, UITheme.SizeCaption, UITheme.TextDim);
+        txtVal.alignment = TextAlignmentOptions.MidlineRight;
+        LayoutElement valLe = txtVal.gameObject.AddComponent<LayoutElement>();
+        valLe.preferredWidth = 68f;
+        valLe.preferredHeight = 32f;
+
         return slider;
     }
 

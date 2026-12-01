@@ -41,6 +41,9 @@ public class PhoneSaveSlotItemUI : MonoBehaviour
         if (btnLoad != null)
         {
             btnLoad.interactable = hasData;
+            CanvasGroup cg = btnLoad.GetComponent<CanvasGroup>();
+            if (cg == null) cg = btnLoad.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = hasData ? 1f : 0.35f;
             btnLoad.onClick.RemoveAllListeners();
             btnLoad.onClick.AddListener(() => onLoad?.Invoke(slotId));
         }

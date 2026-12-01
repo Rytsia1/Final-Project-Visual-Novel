@@ -7,6 +7,8 @@ public class NPCRelationCardUI : MonoBehaviour
 {
     [Header("Profile Display")]
     public Image imgPortrait;
+    public Image imgPortraitPhoto;
+    public TextMeshProUGUI txtInitial;
     public TextMeshProUGUI txtNpcName;
     public TextMeshProUGUI txtNpcRole;
 
@@ -52,9 +54,10 @@ public class NPCRelationCardUI : MonoBehaviour
         if (data == null) return;
 
         // 1. Profil Karakter
+        string displayName = string.IsNullOrEmpty(npcName) ? data.npcName : npcName;
         if (txtNpcName != null)
         {
-            txtNpcName.text = string.IsNullOrEmpty(npcName) ? data.npcName : npcName;
+            txtNpcName.text = displayName;
         }
 
         if (txtNpcRole != null)
@@ -64,9 +67,28 @@ public class NPCRelationCardUI : MonoBehaviour
 
         if (imgPortrait != null)
         {
-            // Berikan warna aksen sesuai identitas karakter
-            Color accentColor = GetNpcAccentColor(data.npcId);
-            imgPortrait.color = accentColor;
+            imgPortrait.color = GetNpcAccentColor(data.npcId);
+        }
+
+        // Tampilkan potret foto jika tersedia (saat ini Yang Mei), selain itu tampilkan inisial bersih
+        Sprite photo = TryLoadNpcPortrait(data.npcId);
+        if (imgPortraitPhoto != null)
+        {
+            if (photo != null)
+            {
+                imgPortraitPhoto.sprite = photo;
+                imgPortraitPhoto.color = Color.white;
+                imgPortraitPhoto.gameObject.SetActive(true);
+            }
+            else
+            {
+                imgPortraitPhoto.gameObject.SetActive(false);
+            }
+        }
+        if (txtInitial != null)
+        {
+            txtInitial.text = BuildInitials(displayName);
+            txtInitial.gameObject.SetActive(photo == null);
         }
 
         // 2. Bar Guanxi (0–100)
@@ -151,8 +173,8 @@ public class NPCRelationCardUI : MonoBehaviour
 
             if (txtBakudanStatus != null)
             {
-                txtBakudanStatus.text = $"⚠️ WASPADA ({loneliness}/100)";
-                txtBakudanStatus.color = new Color(1.0f, 0.82f, 0.25f, 1f);
+                txtBakudanStatus.text = $"Waspada ({loneliness}/100)";
+                txtBakudanStatus.color = UITheme.Accent;
             }
         }
         else
@@ -164,15 +186,31 @@ public class NPCRelationCardUI : MonoBehaviour
 
             if (imgBakudanIcon != null)
             {
-                imgBakudanIcon.color = new Color(1.0f, 0.20f, 0.25f, 1f); // Critical Red
+                imgBakudanIcon.color = UITheme.Danger;
             }
 
             if (txtBakudanStatus != null)
             {
-                txtBakudanStatus.text = $"💣 KRITIS! ({loneliness}/100)";
-                txtBakudanStatus.color = new Color(1.0f, 0.30f, 0.35f, 1f);
+                txtBakudanStatus.text = $"Kritis ({loneliness}/100)";
+                txtBakudanStatus.color = UITheme.Danger;
             }
         }
+    }
+
+    private static Sprite TryLoadNpcPortrait(int npcId)
+    {
+        if (npcId == 103) return DialogueUIController.LoadCharacterSprite("Assets/Character/Yang Mei/Yang Mei.png");
+        return null;
+    }
+
+    private static string BuildInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        int paren = name.IndexOf('(');
+        string clean = (paren > 0 ? name.Substring(0, paren) : name).Trim();
+        string[] parts = clean.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2) return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpperInvariant();
+        return clean.Substring(0, Mathf.Min(2, clean.Length)).ToUpperInvariant();
     }
 
     private Color GetNpcAccentColor(int npcId)

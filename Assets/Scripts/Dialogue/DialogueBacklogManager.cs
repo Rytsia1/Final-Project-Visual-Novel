@@ -53,6 +53,7 @@ public class DialogueBacklogManager : MonoBehaviour
         if (_instance == null)
         {
             _instance = this; // tanpa DontDestroyOnLoad: lihat GameManager.Awake
+            if (historyList != null) historyList.Clear(); // hindari entri dummy terserialisasi dari scene
         }
         else if (_instance != this)
         {

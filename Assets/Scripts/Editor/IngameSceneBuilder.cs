@@ -22,11 +22,12 @@ public static class IngameSceneBuilder
     // Di bawah Resources agar GameManager bisa memuatnya saat runtime di build (Resources.Load).
     private const string BG_BEDROOM_PATH = "Assets/Resources/Textures/ingame_bedroom_bg.jpg";
     private const string BG_HALLWAY_PATH = "Assets/Resources/Textures/dialogue_hallway_sunset_bg.jpg";
+    private const string BG_CAMPUS_GATE_PATH = "Assets/Resources/Textures/campus_gate_bg.jpg";
     private const string CHARA_GIRL_PATH = "Assets/Textures/chara_girl_sprite.png";
 
     private const float PANEL_MARGIN = 48f;
     private const float LEFT_WIDTH = 406f;
-    private const float RIGHT_WIDTH = 568f;
+    private const float RIGHT_WIDTH = 620f;
 
     [MenuItem("Game Debug/Build Ingame Home Scene (Ver 1)")]
     public static void BuildHomeMenu()
@@ -133,8 +134,17 @@ public static class IngameSceneBuilder
         dlg.btnConfig = null; // tombol Config lama tidak punya aksi di dalam game; dihapus daripada jadi tombol mati
         dlg.imgCharacter = null; // dibuat saat runtime oleh DialogueUIController.EnsureCharacterImage
 
-        // Jendela Log (riwayat dialog) di atas kotak dialog
+        // Jendela Log (riwayat dialog) & Status Relasi di atas kotak dialog dan HUD
         CanvasHierarchyBuilder.BuildDialogueBacklogModal(canvasGO, dlg);
+        CanvasHierarchyBuilder.BuildSocialStatusWindowUI(canvasGO, hud, hud.btnOpenSocialWindow);
+
+        // Bersihkan entri dummy backlog yang sempat terserialisasi di scene
+        DialogueBacklogManager backlogMgr = Object.FindFirstObjectByType<DialogueBacklogManager>(FindObjectsInactive.Include);
+        if (backlogMgr != null && backlogMgr.historyList != null && backlogMgr.historyList.Count > 0)
+        {
+            backlogMgr.historyList.Clear();
+            EditorUtility.SetDirty(backlogMgr);
+        }
 
         // Pastikan Panel_SmartphoneRoot (jika ada) berada di lapisan paling depan tapi default inactive
         Transform phoneRoot = canvasGO.transform.Find("Panel_SmartphoneRoot");
@@ -305,9 +315,11 @@ public static class IngameSceneBuilder
         sr.movementType = ScrollRect.MovementType.Clamped;
 
         GameObject viewport = CreateUIObject("Viewport", scroll.transform);
-        StretchFull((RectTransform)viewport.transform);
+        RectTransform rtViewport = (RectTransform)viewport.transform;
+        StretchFull(rtViewport);
+        rtViewport.offsetMax = new Vector2(-14f, 0f);
         viewport.AddComponent<RectMask2D>();
-        sr.viewport = (RectTransform)viewport.transform;
+        sr.viewport = rtViewport;
 
         GameObject content = CreateUIObject("Content", viewport.transform);
         RectTransform rtContent = (RectTransform)content.transform;
@@ -318,6 +330,31 @@ public static class IngameSceneBuilder
         AddVertical(content, 2f, new RectOffset(0, 0, 0, 0)).childForceExpandWidth = true;
         content.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         sr.content = rtContent;
+
+        // Scrollbar vertikal tipis agar pemain langsung tahu daftar aktivitas bisa digulir
+        GameObject sbGO = CreateUIObject("Scrollbar_Activities", scroll.transform);
+        RectTransform rtSb = (RectTransform)sbGO.transform;
+        rtSb.anchorMin = new Vector2(1f, 0f);
+        rtSb.anchorMax = new Vector2(1f, 1f);
+        rtSb.pivot = new Vector2(1f, 0.5f);
+        rtSb.sizeDelta = new Vector2(6f, 0f);
+        rtSb.anchoredPosition = Vector2.zero;
+        UITheme.StyleRounded(sbGO.AddComponent<Image>(), new Color(UITheme.Line.r, UITheme.Line.g, UITheme.Line.b, 0.35f), 2f).raycastTarget = true;
+
+        GameObject slideArea = CreateUIObject("Sliding Area", sbGO.transform);
+        StretchFull((RectTransform)slideArea.transform);
+        GameObject handleGO = CreateUIObject("Handle", slideArea.transform);
+        StretchFull((RectTransform)handleGO.transform);
+        Image handleImg = UITheme.StyleRounded(handleGO.AddComponent<Image>(), UITheme.TextDim, 2f);
+        handleImg.raycastTarget = true;
+
+        Scrollbar sb = sbGO.AddComponent<Scrollbar>();
+        sb.direction = Scrollbar.Direction.BottomToTop;
+        sb.handleRect = (RectTransform)handleGO.transform;
+        sb.targetGraphic = handleImg;
+        sr.verticalScrollbar = sb;
+        sr.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+        sr.verticalScrollbarSpacing = 6f;
 
         menu.inlineListContent = content.transform;
         hud.panelActivityGrid = panel;
@@ -673,6 +710,7 @@ public static class IngameSceneBuilder
     {
         ConfigureSpriteTexture(BG_BEDROOM_PATH);
         ConfigureSpriteTexture(BG_HALLWAY_PATH);
+        ConfigureSpriteTexture(BG_CAMPUS_GATE_PATH);
         ConfigureSpriteTexture(CHARA_GIRL_PATH);
         ConfigureSpriteTexture("Assets/Character/Yang Mei/Yang Mei.png");
         ConfigureSpriteTexture("Assets/Resources/Character/Yang Mei/Yang Mei.png");

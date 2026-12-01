@@ -32,6 +32,7 @@ public class DialogueBacklogUI : MonoBehaviour
     public TextMeshProUGUI txtEmptyBacklog;
 
     public bool IsOpen => panelBacklogRoot != null && panelBacklogRoot.activeSelf;
+    private bool _openedOnce = false;
 
     void Awake()
     {
@@ -47,7 +48,8 @@ public class DialogueBacklogUI : MonoBehaviour
             btnClose.onClick.AddListener(CloseBacklog);
         }
 
-        CloseBacklog();
+        // Root disimpan nonaktif -> Start baru berjalan saat pertama kali dibuka; jangan langsung tutup kembali
+        if (!_openedOnce) CloseBacklog();
     }
 
     void Update()
@@ -77,17 +79,21 @@ public class DialogueBacklogUI : MonoBehaviour
     /// </summary>
     public void OpenBacklog()
     {
+        _openedOnce = true;
         if (panelBacklogRoot != null)
         {
             panelBacklogRoot.SetActive(true);
-            // Modal dibangun oleh CanvasHierarchyBuilder sebelum kotak dialog/karakter dari IngameSceneBuilder,
-            // sehingga tertimpa (overlay & tombol kembali tersembunyi). Pindahkan ke paling depan saat dibuka.
+            // Modal dibangun sebelum/sejajar panel dialog; pindahkan ke paling depan saat dibuka.
             panelBacklogRoot.transform.SetAsLastSibling();
         }
 
         PopulateBacklog();
 
         Canvas.ForceUpdateCanvases();
+        if (backlogContentContainer != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(backlogContentContainer as RectTransform);
+        }
         if (gameObject.activeInHierarchy)
         {
             StartCoroutine(ScrollToBottomRoutine());
@@ -106,10 +112,12 @@ public class DialogueBacklogUI : MonoBehaviour
     {
         if (backlogContentContainer == null) return;
 
-        // Bersihkan entri lama
+        // Bersihkan entri lama (nonaktifkan dulu agar tidak ikut terhitung layout sebelum Destroy akhir frame)
         for (int i = backlogContentContainer.childCount - 1; i >= 0; i--)
         {
             Transform child = backlogContentContainer.GetChild(i);
+            if (txtEmptyBacklog != null && child.gameObject == txtEmptyBacklog.gameObject) continue;
+            child.gameObject.SetActive(false);
 #if UNITY_EDITOR
             if (!Application.isPlaying)
                 DestroyImmediate(child.gameObject);
@@ -166,6 +174,11 @@ public class DialogueBacklogUI : MonoBehaviour
     private IEnumerator ScrollToBottomRoutine()
     {
         yield return null; // Tunggu satu frame agar RectTransform dan LayoutGroups menghitung ukuran konten
+        Canvas.ForceUpdateCanvases();
+        if (backlogContentContainer != null)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(backlogContentContainer as RectTransform);
+        }
         yield return new WaitForEndOfFrame();
 
         if (scrollRect != null)

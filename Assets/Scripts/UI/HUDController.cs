@@ -330,7 +330,7 @@ public class HUDController : MonoBehaviour
             // Status yang menimpa Fisik/Mental sudah tampil di barisnya; di sini cukup ringkasan + periode kalender
             txtStatusBadges.text = flags == StatusFlag.None
                 ? (cal.activePeriods == "Normal" ? "Kondisi stabil" : $"Periode: {cal.activePeriods}")
-                : $"Status: {StatusEffects.FormatActiveCsv(flags)}";
+                : $"Status: {string.Join(" · ", StatusEffects.GetActiveNames(flags))}";
             txtStatusBadges.color = flags == StatusFlag.None ? UITheme.TextDim : UITheme.Danger;
         }
 
@@ -359,6 +359,7 @@ public class HUDController : MonoBehaviour
 
     public void OnClick_OpenSocialWindow()
     {
+        HidePredictiveTooltip();
         if (SocialStatusWindowUI.Instance != null)
         {
             SocialStatusWindowUI.Instance.OpenWindow();

@@ -22,8 +22,21 @@ public class LoadSlotItemUI : MonoBehaviour
 
         if (txtTitle != null)
         {
-            string prefix = slotId == 0 ? "[QUICK SAVE] " : $"[SLOT {slotId}] ";
-            txtTitle.text = prefix + (string.IsNullOrEmpty(title) ? "Sesi Tersimpan" : title);
+            string cleanTitle = (title ?? "").Trim();
+            if (slotId == 0)
+            {
+                txtTitle.text = "Simpan Cepat";
+            }
+            else if (string.IsNullOrEmpty(cleanTitle) ||
+                     cleanTitle.Equals($"Manual Slot {slotId}", StringComparison.OrdinalIgnoreCase) ||
+                     cleanTitle.Equals($"Slot {slotId}", StringComparison.OrdinalIgnoreCase))
+            {
+                txtTitle.text = $"Slot {slotId}";
+            }
+            else
+            {
+                txtTitle.text = $"Slot {slotId} · {cleanTitle}";
+            }
         }
 
         if (txtDetails != null)

@@ -312,10 +312,14 @@ public class MainMenuController : MonoBehaviour
         if (sliderBgm != null)
         {
             sliderBgm.value = PlayerPrefs.GetFloat("Config_BGM", 0.8f);
+            float bgm = PlayerPrefs.GetFloat("Config_BGM", 0.8f);
+            sliderBgm.value = bgm;
+            UpdateSliderValueLabel(sliderBgm, $"{Mathf.RoundToInt(bgm * 100f)}%");
             sliderBgm.onValueChanged.AddListener((v) =>
             {
                 PlayerPrefs.SetFloat("Config_BGM", v);
                 MusicPlayer.SetVolume(v);
+                UpdateSliderValueLabel(sliderBgm, $"{Mathf.RoundToInt(v * 100f)}%");
             });
         }
 
@@ -323,12 +327,39 @@ public class MainMenuController : MonoBehaviour
         {
             sliderSfx.value = PlayerPrefs.GetFloat("Config_SFX", 1.0f);
             sliderSfx.onValueChanged.AddListener((v) => PlayerPrefs.SetFloat("Config_SFX", v));
+            float sfx = PlayerPrefs.GetFloat("Config_SFX", 1.0f);
+            sliderSfx.value = sfx;
+            UpdateSliderValueLabel(sliderSfx, $"{Mathf.RoundToInt(sfx * 100f)}%");
+            sliderSfx.onValueChanged.AddListener((v) =>
+            {
+                PlayerPrefs.SetFloat("Config_SFX", v);
+                UpdateSliderValueLabel(sliderSfx, $"{Mathf.RoundToInt(v * 100f)}%");
+            });
         }
 
         if (sliderTextSpeed != null)
         {
             sliderTextSpeed.value = PlayerPrefs.GetFloat("Config_TextSpeed", 0.03f);
             sliderTextSpeed.onValueChanged.AddListener((v) => PlayerPrefs.SetFloat("Config_TextSpeed", v));
+            float spd = PlayerPrefs.GetFloat("Config_TextSpeed", 0.03f);
+            sliderTextSpeed.value = spd;
+            UpdateSliderValueLabel(sliderTextSpeed, $"{spd:0.00} dtk");
+            sliderTextSpeed.onValueChanged.AddListener((v) =>
+            {
+                PlayerPrefs.SetFloat("Config_TextSpeed", v);
+                UpdateSliderValueLabel(sliderTextSpeed, $"{v:0.00} dtk");
+            });
+        }
+    }
+
+    private static void UpdateSliderValueLabel(Slider slider, string formatted)
+    {
+        if (slider == null || slider.transform.parent == null) return;
+        Transform valT = slider.transform.parent.Find("Txt_Value");
+        if (valT != null)
+        {
+            TextMeshProUGUI tmp = valT.GetComponent<TextMeshProUGUI>();
+            if (tmp != null) tmp.text = formatted;
         }
     }
 }

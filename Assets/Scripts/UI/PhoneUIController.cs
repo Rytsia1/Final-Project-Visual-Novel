@@ -190,9 +190,15 @@ public class PhoneUIController : MonoBehaviour
         RenderCalendar(calendarGrid, today, gm.currentDay);
         RenderNextExam(gm);
 
-        // Akhir Pekan hanya bisa dibuka Sabtu & Minggu; alasannya tertulis, bukan tombol mati tanpa penjelasan
+        // Akhir Pekan hanya bisa dibuka Sabtu & Minggu; alasannya tertulis + ubin diredupkan serempak via CanvasGroup
         bool workday = gm.IsWorkday();
-        if (btnAppOuting != null) btnAppOuting.interactable = !workday;
+        if (btnAppOuting != null)
+        {
+            btnAppOuting.interactable = !workday;
+            CanvasGroup cg = btnAppOuting.GetComponent<CanvasGroup>();
+            if (cg == null) cg = btnAppOuting.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = workday ? 0.42f : 1f;
+        }
         if (txtOutingHint != null) txtOutingHint.gameObject.SetActive(workday);
     }
 
@@ -452,7 +458,7 @@ public class PhoneUIController : MonoBehaviour
         if (!hasGreetedEdelweiss)
         {
             hasGreetedEdelweiss = true;
-            AddEdelweissMessage("Hai Devano! Selamat datang di WeTalk. Ada kabar teman atau dosen yang ingin kamu tanyakan hari ini? 😉");
+            AddEdelweissMessage("Hai Devano! Selamat datang di WeTalk. Ada kabar teman atau dosen yang ingin kamu tanyakan hari ini?");
         }
         ScrollToBottom();
     }
@@ -862,7 +868,13 @@ public class PhoneUIController : MonoBehaviour
                 ? $"<b>Hari {q["current_day"]} · {q["time_block"]}</b>   Fisik {q["ph_snapshot"]} · Mental {q["mh_snapshot"]}\n<size=80%><color=#B9C2E0>{q["saved_at"]}</color></size>"
                 : "<i>Belum ada quick save.</i>";
         }
-        if (btnQuickLoadApp != null) btnQuickLoadApp.interactable = hasQuick;
+        if (btnQuickLoadApp != null)
+        {
+            btnQuickLoadApp.interactable = hasQuick;
+            CanvasGroup cg = btnQuickLoadApp.GetComponent<CanvasGroup>();
+            if (cg == null) cg = btnQuickLoadApp.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = hasQuick ? 1f : 0.35f;
+        }
 
         // 2. Manual Slots (1-5)
         if (manualSlotItems == null) return;

@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public class SocialStatusWindowUI : MonoBehaviour
 {
@@ -30,6 +33,8 @@ public class SocialStatusWindowUI : MonoBehaviour
     [Header("Optional Header Display")]
     public TextMeshProUGUI txtRumorLevelHeader;
 
+    private bool _openedOnce = false;
+
     void Awake()
     {
         if (_instance == null)
@@ -51,8 +56,23 @@ public class SocialStatusWindowUI : MonoBehaviour
 
     void Start()
     {
-        // Pastikan jendela ditutup di awal
-        CloseWindow();
+        // Root disimpan nonaktif -> Start baru jalan saat pertama dibuka; jangan langsung tutup kembali
+        if (!_openedOnce) CloseWindow();
+    }
+
+    void Update()
+    {
+        bool isOpen = panelRoot != null ? panelRoot.activeSelf : gameObject.activeSelf;
+        if (!isOpen) return;
+
+        bool esc = false;
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) esc = true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.GetKeyDown(KeyCode.Escape)) esc = true;
+#endif
+        if (esc) CloseWindow();
     }
 
     /// <summary>
@@ -60,21 +80,28 @@ public class SocialStatusWindowUI : MonoBehaviour
     /// </summary>
     public void OpenWindow()
     {
+        _openedOnce = true;
+        if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
+
         if (panelRoot != null)
         {
             panelRoot.SetActive(true);
+            panelRoot.transform.SetAsLastSibling();
         }
         else
         {
             gameObject.SetActive(true);
+            transform.SetAsLastSibling();
         }
 
-        // 1. Bersihkan kartu lama dari container
+        // 1. Bersihkan kartu lama dari container (nonaktifkan dulu sebelum Destroy akhir frame)
         if (cardsContainer != null)
         {
             for (int i = cardsContainer.childCount - 1; i >= 0; i--)
             {
-                Destroy(cardsContainer.GetChild(i).gameObject);
+                GameObject old = cardsContainer.GetChild(i).gameObject;
+                old.SetActive(false);
+                Destroy(old);
             }
         }
 
@@ -159,10 +186,10 @@ public class SocialStatusWindowUI : MonoBehaviour
     {
         switch (level)
         {
-            case 3: return "<color=red>Level 3 (LEDAKAN RUMOR)</color>";
-            case 2: return "<color=orange>Level 2 (Menyebar Luas)</color>";
-            case 1: return "<color=yellow>Level 1 (Bisik-Bisik)</color>";
-            default: return "<color=green>Level 0 (Aman)</color>";
+            case 3: return $"<color=#{ColorUtility.ToHtmlStringRGB(UITheme.Danger)}>Level 3 · Ledakan Rumor</color>";
+            case 2: return $"<color=#{ColorUtility.ToHtmlStringRGB(UITheme.Accent)}>Level 2 · Menyebar Luas</color>";
+            case 1: return $"<color=#{ColorUtility.ToHtmlStringRGB(UITheme.Accent)}>Level 1 · Bisik-Bisik</color>";
+            default: return $"<color=#{ColorUtility.ToHtmlStringRGB(UITheme.Text)}>Level 0 · Aman</color>";
         }
     }
 }

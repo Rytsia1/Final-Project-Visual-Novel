@@ -192,9 +192,10 @@ public class DialogueManager : MonoBehaviour
 
             Debug.Log($"<color=cyan>[DIALOG]</color> <b>{speaker}</b>: \"{text}\" (Sprite: {spritePath})");
 
+            bool isChoiceHolder = string.IsNullOrEmpty(text) && (hasOptions == 1 || HasOptionsInDb(currentNodeId));
             if (DialogueUIController.Instance != null)
             {
-                DialogueUIController.Instance.DisplayDialogue(speaker, text, spritePath);
+                DialogueUIController.Instance.DisplayDialogue(speaker, text, spritePath, preserveTextIfEmpty: isChoiceHolder);
             }
 
             LoadDialogueOptions(currentNodeId);
@@ -203,6 +204,13 @@ public class DialogueManager : MonoBehaviour
 
         Debug.LogError($"<color=red>[DialogueManager]</color> Melebihi batas {MAX_ROUTER_HOPS} hop router di node {currentNodeId}. Menghentikan dialog.");
         EndDialogue();
+    }
+
+    private bool HasOptionsInDb(int nodeId)
+    {
+        if (DatabaseManager.Instance == null) return false;
+        DataTable dt = DatabaseManager.Instance.ExecuteQuery($"SELECT 1 FROM tbl_dialogue_options WHERE node_id = {nodeId} LIMIT 1;");
+        return dt != null && dt.Rows.Count > 0;
     }
 
     // Memuat daftar opsi respon dari tbl_dialogue_options

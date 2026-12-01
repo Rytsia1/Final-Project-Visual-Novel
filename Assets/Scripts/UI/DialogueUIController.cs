@@ -224,9 +224,32 @@ public class DialogueUIController : MonoBehaviour
     // =========================================================
     // RENDER & TYPEWRITER DIALOGUE
     // =========================================================
-    public void DisplayDialogue(string speaker, string content, string characterSpritePath = null)
+    public void DisplayDialogue(string speaker, string content, string characterSpritePath = null, bool preserveTextIfEmpty = false)
     {
         if (dialoguePanel != null) dialoguePanel.SetActive(true);
+
+        // HUD dan kotak dialog tidak tampil bersamaan; HUD kembali saat panel dialog ditutup (CloseDialoguePanel)
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.SetHUDVisible(false);
+        }
+
+        // Node pemegang pilihan tanpa teks: pertahankan pertanyaan & nameplate terakhir agar kotak dialog tidak kosong
+        if (preserveTextIfEmpty && string.IsNullOrEmpty(content))
+        {
+            if (!string.IsNullOrEmpty(characterSpritePath))
+            {
+                UpdateCharacterSprite(characterSpritePath, speaker);
+            }
+            if (nextIndicator != null) nextIndicator.SetActive(false);
+            ClearOptions();
+            isWaitingForChoice = false;
+            if (_typewriterCoroutine != null) { StopCoroutine(_typewriterCoroutine); _typewriterCoroutine = null; }
+            if (_advanceWaitCoroutine != null) { StopCoroutine(_advanceWaitCoroutine); _advanceWaitCoroutine = null; }
+            isTyping = false;
+            return;
+        }
+
         if (txtSpeakerName != null)
         {
             txtSpeakerName.text = speaker;
@@ -234,12 +257,6 @@ public class DialogueUIController : MonoBehaviour
         }
         if (txtDialogueContent != null) txtDialogueContent.gameObject.SetActive(true);
         if (nextIndicator != null) nextIndicator.SetActive(false);
-
-        // HUD dan kotak dialog tidak tampil bersamaan; HUD kembali saat panel dialog ditutup (CloseDialoguePanel)
-        if (HUDController.Instance != null)
-        {
-            HUDController.Instance.SetHUDVisible(false);
-        }
 
         // Update visual karakter/portrait
         UpdateCharacterSprite(characterSpritePath, speaker);
@@ -283,48 +300,88 @@ public class DialogueUIController : MonoBehaviour
         (hasOwnBadge ? badge.gameObject : txtSpeakerName.gameObject).SetActive(visible);
     }
 
+    private RectTransform _characterStage;
+
     public Image EnsureCharacterImage()
     {
-        if (imgCharacter != null) return imgCharacter;
+        if (imgCharacter != null && _characterStage != null) return imgCharacter;
 
-        GameObject go = GameObject.Find("Img_Character");
+        Canvas canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
+        Transform canvasRoot = canvas != null ? canvas.transform : (transform.parent != null ? transform.parent : transform);
+
+        // Container bermask mulai dari tepi bawah Panel_DialogueBox (y = 32) agar kaki/bawah sprite tidak pernah tembus
+        Transform stageT = canvasRoot != null ? canvasRoot.Find("CharacterStage") : null;
+        if (stageT == null)
+        {
+            GameObject stageGO = new GameObject("CharacterStage", typeof(RectTransform));
+            if (canvasRoot != null) stageGO.transform.SetParent(canvasRoot, false);
+            _characterStage = (RectTransform)stageGO.transform;
+            _characterStage.anchorMin = Vector2.zero;
+            _characterStage.anchorMax = Vector2.one;
+            _characterStage.offsetMin = new Vector2(0f, 32f);
+            _characterStage.offsetMax = Vector2.zero;
+            stageGO.AddComponent<RectMask2D>();
+            PlaceBehind(_characterStage, transform);
+        }
+        else
+        {
+            _characterStage = (RectTransform)stageT;
+        }
+
+        Transform existingChar = _characterStage.Find("Img_Character") ?? (canvasRoot != null ? canvasRoot.Find("Img_Character") : null);
+        GameObject go = existingChar != null ? existingChar.gameObject : null;
         if (go == null)
         {
-            Canvas canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
-            Transform parent = canvas != null ? canvas.transform : (transform.parent != null ? transform.parent : transform);
-
-            go = new GameObject("Img_Character");
-            if (parent != null)
-            {
-                go.transform.SetParent(parent, false);
-            }
-
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.5f, 0f);
-            rt.anchorMax = new Vector2(0.5f, 0f);
-            rt.pivot = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 0f);
-            rt.sizeDelta = new Vector2(750f, 1050f);
+            go = new GameObject("Img_Character", typeof(RectTransform));
+            go.transform.SetParent(_characterStage, false);
 
             Image img = go.AddComponent<Image>();
             img.preserveAspect = true;
             img.raycastTarget = false;
             img.color = Color.white;
-
-            // Pastikan posisi rendering berada sebelum Panel_DialogueBox agar tidak menimpa teks
-            int dialogueIdx = transform.GetSiblingIndex();
-            go.transform.SetSiblingIndex(Mathf.Max(1, dialogueIdx));
-
             imgCharacter = img;
-            Debug.Log("<color=green>[DialogueUIController]</color> Img_Character berhasil diinisialisasi otomatis pada Canvas.");
+            Debug.Log("<color=green>[DialogueUIController]</color> Img_Character berhasil diinisialisasi di dalam CharacterStage bermask.");
         }
         else
         {
+            if (go.transform.parent != _characterStage)
+            {
+                go.transform.SetParent(_characterStage, false);
+            }
             imgCharacter = go.GetComponent<Image>();
             if (imgCharacter == null) imgCharacter = go.AddComponent<Image>();
+            imgCharacter.preserveAspect = true;
+            imgCharacter.raycastTarget = false;
         }
 
         return imgCharacter;
+    }
+
+    private void ApplyCharacterFraming(Sprite sp)
+    {
+        if (imgCharacter == null || sp == null) return;
+        RectTransform rt = imgCharacter.rectTransform;
+        float ratio = sp.rect.height / Mathf.Max(1f, sp.rect.width);
+
+        // Sprite full-body tinggi (rasio >= 1.6, mis. 9:16 Yang Mei / Edelweiss):
+        // anchor dari atas dengan margin aman agar wajah besar & jelas di sepertiga atas, tidak terpotong batas atas,
+        // dan bagian bawah terpotong rapi oleh RectMask2D CharacterStage di belakang kotak dialog.
+        if (ratio >= 1.6f)
+        {
+            bool isFullBodyYangMei = sp.name.IndexOf("Yang Mei", StringComparison.OrdinalIgnoreCase) >= 0;
+            float targetH = isFullBodyYangMei ? 1360f : 1140f;
+            float topOffset = isFullBodyYangMei ? -28f : -36f;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, topOffset);
+            rt.sizeDelta = new Vector2(targetH / ratio, targetH);
+        }
+        else
+        {
+            float targetH = 880f;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(targetH / ratio, targetH);
+        }
     }
 
     public void UpdateCharacterSprite(string spritePath, string speaker = "")
@@ -363,13 +420,14 @@ public class DialogueUIController : MonoBehaviour
         {
             imgCharacter.sprite = sp;
             imgCharacter.color = Color.white;
+            ApplyCharacterFraming(sp);
             imgCharacter.gameObject.SetActive(true);
 
-            // Letakkan di depan background tapi di belakang panel dialog
-            int dialogueIdx = transform.GetSiblingIndex();
-            if (imgCharacter.transform.GetSiblingIndex() > dialogueIdx)
+            // Letakkan CharacterStage di depan background tapi di belakang scrim & kotak dialog
+            if (_characterStage != null)
             {
-                imgCharacter.transform.SetSiblingIndex(dialogueIdx);
+                Transform anchor = (choiceScrim != null && choiceScrim.activeSelf) ? choiceScrim.transform : transform;
+                PlaceBehind(_characterStage, anchor);
             }
         }
         else
@@ -935,6 +993,7 @@ public class DialogueUIController : MonoBehaviour
         bool anotherDialogueStarted = dialoguePanel != null && dialoguePanel.activeSelf;
         if (!isPrologue && !anotherDialogueStarted && HUDController.Instance != null)
         {
+            if (GameManager.Instance != null) GameManager.Instance.SetBedroomBackground();
             HUDController.Instance.SetHUDVisible(true);
         }
     }

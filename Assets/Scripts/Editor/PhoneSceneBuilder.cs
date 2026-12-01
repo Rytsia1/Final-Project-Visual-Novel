@@ -60,6 +60,7 @@ public static class PhoneSceneBuilder
     private const string ICON_CHAT = "Assets/Textures/UI_Phone/icon_phone_chat.png";
     private const string ICON_CAM = "Assets/Textures/UI_Phone/icon_phone_camera.png";
     private const string ICON_SETTING = "Assets/Textures/UI_Phone/icon_phone_setting.png";
+    private const string ICON_SAVE = "Assets/Textures/UI_Phone/icon_phone_save.png";
     private const string ICON_RELATION = "Assets/Textures/UI_Phone/icon_relation_badge.png";
 
     private const string ICON_WIFI = "Assets/Textures/UI_Phone/icon_status_wifi.png";
@@ -124,6 +125,7 @@ public static class PhoneSceneBuilder
         ConfigureSpriteTexture(ICON_CHAT, Vector4.zero);
         ConfigureSpriteTexture(ICON_CAM, Vector4.zero);
         ConfigureSpriteTexture(ICON_SETTING, Vector4.zero);
+        ConfigureSpriteTexture(ICON_SAVE, Vector4.zero);
         ConfigureSpriteTexture(ICON_RELATION, Vector4.zero);
 
         ConfigureSpriteTexture(ICON_WIFI, Vector4.zero);
@@ -399,7 +401,7 @@ public static class PhoneSceneBuilder
         UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppWeTalk", ICON_CHAT, "WeTalk").onClick, phone.OnClick_AppWeTalk);
         phone.btnAppOuting = PhAppIcon(apps.transform, "Btn_AppOuting", ICON_RELATION, "Akhir Pekan");
         UnityEventTools.AddPersistentListener(phone.btnAppOuting.onClick, phone.OnClick_AppOuting);
-        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppSave", ICON_SETTING, "Simpan").onClick, phone.OnClick_AppSave);
+        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppSave", ICON_SAVE, "Simpan").onClick, phone.OnClick_AppSave);
 
         phone.txtOutingHint = PhText("Txt_OutingHint", scr.transform, "Akhir Pekan dibuka Sabtu & Minggu.", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.Center, _phFontRegular);
         PhPlace(phone.txtOutingHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(cardW, 24f));
@@ -558,41 +560,74 @@ public static class PhoneSceneBuilder
         GameObject scr = PhScreen("Screen_SaveApp", content);
         PhHeader(scr.transform, "Simpan & Muat", false, null);
 
+        // Scrollable container agar seluruh kartu Quick Save & Slot 1..5 punya padding lega tanpa terpotong
+        GameObject scrollGO = CreateUIObject("ScrollView_SaveSlots", scr.transform);
+        RectTransform rtScroll = (RectTransform)scrollGO.transform;
+        StretchFull(rtScroll);
+        rtScroll.offsetMin = new Vector2(0f, 40f);
+        rtScroll.offsetMax = new Vector2(0f, -PH_HEADER_H);
+        scrollGO.AddComponent<RectMask2D>();
+        ScrollRect sr = scrollGO.AddComponent<ScrollRect>();
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.scrollSensitivity = 28f;
+        sr.movementType = ScrollRect.MovementType.Clamped;
+        sr.viewport = rtScroll;
+
+        GameObject listGO = CreateUIObject("Content", scrollGO.transform);
+        RectTransform rtList = (RectTransform)listGO.transform;
+        rtList.anchorMin = new Vector2(0f, 1f);
+        rtList.anchorMax = new Vector2(1f, 1f);
+        rtList.pivot = new Vector2(0.5f, 1f);
+        rtList.offsetMin = rtList.offsetMax = Vector2.zero;
+        VerticalLayoutGroup vlg = listGO.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(20, 20, 6, 12);
+        vlg.spacing = 10f;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+        listGO.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        sr.content = rtList;
+
         // Quick save
-        Image quick = PhRect("Card_QuickSave", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, -PH_HEADER_H - 10f), new Vector2(PH_SCREEN_W - 40f, 104f), PH_GLASS);
+        Image quick = PhRect("Card_QuickSave", listGO.transform, Vector2.zero, Vector2.zero, new Vector2(PH_SCREEN_W - 40f, 96f), PH_GLASS);
         PhRounded(quick, 0.3f);
+        quick.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
         TextMeshProUGUI qLabel = PhText("Txt_Label", quick.transform, "Simpan cepat", UITheme.SizeCaption, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
-        PhPlace(qLabel.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -12f), new Vector2(200f, 20f));
+        PhPlace(qLabel.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -10f), new Vector2(200f, 20f));
         phone.txtQuickSaveInfo = PhText("Txt_QuickInfo", quick.transform, "<i>Belum ada quick save.</i>", 16f, PH_TEXT, TextAlignmentOptions.TopLeft);
-        PhPlace(phone.txtQuickSaveInfo.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -36f), new Vector2(370f, 60f));
+        PhPlace(phone.txtQuickSaveInfo.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -34f), new Vector2(360f, 54f));
         phone.txtQuickSaveInfo.textWrappingMode = TextWrappingModes.Normal;
-        phone.btnQuickSaveApp = PhPill(quick.transform, "Btn_QuickSave", "Simpan", new Vector2(-20f, -18f), PH_PRIMARY, PH_NAVY);
-        phone.btnQuickLoadApp = PhPill(quick.transform, "Btn_QuickLoad", "Muat", new Vector2(-20f, -60f), PH_SECONDARY, PH_TEXT);
+        phone.btnQuickSaveApp = PhPill(quick.transform, "Btn_QuickSave", "Simpan", new Vector2(-16f, -12f), PH_PRIMARY, PH_NAVY, 32f);
+        phone.btnQuickLoadApp = PhPill(quick.transform, "Btn_QuickLoad", "Muat", new Vector2(-16f, -52f), PH_SECONDARY, PH_TEXT, 32f);
+        phone.btnQuickLoadApp.gameObject.AddComponent<CanvasGroup>();
         UnityEventTools.AddPersistentListener(phone.btnQuickSaveApp.onClick, phone.OnClick_PhoneQuickSave);
         UnityEventTools.AddPersistentListener(phone.btnQuickLoadApp.onClick, phone.OnClick_PhoneQuickLoad);
 
-        // Slot manual 1-5 (listener diisi PhoneSaveSlotItemUI.Setup saat runtime)
+        // Slot manual 1-5 (tinggi lega 86px dengan margin bawah aman)
         phone.manualSlotItems = new PhoneSaveSlotItemUI[5];
         for (int i = 0; i < 5; i++)
         {
-            float y = -PH_HEADER_H - 124f - i * 78f;
-            Image row = PhRect($"Slot_{i + 1}", scr.transform, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(PH_SCREEN_W - 40f, 72f), PH_GLASS);
+            Image row = PhRect($"Slot_{i + 1}", listGO.transform, Vector2.zero, Vector2.zero, new Vector2(PH_SCREEN_W - 40f, 86f), PH_GLASS);
             PhRounded(row, 0.3f);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 86f;
             PhoneSaveSlotItemUI item = row.gameObject.AddComponent<PhoneSaveSlotItemUI>();
             item.slotId = i + 1;
-            item.txtSlotTitle = PhText("Txt_Title", row.transform, $"Slot {i + 1}  ·  Kosong", 17f, PH_TEXT, TextAlignmentOptions.TopLeft);
-            PhPlace(item.txtSlotTitle.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -8f), new Vector2(370f, 24f));
-            item.txtSlotDetails = PhText("Txt_Details", row.transform, "Belum ada cerita tersimpan.", 14f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
-            PhPlace(item.txtSlotDetails.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -32f), new Vector2(370f, 20f));
-            item.txtSlotDate = PhText("Txt_Date", row.transform, "", 12f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft);
-            PhPlace(item.txtSlotDate.rectTransform, new Vector2(0f, 1f), new Vector2(20f, -50f), new Vector2(370f, 18f));
-            item.btnSave = PhPill(row.transform, "Btn_Save", "Simpan", new Vector2(-20f, -6f), PH_PRIMARY, PH_NAVY, 30f);
-            item.btnLoad = PhPill(row.transform, "Btn_Load", "Muat", new Vector2(-20f, -38f), PH_SECONDARY, PH_TEXT, 30f);
+            item.txtSlotTitle = PhText("Txt_Title", row.transform, $"Slot {i + 1} · Kosong", 17f, PH_TEXT, TextAlignmentOptions.TopLeft);
+            PhPlace(item.txtSlotTitle.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -10f), new Vector2(360f, 24f));
+            item.txtSlotDetails = PhText("Txt_Details", row.transform, "Belum ada cerita tersimpan.", 14f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+            PhPlace(item.txtSlotDetails.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -36f), new Vector2(360f, 20f));
+            item.txtSlotDate = PhText("Txt_Date", row.transform, "", 13f, PH_TEXT_DIM, TextAlignmentOptions.TopLeft, _phFontRegular);
+            PhPlace(item.txtSlotDate.rectTransform, new Vector2(0f, 1f), new Vector2(18f, -58f), new Vector2(360f, 20f));
+            item.btnSave = PhPill(row.transform, "Btn_Save", "Simpan", new Vector2(-16f, -10f), PH_PRIMARY, PH_NAVY, 30f);
+            item.btnLoad = PhPill(row.transform, "Btn_Load", "Muat", new Vector2(-16f, -46f), PH_SECONDARY, PH_TEXT, 30f);
+            item.btnLoad.gameObject.AddComponent<CanvasGroup>();
             phone.manualSlotItems[i] = item;
         }
 
-        phone.txtSaveAppStatus = PhText("Txt_SaveAppStatus", scr.transform, "Pilih slot untuk menyimpan atau memuat cerita.", 15f, PH_TEXT_DIM, TextAlignmentOptions.Center);
-        PhPlace(phone.txtSaveAppStatus.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(PH_SCREEN_W - 40f, 26f));
+        phone.txtSaveAppStatus = PhText("Txt_SaveAppStatus", scr.transform, "Pilih slot untuk menyimpan atau memuat cerita.", 15f, PH_TEXT_DIM, TextAlignmentOptions.Center, _phFontRegular);
+        PhPlace(phone.txtSaveAppStatus.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(PH_SCREEN_W - 40f, 26f));
 
         phone.screenSaveApp = scr;
     }
@@ -755,7 +790,8 @@ public static class PhoneSceneBuilder
         TextMeshProUGUI t = PhText("Txt_Label", go.transform, label, UITheme.SizeCaption, PH_TEXT, TextAlignmentOptions.Center, _phFontRegular);
         PhPlace(t.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(120f, 26f));
 
-        // Nonaktif (Akhir Pekan di hari kerja) = ubin & label redup lewat tint
+        // Nonaktif (Akhir Pekan di hari kerja) = ubin, ikon & label redup serempak lewat CanvasGroup
+        go.AddComponent<CanvasGroup>();
         Button btn = go.AddComponent<Button>();
         btn.targetGraphic = tile;
         PhTint(btn, false);
@@ -860,9 +896,20 @@ public static class PhoneSceneBuilder
 
         GameObject bubble = CreateUIObject("Bubble", row.transform);
         Image img = bubble.AddComponent<Image>();
-        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(fromPlayer ? SPRITE_BUBBLE_OUTGOING : SPRITE_BUBBLE_INCOMING);
-        img.type = Image.Type.Sliced;
-        img.color = fromPlayer ? UITheme.Raised : UITheme.Text; // pemain = navy naik, NPC = terang
+        if (fromPlayer)
+        {
+            // Hindari mengalikan sprite gelap bubble_outgoing dengan warna gelap (menjadi hampir hitam).
+            // Pakai UISprite putih dengan tint biru-slate terang agar kontras jelas terhadap latar #141A33.
+            PhRounded(img, 0.25f);
+            img.color = new Color(0.24f, 0.31f, 0.54f, 1f);
+            UITheme.SetOutline(bubble, UITheme.Line, 1f);
+        }
+        else
+        {
+            img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SPRITE_BUBBLE_INCOMING);
+            img.type = Image.Type.Sliced;
+            img.color = UITheme.Text;
+        }
         img.raycastTarget = false;
         VerticalLayoutGroup vlg = bubble.AddComponent<VerticalLayoutGroup>();
         vlg.padding = new RectOffset(18, 18, 12, 12);

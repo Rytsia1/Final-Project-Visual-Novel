@@ -22,7 +22,7 @@ public static class UITheme
     public const float SizeTitle = 26f;
     public const float SizeLabel = 20f;
     public const float SizeBody = 18f;
-    public const float SizeCaption = 15f;
+    public const float SizeCaption = 16f;
 
     /// <summary>Sprite sudut bulat (UISprite bawaan). Diisi HUDController dari referensi yang diserialisasi builder,
     /// karena runtime tidak bisa memuat sprite bawaan editor.</summary>

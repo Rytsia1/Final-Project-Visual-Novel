@@ -256,14 +256,25 @@ public class DynamicActivityMenuUI : MonoBehaviour
         hlg.childForceExpandWidth = hlg.childForceExpandHeight = false;
 
         GameObject left = CreateColumn("Kiri", row.transform, TextAnchor.UpperLeft);
-        left.AddComponent<LayoutElement>().flexibleWidth = 1f;
-        CreateText("Txt_Name", left.transform, title, UITheme.SizeLabel, UITheme.Text, true);
+        LayoutElement leftLe = left.AddComponent<LayoutElement>();
+        leftLe.minWidth = 220f;
+        leftLe.flexibleWidth = 1f;
+        TextMeshProUGUI txtName = CreateText("Txt_Name", left.transform, title, UITheme.SizeLabel, UITheme.Text, true);
+        txtName.textWrappingMode = TextWrappingModes.Normal;
         TextMeshProUGUI txtMeta = CreateText("Txt_Meta", left.transform, meta, UITheme.SizeCaption, UITheme.TextDim, false);
         txtMeta.textWrappingMode = TextWrappingModes.Normal;
 
         GameObject right = CreateColumn("Efek", row.transform, TextAnchor.UpperRight);
-        CreateText("Txt_Gain", right.transform, gain, UITheme.SizeLabel, UITheme.Text, true).alignment = TextAlignmentOptions.TopRight;
-        CreateText("Txt_Cost", right.transform, cost, UITheme.SizeCaption, UITheme.TextDim, false).alignment = TextAlignmentOptions.TopRight;
+        LayoutElement rightLe = right.AddComponent<LayoutElement>();
+        rightLe.minWidth = 160f;
+        rightLe.preferredWidth = 250f;
+        rightLe.flexibleWidth = 0f;
+        TextMeshProUGUI txtGain = CreateText("Txt_Gain", right.transform, gain, UITheme.SizeBody, UITheme.Text, true);
+        txtGain.alignment = TextAlignmentOptions.TopRight;
+        txtGain.textWrappingMode = TextWrappingModes.Normal;
+        TextMeshProUGUI txtCost = CreateText("Txt_Cost", right.transform, cost, UITheme.SizeCaption, UITheme.TextDim, false);
+        txtCost.alignment = TextAlignmentOptions.TopRight;
+        txtCost.textWrappingMode = TextWrappingModes.Normal;
 
         ApplyRowState(row, state);
         return row;
@@ -500,6 +511,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
 
     private void OpenPicker(string title, List<(string label, Action onPick)> items)
     {
+        if (HUDController.Instance != null) HUDController.Instance.HidePredictiveTooltip();
         EnsurePickerBuilt();
         _txtPickerTitle.text = title;
         foreach (Transform c in _pickerListContent) Destroy(c.gameObject);

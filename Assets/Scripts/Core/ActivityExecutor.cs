@@ -166,11 +166,11 @@ public class ActivityExecutor : MonoBehaviour
         SimState state = BuildRuntimeState();
         BalanceConfig cfg = ActivityCatalog.Instance.Config;
         var avail = ActivityRules.Check(def, state, cfg, npcId);
-        description = $"{def.activityName} [{def.activityCode}] — {def.description}";
+        description = $"{def.activityName} — {def.description}";
 
         if (!avail.isAvailable)
         {
-            costGainPreview = $"TERKUNCI: {avail.reason}";
+            costGainPreview = $"Terkunci: {avail.reason}";
             return;
         }
 
@@ -178,10 +178,10 @@ public class ActivityExecutor : MonoBehaviour
         ActivityOutcome preview = ActivityRules.Resolve(def, state, cfg, choice);
 
         var parts = new List<string>();
-        if (preview.dPh != 0) parts.Add($"PH {FmtSigned(preview.dPh)}");
-        if (preview.dMh != 0) parts.Add($"MH {FmtSigned(preview.dMh)}");
-        if (preview.dLang != 0) parts.Add($"Bahasa {FmtSigned(preview.dLang)}");
-        if (preview.dEtiq != 0) parts.Add($"Etika {FmtSigned(preview.dEtiq)}");
+        if (preview.dPh != 0) parts.Add($"Fisik {UITheme.Signed(preview.dPh)}");
+        if (preview.dMh != 0) parts.Add($"Mental {UITheme.Signed(preview.dMh)}");
+        if (preview.dLang != 0) parts.Add($"Bahasa {UITheme.Signed(preview.dLang)}");
+        if (preview.dEtiq != 0) parts.Add($"Etika {UITheme.Signed(preview.dEtiq)}");
         if (def.acadChoice)
         {
             int val = preview.dTheory > 0 ? preview.dTheory : preview.dPractice;
@@ -189,46 +189,46 @@ public class ActivityExecutor : MonoBehaviour
         }
         else
         {
-            if (preview.dTheory != 0) parts.Add($"Teori {FmtSigned(preview.dTheory)}");
-            if (preview.dPractice != 0) parts.Add($"Praktik {FmtSigned(preview.dPractice)}");
+            if (preview.dTheory != 0) parts.Add($"Teori {UITheme.Signed(preview.dTheory)}");
+            if (preview.dPractice != 0) parts.Add($"Praktik {UITheme.Signed(preview.dPractice)}");
         }
-        if (preview.dAppLiteracy != 0) parts.Add($"Literasi Aplikasi +{preview.dAppLiteracy}");
-        if (preview.dSnackStock < 0) parts.Add($"Camilan {preview.dSnackStock}");
+        if (preview.dAppLiteracy != 0) parts.Add($"Aplikasi Lokal +{preview.dAppLiteracy}");
+        if (preview.dSnackStock < 0) parts.Add($"Camilan {UITheme.Signed(preview.dSnackStock)}");
 
         if (preview.npcDeltas.Count > 0)
         {
             var nd = preview.npcDeltas[0];
-            if (nd.deltaGuanxi != 0) parts.Add($"Guanxi {FmtSigned(nd.deltaGuanxi)}");
-            if (nd.lonelinessReduction > 0) parts.Add($"Kesepian -{nd.lonelinessReduction}");
+            if (nd.deltaGuanxi != 0) parts.Add($"Guanxi {UITheme.Signed(nd.deltaGuanxi)}");
+            if (nd.lonelinessReduction > 0) parts.Add($"Kesepian {UITheme.Signed(-nd.lonelinessReduction)}");
         }
         else if (def.deltaGuanxi != 0)
         {
-            parts.Add($"Guanxi {FmtSigned(def.deltaGuanxi)}");
+            parts.Add($"Guanxi {UITheme.Signed(def.deltaGuanxi)}");
         }
 
-        string slotTag = def.endsDay ? "Akhiri Hari" : (def.slotsUsed == 0 ? "Aksi Cepat (0 slot)" : $"{def.slotsUsed} slot");
+        string slotTag = def.endsDay ? "Akhiri hari" : (def.slotsUsed == 0 ? "Aksi cepat" : $"{def.slotsUsed} blok");
         var sb = new StringBuilder();
-        sb.Append(parts.Count > 0 ? string.Join(" | ", parts) : "Interaksi naratif");
-        sb.Append($"  [{slotTag}]");
+        sb.Append(parts.Count > 0 ? string.Join(" · ", parts) : "Interaksi cerita");
+        sb.Append($" · {slotTag}");
 
         // Tampilkan info gerbang bila ada
         int lpGate = ActivityRules.GetEffectiveLpGate(def, cfg);
         if (lpGate > 0 && (def.activityCode.StartsWith("UR-") || def.activityCode == "AK-02"))
         {
             string compNote = string.Equals(def.reqAlt, "companion", StringComparison.OrdinalIgnoreCase)
-                ? $" / Pendamping GX>={cfg.CompanionMinGuanxi}" : "";
-            string appNote = def.reqMinApp > 0 ? $" & AL>={def.reqMinApp}" : "";
-            sb.Append($" | Syarat: LP>={lpGate}{appNote}{compNote}");
+                ? $" atau pendamping Guanxi ≥ {cfg.CompanionMinGuanxi}" : "";
+            string appNote = def.reqMinApp > 0 ? $" & Aplikasi ≥ {def.reqMinApp}" : "";
+            sb.Append($" · Syarat: Bahasa ≥ {lpGate}{appNote}{compNote}");
         }
 
         // Info modifier aktif bila ada
         if (preview.calendarMods.activePeriods != "Normal")
         {
-            sb.Append($" | Kalender: {preview.calendarMods.activePeriods}");
+            sb.Append($" · Periode: {preview.calendarMods.activePeriods}");
         }
         if (preview.statusesBefore != StatusFlag.None)
         {
-            sb.Append($" | Status: {StatusEffects.FormatActiveCsv(preview.statusesBefore)}");
+            sb.Append($" · Status: {string.Join(", ", StatusEffects.GetActiveNames(preview.statusesBefore))}");
         }
 
         costGainPreview = sb.ToString();
@@ -266,6 +266,7 @@ public class ActivityExecutor : MonoBehaviour
         // Kasus khusus SO-90: aktivitas lama Lapor Progres Dosen (tidak mengubah stat langsung; buka dialog 1001/milestone)
         if (codeUpper == "SO-90")
         {
+            if (GameManager.Instance != null) GameManager.Instance.SetCampusBackground();
             if (TelemetryLogger.Instance != null)
                 TelemetryLogger.Instance.LogActionSnapshot("SO-90");
             if (RelationshipProgressionManager.Instance != null && RelationshipProgressionManager.Instance.TryStartPendingMilestoneEvent(101))
@@ -388,7 +389,8 @@ public class ActivityExecutor : MonoBehaviour
         }
         else if (codeUpper == "SO-01" && choice.targetNpcId > 0 && RelationshipProgressionManager.Instance != null)
         {
-            // Pertahankan interaksi kasual/milestone saat makan bersama
+            // Pertahankan interaksi kasual/milestone saat makan bersama dengan latar kampus (bukan kamar tidur)
+            if (GameManager.Instance != null) GameManager.Instance.SetCampusBackground();
             RelationshipProgressionManager.Instance.StartCasualInteraction(choice.targetNpcId);
         }
 

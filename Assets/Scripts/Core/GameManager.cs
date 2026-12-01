@@ -226,6 +226,14 @@ public class GameManager : MonoBehaviour
 
     public void SetPrologueBackground()
     {
+        if (Resources.Load<Sprite>("Textures/campus_gate_bg") != null)
+            SetBackgroundTexture("Textures/campus_gate_bg");
+        else
+            SetBackgroundTexture("Textures/dialogue_hallway_sunset_bg");
+    }
+
+    public void SetCampusBackground()
+    {
         SetBackgroundTexture("Textures/dialogue_hallway_sunset_bg");
     }
 
