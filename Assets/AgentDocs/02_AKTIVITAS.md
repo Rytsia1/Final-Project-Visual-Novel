@@ -63,7 +63,7 @@ Sukses: terapkan delta. Gagal: terapkan delta gagal, aksi bisa diulang di hari l
 | ID | Aktivitas | Blok | Hari | PH | MH | LP | Syarat | Gagal | Dasar survei |
 |---|---|---|---|---|---|---|---|---|---|
 | UR-01 | Urus Administrasi / Imigrasi | Pagi, Siang | Kerja | −10 | −10 | +2 | LP ≥ 45 **atau** pilih NPC pendamping dengan GX ≥ 30 | MH −10 tambahan; wajib diulang | Q9 47% |
-| UR-02 | Pesan Makanan Halal | Aksi cepat (Siang/Malam) | Semua | | | +2 | LP ≥ 20 | Event "salah menu" `[TODO-NARASI]`, MH −5 | Q9 44%; cerita responden R01 (pesan rice bowl ayam, dapat braised pork) |
+| UR-02 | Pesan Makanan Halal | Aksi cepat (Siang/Malam) | Semua | | | +2 | LP ≥ 20 | Event "salah menu" `[TODO-NARASI]`, MH −5 | Q9 44%; cerita responden R10 (pesan rice bowl ayam, dapat braised pork) |
 | UR-03 | Ambil Paket Kuaidi | Aksi cepat (Siang/Malam) | Semua | | | +2 | LP ≥ 15 **dan** AL ≥ 1 | MH −5, paket tertahan | Q9 41% |
 | UR-04 | Berobat ke Klinik | Pagi, Siang (saat Sakit) | Semua | +30 | | +2 | LP ≥ 35 **atau** NPC pendamping GX ≥ 30 | PH hanya +10, Sakit bertahan 1 hari lagi | Q9 41%; Q7 41% sakit |
 | UR-05 | Belajar Aplikasi Lokal | Bebas | Semua | | −5 | | Pilih 1 dari 4 aplikasi yang belum dipelajari (WeChat Pay, Alipay, Taobao, Baidu Maps) | — | Q14 69% |

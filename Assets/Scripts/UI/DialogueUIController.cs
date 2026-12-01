@@ -363,14 +363,31 @@ public class DialogueUIController : MonoBehaviour
         RectTransform rt = imgCharacter.rectTransform;
         float ratio = sp.rect.height / Mathf.Max(1f, sp.rect.width);
 
-        // Sprite full-body tinggi (rasio >= 1.6, mis. 9:16 Yang Mei / Edelweiss):
-        // anchor dari atas dengan margin aman agar wajah besar & jelas di sepertiga atas, tidak terpotong batas atas,
-        // dan bagian bawah terpotong rapi oleh RectMask2D CharacterStage di belakang kotak dialog.
+        // Sprite full-body tinggi (rasio >= 1.6, mis. 9:16 karakter utama & NPC minor):
+        // anchor dari atas dengan margin proporsional tinggi badan (Xiang Bai 182 cm, Li Haoran 178 cm,
+        // Yang Mei 168 cm, Edelweiss 152 cm) dan bagian bawah terpotong rapi oleh RectMask2D CharacterStage.
         if (ratio >= 1.6f)
         {
-            bool isFullBodyYangMei = sp.name.IndexOf("Yang Mei", StringComparison.OrdinalIgnoreCase) >= 0;
-            float targetH = isFullBodyYangMei ? 1360f : 1140f;
-            float topOffset = isFullBodyYangMei ? -28f : -36f;
+            string sName = sp.name ?? "";
+            float targetH = 1360f;
+            float topOffset = -28f;
+
+            if (sName.IndexOf("Xiang Bai", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                targetH = 1400f;
+                topOffset = -22f;
+            }
+            else if (sName.IndexOf("Li Haoran", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                targetH = 1380f;
+                topOffset = -26f;
+            }
+            else if (sName.IndexOf("Edelweiss", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                targetH = 1280f;
+                topOffset = -56f;
+            }
+
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
             rt.anchoredPosition = new Vector2(0f, topOffset);
             rt.sizeDelta = new Vector2(targetH / ratio, targetH);
@@ -404,16 +421,23 @@ public class DialogueUIController : MonoBehaviour
             sp = LoadCharacterSprite(spritePath);
         }
 
-        // Fallback jika speaker adalah Yang Mei
-        if (sp == null && !string.IsNullOrEmpty(speaker) && speaker.Contains("Yang Mei"))
+        // Fallback otomatis berdasarkan nama pembicara bila character_sprite_path kosong
+        if (sp == null && !string.IsNullOrEmpty(speaker))
         {
-            sp = LoadCharacterSprite("Assets/Character/Yang Mei/Yang Mei.png");
-        }
-
-        // Fallback jika speaker adalah Edelweiss
-        if (sp == null && !string.IsNullOrEmpty(speaker) && speaker.Contains("Edelweiss"))
-        {
-            sp = LoadCharacterSprite("Assets/Character/Edelweiss/Edelweiss.png");
+            if (speaker.IndexOf("Yang Mei", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Yang Mei/Yang Mei.png");
+            else if (speaker.IndexOf("Edelweiss", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Edelweiss/Edelweiss.png");
+            else if (speaker.IndexOf("Xiang Bai", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Xiang Bai/Xiang Bai.png");
+            else if (speaker.IndexOf("Li Haoran", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Li Haoran/Li Haoran.png");
+            else if (speaker.IndexOf("Āyí", StringComparison.OrdinalIgnoreCase) >= 0 || speaker.Equals("Ayi", StringComparison.OrdinalIgnoreCase))
+                sp = LoadCharacterSprite("Assets/Character/Minor/Ayi_Dorm.png");
+            else if (speaker.IndexOf("Bibi Kantin", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Minor/Bibi_Kantin.png");
+            else if (speaker.IndexOf("Petugas Medis", StringComparison.OrdinalIgnoreCase) >= 0)
+                sp = LoadCharacterSprite("Assets/Character/Minor/Petugas_Medis.png");
         }
 
         if (sp != null)
@@ -500,6 +524,46 @@ public class DialogueUIController : MonoBehaviour
 #if UNITY_EDITOR
             if (sp == null)
                 sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Edelweiss/Edelweiss.png");
+#endif
+        }
+        else if (path.Contains("Xiang Bai"))
+        {
+            sp = Resources.Load<Sprite>("Character/Xiang Bai/Xiang Bai");
+#if UNITY_EDITOR
+            if (sp == null)
+                sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Xiang Bai/Xiang Bai.png");
+#endif
+        }
+        else if (path.Contains("Li Haoran"))
+        {
+            sp = Resources.Load<Sprite>("Character/Li Haoran/Li Haoran");
+#if UNITY_EDITOR
+            if (sp == null)
+                sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Li Haoran/Li Haoran.png");
+#endif
+        }
+        else if (path.Contains("Ayi_Dorm"))
+        {
+            sp = Resources.Load<Sprite>("Character/Minor/Ayi_Dorm");
+#if UNITY_EDITOR
+            if (sp == null)
+                sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Minor/Ayi_Dorm.png");
+#endif
+        }
+        else if (path.Contains("Bibi_Kantin"))
+        {
+            sp = Resources.Load<Sprite>("Character/Minor/Bibi_Kantin");
+#if UNITY_EDITOR
+            if (sp == null)
+                sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Minor/Bibi_Kantin.png");
+#endif
+        }
+        else if (path.Contains("Petugas_Medis"))
+        {
+            sp = Resources.Load<Sprite>("Character/Minor/Petugas_Medis");
+#if UNITY_EDITOR
+            if (sp == null)
+                sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Character/Minor/Petugas_Medis.png");
 #endif
         }
 

@@ -1,0 +1,436 @@
+# 07 — Sistem Event Terkondisi (Fase 7)
+
+Dokumen ini melanjutkan paket `01`–`06`. Fase 0–6 sudah selesai (lihat `LAPORAN_IMPLEMENTASI.md`).
+Fase 7 menata **event yang memotong jadwal** ("sudden event" dalam bahasa sehari-hari Dio): kapan event
+dicek, event mana yang menang kalau bentrok, kapan event boleh berulang, dan dari mana angka gerbangnya.
+
+Di laporan proyek akhir istilahnya **event terkondisi**, bukan "sudden/acak". Proposal mengklaim semua
+parameter "tidak dibuat secara acak", jadi setiap event harus terkunci ke hari, slot, aktivitas, atau ambang
+stat. Lihat bagian 7 untuk tiga sumber acak yang masih ada di kode dan wajib dihapus.
+
+**Kerjakan `08_PERBAIKAN_PRIORITAS.md` lebih dulu.** Dokumen itu memasang sebagian isi Fase 7 (kolom
+`is_enabled`, `condition_expr`, `on_complete_action`, `@kunci` di evaluator, gerbang dari config, kalender
+cuaca, event 1112 dan 1126). Bagian "Hubungan dengan 07" di `08` menyebut apa saja yang sudah selesai.
+
+Baca dokumen ini setelah `README.md`. Aturan kerja di `README.md` tetap berlaku (tanpa hardcode angka,
+logika murni C#, migrasi idempoten, kolom baru ikut ke tabel save, jangan menulis narasi final, jangan
+menghapus file/tabel).
+
+---
+
+## 1. Kondisi kode sekarang (hasil baca 1 Des 2026)
+
+Yang sudah benar dan **dipertahankan**:
+
+- `EventManager` membaca `tbl_events` (otoritatif), mengevaluasi kondisi lewat `EventEvaluationContext`
+  yang bisa di-mock, memilih prioritas tertinggi, menandai selesai di `CompleteEvent`, dan mencerminkan
+  status ke `tbl_game_events` (legacy). 69 tes `EventManagerConditionTests` bergantung pada perilaku ini.
+- `DialogueConditionEvaluator` sudah mendukung `LP/CE/MH/PH/AT/AP`, `FLAG:`, `PROMISE:`, `DS:`, `BURNOUT`,
+  dan `|| && !`.
+- `tbl_dialogue_options.action_code` sudah ada (`FULFILL_PROMISE:104`).
+
+Masalah yang ditemukan:
+
+| # | Masalah | Lokasi | Akibat |
+|---|---|---|---|
+| M1 | Event hanya dicek di awal blok (`MulaiHari`, `GeserWaktu`). Tidak ada titik cek setelah aktivitas atau di akhir hari. | `GameManager` | EV-01b (di loket), EV-02d (kasir QR), EV-02f/h (akhir malam) tidak bisa dipicu dengan benar. |
+| M2 | Event gagal aktivitas (salah menu, kuaidi, klinik, UR-01) dipicu langsung oleh `ActivityExecutor.TriggerFailDialogue`, di luar `EventManager`. | `ActivityExecutor` baris 386–428 | Adegan salah menu muncul **setiap** kali gagal, tanpa aturan sekali/berulang dan tanpa prioritas. |
+| M3 | Hanya satu event per evaluasi. Setelah `CompleteEvent` di Pagi, alur langsung ke `LanjutRutinitasPagi` tanpa cek ulang. | `EventManager.CompleteEvent` | Hari 1 Pagi butuh dua event berurutan (EV-02a lalu EV-01a); yang kalah hilang kalau jendelanya satu hari. |
+| M4 | `_repeatableLastDay` hanya di memori. | `EventManager` baris 47 | Setelah load, event berulang bisa terpicu lagi di hari yang sama. |
+| M5 | Event status (ID 2 PH ≤ 10, ID 3 MH ≤ 10) `is_repeatable = 1`, prioritas 100. Ambangnya tidak sama dengan status baru (Sakit PH < 15, Menarik Diri MH < 15, Burnout = 0). | `tbl_events` | Arketipe PureAcademic sakit 41× dalam 60 hari → adegan krisis bisa tampil hampir setiap hari. |
+| M6 | Kasus khusus ditulis per `event_id` di C# (104, 106, 107, 1001, 1101, node 3001). | `EventManager.EvaluateConditions/ExecuteEvent/CompleteEvent` | Bertentangan dengan klaim "database sebagai otak". Setiap event baru menambah `if`. |
+| M7 | Aturan "NPC berhenti mengajak" (Q13, LN ≥ 40) memakai `priority < 70` sebagai penanda event inisiatif NPC. | `EventManager` baris 236 | Vinyet EV-02 yang punya `npc_id` dan prioritas < 70 ikut terblokir padahal bukan ajakan. |
+| M8 | Gerbang di naskah ditulis angka mati (`LP >= 10` di 26 node Hari 4 dan Hari 6, `CE >= 15`, `LP >= 25`, `CE >= 25`). | `tbl_dialogue_nodes/options.condition_expr` | Fase 6 mengubah `AK-04 delta_lang` 5 → 2. Gerbang Hari 4 dihitung dengan +5 ("dua sesi kosakata"); sekarang butuh tiga sesi atau lebih. Jalur Mandarin Hari 4 hampir tidak pernah terbuka untuk arketipe Balanced (LP Balanced di hari 30 baru 24). |
+| M9 | Tenggat UR-01 diurus di `EvaluasiAkhirHari` (penalti GX −5 di hari 7, toast tiap 3 hari) tanpa penyelesaian paksa. | `GameManager` baris 749–772 | Arketipe yang tidak mengurus izin tetap tidak punya izin sampai hari 60. EV-01c di naskah justru menyelesaikan paksa di hari 8 agar tidak softlock. |
+| M10 | Bentrok isi event lama dengan naskah baru — lihat bagian 5. | `tbl_events` | Yang Mei "bertemu pertama" di Hari 1 dan lagi di Hari 4; dua ajakan akhir pekan di Hari 5; dll. |
+
+---
+
+## 2. Titik cek (trigger point)
+
+Tambah kolom `trigger_point TEXT NOT NULL DEFAULT 'BLOCK_START'` dan `trigger_param TEXT DEFAULT NULL`
+ke `tbl_events` (dan cerminnya ke `tbl_game_events`). Nilai:
+
+| `trigger_point` | Dipanggil dari | `trigger_param` | Contoh |
+|---|---|---|---|
+| `BLOCK_START` | `GameManager.MulaiHari` dan `GeserWaktu` (perilaku sekarang) | — | EV-01a, Hari 4, Hari 6, UTS |
+| `AFTER_ACTIVITY` | `ActivityExecutor`, setelah outcome diterapkan, sebelum `GeserWaktu` | `KODE[:OK\|:FAIL]`, boleh beberapa dipisah koma, mis. `SO-01,UR-02` | EV-01b (`UR-01`), salah menu (`UR-02:FAIL`), EV-02d (`SO-01,UR-02`) |
+| `END_OF_DAY` | Awal `GameManager.EvaluasiAkhirHari`, **sebelum** `ProsesAkhirHari` dan pemulihan tidur | — | EV-02f, EV-02g, EV-02h |
+| `STATUS_ONSET` | Setelah setiap perubahan stat (`PlayerStats.ModifyStats`), dibandingkan dengan status sebelumnya | `Sick`, `Homesick`, `Withdrawn`, `Burnout` | Adegan Sakit pertama, adegan Homesick malam |
+
+Aturan:
+
+1. `TryTriggerEligibleEvent(TriggerPoint tp, string param = null)` hanya mengambil kandidat dengan
+   `trigger_point` yang sama. Overload lama tanpa argumen = `BLOCK_START` (agar tes lama tetap lulus).
+2. Untuk `AFTER_ACTIVITY`, `ActivityExecutor` **tidak lagi** memanggil `DialogueManager` langsung untuk
+   `fail_event_code`. Ia memanggil `EventManager.TryTriggerEligibleEvent(AFTER_ACTIVITY, "UR-02:FAIL")`.
+   Bila tidak ada event yang cocok, fallback ke perilaku lama (toast). `fail_event_code` di `tbl_activities`
+   tetap ada sebagai penunjuk, tapi yang menentukan tampil atau tidak adalah baris di `tbl_events`.
+3. `STATUS_ONSET` hanya terpicu pada **transisi** dari tidak aktif ke aktif. Simpan status hari sebelumnya di
+   `PlayerStats` (sudah ada `GetActiveStatuses`) dan bandingkan. Bila transisi terjadi di tengah aktivitas,
+   event diantrekan sampai aktivitas selesai, lalu diperiksa bersama kandidat `AFTER_ACTIVITY`.
+4. Event yang menunggu dialog lain selesai memakai mekanisme `_activeEvent` yang sudah ada.
+
+---
+
+## 3. Prioritas, rantai, dan penundaan
+
+### 3.1 Pita prioritas
+
+Prioritas tetap angka 1–100 di kolom `priority`. Yang baru adalah pembagian pitanya, supaya penulis event
+tidak menebak:
+
+| Pita | Isi | Contoh |
+|---|---|---|
+| 100 | Paksa sistem | Burnout, ending hari 60 |
+| 90–99 | Kalender wajib | EV-02a (96), EV-01a (95), UTS 1001 (95), EV-01c (94), evaluasi mingguan 107 (90), ledakan rumor 1 (90) |
+| 80–89 | Cerita utama | Hari 4 (88), Hari 6 (88), debut Li Haoran (85), lab Mianzi 103 (80) |
+| 70–79 | Status onset | Sakit (75), Homesick (74), Menarik Diri (73) |
+| 60–69 | Vinyet & penanda kalender | EV-02b–h, festival 6 (65), open house 7 (65), penanda UTS/UAS/musim dingin |
+| 40–59 | Inisiatif NPC | ajakan, belajar bersama, tawaran riset |
+| 10–39 | Flavor | sapaan acak lama, dsb. |
+
+Remap prioritas event lama ke pita ini di seed (lihat katalog bagian 6). Urutan relatif antarevent lama
+yang tidak disebut di katalog dipertahankan.
+
+### 3.2 Batas interupsi dan rantai
+
+- Config baru `event_max_per_trigger = 2`: paling banyak dua event VN per satu titik cek.
+- Event kedua hanya boleh jalan bila kolom baru `chain_after INTEGER DEFAULT NULL` berisi `event_id` event
+  pertama dan event pertama baru saja selesai di titik cek yang sama. Contoh: EV-01a `chain_after = 1120`
+  (EV-02a). Tanpa `chain_after`, satu titik cek = satu event; sisanya menunggu titik cek berikutnya.
+- Implementasi: di `CompleteEvent`, sebelum `LanjutRutinitasPagi`/`UpdateHUD`, cek kandidat dengan
+  `chain_after = e.eventId` di titik cek yang sama. Kalau ada, jalankan dan kembali.
+
+### 3.3 Penundaan
+
+Event yang kalah prioritas **tidak** disimpan di antrean. Yang menentukan ia masih punya kesempatan adalah
+jendela `min_day..max_day` dan `time_block`. Karena itu:
+
+- Event yang **wajib terjadi** harus punya jendela lebih dari satu kesempatan (contoh: EV-02d jendela hari
+  3–7, Hari 4 `min_day 4 .. max_day 60` dengan `d4_ditunda`).
+- Event satu-hari yang kalah dianggap **hilang**, dan itu hanya boleh untuk flavor. Tes di bagian 8 memastikan
+  tidak ada event wajib yang hilang.
+
+Kolom baru `blocked_by_status TEXT DEFAULT NULL` (mis. `Burnout` atau `Burnout,Sick`) menggantikan
+`if (e.eventId == 104 && ctx.isBurnedOut)`. Event yang terblokir status tetap di jendelanya dan dicek lagi
+nanti. Logika `d4_ditunda` di `GameManager` boleh tetap ada untuk flag naratif, tapi keputusan tunda
+diambil dari kolom ini.
+
+### 3.4 Inisiatif NPC (perbaikan M7)
+
+Tambah kolom `is_npc_initiative INTEGER DEFAULT 0`. Aturan Q13 (`ln_stop_invite`) hanya berlaku pada event
+dengan `is_npc_initiative = 1`. Hapus syarat `priority < 70 && eventId != 1101`. Seed: event 8, 9, 10, 1002,
+1050, dan semua ajakan baru diberi `1`.
+
+---
+
+## 4. Sekali atau berulang
+
+Ganti arti `is_repeatable` dengan kolom baru `repeat_mode TEXT NOT NULL DEFAULT 'ONCE'`
+(`is_repeatable` tetap dibaca untuk kompatibilitas: `1` ≡ `ONCE_PER_DAY`):
+
+| `repeat_mode` | Perilaku | Dipakai untuk |
+|---|---|---|
+| `ONCE` | Sekali seumur permainan (perilaku `is_completed` sekarang) | Hampir semua event cerita dan vinyet |
+| `ONCE_PER_DAY` | Paling banyak sekali per hari selama kondisi terpenuhi | Penanda kalender yang memang harian (jarang) |
+| `ONCE_PER_ONSET` | Sekali tiap kali kondisi berubah dari salah ke benar | Ledakan rumor level 3 |
+| `FIRST_FULL_THEN_TOAST` | Kejadian pertama memutar VN penuh; berikutnya hanya efek stat + toast dari kolom `toast_text` | Status onset, salah menu, kuaidi, klinik |
+
+Kolom tambahan: `cooldown_days INTEGER DEFAULT 0` (jarak minimal antarpemicu, dipakai ajakan NPC),
+`toast_text TEXT DEFAULT NULL`.
+
+**Riwayat pemicu wajib persisten** (perbaikan M4). Tabel baru:
+
+```sql
+CREATE TABLE IF NOT EXISTS tbl_event_log (
+  log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id INTEGER NOT NULL,
+  day INTEGER NOT NULL,
+  time_block TEXT NOT NULL,
+  trigger_point TEXT NOT NULL,
+  mode_played TEXT NOT NULL,      -- 'FULL' | 'TOAST' | 'SKIPPED_CAP'
+  start_node_id INTEGER
+);
+```
+
+Plus `tbl_save_event_log` dan integrasi `SaveManager` (simpan, muat, hapus slot), sesuai aturan README.
+`_repeatableLastDay` diganti query ke tabel ini. `TelemetryLogger` juga mencatat `mode_played`, karena Bab 4
+butuh bukti event mana yang benar-benar dilihat pemain.
+
+---
+
+## 5. Gerbang dari config dan hook aksi
+
+### 5.1 Referensi config di kondisi (perbaikan M8)
+
+Perluas `DialogueConditionEvaluator`:
+
+- Sisi kanan boleh `@kunci` → nilai dari `tbl_balance_config`. Contoh: `LP >= @gate_d4_lp`.
+- Atom baru: `GX:<npcId>`, `LN:<npcId>`, `AL` (app_literacy), `DAY`, `STATUS:<nama>`, `DONE:<eventId>`.
+
+Tambah kolom `condition_expr TEXT DEFAULT ''` ke `tbl_events` yang dievaluasi **setelah** 14 kondisi lama.
+Kolom lama (`min_lang`, dst.) tetap jalan. Event baru sebaiknya memakai `condition_expr`.
+
+Kunci config baru untuk gerbang naskah:
+
+| Kunci | Nilai default | Rumus / dasar | Dipakai |
+|---|---|---|---|
+| `gate_d4_lp` | `start_lp + 2 × delta_lang(AK-04)` = **9** | Niat naskah Hari 4: "LP ≥ 10 bisa dicapai dengan dua sesi kosakata penuh" (ditulis saat AK-04 masih +5). Lihat K7 | 26 node Hari 4 dan Hari 6, opsi `LP >= 10` / `LP < 10` |
+| `gate_d4_ce` | `start_ce + delta_etiq(SO-01)` = **15** | "Butuh minimal satu kali makan bersama" | node/opsi `CE >= 15` / `CE < 15` |
+| `gate_d4_ce_high` | 25 | Angka naskah, belum ada dasar rumus | `CE >= 25` |
+| `gate_hanzi_read` | `lp_tier1` = 25 | Tier HSK 1–2 (sudah ada) | EV-01, EV-02c terjemahan |
+| `gate_ev01d_read` | `gate_lp_kuaidi` = 15 | EV-01d: baca nama dokumen | EV-01d |
+| `card_late_gx_penalty` | −5 | Naskah EV-01d (desain, bukan survei) | 1114 |
+| `card_due_offset_days` | 14 | Naskah EV-01d | 1113, 1114 |
+| `event_max_per_trigger` | 2 | Bagian 3.2 | Engine |
+| `ev_status_cooldown_days` | 0 | Cadangan, bila Dio ingin onset tidak terlalu rapat | Status onset |
+
+**Tulis rumusnya, bukan hanya angkanya.** `BalanceConfig` menghitung `gate_d4_lp` dan `gate_d4_ce` dari kunci
+sumbernya saat dimuat (nilai di tabel hanya fallback). Dengan begitu, bila balancing mengubah `AK-04` lagi,
+gerbang Hari 4 ikut bergeser dan niat naskah tetap terjaga. Tambah satu invarian di
+`BalancingTargetVerificationTests`: `gate_d4_lp == start_lp + 2 × AK-04.delta_lang`.
+
+Migrasi: ganti teks `condition_expr` yang memakai angka mati di node/opsi Hari 4 dan Hari 6 dengan
+referensi `@kunci`. Ini **bukan** mengubah isi dialog (aturan README), hanya ekspresi kondisinya. Catat
+setiap baris yang diubah di laporan.
+
+### 5.2 Hook aksi (perbaikan M6)
+
+Kolom baru `on_start_action TEXT DEFAULT ''` dan `on_complete_action TEXT DEFAULT ''` di `tbl_events`,
+dieksekusi oleh satu `EventActionRunner` (murni C# untuk parsing, pemanggilan manager di lapisan runtime).
+Daftar aksi awal = kasus khusus yang sekarang di-hardcode, ditambah kebutuhan EV-01/EV-02:
+
+| Aksi | Menggantikan / untuk |
+|---|---|
+| `PREP_D4` | `PrepareDay4DuaWajahEvent()` |
+| `SET_BG:<path>` / `BG_PROLOGUE` / `BG_BEDROOM` | `SetCustomBackground`, `SetPrologueBackground`, `SetBedroomBackground` |
+| `APPLY_ACTIVITY:<kode>[:party=103,104]` | `ApplyDay6OutingSlotEffects()`; juga EV-02g "Ikut" (SO-07), EV-02c "Tanya Edelweiss" (SO-02) |
+| `ADVANCE_TO:Malam` | `AdvanceDirectlyToEvening()` |
+| `EVAL_WEEKLY` / `EVAL_MIDTERM` | kasus 107 dan 1001 |
+| `RUMOR_RESET:2` | kasus node 3001 |
+| `SET_FLAG:<nama>=<nilai>` | flag di awal/akhir event |
+| `ADD_GX:<npcId>:<nilai atau @kunci>` | penalti/bonus Guanxi yang bukan pilihan dialog (EV-01c, EV-01d terlambat) |
+| `ADD_STAT:<MH\|PH\|LP\|CE>:<nilai atau @kunci>` | efek stat event yang bukan pilihan dialog (EV-01c teguran) |
+| `FORCE_ACTIVITY_NEXT_BLOCK:<kode>[:companion=<npcId>]` | EV-01c (UR-01 ditemani Xiang Bai, selalu berhasil agar tidak softlock), EV-01d terlambat (UR-06). Aktivitas dijalankan otomatis di blok Siang berikutnya lewat `ActivityExecutor` dengan `forceSuccess`, sehingga event `AFTER_ACTIVITY`-nya ikut terpicu. Detail di `08` P4.3 |
+| `HUD_STATUS:<kode>:on/off` | EV-02a/h: badge "Masa Adaptasi" |
+
+Ganti `if (e.eventId == ...)` di `EventManager` dengan pemanggilan runner. Hasil akhirnya harus sama persis:
+69 tes kondisi + `Day4AndDay6NarrativeTests` tetap lulus.
+
+**Aturan angka di event:** bila sebuah pilihan event pada dasarnya adalah aktivitas yang sudah ada di katalog
+(Ikut outing = SO-07, Tanya Edelweiss = SO-02, Video call = PU-04), efeknya diambil lewat
+`APPLY_ACTIVITY`, **bukan** angka yang tertulis di naskah. Angka di naskah EV-01/EV-02 ditulis sebelum
+Fase 6 (contoh: naskah menyebut outing LP +2 per slot, katalog sekarang LP 0). Katalog yang menang. Angka
+khusus event (yang tidak punya padanan aktivitas, mis. EV-02d MH +3) tetap dari naskah dan disimpan di
+opsi dialog (`delta_*`).
+
+---
+
+## 6. Katalog event
+
+Kolom: **ID** (event_id), **TP** (trigger point), **Jendela** (hari, blok), **Syarat**, **P** (prioritas),
+**Ulang** (repeat_mode), **Naskah** (status teks). Rentang ID baru: event `1110–1499`; node dialog
+`14000–15999` (belum terpakai; node tertinggi sekarang 13220).
+
+Status naskah:
+- **ADA** = sudah di database (seed Day 0/4/6).
+- **DOC** = naskah lengkap ada di dokumen Dio (`AgentDocs/events/*.md`, lihat 6.7). Agent **menyalin** teksnya
+  ke seed, tidak menulis ulang.
+- **TODO** = belum ada naskah → node `[TODO-NARASI]`.
+
+### 6.1 Minggu pertama (Hari 1–8)
+
+| ID | Kode | TP | Jendela | Syarat | P | Ulang | Naskah |
+|---|---|---|---|---|---|---|---|
+| 1120 | EV-02a Pembuka culture shock | BLOCK_START | H1 Pagi | — | 96 | ONCE | DOC. `on_start: HUD_STATUS:ADAPT:on` |
+| 1110 | EV-01a Pemberitahuan izin tinggal | BLOCK_START | H1 Pagi | `chain_after 1120` | 95 | ONCE | DOC |
+| 1121 | EV-02b Toilet | BLOCK_START | H1 Siang | — | 62 | ONCE | DOC. Set `seen_toilet` |
+| 1111 | EV-01b Di loket | AFTER_ACTIVITY `UR-01` | H1–H5 Siang | — (jangan cek `ur01_admin_done` di sini: outcome UR-01 sudah menyetelnya sebelum event dicek; UR-01 sendiri tidak tersedia lagi setelah selesai) | 92 | ONCE_PER_DAY | DOC. Cabang node mengikuti outcome yang sudah dihitung `ActivityRules`, bukan menghitung ulang: B (`GX:104 >= @companion_min_guanxi` & pendamping dipilih) → A (`LP >= @gate_lp_admin`) → C |
+| 1122 | EV-02c Grup kelas | BLOCK_START | H2 Malam | — | 64 | ONCE | DOC |
+| 1123 | EV-02d Kasir QR | AFTER_ACTIVITY `SO-01,UR-02` | H3–H7 Siang | — | 66 | ONCE | DOC. Cabang `AL >= 1` / bersama 104 / sendiri |
+| 1124 | EV-02e Chat ke Laoshi | BLOCK_START | H3 Malam | — | 64 | ONCE | DOC. Pakai `WeChatComposerUI` yang sudah ada |
+| 104 | Hari 4: Dua Wajah | BLOCK_START | H4–H60 Malam | `blocked_by_status Burnout` | 88 | ONCE | ADA |
+| 1125 | EV-02f Rindu rumah | END_OF_DAY | H5 | — | 64 | ONCE | DOC. Opsi video call memakai `APPLY_ACTIVITY:PU-04` bila `STATUS:Homesick` |
+| 1126 | EV-02g Ajakan Edelweiss | END_OF_DAY | H5 | `chain_after 1125` | 63 | ONCE | DOC. Versi sementara (BLOCK_START Malam, prioritas 80) sudah dipasang oleh `08` P3.3; Fase 7 memindahkannya ke sini. "Ikut" → `SET_FLAG:d6_outing_accepted=1`; efek outing dibiarkan ke event 106 |
+| 106 | Hari 6: Kota Lama | BLOCK_START | H6 Pagi | `FLAG:d6_outing_accepted` (alias `weekend_outing_accepted`) | 88 | ONCE | ADA |
+| 107 | Evaluasi mingguan | BLOCK_START | H7 Siang | — | 90 | ONCE | ADA |
+| 1127 | EV-02h Penutup | END_OF_DAY | H7 | — | 64 | ONCE | DOC. `on_complete: HUD_STATUS:ADAPT:off` |
+| 1112 | EV-01c Tenggat lewat | BLOCK_START | hari kerja pertama setelah `admin_deadline_day`, Pagi | `DAY > @admin_deadline_day && !FLAG:ur01_admin_done` | 94 | ONCE | DOC. **Sudah dipasang oleh `08` P4** (node 14100–14103, aksi penalti + UR-01 paksa). Fase 7 cukup memindahkan ke kolom baru |
+| 1130 | Debut Li Haoran | AFTER_ACTIVITY `AK-01` | H8 | — | 85 | ONCE | TODO (keputusan Dio: debut hari 8). Set `npc_known_102` |
+
+**Penggantian logika lama:** blok "d) Evaluasi tenggat wajib minggu 1" di `EvaluasiAkhirHari` (penalti
+−5 di akhir hari 7 + toast tiap 3 hari) tidak dipanggil lagi; tandai `[Obsolete]`. Penaltinya pindah ke
+EV-01c lewat `on_complete_action: ADD_GX:101:@admin_late_gx_penalty` (lihat K5), dan EV-01c menyelesaikan
+izin secara paksa sehingga toast pengingat tidak diperlukan. Hasilnya penalti tetap terjadi tepat sekali.
+
+### 6.2 Lanjutan izin tinggal
+
+| ID | Kode | TP | Jendela | Syarat | P | Ulang | Naskah |
+|---|---|---|---|---|---|---|---|
+| 1113 | EV-01d Ambil kartu | AFTER_ACTIVITY `UR-06` | `card_due_day` .. +5 hari kerja, Siang | `FLAG:ur01_admin_done && !FLAG:card_collected` | 80 | ONCE | DOC |
+| 1114 | EV-01d terlambat | BLOCK_START | hari kerja ke-6 sejak `card_due_day`, Pagi | `!FLAG:card_collected` | 93 | ONCE | DOC. `on_complete: ADD_GX:101:@card_late_gx_penalty; FORCE_ACTIVITY_NEXT_BLOCK:UR-06` → 1113 terpicu lewat `AFTER_ACTIVITY` |
+
+Butuh aktivitas baru `UR-06 Ambil Kartu Izin` di `tbl_activities` dengan `is_survey_derived = 0`,
+`survey_ref = 'Lanjutan UR-01 (desain)'`, Siang hari kerja, muncul hanya di jendela di atas. Tandai jelas
+sebagai bukan turunan survei agar tidak ikut dihitung di invarian.
+`card_due_day` = hari `ur01_admin_done` diset + 14, digeser ke Senin bila jatuh di akhir pekan. Simpan
+sebagai flag bernilai angka di `tbl_story_flags` (sudah mendukung `flag_value INTEGER`).
+
+### 6.3 Status onset (perbaikan M5)
+
+| ID | Kode | TP | Syarat | P | Ulang | Naskah |
+|---|---|---|---|---|---|---|
+| 2 → ubah | Burnout fisik | STATUS_ONSET `Burnout` | `PH <= 0` | 100 | FIRST_FULL_THEN_TOAST | Node 3010 ADA (Devano pingsan). Gantikan teks hardcode di `EksekusiBurnoutLock` |
+| 3 → ubah | Burnout mental | STATUS_ONSET `Burnout` | `MH <= 0` | 100 | FIRST_FULL_THEN_TOAST | Node 3020 ADA (konsentrasi runtuh). Idem |
+| 1203 | Sakit | STATUS_ONSET `Sick` | — | 75 | FIRST_FULL_THEN_TOAST | TODO. Setelah dialog, `ShowSickIzinPrompt` tetap jalan pagi berikutnya |
+| 1201 | Homesick | STATUS_ONSET `Homesick` | dicek di Malam | 74 | FIRST_FULL_THEN_TOAST | TODO. Membuka PU-04 (sheet: "event malam membuka PU-04") |
+| 1202 | Menarik Diri | STATUS_ONSET `Withdrawn` | — | 73 | FIRST_FULL_THEN_TOAST | TODO |
+| — | Brain Fog | — | — | — | — | Bukan event VN. Cukup badge HUD + toast (status paling sering, 83% hari pada PureAcademic) |
+
+Ubah baris 2 dan 3: hapus `max_ph 10` / `max_mh 10`, set `trigger_point = 'STATUS_ONSET'`, pembeda fisik/mental
+lewat `condition_expr`. Isi node 3010/3020 cocok untuk burnout (pingsan, runtuh), bukan untuk status Sakit
+biasa (PH < 15), karena itu Sakit mendapat event baru 1203. Ambang diambil dari `StatusEffects` (yang sudah
+membaca config), jadi tidak ada angka ganda.
+
+### 6.4 Gagal urusan harian karena bahasa
+
+| ID | Kode | TP | Syarat | P | Ulang | Node |
+|---|---|---|---|---|---|---|
+| 1301 | Salah menu | AFTER_ACTIVITY `UR-02:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11010 (placeholder) |
+| 1302 | Kuaidi tertahan | AFTER_ACTIVITY `UR-03:FAIL` | — | 70 | FIRST_FULL_THEN_TOAST | 11011 |
+| 1303 | Gagal di klinik | AFTER_ACTIVITY `UR-04:FAIL` | — | 72 | FIRST_FULL_THEN_TOAST | 11012 |
+| — | Lab LP < 30 | — | — | — | — | Bukan event. Pengali AP di aktivitas + tooltip |
+
+EV-01b menggantikan node 11003 (`EVT_UR01_FAIL`) untuk kegagalan UR-01. Biarkan node 11003 tidak terpanggil.
+
+**Perbaiki ID responden:** teks placeholder 11010 dan `survey_ref` UR-02 di `activities_v1.sql` menyebut
+**R01**. Di `Survei_Adaptasi_Data_Bersih.xlsx` sheet `Data_Bersih`, cerita rice bowl ayam / braised pork ada
+di baris **R10**. Ganti R01 → R10 di kedua tempat.
+
+### 6.5 Sosial, kalender, rumor (hari 8–60)
+
+| ID | Kode | TP | Jendela | Syarat | P | Ulang | Naskah |
+|---|---|---|---|---|---|---|---|
+| 1401 | Koreksi dosen di grup kelas (Q10, 37,5%) | BLOCK_START | H9–H12 Malam hari kerja | — | 55 | ONCE | TODO. Opsi pakai `response_code`; membantah → GX 101 dari `wechat_group_argue_pct` |
+| 1410–1412 | Ajakan NPC (Q11), satu per NPC: 104, 103, 102 | BLOCK_START | H8–H59 Siang | `GX:<npc> >= 30`, `npc_known_<npc>`, `is_npc_initiative 1` | 50 | ONCE_PER_DAY + `cooldown_days 7` | TODO. Opsi wajib memakai 4 `response_code` DECLINE_* + "terima" |
+| 1420 | Penanda minggu UTS | BLOCK_START | H`cal_uts_start` Pagi | — | 66 | ONCE | TODO. `HUD_STATUS:UTS:on` |
+| 1421 | Penanda musim dingin | BLOCK_START | H`cal_winter_start` Pagi | — | 66 | ONCE | TODO |
+| 1422 | Penanda minggu UAS | BLOCK_START | H`cal_uas_start` Pagi | — | 66 | ONCE | TODO |
+| 1 | Ledakan rumor kampus | BLOCK_START | H1–H60 | `min_rumor_level 3` | 90 | ONCE_PER_ONSET | ADA (node 3001) |
+| 4 | Peringatan dini Edelweiss | BLOCK_START | H10–H20 Pagi | **perbaiki `npc_id` 101 → 104** (judulnya Edelweiss, NPC 101 = Xiang Bai) | 80→78 | ONCE | ADA |
+| 6, 7, 1001 | Festival, open house, UTS | — | tetap | — | 65, 65, 95 | ONCE | ADA |
+| 8, 9, 10, 1002, 1050 | Event NPC lama | — | tetap | `is_npc_initiative 1` | tetap (40–60) | ONCE | ADA |
+| 1003 | Badai di perpustakaan | BLOCK_START | — | `FLAG:weather_thunderstorm` | 70→60 | ONCE | ADA. **Bergantung cuaca acak**, lihat bagian 7 |
+
+Penanda kalender 1420–1422 punya alasan yang sama dengan EV-02a: pengali yang bekerja diam-diam tidak terasa
+sebagai "minggu ujian". Setiap pengali kalender (Q6) harus punya pembuka yang terlihat pemain.
+
+Ambang loneliness per NPC (40/60/75/90) **bukan** event VN. Efeknya sudah jalan sebagai aturan (`03` bagian C).
+Ajakan NPC terhenti otomatis lewat `is_npc_initiative` + `ln_stop_invite`.
+
+### 6.6 Event lama yang bentrok dengan naskah
+
+Jangan hapus baris. Tambah kolom `is_enabled INTEGER DEFAULT 1` ke `tbl_events` dan nonaktifkan bila perlu.
+
+| ID | Bentrok | Default (pakai bila Dio belum memutuskan) |
+|---|---|---|
+| 101 Pertemuan Pertama Yang Mei (H1 Pagi) | Naskah Hari 4 adalah pertemuan pertama dengan Yang Mei ("tidak bertemu di Hari 1–3"); `PREP_D4` menginisialisasi relasi 103 di Hari 4 | `is_enabled = 0` |
+| 102 Memesan Makanan di Kantin (H2 Siang, `min_lang 25`) | Gerbang 25 mustahil di Hari 2 (LP awal 5) → selalu jalur gagal. Tumpang tindih dengan UR-02 + salah menu dan EV-02d | `is_enabled = 0` |
+| 105 Ajakan Akhir Pekan Yang Mei (H5 Siang) | Naskah EV-02g: yang mengajak Edelweiss, Yang Mei ikut. Dua ajakan untuk Sabtu yang sama | `is_enabled = 0`; 1126 mengeset `d6_outing_accepted`, `weekend_outing_accepted` tetap diterima sebagai alias |
+| 1101 Pengingat Izin Tinggal (H2–7 Pagi) | EV-01a + tugas HUD sudah memberi tahu; EV-01c menangani terlambat | `is_enabled = 0`, node 11001/11002 dibiarkan |
+| 103 Lab Mianzi (H3 Pagi, `min_etiq 20`) | Bukan bentrok jadwal. Tapi CE awal 10 → hampir selalu jalur gagal Mianzi di Hari 3 | Pertahankan. Catat di laporan bahwa gerbang 20 tidak bisa dicapai di Hari 3 tanpa 2× SO-01 |
+| 2, 3 | Lihat 6.3 | Ubah, jangan nonaktifkan |
+
+### 6.7 Naskah yang harus dimasukkan Dio ke repo
+
+Agent tidak bisa membaca dokumen di claude.ai. Sebelum Fase 7d, Dio mengekspor dua dokumen ke Markdown
+(menu Export di dokumen) dan menaruhnya di:
+
+- `Assets/AgentDocs/events/ev01_izin_tinggal.md` — dari dokumen "EV-01 Urus Izin Tinggal — Tokimemo TA"
+- `Assets/AgentDocs/events/ev02_culture_shock.md` — dari dokumen "EV-02 Minggu Culture Shock — Tokimemo TA"
+
+Bila file belum ada saat agent sampai di Fase 7d, buat node `[TODO-NARASI]` dengan struktur cabang dan flag
+dari katalog di atas, lalu laporkan. Jangan mengarang teks.
+
+Flag dari naskah yang **sudah dibaca** kode/node lain dan harus diset oleh event di atas:
+`ev02c_tanya_edelweiss`, `ev02d_bersama_edelweiss`, `ev02d_traktir_aktif` (atau janji di `tbl_promises`),
+`d6_outing_accepted`, `missed_lab_report`, `seen_toilet`, `ur01_admin_done`, `residence_late`,
+`card_due_day`, `card_collected`.
+
+---
+
+## 7. Determinisme (wajib sebelum sidang)
+
+Proposal mengklaim parameter "tidak dibuat secara acak". Tiga tempat masih memakai `UnityEngine.Random`:
+
+| Lokasi | Sekarang | Ganti dengan |
+|---|---|---|
+| `WeatherSystem.RollDailyWeather` | Roll 60/25/15 tiap pagi | Tabel baru `tbl_weather_calendar(day INTEGER PRIMARY KEY, weather TEXT)`, 60 baris di-seed dengan proporsi yang sama (36 Cerah / 15 Berawan / 9 HujanBadai) dalam pola tetap. Dio boleh mengedit harinya. Event 1003 jadi bisa diprediksi dan diuji. |
+| `MorningGreetingManager` baris 80, 108 | Pilih NPC dan baris sapaan acak | NPC: Guanxi tertinggi, seri → `npc_id` terkecil. Baris: indeks `(currentDay − 1) mod jumlah_baris`. |
+| `RelationshipProgressionManager` baris 251 | Pilih node kasual acak | Indeks `(currentDay + npcId) mod jumlah_baris`. |
+
+Bila ada pemanggilan `Random` lain di luar `Scripts/Editor`, perlakukan sama dan laporkan.
+Tes: jalankan simulasi yang sama dua kali → `tbl_event_log` identik (bagian 8).
+
+---
+
+## 8. Verifikasi
+
+Tes EditMode baru `EventScheduleTests` (murni C#, memakai `EventEvaluationContext` + `HeadlessSimulationRunner`).
+`HeadlessSimulationRunner` perlu memanggil evaluator event di titik cek yang sama dengan gameplay, dengan
+**pilihan default per arketipe** untuk opsi event (mis. Balanced memilih opsi pertama yang aman, Penyendiri
+menolak ajakan dengan `DECLINE_SILENT`). Tanpa ini, efek stat event tidak masuk balancing dan angka simulasi
+berbeda dari permainan.
+
+| # | Tes | Lulus bila |
+|---|---|---|
+| T1 | Jadwal minggu 1, keempat arketipe | Urutan di log sama dengan tabel 6.1; tiap titik cek ≤ `event_max_per_trigger` |
+| T2 | Event wajib tidak hilang | 1120, 1110, 1001 terpicu tepat sekali; 104 terpicu sekali (boleh tertunda); 1112 terpicu **iff** izin belum selesai di akhir hari 7 |
+| T3 | Izin tinggal selesai | Semua arketipe punya `ur01_admin_done = 1` paling lambat hari 8 (tidak ada softlock) |
+| T4 | Onset tidak spam | PureAcademic: event Sakit `FULL` tepat 1×, sisanya `TOAST` |
+| T5 | Deterministik | Dua kali jalan dengan arketipe sama → `tbl_event_log` identik baris per baris |
+| T6 | Graf flag | Setiap `FLAG:x` / `req_flag_name` yang dibaca event atau node diset oleh minimal satu opsi/aksi/event. Daftar yang tidak diset = gagal |
+| T7 | Referensi | Setiap `start_node_id`, `chain_after`, `prereq_event_id` menunjuk baris yang ada; setiap `@kunci` ada di config |
+| T8 | Gerbang Hari 4 | `gate_d4_lp` sama dengan rumus K7 yang berlaku; state uji "LP awal + 2× AK-04 tanpa Brain Fog" lolos gerbang, "LP awal + 1× AK-04" tidak |
+| T9 | Regresi | 69 tes `EventManagerConditionTests`, `Day4AndDay6NarrativeTests`, `BalancingTargetVerificationTests` tetap lulus |
+| T10 | BVA naskah | Kasus uji di bagian "Kasus uji Black-Box" dokumen EV-01 (15 kasus) dan EV-02 (10 kasus) dijadikan tes, **dengan angka dibaca dari config**, bukan angka di naskah |
+
+Setelah T1–T10 lulus, jalankan ulang balancing 60 hari. Bila efek event menggeser target `05` keluar
+rentang, setel ulang hanya parameter yang diizinkan di `05`, lalu catat.
+
+---
+
+## 9. Urutan kerja Fase 7
+
+Kerjakan per subfase, laporkan, berhenti bila subfase merusak alur lama.
+
+| Subfase | Isi | Selesai bila |
+|---|---|---|
+| 7a | Skema: kolom baru `tbl_events`/`tbl_game_events` (`trigger_point`, `trigger_param`, `repeat_mode`, `cooldown_days`, `toast_text`, `chain_after`, `blocked_by_status`, `is_npc_initiative`, `condition_expr`, `on_start_action`, `on_complete_action`, `is_enabled`), `tbl_event_log` + save, `tbl_weather_calendar`, kunci config bagian 5.1. | Migrasi idempoten 2× berturut-turut |
+| 7b | Engine: titik cek, rantai, repeat mode, `@kunci` & atom baru di evaluator, `EventActionRunner`, pindahkan kasus khusus `if eventId` ke kolom aksi. | T7, T9 lulus; perilaku Hari 4/6/7/30 tidak berubah |
+| 7c | Determinisme (bagian 7). | T5 lulus |
+| 7d | Seed: remap prioritas, nonaktifkan/perbaiki event lama (6.6), event EV-01/EV-02 dari `events/*.md`, status onset, gagal bahasa, perbaikan R01 → R10, aktivitas UR-06. Ganti angka mati di `condition_expr` dengan `@kunci`. | T1–T4, T6, T8 lulus |
+| 7e | Placeholder `[TODO-NARASI]`: 1130, 1201, 1202, 1203, 1401, 1410–1412, 1420–1422. | Semua bisa dipicu dan selesai tanpa error |
+| 7f | Simulator memakai evaluator event, balancing ulang, T10, laporan. | Semua tes lulus; laporan ditambah bagian "Fase 7" |
+
+Laporan Fase 7 ditambahkan ke `LAPORAN_IMPLEMENTASI.md` (bagian baru, jangan menimpa isi lama), berisi:
+daftar event aktif beserta pita prioritasnya, event yang dinonaktifkan dan alasannya, baris `condition_expr`
+yang diubah, hasil T1–T10, perubahan angka balancing, dan daftar `[TODO-NARASI]` baru.
+
+---
+
+## 10. Keputusan Dio (default dipakai sampai diubah)
+
+| # | Hal | Default |
+|---|---|---|
+| K1 | Event 101 Yang Mei Hari 1 | Nonaktif (Hari 4 = pertemuan pertama) |
+| K2 | Event 102 kantin Hari 2 | Nonaktif (diganti UR-02/salah menu + EV-02d) |
+| K3 | Event 105 vs EV-02g | EV-02g menggantikan 105 |
+| K4 | Event 1101 pengingat izin | Nonaktif |
+| K5 | Penalti EV-01c: naskah −10, config `admin_late_gx_penalty` −5 | Pakai config (−5). Ubah config bila ingin −10; jangan tulis angka di node |
+| K6 | Cuaca | Kalender tetap 60 hari dengan proporsi 60/25/15, hari badai bebas diedit Dio |
+| K7 | Gerbang Hari 4 | Rumus `start_lp + 2 × delta_lang(AK-04)` → LP 9; CE `start_ce + delta_etiq(SO-01)` → 15. Alternatif bila Dio ingin memperhitungkan Brain Fog minggu 1: `start_lp + 2 × FloorGainMin1(delta_lang, brainfog_gain_mult)` → LP 7 |
+| K8 | Debut Li Haoran | Hari 8 setelah kelas pagi, naskah TODO |
+| K9 | Event 103 lab Mianzi dengan gerbang CE 20 di Hari 3 | Dipertahankan; Dio memutuskan apakah gerbang diturunkan atau jalur gagal memang disengaja |
+| K10 | Brain Fog | Tanpa adegan VN, cukup badge + toast |

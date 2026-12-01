@@ -64,5 +64,14 @@ public class RuntimeResourcesTests
 
         Assert.GreaterOrEqual(checkedCount, 10, "Ekspektasi minimal 10 variasi bg_texture aktif di tbl_dialogue_nodes.");
     }
+
+    [TestCase("Character/Xiang Bai/Xiang Bai")]
+    [TestCase("Character/Li Haoran/Li Haoran")]
+    [TestCase("Character/Yang Mei/Yang Mei")]
+    [TestCase("Character/Edelweiss/Edelweiss")]
+    public void MainCharacterSprite_IsLoadableFromResources(string resPath)
+    {
+        Assert.IsNotNull(Resources.Load<Sprite>(resPath), $"Sprite karakter '{resPath}' tidak ditemukan di Resources.");
+    }
 }
 #endif

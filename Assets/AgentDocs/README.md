@@ -22,6 +22,11 @@ lewat `BalancingSimulator`.
 5. `04_IMPLEMENTASI.md` — skema DB, kelas baru, titik integrasi dengan kode lama, fase kerja.
 6. `05_BALANCING_DAN_VERIFIKASI.md` — target 60 hari per arketipe, invarian yang tidak boleh dilanggar, tes.
 7. `06_KEPUTUSAN_TERBUKA.md` — hal yang belum diputuskan Dio, beserta default yang harus kamu pakai.
+8. `08_PERBAIKAN_PRIORITAS.md` — **kerjakan sebelum Fase 7**: hapus unsur acak, gerbang naskah dari config,
+   nonaktifkan event lama yang bentrok dengan naskah, izin tinggal selalu selesai (EV-01c), koreksi R01 → R10.
+9. `07_EVENT.md` — **Fase 7** (setelah Fase 0–6 selesai): sistem event terkondisi — titik cek, prioritas,
+   sekali/berulang, gerbang dari config, katalog event, determinisme, dan tes jadwal. Punya urutan subfase
+   dan daftar keputusan sendiri. Naskah sumbernya di `events/`.
 
 Lalu baca kode yang disebut di `04_IMPLEMENTASI.md` sebelum mengubahnya.
 

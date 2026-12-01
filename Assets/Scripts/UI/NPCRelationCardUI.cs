@@ -199,8 +199,14 @@ public class NPCRelationCardUI : MonoBehaviour
 
     private static Sprite TryLoadNpcPortrait(int npcId)
     {
-        if (npcId == 103) return DialogueUIController.LoadCharacterSprite("Assets/Character/Yang Mei/Yang Mei.png");
-        return null;
+        switch (npcId)
+        {
+            case 101: return DialogueUIController.LoadCharacterSprite("Assets/Character/Xiang Bai/Xiang Bai.png");
+            case 102: return DialogueUIController.LoadCharacterSprite("Assets/Character/Li Haoran/Li Haoran.png");
+            case 103: return DialogueUIController.LoadCharacterSprite("Assets/Character/Yang Mei/Yang Mei.png");
+            case 104: return DialogueUIController.LoadCharacterSprite("Assets/Character/Edelweiss/Edelweiss.png");
+            default:  return null;
+        }
     }
 
     private static string BuildInitials(string name)
@@ -217,10 +223,10 @@ public class NPCRelationCardUI : MonoBehaviour
     {
         switch (npcId)
         {
-            case 101: return new Color(0.20f, 0.35f, 0.58f, 1f); // Xiang Bai: Akademik Navy
-            case 102: return new Color(0.18f, 0.48f, 0.40f, 1f); // Li Haoran: Tech Teal
-            case 103: return new Color(0.58f, 0.28f, 0.38f, 1f); // Yang Mei: Rose Wine
-            case 104: return new Color(0.48f, 0.30f, 0.65f, 1f); // Edelweiss: Elegant Purple
+            case 101: return new Color(0.106f, 0.165f, 0.278f, 1f); // Xiang Bai: #1B2A47 Navy
+            case 102: return new Color(0.086f, 0.627f, 0.522f, 1f); // Li Haoran: #16A085 Cyan/Mint
+            case 103: return new Color(0.753f, 0.224f, 0.169f, 1f); // Yang Mei: #C0392B Crimson Red
+            case 104: return new Color(0.910f, 0.647f, 0.722f, 1f); // Edelweiss: #E8A5B8 Dusty Pink
             default:  return new Color(0.25f, 0.30f, 0.42f, 1f);
         }
     }

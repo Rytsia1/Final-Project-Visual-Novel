@@ -728,9 +728,23 @@ public static class IngameSceneBuilder
                 ConfigureSpriteTexture(assetPath);
             }
         }
+
+        string[] charDirs = {
+            Path.Combine(Application.dataPath, "Character"),
+            Path.Combine(Application.dataPath, "Resources", "Character")
+        };
+        foreach (string dir in charDirs)
+        {
+            if (!Directory.Exists(dir)) continue;
+            foreach (string file in Directory.GetFiles(dir, "*.png", SearchOption.AllDirectories))
+            {
+                string rel = file.Substring(Application.dataPath.Length).Replace('\\', '/');
+                ConfigureSpriteTexture("Assets" + rel, alphaIsTransparency: true);
+            }
+        }
     }
 
-    private static void ConfigureSpriteTexture(string path)
+    private static void ConfigureSpriteTexture(string path, bool alphaIsTransparency = false)
     {
         TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
         if (ti == null) return;
@@ -738,6 +752,7 @@ public static class IngameSceneBuilder
         if (ti.textureType != TextureImporterType.Sprite) { ti.textureType = TextureImporterType.Sprite; changed = true; }
         if (ti.spriteImportMode != SpriteImportMode.Single) { ti.spriteImportMode = SpriteImportMode.Single; changed = true; }
         if (ti.mipmapEnabled) { ti.mipmapEnabled = false; changed = true; }
+        if (alphaIsTransparency && !ti.alphaIsTransparency) { ti.alphaIsTransparency = true; changed = true; }
         if (changed) ti.SaveAndReimport();
     }
 
