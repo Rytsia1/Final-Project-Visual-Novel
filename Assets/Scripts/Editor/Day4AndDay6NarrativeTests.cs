@@ -6,6 +6,7 @@ using System.Data.SQLite;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using Tokimemo.Simulation;
 using UnityEngine;
 
 /// <summary>
@@ -63,23 +64,39 @@ public class Day4AndDay6NarrativeTests
     // 1. EVALUATOR KONDISI MURNI C#
     // =========================================================================
 
+    private static BalanceConfig CreateBoundConfig()
+    {
+        var cfg = BalanceConfig.CreateDefaults(suppressWarnings: true);
+        cfg.BindActivityCatalog(ActivityDefinition.CreateDefaultV1Catalog());
+        return cfg;
+    }
+
     [Test]
     public void DialogueConditionEvaluator_StatsFlagsPromisesAndOperators()
     {
-        var ctx = new DialogueConditionContext { lp = 10, ce = 15, mh = 39, ph = 80, isBurnedOut = false };
+        var cfg = CreateBoundConfig();
+        var ctx = new DialogueConditionContext
+        {
+            lp = cfg.GateD4Lp,
+            ce = cfg.GateD4Ce,
+            mh = cfg.BrainFogMhBelow - 1,
+            ph = 80,
+            isBurnedOut = false,
+            config = cfg
+        };
         ctx.flags["d0_sapa_formal"] = 1;
         ctx.flags["d6_foto_yangmei"] = 1;
         ctx.npcDaysSinceInteract[104] = 2;
         ctx.activePromiseNpcIds.Add(104);
 
         Assert.IsTrue(DialogueConditionEvaluator.Evaluate("", ctx));
-        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("LP >= 10", ctx));
-        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("LP < 10", ctx));
-        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("LP >= 25", ctx));
-        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("CE >= 15", ctx));
-        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("CE >= 25", ctx));
-        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("MH < 40", ctx));
-        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("MH >= 40", ctx));
+        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("LP >= @gate_d4_lp", ctx));
+        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("LP < @gate_d4_lp", ctx));
+        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("LP >= @lp_tier1", ctx));
+        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("CE >= @gate_d4_ce", ctx));
+        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("CE >= @gate_d6_ce_high", ctx));
+        Assert.IsTrue(DialogueConditionEvaluator.Evaluate("MH < @brainfog_mh_below", ctx));
+        Assert.IsFalse(DialogueConditionEvaluator.Evaluate("MH >= @brainfog_mh_below", ctx));
 
         Assert.IsTrue(DialogueConditionEvaluator.Evaluate("FLAG:d0_sapa_formal && !FLAG:d0_tolak_canda", ctx));
         ctx.flags["d0_tolak_canda"] = 1;
@@ -157,10 +174,17 @@ public class Day4AndDay6NarrativeTests
     [Test]
     public void Day4_FullTraversal_BestAndWorstPaths_MatchEffectMatrix()
     {
+        var cfg = CreateBoundConfig();
         LoadGraph(12001, 12999, out var nodes, out var opts);
 
-        // Jalur Terburuk: d4_ditunda=1, MH=30 (<40), LP=5 (<10), CE=10 (<15), tidak pernah chat Edelweiss
-        var worstCtx = new DialogueConditionContext { lp = 5, ce = 10, mh = 30 };
+        // Jalur Terburuk: d4_ditunda=1, MH < @brainfog_mh_below, LP < @gate_d4_lp, CE < @gate_d4_ce, tidak pernah chat Edelweiss
+        var worstCtx = new DialogueConditionContext
+        {
+            lp = cfg.GateD4Lp - 1,
+            ce = cfg.GateD4Ce - 1,
+            mh = cfg.BrainFogMhBelow - 10,
+            config = cfg
+        };
         worstCtx.flags["d4_ditunda"] = 1;
         var worstPick = new Queue<string>(new[] {
             "d4_sapa_jujur", "d4_puji_kagum", "d4_nama_canda", "d4_pujian_bangga",
@@ -169,15 +193,21 @@ public class Day4AndDay6NarrativeTests
         var worstRes = Traverse(12001, nodes, opts, worstCtx, worstPick);
 
         Assert.IsTrue(worstRes.visitedTexts.Any(t => t.Contains("Kemarin aku tidak keluar kamar sama sekali")), "Harus masuk narasi d4_ditunda.");
-        Assert.IsTrue(worstRes.visitedTexts.Any(t => t.Contains("diisi kapas basah")), "Harus masuk narasi MH < 40.");
+        Assert.IsTrue(worstRes.visitedTexts.Any(t => t.Contains("diisi kapas basah")), "Harus masuk narasi MH < @brainfog_mh_below.");
         Assert.IsTrue(worstRes.visitedTexts.Any(t => t.Contains("Kukira kamu udah pulang ke Indonesia")), "Harus masuk sapaan Edelweiss belum pernah chat.");
         Assert.IsTrue(worstRes.visitedTexts.Any(t => t.Contains("Aku menolak dua kali")), "Harus masuk penutup d4_nama_tolak.");
         Assert.AreEqual(-6, worstRes.deltaGxYangMei, "Delta GX Yang Mei jalur terburuk harus -6 (10 -> 4).");
         Assert.AreEqual(0, worstRes.deltaCe, "Delta CE jalur terburuk harus 0.");
         Assert.AreEqual(5, worstRes.deltaGxEdelweiss, "Delta GX Edelweiss harus +5.");
 
-        // Jalur Terbaik: normal, MH=60 (>=40), LP=12 (>=10), CE=16 (>=15), d0_tolak_canda=1, d0_excited_antusias=1, d4_edelweiss_chat=1
-        var bestCtx = new DialogueConditionContext { lp = 12, ce = 16, mh = 60 };
+        // Jalur Terbaik: normal, MH >= @brainfog_mh_below, LP >= @gate_d4_lp, CE >= @gate_d4_ce, d0_tolak_canda=1, d0_excited_antusias=1, d4_edelweiss_chat=1
+        var bestCtx = new DialogueConditionContext
+        {
+            lp = cfg.GateD4Lp,
+            ce = cfg.GateD4Ce,
+            mh = cfg.BrainFogMhBelow + 20,
+            config = cfg
+        };
         bestCtx.flags["d0_tolak_canda"] = 1;
         bestCtx.flags["d0_excited_antusias"] = 1;
         bestCtx.flags["d4_edelweiss_chat"] = 1;
@@ -203,10 +233,17 @@ public class Day4AndDay6NarrativeTests
     [Test]
     public void Day6_FullTraversal_AcceptedNameWithPromise_Vs_RejectedNameNoPromise()
     {
+        var cfg = CreateBoundConfig();
         LoadGraph(13001, 13999, out var nodes, out var opts);
 
-        // Jalur A: d4_nama_terima_kedua=1, PROMISE:104 aktif, LP=25, CE=25, MH=60
-        var ctxA = new DialogueConditionContext { lp = 25, ce = 25, mh = 60 };
+        // Jalur A: d4_nama_terima_kedua=1, PROMISE:104 aktif, LP=@lp_tier1, CE=@gate_d6_ce_high, MH >= @brainfog_mh_below
+        var ctxA = new DialogueConditionContext
+        {
+            lp = cfg.LpTier1,
+            ce = cfg.GateD4CeHigh,
+            mh = cfg.BrainFogMhBelow + 20,
+            config = cfg
+        };
         ctxA.flags["d4_nama_terima_kedua"] = 1;
         ctxA.activePromiseNpcIds.Add(104);
         var picksA = new Queue<string>(new[] {
@@ -229,8 +266,14 @@ public class Day4AndDay6NarrativeTests
         Assert.AreEqual(2, resA.deltaCe, "Delta CE (P3 Izin +1, P5 Dua Tangan +1) harus +2.");
         Assert.AreEqual(1, resA.deltaLp, "Delta LP (P1 Mandarin +1) harus +1.");
 
-        // Jalur B: d4_nama_tolak=1, tanpa janji, LP=5, CE=10, MH=30
-        var ctxB = new DialogueConditionContext { lp = 5, ce = 10, mh = 30 };
+        // Jalur B: d4_nama_tolak=1, tanpa janji, LP < @gate_d4_lp, CE < @gate_d4_ce, MH < @brainfog_mh_below
+        var ctxB = new DialogueConditionContext
+        {
+            lp = cfg.GateD4Lp - 1,
+            ce = cfg.GateD4Ce - 1,
+            mh = cfg.BrainFogMhBelow - 10,
+            config = cfg
+        };
         ctxB.flags["d4_nama_tolak"] = 1;
         var picksB = new Queue<string>(new[] {
             "d6_sapa_inggris",

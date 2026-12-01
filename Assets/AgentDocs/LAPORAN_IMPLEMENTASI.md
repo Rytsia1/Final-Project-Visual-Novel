@@ -225,3 +225,96 @@ Seluruh 10 butir keputusan terbuka menggunakan **default yang direkomendasikan**
 - Untuk menjalankan ulang migrasi DB atau simulasi kapan saja dari Unity Editor:
   - **`Game Database/Terapkan Migrasi Aktivitas Survei (v1)`**
   - **`Game Debug/Run Automated Balancing Simulation (4 Archetypes)`**
+
+---
+
+## 11. Perbaikan Prioritas (`08_PERBAIKAN_PRIORITAS.md`, Langkah 8.0–8.6)
+
+Seluruh lima perbaikan prioritas (**P1–P5**) beserta skema bersama (**8.0**) dan verifikasi penuh (**8.6**) telah diselesaikan dan diselaraskan dengan fondasi Fase 7a–7d (`07_EVENT.md`). Cadangan database dibuat di `Assets/StreamingAssets/game_database.backup_20261201_p8.db` (serta cadangan sebelumnya `game_database.backup_20261201.db` dan `game_database.backup_20261201_f7d.db`). Migrasi 2× berturut-turut pada `Assets/StreamingAssets/game_database.db` terverifikasi idempoten (`tbl_activities = 27` dengan `is_survey_derived = 1` sebanyak `25`, `tbl_balance_config = 100`, `tbl_weather_calendar = 60`, `tbl_events = 40`, `tbl_dialogue_nodes = 892`, `tbl_dialogue_options = 191`).
+
+### 11.1 Daftar File Utama yang Diubah / Ditambahkan
+- **Skema & Save/Load:** `Assets/Scripts/Database/DatabaseManager.cs`, `Assets/Scripts/Core/SaveManager.cs`, `Assets/Scripts/Editor/DatabaseMigrationEditor.cs`.
+- **Evaluator, Config, & Action Runner:** `Assets/Scripts/Dialogue/DialogueConditionEvaluator.cs`, `Assets/Scripts/Core/Simulation/BalanceConfig.cs`, `Assets/Scripts/Core/Simulation/EventEngineModels.cs`, `Assets/Scripts/Core/EventActionRunner.cs`, `Assets/Scripts/Core/GameEvent.cs`, `Assets/Scripts/Core/EventManager.cs`.
+- **Determinisme (P1):** `Assets/Scripts/Core/WeatherSystem.cs`, `Assets/Scripts/Core/MorningGreetingManager.cs`, `Assets/Scripts/Core/RelationshipProgressionManager.cs`, `Assets/Scripts/Editor/BalancingAnalyticsWindow.cs`, `Assets/Scripts/Editor/Seeds/weather_calendar_v1.sql`.
+- **Aturan Inti, Yang Mei Belum Dikenal (P3), & EV-01c (P4):** `Assets/Scripts/Core/Simulation/SimState.cs`, `Assets/Scripts/Core/Simulation/ActivityDefinition.cs`, `Assets/Scripts/Core/Simulation/ActivityRules.cs`, `Assets/Scripts/Core/Simulation/HeadlessSimulationRunner.cs`, `Assets/Scripts/Core/SocialManager.cs`, `Assets/Scripts/Core/ActivityExecutor.cs`, `Assets/Scripts/Core/GameManager.cs`, `Assets/Scripts/UI/DynamicActivityMenuUI.cs`.
+- **Seed SQL:** `Assets/Scripts/Editor/Seeds/activities_v1.sql`, `Assets/Scripts/Editor/Seeds/balance_config_v1.sql`, `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql`, `Assets/Scripts/Editor/Seeds/day4_dua_wajah.sql`, `Assets/Scripts/Editor/Seeds/day6_kota_lama.sql`, `Assets/Scripts/Editor/Seeds/event_engine_v1.sql`, `Assets/Scripts/Editor/Seeds/ev01_izin_tinggal_v1.sql`, `Assets/Scripts/Editor/Seeds/ev02_culture_shock_v1.sql`.
+- **Tes EditMode:** `Assets/Scripts/Editor/PriorityFixes08Tests.cs` (**baru**, 15 tes bernama P0–P5), `Assets/Scripts/Editor/Day4AndDay6NarrativeTests.cs` (diperbarui membaca kunci config), `Assets/Scripts/Editor/EventEngineAndDeterminismTests.cs`, `Assets/Scripts/Editor/EventScheduleTests.cs`, `Assets/Scripts/Editor/SurveyActivitySimulationTests.cs`.
+
+### 11.2 Koreksi ID Responden `R01 → R10` (P5)
+- Cerita salah menu makanan halal (membeli dua rice bowl ayam, mendapat satu ayam dan satu braised pork) pada `Survei_Adaptasi_Data_Bersih.xlsx` sheet `Data_Bersih` berada di baris **R10**, bukan R01.
+- Koreksi `R01 → R10` diterapkan pada `Assets/Scripts/Editor/Seeds/activities_v1.sql` (`UR-02`), `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` (node `11010`), `Assets/Scripts/Core/Simulation/ActivityDefinition.cs` (`UR-02`), serta `tbl_activities` dan `tbl_dialogue_nodes` di `game_database.db`.
+- Audit `grep` untuk responden `R01` (tidak termasuk substring kode aktivitas `UR01`, `.meta`, biner, dan dokumen spesifikasi/laporan ini): **0 kemunculan**. Catatan: bagian 9 lama laporan ini tidak diubah sesuai aturan dokumentasi; entri `11010` di bagian 9 resmi terkoreksi menjadi **R10**.
+
+### 11.3 Sapu Bersih `Random` & Kalender Cuaca Tetap 60 Hari (P1)
+Audit `UnityEngine.Random` / `Random.Range` / `Random.value` / `System.Random` / `new Random(` di seluruh `Assets/Scripts` menghasilkan **0 pemakaian tersisa**:
+
+| Lokasi Lama | Pemakaian Lama | Pengganti Deterministik |
+|---|---|---|
+| `WeatherSystem.cs` | `RollDailyWeather()` (roll 60/25/15) | `GetWeatherForDay(int day)` membaca `tbl_weather_calendar` (`RollDailyWeather` ditandai `[Obsolete]`) |
+| `MorningGreetingManager.cs` | Pilih NPC acak & baris sapaan acak | `SelectDeterministicNpc` (Guanxi tertinggi, seri → `npc_id` terkecil, lewati `affectionState < 0`) & `(currentDay - 1) mod jumlah_baris` dengan `ORDER BY min_affection_state DESC, greeting_id ASC` |
+| `RelationshipProgressionManager.cs` | Pilih dialog kasual acak | Indeks `(currentDay + npcId) mod dt.Rows.Count` dengan `ORDER BY node_id ASC` |
+| `BalancingAnalyticsWindow.cs` | `UnityEngine.Random.Range` (Editor) | Pola modulo deterministik tanpa RNG |
+
+**Kalender Cuaca Tetap (`tbl_weather_calendar`, 60 hari — 36 Cerah / 15 Berawan / 9 HujanBadai):**
+- **HujanBadai (9):** Hari `12, 19, 23, 33, 38, 44, 49, 53, 57` (Hari 1–11 bebas badai agar Minggu 1 tidak bentrok dan Yang Mei sudah dikenal sebelum Event `1003`).
+- **Berawan (15):** Hari `3, 6, 9, 14, 17, 21, 26, 28, 31, 35, 40, 42, 47, 51, 55` (Hari 6 Berawan selaras dengan adegan mendung/hujan di akhir outing Kota Lama tanpa memicu badai perpustakaan `1003`).
+- **Cerah (36):** Seluruh hari lainnya (termasuk Hari 15 Festival dan Hari 45 Open House).
+
+### 11.4 Migrasi Gerbang Naskah Hari 4 & Hari 6 ke `@kunci` (P2)
+Seluruh **40 baris** `condition_expr` numerik pada `day4_dua_wajah.sql`, `day6_kota_lama.sql`, dan `game_database.db` telah diganti ke referensi `@kunci` tanpa mengubah satu kata pun teks dialog (`SELECT ... WHERE condition_expr GLOB '*[<>=] [0-9]*'` = **0 baris**):
+
+| Ekspresi Lama | Ekspresi Baru | Jumlah Baris | Lokasi ID |
+|---|---|---:|---|
+| `LP >= 10` | `LP >= @gate_d4_lp` | **28** (26 node + 2 opsi) | Node `12023, 12029, 12032, 12050, 12086, 12098, 12100, 12106, 12128, 12147, 12151, 12159, 12167, 12171, 12180, 12185, 13042, 13085, 13098, 13102, 13113, 13120, 13151, 13155, 13168, 13184`; Opsi `12011, 13001` |
+| `LP < 10` | `LP < @gate_d4_lp` | **1** (opsi) | Opsi `12012` |
+| `CE >= 15` | `CE >= @gate_d4_ce` | **5** (3 node + 2 opsi) | Node `12020, 12143, 12174`; Opsi `12007, 12008` |
+| `CE < 15` | `CE < @gate_d4_ce` | **1** (opsi) | Opsi `12009` |
+| `CE >= 25` | `CE >= @gate_d6_ce_high` | **2** (1 node + 1 opsi) | Node `13030`; Opsi `13018` |
+| `LP >= 25` | `LP >= @lp_tier1` | **1** (node) | Node `13163` |
+| `MH < 40` | `MH < @brainfog_mh_below` | **2** (node) | Node `12002, 13004` |
+
+- **Rumus dinamis di `BalanceConfig`:** `gate_d4_lp = start_lp + 2 × delta_lang(AK-04)` (`9`), `gate_d4_ce = start_ce + delta_etiq(SO-01)` (`15`), `gate_d6_ce_high = 25` (D3).
+- **Tes `Day4AndDay6NarrativeTests.cs` yang diubah membaca kunci config (bukan angka literal `10/15/25/40`):**
+  1. `DialogueConditionEvaluator_StatsFlagsPromisesAndOperators`
+  2. `Day4_FullTraversal_BestAndWorstPaths_MatchEffectMatrix`
+  3. `Day6_FullTraversal_AcceptedNameWithPromise_Vs_RejectedNameNoPromise`
+
+### 11.5 Event Lama yang Dinonaktifkan / Diperbaiki, Yang Mei Hari 1–3, & EV-01c (P3 & P4)
+- **Event dinonaktifkan (`is_enabled = 0`, baris tidak dihapus):**
+  - `101` (Pertemuan Pertama Yang Mei H1 Pagi) — bentrok dengan pertemuan pertama naskah Hari 4.
+  - `102` (Memesan Makanan di Kantin H2 Siang, `min_lang 25`) — mustahil dicapai Hari 2; diganti `UR-02` + `1301` + `1123`.
+  - `105` (Ajakan Akhir Pekan Yang Mei H5 Siang) — diganti Event `1126` (EV-02g Ajakan Edelweiss, node `14560–14563`, opsi `14601–14604`).
+  - `1101` (Pengingat Izin Tinggal H2–7) — dinonaktifkan karena Event `1110` (EV-01a) sudah aktif pada Fase 7d (selaras dengan `08` bagian *"Hubungan dengan `07_EVENT.md`"*).
+- **Event diperbaiki:**
+  - `4` (Peringatan Dini Edelweiss): `npc_id` `101 → 104`, prioritas `80 → 78`, `on_complete_action = 'SET_FLAG:edelweiss_warning_given=1'`.
+  - `1002` (Baozi Hangat & Debugging Lab): flag yatim `intro_haoran_done` diganti `condition_expr = 'KNOWN:102'`.
+- **Audit `independence_flag`:** Hanya ditulis pada opsi legacy `1012` (milik event nonaktif `101`) dan `VerticalSliceDatabaseSeeder.cs`; **tidak dibaca** di kode runtime maupun kolom kondisi database mana pun.
+- **Yang Mei (`103`) belum dikenal Hari 1–3:** `tbl_npc_relations` baseline & `SimState.CreateNewGame` menyetel `affection_state = -1, guanxi_score = 10`, dilewati oleh aktivitas sosial/decay/pendamping/sapaan pagi/event, round-trip utuh di `tbl_save_npc_relations`, dan baru diaktifkan menjadi `0` oleh `PREP_D4` pada Hari 4.
+- **EV-01c (`1112`) & penghentian tenggat lama:** Event `1112` (node `14100–14103`, `DAY > @admin_deadline_day && !FLAG:ur01_admin_done`) mengeksekusi `ADD_GX:101:@admin_late_gx_penalty; ADD_STAT:MH:@admin_late_mh_penalty; SET_FLAG:residence_late=1; FORCE_ACTIVITY_NEXT_BLOCK:UR-01:companion=101`. Method tenggat lama `GameManager.EvaluateLegacyUr01Deadline` ditandai `[Obsolete]` dan tidak lagi dipanggil. Kunci `admin_reminder_every_days` tetap disimpan di `tbl_balance_config` untuk kompatibilitas namun tidak lagi dipakai oleh logika aktif.
+
+### 11.6 Hasil Verifikasi Tes EditMode Unity & Balancing 60 Hari (Langkah 8.6)
+Eksekusi langsung via Unity Pipeline (`unity recompile --format json` → **`0` error, `0` warning**; `unity command run_tests --mode editor` → **`139 / 139 PASSED`, `0` Failed, `0` Skipped**, durasi `12,41` detik):
+
+| Test Fixture | Hasil | Keterangan |
+|---|---:|---|
+| `PriorityFixes08Tests` | **15 / 15 PASSED** | Seluruh tes bernama 8.0–8.5 (`Evaluator_ConfigRef_BvaAndMissingKeyFailsWithWarning`, `P5_NoRespondentR01ReferencesInDbOrCatalog`, `Determinism_SameArchetypeTwice_IdenticalTelemetry`, `WeatherCalendar_ProportionAndCoverage`, `MorningGreeting_TieBreak`, `Gate_D4_LP_FollowsFormula`, `Gate_D4_LP_Boundary`, `YangMei_UnknownBeforeDay4`, `Event101And105And102_Disabled`, `EV02G_SetsOutingFlag`, `EV02G_RouterByDitunda`, `Admin_AllArchetypesDoneByDay8`, `Admin_PenaltyExactlyOnce`, `Admin_NoEventIfDoneOnTime`, `Admin_DeferredWhenSiangLost`) |
+| `EventManagerConditionTests` | **69 / 69 PASSED** | Regresi kondisi event lama |
+| `EventEngineAndDeterminismTests` | **10 / 10 PASSED** | Engine event 7a–7c, T5, T7 |
+| `EventScheduleTests` | **7 / 7 PASSED** | T1–T4, T6 (0 orphan flag), T8, & integritas seed 7d |
+| `Day4AndDay6NarrativeTests` | **6 / 6 PASSED** | Graf, traversal (berbasis kunci config), & migrasi idempoten Hari 4/6 |
+| `BalancingTargetVerificationTests` | **2 / 2 PASSED** | 7 invarian survei + 2 invarian gerbang dinamis + target 60 hari 4 arketipe |
+| `SurveyActivitySimulationTests` | **10 / 10 PASSED** | Aturan aktivitas, gerbang bahasa, status efek, janji Q11, migrasi DB |
+| `DatabaseRefreshTests` | **3 / 3 PASSED** | Refresh template & reset New Game |
+| `RuntimeResourcesTests` | **17 / 17 PASSED** | Aset latar & sprite karakter |
+
+**Perubahan Angka Balancing 60 Hari (hanya parameter yang diizinkan di `05_BALANCING_DAN_VERIFIKASI.md`; 0 invarian diubah):**
+
+| Kunci / Parameter | Lama | Baru | Alasan | Hasil Simulasi |
+|---|---:|---:|---|---|
+| `pass_theory` (`tbl_balance_config`) | `57` | `54` | Penerapan EV-01c (P4) secara sah memakai 1 slot Siang Hari 8 (`UR-01` + `MH -10`) pada `PureAcademic` sehingga AT Hari 30 bergeser `62 → 59`; menurunkan `pass_theory` ke `54` menjaga `PureAcademic` lulus jelas (`59 ≥ 54+5`) sekaligus `Balanced` tetap lulus tipis (`68 − 54 = 14 ≤ 15`). | Keempat arketipe memenuhi seluruh target 60 hari |
+
+**Ringkasan Simulasi 60 Hari (`Analytics/balancing_60d_summary.txt`):**
+- **`Balanced`:** Burnout `0`, BrainFog `1d` (win `1d`), Sakit `0`, UTS **LULUS** (`AT 68/54, AP 68/54`), H60 LP `42` (HSK 1–2), AvgGX `100.0`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`PureAcademic`:** Burnout `44` (MH `24`, PH `20`), BrainFog `50d`, Sakit `39`, UTS **LULUS** (`AT 59/54, AP 81/54`), H60 LP `54` (HSK 3–4), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas Hari 8 via EV-01c), Softlock `0`.
+- **`PureSocial`:** Burnout `38` (MH `0`, PH `38`), BrainFog `4d`, Sakit `46`, UTS **GAGAL** (`AT 14/54, AP 35/54`), H60 LP `35` (HSK 1–2), AvgGX `95.5`, LN≥75 `0`, MaxRumor `0`, UR-01≤H7 `True`, Softlock `0`.
+- **`Penyendiri`:** Burnout `1` (MH `1`, PH `0`), BrainFog `19d`, Sakit `0`, UTS **LULUS** (`AT 54/54, AP 55/54`), H60 LP `38` (HSK 1–2), AvgGX `0.0`, LN≥75 `4`, MaxRumor `3`, UR-01≤H7 `False` (tuntas Hari 8 via EV-01c), Softlock `0`.

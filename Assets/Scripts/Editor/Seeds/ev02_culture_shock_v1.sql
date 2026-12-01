@@ -46,7 +46,7 @@ INSERT INTO tbl_dialogue_nodes (
 (14547, 14547, 'EV02D_ALONE', '', 'Kasir akhirnya menerima tunai dengan wajah kesal setelah lama mencari kembalian.', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== EV-02g AJAKAN EDELWEISS (Event 1126, Hari 5 END_OF_DAY chain 1125) ====================
-(14560, 14560, 'EV02G_R1', '', '', '', 14562, 0, 0, 0, 0, 10, 'FLAG:d4_ditunda || !DONE:104', 14561, ''),
+(14560, 14560, 'EV02G_R1', '', '', '', 14562, 0, 0, 0, 0, 10, 'FLAG:d4_ditunda', 14561, ''),
 (14561, 14561, 'EV02G_D4OK', 'Edelweiss (WeChat)', 'Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
 (14562, 14562, 'EV02G_D4SKIP', 'Edelweiss (WeChat)', 'Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
 (14563, 14563, 'EV02G_CH', '', '', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 104, 0, 0, 10, '', 0, ''),

@@ -52,11 +52,11 @@ public class MorningGreetingManager : MonoBehaviour
     {
         if (candidates == null || candidates.Count == 0) return null;
 
-        NPCRelationData best = candidates[0];
-        for (int i = 1; i < candidates.Count; i++)
+        NPCRelationData best = null;
+        for (int i = 0; i < candidates.Count; i++)
         {
             var cur = candidates[i];
-            if (cur == null) continue;
+            if (cur == null || cur.affectionState < 0) continue;
             if (best == null ||
                 cur.guanxiScore > best.guanxiScore ||
                 (cur.guanxiScore == best.guanxiScore && cur.npcId < best.npcId))
