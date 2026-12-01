@@ -508,7 +508,7 @@ public class EventManager : MonoBehaviour
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.SetPrologueBackground();
+            GameManager.Instance.SetCustomBackground("Textures/Backgrounds/bg_minimarket_evening");
         }
     }
 

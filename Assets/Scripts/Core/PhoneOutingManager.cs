@@ -216,6 +216,11 @@ public class PhoneOutingManager : MonoBehaviour
                     TelemetryLogger.Instance.RecordCriticalEvent("OUTING_START", $"Memulai sesi skenario hangout dengan {targetName} di {venueName} (Node {startNodeId})");
                 }
 
+                if (GameManager.Instance != null)
+                {
+                    GameManager.Instance.SetVenueBackground(venueId);
+                }
+
                 if (DialogueManager.Instance != null)
                 {
                     DialogueManager.Instance.StartHangoutDialogue(startNodeId, npcId, venueId);
@@ -268,6 +273,11 @@ public class PhoneOutingManager : MonoBehaviour
 
         if (PlayerStats.Instance != null)
             PlayerStats.Instance.ModifyStats(0, isFav ? 3 : 0, finalMh, 0, 0, 0);
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetVenueBackground(venueId);
+        }
 
         if (isFav)
         {

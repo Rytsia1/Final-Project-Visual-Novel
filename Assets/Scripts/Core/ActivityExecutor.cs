@@ -266,7 +266,7 @@ public class ActivityExecutor : MonoBehaviour
         // Kasus khusus SO-90: aktivitas lama Lapor Progres Dosen (tidak mengubah stat langsung; buka dialog 1001/milestone)
         if (codeUpper == "SO-90")
         {
-            if (GameManager.Instance != null) GameManager.Instance.SetCampusBackground();
+            if (GameManager.Instance != null) GameManager.Instance.SetActivityBackground(codeUpper);
             if (TelemetryLogger.Instance != null)
                 TelemetryLogger.Instance.LogActionSnapshot("SO-90");
             if (RelationshipProgressionManager.Instance != null && RelationshipProgressionManager.Instance.TryStartPendingMilestoneEvent(101))
@@ -385,12 +385,12 @@ public class ActivityExecutor : MonoBehaviour
         // 5. Picu dialog/event gagal bila gagal melewati gerbang bahasa
         if (!outcome.succeeded && !string.IsNullOrEmpty(outcome.failEventCode))
         {
-            TriggerFailDialogue(outcome.failEventCode);
+            TriggerFailDialogue(outcome.failEventCode, codeUpper);
         }
         else if (codeUpper == "SO-01" && choice.targetNpcId > 0 && RelationshipProgressionManager.Instance != null)
         {
-            // Pertahankan interaksi kasual/milestone saat makan bersama dengan latar kampus (bukan kamar tidur)
-            if (GameManager.Instance != null) GameManager.Instance.SetCampusBackground();
+            // Pertahankan interaksi kasual/milestone saat makan bersama dengan latar kantin kampus
+            if (GameManager.Instance != null) GameManager.Instance.SetActivityBackground(codeUpper);
             RelationshipProgressionManager.Instance.StartCasualInteraction(choice.targetNpcId);
         }
 
@@ -412,8 +412,12 @@ public class ActivityExecutor : MonoBehaviour
         return true;
     }
 
-    private void TriggerFailDialogue(string failEventCode)
+    private void TriggerFailDialogue(string failEventCode, string activityCode)
     {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SetActivityBackground(activityCode);
+        }
         if (DialogueManager.Instance != null)
         {
             DialogueManager.Instance.StartDialogue(failEventCode);

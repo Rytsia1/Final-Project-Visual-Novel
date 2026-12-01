@@ -716,6 +716,18 @@ public static class IngameSceneBuilder
         ConfigureSpriteTexture("Assets/Resources/Character/Yang Mei/Yang Mei.png");
         ConfigureSpriteTexture("Assets/Character/Edelweiss/Edelweiss.png");
         ConfigureSpriteTexture("Assets/Resources/Character/Edelweiss/Edelweiss.png");
+
+        string bgDir = Path.Combine(Application.dataPath, "Resources", "Textures", "Backgrounds");
+        if (Directory.Exists(bgDir))
+        {
+            foreach (string file in Directory.GetFiles(bgDir))
+            {
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext != ".jpg" && ext != ".jpeg" && ext != ".png") continue;
+                string assetPath = "Assets/Resources/Textures/Backgrounds/" + Path.GetFileName(file);
+                ConfigureSpriteTexture(assetPath);
+            }
+        }
     }
 
     private static void ConfigureSpriteTexture(string path)

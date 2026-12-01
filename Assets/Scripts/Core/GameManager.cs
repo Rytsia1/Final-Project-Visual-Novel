@@ -101,6 +101,7 @@ public class GameManager : MonoBehaviour
             if (SaveManager.Instance != null && SaveManager.Instance.HasSaveData(pendingSlot))
             {
                 SaveManager.Instance.LoadGame(pendingSlot);
+                SetBedroomBackground();
                 if (HUDController.Instance != null)
                 {
                     HUDController.Instance.UpdateHUD();
@@ -224,29 +225,125 @@ public class GameManager : MonoBehaviour
         MulaiHari();
     }
 
+    private static readonly System.Collections.Generic.Dictionary<string, string> BackgroundFallbacks =
+        new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Textures/Backgrounds/bg_minimarket_evening",     "Textures/Backgrounds/bg_campus_walkway" },
+            { "Textures/Backgrounds/bg_qingdao_oldtown_street", "Textures/Backgrounds/bg_campus_walkway" },
+            { "Textures/Backgrounds/bg_qingdao_noodle_shop",    "Textures/Backgrounds/bg_campus_canteen" },
+            { "Textures/Backgrounds/bg_qingdao_hill_stairs",    "Textures/Backgrounds/bg_campus_walkway" },
+            { "Textures/Backgrounds/bg_teahouse_traditional",   "Textures/Backgrounds/bg_professor_office" },
+            { "Textures/Backgrounds/bg_electronics_market",     "Textures/Backgrounds/bg_it_lab" },
+            { "Textures/Backgrounds/bg_cafe_boba",              "Textures/Backgrounds/bg_campus_canteen" },
+            { "Textures/Backgrounds/bg_art_studio",             "Textures/Backgrounds/bg_classroom_lecture" },
+            { "Textures/Backgrounds/bg_campus_clinic",          "Textures/Backgrounds/bg_dorm_lobby" },
+            { "Textures/Backgrounds/bg_campus_field_night",     "Textures/Backgrounds/bg_campus_walkway" },
+            { "Textures/Backgrounds/bg_autumn_festival",        "Textures/Backgrounds/bg_campus_walkway" },
+            { "Textures/Backgrounds/bg_airport_departure",      "Textures/campus_gate_bg" },
+            { "Textures/Backgrounds/bg_highspeed_station",      "Textures/campus_gate_bg" },
+            { "Textures/Backgrounds/bg_campus_auditorium",      "Textures/Backgrounds/bg_classroom_lecture" },
+        };
+
+    /// <summary>
+    /// Menyelesaikan jalur Resources latar: mendukung peralihan kamar Siang/Malam otomatis
+    /// serta fallback aman untuk aset opsional Batch 2/3 yang belum diimpor.
+    /// </summary>
+    public static string ResolveBackgroundResourcePath(string resPath, TimeBlock timeBlock = TimeBlock.Pagi)
+    {
+        if (string.IsNullOrWhiteSpace(resPath))
+            return "Textures/ingame_bedroom_bg";
+
+        string trimmed = resPath.Trim();
+
+        if (string.Equals(trimmed, "Textures/ingame_bedroom_bg", StringComparison.OrdinalIgnoreCase) &&
+            timeBlock == TimeBlock.Malam &&
+            Resources.Load<Sprite>("Textures/Backgrounds/bg_dorm_room_night") != null)
+        {
+            return "Textures/Backgrounds/bg_dorm_room_night";
+        }
+
+        if (Resources.Load<Sprite>(trimmed) != null)
+            return trimmed;
+
+        if (BackgroundFallbacks.TryGetValue(trimmed, out string fallback) &&
+            Resources.Load<Sprite>(fallback) != null)
+        {
+            return fallback;
+        }
+
+        if (Resources.Load<Sprite>("Textures/Backgrounds/bg_campus_walkway") != null)
+            return "Textures/Backgrounds/bg_campus_walkway";
+
+        return "Textures/ingame_bedroom_bg";
+    }
+
     public void SetPrologueBackground()
     {
-        if (Resources.Load<Sprite>("Textures/campus_gate_bg") != null)
-            SetBackgroundTexture("Textures/campus_gate_bg");
-        else
-            SetBackgroundTexture("Textures/dialogue_hallway_sunset_bg");
+        SetCustomBackground("Textures/campus_gate_bg");
     }
 
     public void SetCampusBackground()
     {
-        SetBackgroundTexture("Textures/dialogue_hallway_sunset_bg");
+        SetCustomBackground("Textures/Backgrounds/bg_campus_walkway");
     }
 
     public void SetBedroomBackground()
     {
-        SetBackgroundTexture("Textures/ingame_bedroom_bg");
+        string path = currentTimeBlock == TimeBlock.Malam
+            ? "Textures/Backgrounds/bg_dorm_room_night"
+            : "Textures/ingame_bedroom_bg";
+        SetBackgroundTexture(ResolveBackgroundResourcePath(path, currentTimeBlock));
     }
 
     public void SetCustomBackground(string resPath)
     {
         if (!string.IsNullOrEmpty(resPath))
         {
-            SetBackgroundTexture(resPath);
+            SetBackgroundTexture(ResolveBackgroundResourcePath(resPath, currentTimeBlock));
+        }
+    }
+
+    public void SetVenueBackground(int venueId)
+    {
+        string path;
+        switch (venueId)
+        {
+            case 1: path = "Textures/Backgrounds/bg_campus_canteen"; break;
+            case 2: path = "Textures/Backgrounds/bg_electronics_market"; break;
+            case 3: path = "Textures/Backgrounds/bg_teahouse_traditional"; break;
+            case 4: path = "Textures/Backgrounds/bg_library"; break;
+            case 5: path = "Textures/Backgrounds/bg_cafe_boba"; break;
+            default: path = "Textures/Backgrounds/bg_campus_walkway"; break;
+        }
+        SetCustomBackground(path);
+    }
+
+    public void SetActivityBackground(string activityCode)
+    {
+        if (string.IsNullOrEmpty(activityCode))
+        {
+            SetCampusBackground();
+            return;
+        }
+
+        switch (activityCode.ToUpperInvariant())
+        {
+            case "SO-90": SetCustomBackground("Textures/Backgrounds/bg_professor_office"); break;
+            case "SO-01": SetCustomBackground("Textures/Backgrounds/bg_campus_canteen"); break;
+            case "AK-01":
+            case "AK-02": SetCustomBackground("Textures/Backgrounds/bg_classroom_lecture"); break;
+            case "AK-03":
+            case "AK-04": SetCustomBackground("Textures/Backgrounds/bg_library"); break;
+            case "AK-05":
+            case "AK-06": SetCustomBackground("Textures/Backgrounds/bg_it_lab"); break;
+            case "UR-01":
+            case "UR-02":
+            case "UR-03": SetCustomBackground("Textures/Backgrounds/bg_dorm_lobby"); break;
+            case "UR-04": SetCustomBackground("Textures/Backgrounds/bg_campus_clinic"); break;
+            case "PU-01":
+            case "PU-02":
+            case "PU-03": SetBedroomBackground(); break;
+            default:      SetCampusBackground(); break;
         }
     }
 
@@ -402,6 +499,9 @@ public class GameManager : MonoBehaviour
             RollDailyWeather();
         }
 
+        // Sinkronkan latar kamar asrama dengan blok waktu aktif sebelum evaluasi event
+        SetBedroomBackground();
+
         // 0. Prioritas Tertinggi: Evaluasi Akhir Semester & Multi-Ending (Hari ke-60)
         if (currentDay == 60 && currentTimeBlock == TimeBlock.Pagi)
         {
@@ -502,6 +602,12 @@ public class GameManager : MonoBehaviour
             // Blok Malam dipakai aktivitas lain -> berakhir otomatis dengan pemulihan begadang (sleptEarly = false)
             EvaluasiAkhirHari(sleptEarly: false);
             return; // EvaluasiAkhirHari akan menangani reset blok waktu ke Pagi
+        }
+
+        // Perbarui latar kamar asrama mengikuti blok waktu baru (Siang vs Malam) jika dialog tidak sedang aktif
+        if (DialogueManager.Instance == null || !DialogueManager.Instance.isDialogueActive)
+        {
+            SetBedroomBackground();
         }
 
         SaveGameState();

@@ -277,7 +277,8 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "balance_config_v1.sql"),
             Path.Combine(seedsDir, "survey_events_placeholders_v1.sql"),
             Path.Combine(seedsDir, "day4_dua_wajah.sql"),
-            Path.Combine(seedsDir, "day6_kota_lama.sql")
+            Path.Combine(seedsDir, "day6_kota_lama.sql"),
+            Path.Combine(seedsDir, "background_textures_v1.sql")
         };
 
         string[] dbPaths = new string[] { streamingDb, persistentDb };
@@ -311,7 +312,8 @@ public class DatabaseMigrationEditor : Editor
         string[] seedFiles = new string[]
         {
             Path.Combine(seedsDir, "day4_dua_wajah.sql"),
-            Path.Combine(seedsDir, "day6_kota_lama.sql")
+            Path.Combine(seedsDir, "day6_kota_lama.sql"),
+            Path.Combine(seedsDir, "background_textures_v1.sql")
         };
 
         foreach (string dbPath in new[] { streamingDb, persistentDb })
@@ -325,6 +327,28 @@ public class DatabaseMigrationEditor : Editor
             catch (System.Exception ex)
             {
                 Debug.LogError($"<color=red>[Seed Cerita Hari 4 & 6 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
+        }
+    }
+
+    [MenuItem("Game Debug/Migrate Background Textures")]
+    public static void MigrateBackgroundTextures()
+    {
+        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
+        string sqlFile = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds", "background_textures_v1.sql");
+
+        foreach (string dbPath in new[] { streamingDb, persistentDb })
+        {
+            if (!File.Exists(dbPath)) continue;
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, new[] { sqlFile });
+                Debug.Log($"<color=green>[Migrasi Background Textures]</color> Berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Migrasi Background Textures Error]</color> Gagal pada {dbPath}: {ex.Message}");
             }
         }
     }
