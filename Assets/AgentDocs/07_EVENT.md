@@ -322,6 +322,7 @@ di baris **R10**. Ganti R01 → R10 di kedua tempat.
 | 1450–1455 | Libur Hari Nasional H18–24: kampus kosong, kantin tutup, petir di asrama, perpustakaan, Haoran lupa kartu, semua pulang | BLOCK_START | H18 Pagi/Siang, H19 Malam, H20 Siang, H22 Siang, H24 Malam | lihat file | 92 / 80 / 80 / 70 / 60 / 85 | ONCE | DOC `events/ev145x_libur_nasional.md`. Butuh `tbl_npc_presence` (NPC AWAY), `cal_uts_start = 25`, dan badai Hari 12 dipindah ke Hari 11 |
 | 1460–1466 | Minor event H9–29: air panas, 午休, sepeda bersama, besok libur, kembali ke kelas, rebutan kursi, malam sebelum UTS | BLOCK_START (kecuali 1461: AFTER_ACTIVITY `PU-02`) | H9 Malam, H8–40 (setelah PU-02), H16 Siang, H17 Siang, H25 Pagi, H28 Pagi, H29 Malam | lihat file | 45 / 45 / 48 / 62 / 60 / 55 / 70 | ONCE | DOC `events/ev146x_minor_hari01_30.md`. Hanya flag; satu `AK-03` dan dua `SO-02` lewat composer. Butuh atom `APP:` |
 | 1470–1483 | Minor event H31–60: hujan (6), dingin (2), aplikasi lokal (4), 双十一 (2) | BLOCK_START | H33, 38, 44, 49, 53, 57 (hujan); H46, 56 (dingin); H35, 41, 47, 51 (aplikasi); H55, 59 (双十一) | lihat file | 48–59 | ONCE | DOC `events/ev147x_minor_hari31_60.md`. Hanya flag; satu `SO-02` lewat composer (1475). Butuh atom `APP:` |
+| 1490–1495 | Pintu arc: tawaran yang ditolak, ruang latihan, yang tidak pernah minta, tiga permintaan sekaligus, pintu yang tidak tertutup, dari ruang musik | BLOCK_START | H9–11 Siang, H14–17 Siang, H37–40 Siang, H37–41 Siang, H26–29 Siang (bukan H28), H41–43 Malam | lihat file | 50 | ONCE | DOC `events/ev148x_pintu_arc.md`. Hanya flag; tanpa angka. Memuat tambal flag untuk event 1003 (`dr_ym2_headphone`, `dr_ym2_genggam`). Pintu hanya referensi untuk ST-*, bukan syarat gate |
 | 1440–1441 | 调休: kuliah di hari Minggu (H7) dan Sabtu (H27) | BLOCK_START | H7 Pagi, H27 Pagi | lihat file | 93 | ONCE | DOC `events/ev144x_tiaoxiu.md`. Berisi spesifikasi `tbl_calendar_days` (libur nasional + hari masuk pengganti) dan kunci `late_class_*` |
 | 1 | Ledakan rumor kampus | BLOCK_START | H1–H60 | `min_rumor_level 3` | 90 | ONCE_PER_ONSET | ADA (node 3001) |
 | 4 | Peringatan dini Edelweiss | BLOCK_START | H10–H20 Pagi | **perbaiki `npc_id` 101 → 104** (judulnya Edelweiss, NPC 101 = Xiang Bai) | 80→78 | ONCE | ADA |
@@ -365,7 +366,7 @@ Flag dari naskah yang **sudah dibaca** kode/node lain dan harus diset oleh event
 
 Naskah event lain ada di `AgentDocs/events/` (ditulis 1 Des 2026): `ev1130_debut_haoran.md`,
 `ev120x_status_onset.md`, `ev130x_gagal_bahasa.md`, `ev14xx_sosial_kalender.md`, `ev143x_zhongqiu.md`,
-`ev144x_tiaoxiu.md`, `ev145x_libur_nasional.md`, `ev146x_minor_hari01_30.md`, `ev147x_minor_hari31_60.md`. Setiap file punya metadata,
+`ev144x_tiaoxiu.md`, `ev145x_libur_nasional.md`, `ev146x_minor_hari01_30.md`, `ev147x_minor_hari31_60.md`, `ev148x_pintu_arc.md`. Setiap file punya metadata,
 naskah, daftar flag, matriks efek, dan kasus uji. Salin teksnya apa adanya. Kasus uji di file-file itu masuk T10.
 
 ---
@@ -446,3 +447,4 @@ yang diubah, hasil T1–T10, perubahan angka balancing, dan daftar `[TODO-NARASI
 | K10 | Brain Fog | Tanpa adegan VN, cukup badge + toast |
 | K11 | Libur Hari Nasional H18–24 | Naskah di `events/ev145x_libur_nasional.md`; keputusan L1–L6 ada di Lampiran F file itu (UTS mulai H25, badai H12 pindah ke H11, Yang Mei dan Haoran pulang, tanpa penalti sunyi) |
 | K12 | Minor event H9–60 | Naskah di `events/ev146x_minor_hari01_30.md` (1460–1466) dan `events/ev147x_minor_hari31_60.md` (1470–1483). Tanpa angka baru; hanya flag dan callback teks, sehingga balancing tidak perlu diulang. Butuh atom `APP:<kode>` (`WECHATPAY`, `ALIPAY`, `TAOBAO`, `BAIDUMAP`) |
+| K13 | Pintu arc H9–43 | Naskah di `events/ev148x_pintu_arc.md` (1490–1495). Pintu menunjuk beat ST-* di `story_bible_dan_tabel_gate.md` §12. Hanya referensi, bukan syarat. Kalender story direvisi 2 Des 2026 (jendela ST-MS2, EA1, YM1, YM2, LH1, XB1, XB2 bergeser; lihat bible §5). Event 1003 harus ditambal dengan dua flag |

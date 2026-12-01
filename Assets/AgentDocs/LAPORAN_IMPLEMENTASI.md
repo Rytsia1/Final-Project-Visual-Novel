@@ -582,3 +582,24 @@ Kolom ganda warisan fase 7a–7i dirapikan **tanpa mengubah perilaku gameplay**.
   - `Build/Windows/UnderTheSameSky_Data/Plugins/x86_64/SQLite.Interop.dll` (`2.005.688` byte)
   - `Build/Windows/UnderTheSameSky_Data/Managed/System.Data.SQLite.dll` (`446.136` byte)
 
+---
+
+## 18. Fase 7j: Pintu Arc (`ev148x_pintu_arc`: Event `1490–1495`) & Tambal Flag Event `1003`
+
+Seluruh spesifikasi `Assets/AgentDocs/events/ev148x_pintu_arc.md` telah diimplementasikan sesuai aturan keras (hanya menulis flag, `0` perubahan angka/stat/inventori/janji, bukan syarat gate ST-*, default Lampiran E `P1–P5`).
+
+### 18.1 Seed & Migrasi Database
+- **`Assets/Scripts/Editor/Seeds/ev148x_pintu_arc_v1.sql`:**
+  - Menambal Event `1003` secara idempoten: opsi `7301` menyetel `dr_ym2_headphone = 1` (`delta_guanxi` tetap `15`) dan opsi `7302` menyetel `dr_ym2_genggam = 1` (`delta_guanxi` tetap `10`), tanpa mengubah teks node `7301–7302` (`P3`).
+  - Menyuntikkan 6 event Pintu Arc (`1490–1495`, `82` node pada `16210–16329`, `18` opsi flag-only, `ONCE`, prioritas `50`, `blocked_by_status = 'Burnout'`, gerbang hanya `KNOWN:<npc>` + jendela hari/blok, termasuk router `LP >= @lp_tier1` pada `1490` dan guard `DAY != 28` pada `1494`).
+  - Mematuhi skema pasca-Fase B (`tbl_events` 39 kolom, `tbl_dialogue_options` 29 kolom, tanpa penulisan `tbl_game_events`).
+- **`Assets/Scripts/Editor/DatabaseMigrationEditor.cs`:** Mendaftarkan `ev148x_pintu_arc_v1.sql` tepat setelah `ev147x_minor_hari31_60_v1.sql` pada `ApplySurveyActivitiesMigrationV1` dan `ApplyEventEngineMigrationPhase7a`.
+- **Migrasi Idempoten 2× (`Assets/StreamingAssets/game_database.db`):** Cadangan dibuat di `DbBackups/game_database.backup_20261202_148x_pintu_arc.db`, lalu `DatabaseMigrationEditor.ApplySurveyActivitiesMigrationV1` dijalankan 2× berturut-turut (exit code `0`, `PRAGMA integrity_check = ok`).
+
+### 18.2 Verifikasi BVA (14 Kasus), Integritas Graf, & Simulasi 60 Hari
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang integritas tautan graf diperluas dari `14000–16209` menjadi `14000–16329`.
+- **`Assets/Scripts/Editor/Fase7jPintuArcBvaTests.cs`:** Menguji seluruh **14 kasus uji BVA (Lampiran D)** — jendela hari `1490–1495`, router `LP >= @lp_tier1` pada `1490`, `KNOWN:104`, koeksistensi `1492` + `1493` di `H37` (`event_max_per_trigger = 2`), pengecualian `H28` Minggu pada `1494`, non-benturan `1495` vs `1472` di `H44` Malam, penundaan `Burnout`, tambal flag `1003` (`7301`/`7302`), `0` perubahan angka & `0` entri `tbl_promises` untuk `dr_ea3_tawar` (`P4`), tidak ada syarat gate `dr_*` di event lain, serta invariansi simulasi 60 hari untuk 4 arketipe (`Softlock = 0`, `Analytics/balancing_60d_summary.txt` 0 perubahan).
+- **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **159 / 159 PASSED (`17,95` detik), 0 Failed, 0 Skipped** di seluruh 15 fixture (`Fase7jPintuArcBvaTests` **3/3**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, `BalancingTargetVerificationTests` **2/2**, `Fase7iMinorEventsBvaTests` **4/4**, dsb.).
+- **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
