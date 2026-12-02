@@ -62,7 +62,14 @@ public class NPCRelationCardUI : MonoBehaviour
 
         if (txtNpcRole != null)
         {
-            txtNpcRole.text = role ?? "";
+            string baseRole = role ?? "";
+            string arcBadge = FlagManager.Instance != null
+                ? FormatArcBadge(
+                    data.npcId,
+                    FlagManager.Instance.GetFlag("ea1_done", 0) >= 1,
+                    FlagManager.Instance.GetFlag("ea1_missed", 0) >= 1)
+                : null;
+            txtNpcRole.text = string.IsNullOrEmpty(arcBadge) ? baseRole : $"{baseRole} · {arcBadge}";
         }
 
         if (imgPortrait != null)
@@ -109,6 +116,14 @@ public class NPCRelationCardUI : MonoBehaviour
 
         // 4. Status Bom Emosional (Bakudan Indicator)
         UpdateBakudanDisplay(data.lonelinessMeter);
+    }
+
+    public static string FormatArcBadge(int npcId, bool ea1Done, bool ea1Missed)
+    {
+        if (npcId != 104) return null;
+        if (ea1Done) return "Arc 1/3";
+        if (ea1Missed) return "Arc: Terlewat";
+        return null;
     }
 
     private void UpdateAffectionDisplay(int state)

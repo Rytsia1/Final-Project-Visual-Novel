@@ -257,23 +257,38 @@ public class Fase7kStMs1PenugasanBvaTests
             UnityEngine.Object.DestroyImmediate(go);
         }
 
-        // T14: Simulasi 60 hari 4 arketipe -> ST-MS1 (1500) memberi 0 perubahan stat dan Softlock = 0
-        var filteredDataset = new SimEventDataset();
+        // T14: Simulasi 60 hari 4 arketipe -> ST-MS1 (1500) sendiri memberi 0 perubahan stat dan Softlock = 0
+        // Catatan: 1501 (ST-MS2) bergantung pada FLAG:ms_proyek_aktif dari 1500 dan memiliki efek kode respons Q11 sendiri,
+        // sehingga isolasi drift murni ST-MS1 dibandingkan pada dataset tanpa 1501.
+        var dsWithMs1Only = new SimEventDataset();
+        var dsWithoutMs1 = new SimEventDataset();
         foreach (var ev in _dataset.events)
         {
-            if (ev.eventId != 1500) filteredDataset.AddEvent(ev);
+            if (ev.eventId == 1501) continue;
+            dsWithMs1Only.AddEvent(ev);
+            if (ev.eventId != 1500) dsWithoutMs1.AddEvent(ev);
         }
-        filteredDataset.SortEvents();
-        foreach (var nd in _dataset.nodesById.Values) filteredDataset.AddNode(nd);
+        dsWithMs1Only.SortEvents();
+        dsWithoutMs1.SortEvents();
+        foreach (var nd in _dataset.nodesById.Values)
+        {
+            dsWithMs1Only.AddNode(nd);
+            dsWithoutMs1.AddNode(nd);
+        }
         foreach (var list in _dataset.optionsByNode.Values)
         {
-            foreach (var opt in list) filteredDataset.AddOption(opt);
+            foreach (var opt in list)
+            {
+                dsWithMs1Only.AddOption(opt);
+                dsWithoutMs1.AddOption(opt);
+            }
         }
 
         foreach (SurveyArchetype arc in Enum.GetValues(typeof(SurveyArchetype)))
         {
             var rFull = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, _dataset);
-            var rWithoutMs1 = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, filteredDataset);
+            var rWithMs1 = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, dsWithMs1Only);
+            var rWithoutMs1 = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, dsWithoutMs1);
 
             Assert.AreEqual(0, rFull.maxConsecutiveSoftlockDays, $"T14 [{arc}]: Softlock wajib 0.");
             Assert.AreEqual(1, rFull.eventLog.Count(e => e.eventId == 1500 && e.mode == EventLogMode.FULL),
@@ -281,13 +296,13 @@ public class Fase7kStMs1PenugasanBvaTests
             Assert.AreEqual(0, rFull.eventLog.Count(e => e.eventId == 9 && e.mode == EventLogMode.FULL),
                 $"T12 [{arc}]: Event 9 tidak boleh terpicu.");
 
-            Assert.AreEqual(rWithoutMs1.day60Lp, rFull.day60Lp, $"T14 [{arc}]: LP H60 tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.day60At, rFull.day60At, $"T14 [{arc}]: AT H60 tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.day60Ap, rFull.day60Ap, $"T14 [{arc}]: AP H60 tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.day60AvgGuanxi, rFull.day60AvgGuanxi, 1e-6, $"T14 [{arc}]: AvgGX H60 tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.burnoutCount, rFull.burnoutCount, $"T14 [{arc}]: Burnout tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.sickCount, rFull.sickCount, $"T14 [{arc}]: Sakit tidak boleh berubah oleh ST-MS1.");
-            Assert.AreEqual(rWithoutMs1.utsPassed, rFull.utsPassed, $"T14 [{arc}]: Kelulusan UTS tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.day60Lp, rWithMs1.day60Lp, $"T14 [{arc}]: LP H60 tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.day60At, rWithMs1.day60At, $"T14 [{arc}]: AT H60 tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.day60Ap, rWithMs1.day60Ap, $"T14 [{arc}]: AP H60 tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.day60AvgGuanxi, rWithMs1.day60AvgGuanxi, 1e-6, $"T14 [{arc}]: AvgGX H60 tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.burnoutCount, rWithMs1.burnoutCount, $"T14 [{arc}]: Burnout tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.sickCount, rWithMs1.sickCount, $"T14 [{arc}]: Sakit tidak boleh berubah oleh ST-MS1.");
+            Assert.AreEqual(rWithoutMs1.utsPassed, rWithMs1.utsPassed, $"T14 [{arc}]: Kelulusan UTS tidak boleh berubah oleh ST-MS1.");
         }
     }
 }

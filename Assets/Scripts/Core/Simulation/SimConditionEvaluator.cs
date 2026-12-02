@@ -17,6 +17,7 @@ namespace Tokimemo.Simulation
         public int ap;
         public int al;
         public int snackStock;
+        public int globalRumorLevel;
         public int day = 1;
         public string timeBlock = "Pagi";
         public bool isBurnedOut;
@@ -397,6 +398,8 @@ namespace Tokimemo.Simulation
                 case "AL":  value = ctx.al;  return true;
                 case "SNACK":
                 case "SNACK_STOCK": value = ctx.snackStock; return true;
+                case "RUMOR":
+                case "RUMOR_LEVEL": value = ctx.globalRumorLevel; return true;
                 case "DAY": value = ctx.day; return true;
                 default: return false;
             }

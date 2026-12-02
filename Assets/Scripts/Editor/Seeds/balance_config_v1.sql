@@ -134,4 +134,5 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('late_class_gx_penalty', -3, 'Desain (bukan survei, is_survey_derived = 0)', 'Penalti Guanxi Dosen Xiang Bai saat terlambat hadir kuliah pengganti 调休'),
 ('lib_candy_gx', 3, 'Desain (bukan survei, is_survey_derived = 0)', 'Hadiah kecil permen Edelweiss pada 1453 cabang belum akrab'),
 ('ms2_at_min', 38, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AT proposal ST-MS2 (start_at + 9x AK-01 tanpa AK-03)'),
-('ms2_ap_min', 36, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AP proposal ST-MS2 (start_ap + 4x AK-02 Sel/Kam tanpa AK-05)');
+('ms2_ap_min', 36, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AP proposal ST-MS2 (start_ap + 4x AK-02 Sel/Kam tanpa AK-05)'),
+('ea1_min_gx', 30, 'ST-EA1 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Edelweiss untuk ST-EA1');

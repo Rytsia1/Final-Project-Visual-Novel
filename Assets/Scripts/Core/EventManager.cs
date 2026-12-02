@@ -939,6 +939,7 @@ public class EventEvaluationContext
             snackStock = snackStock,
             day = currentDay,
             timeBlock = currentTimeBlock.ToString(),
+            globalRumorLevel = globalRumorLevel,
             isBurnedOut = isBurnedOut,
             activeStatuses = GetEffectiveStatuses(),
             config = config ?? BalanceConfig.CreateDefaults(suppressWarnings: true)

@@ -175,6 +175,7 @@ namespace Tokimemo.Simulation
                 ap = state.ap,
                 al = state.appLiteracy,
                 snackStock = state.snackStock,
+                globalRumorLevel = state.globalRumorLevel,
                 day = state.day,
                 timeBlock = state.timeBlock.ToString(),
                 isBurnedOut = state.isBurnedOut,

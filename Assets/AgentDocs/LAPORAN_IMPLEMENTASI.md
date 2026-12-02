@@ -649,6 +649,28 @@ Seluruh spesifikasi `Assets/AgentDocs/events/st_ms2_presentasi_proposal.md` tela
 - **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **165 / 165 PASSED (`20,17` detik), 0 Failed, 0 Skipped** di seluruh 17 fixture (`Fase7lStMs2ProposalBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
 - **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 21. Fase 7m: Arc Edelweiss Beat 1 `ST-EA1: Yang Selalu Hadir` (`1510` & `fb_ST-EA1` `1515`)
+
+Seluruh spesifikasi `Assets/AgentDocs/events/st_ea1_yang_selalu_hadir.md` telah diimplementasikan sesuai keputusan Lampiran E (`S1–S10`).
+
+### 21.1 Config, Variabel `RUMOR`, & Penanda Arc HUD Karakter
+- **`balance_config_v1.sql` & `BalanceConfig.cs`:** Menambahkan kunci non-survei `ea1_min_gx = 30` (`is_survey_derived = 0`).
+- **`SimConditionEvaluator.cs`, `SimEventRunner.cs`, `DialogueConditionEvaluator.cs`, & `EventManager.cs`:** Menambahkan `globalRumorLevel` pada `SimConditionData`/`DialogueConditionContext` serta menyelesaikan variabel `RUMOR` dan `RUMOR_LEVEL` di evaluator kondisi (`RUMOR < 2`).
+- **`NPCRelationCardUI.cs`:** Menambahkan `FormatArcBadge(104, ea1Done, ea1Missed)` untuk menampilkan penanda `"Arc 1/3"` (atau `"Arc: Terlewat"`) pada kartu Edelweiss.
+
+### 21.2 Seed, Migrasi, & Verifikasi (`T1–T17`)
+- **`Assets/Scripts/Editor/Seeds/st_ea1_yang_selalu_hadir_v1.sql`:**
+  - Event `1510` (`ST-EA1: Yang Selalu Hadir`, `48` node `16600–16671`, `7` opsi `16601–16622`, `ONCE`, prioritas `60`, `blocked_by_status = 'Burnout'`, jendela utama `H13–H14 Siang` + cadangan `H15 Malam` & `H16 Malam && !DONE:1501`, varian suasana malam `BLOCK:Malam`, callback `dr_ea1_*`, +1/+4/+5 GX & +1 CE sesuai Lampiran B, `CONSUME_SLOT_ON_COMPLETE`).
+  - Event `1515` (`fb_ST-EA1`, node `16690`, prioritas `55`, menyetel `ea1_missed = 1` tanpa `ea1_done` bila jendela habis).
+- Terdaftar di `DatabaseMigrationEditor.cs` dan dimigrasikan 2× (cadangan `DbBackups/game_database.backup_20261202_st_ea1.db`, `PRAGMA integrity_check = ok`).
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang graf diperluas hingga `14000–16699`.
+- **`Assets/Scripts/Editor/Fase7mStEa1EdelweissBvaTests.cs`:** Seluruh **17 kasus BVA (`T1–T17`)** lulus penuh.
+- **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **168 / 168 PASSED (`21,71` detik), 0 Failed, 0 Skipped** di seluruh 18 fixture (`Fase7mStEa1EdelweissBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
+- **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 
 

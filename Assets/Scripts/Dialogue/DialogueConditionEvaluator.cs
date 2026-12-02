@@ -18,6 +18,7 @@ public class DialogueConditionContext
     public int ap;
     public int al;
     public int snackStock;
+    public int globalRumorLevel;
     public int day = 1;
     public string timeBlock = "Pagi";
     public bool isBurnedOut;
@@ -48,6 +49,7 @@ public class DialogueConditionContext
             ap = ap,
             al = al,
             snackStock = snackStock,
+            globalRumorLevel = globalRumorLevel,
             day = day,
             timeBlock = timeBlock,
             isBurnedOut = isBurnedOut,
@@ -103,6 +105,7 @@ public class DialogueConditionContext
         {
             ctx.day = GameManager.Instance.currentDay;
             ctx.timeBlock = GameManager.Instance.currentTimeBlock.ToString();
+            ctx.globalRumorLevel = GameManager.Instance.globalRumorLevel;
         }
 
         if (PlayerStats.Instance != null)
