@@ -670,6 +670,28 @@ Seluruh spesifikasi `Assets/AgentDocs/events/st_ea1_yang_selalu_hadir.md` telah 
 - **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **168 / 168 PASSED (`21,71` detik), 0 Failed, 0 Skipped** di seluruh 18 fixture (`Fase7mStEa1EdelweissBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
 - **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 22. Fase 7n: Arc Edelweiss Beat 2 `ST-EA2: Kabar dari Rumah` (`1511` & `fb_ST-EA2` `1516`)
+
+Seluruh spesifikasi `Assets/AgentDocs/events/st_ea2_kabar_dari_rumah.md` telah diimplementasikan sesuai keputusan Lampiran E (`S1–S12`).
+
+### 22.1 Config, Policy Simulasi, & Penanda Arc `"2/3"`
+- **`balance_config_v1.sql` & `BalanceConfig.cs`:** Menambahkan kunci non-survei `ea2_min_gx = 45` (`is_survey_derived = 0`).
+- **`SimEventRunner.cs`:** Default pilihan simulasi untuk `1511` pada Pilihan 1 (`16714`) memilih `16702` (`ea2_duduk`) saat `pickOptionOverride == null`.
+- **`NPCRelationCardUI.cs`:** Memperluas `FormatArcBadge` untuk menampilkan `"Arc 2/3"` saat `ea2_done` dan `"Arc 1/3 (Terlewat)"` saat `ea1_done && ea2_missed`.
+
+### 22.2 Seed, Migrasi, & Verifikasi (`T1–T23`)
+- **`Assets/Scripts/Editor/Seeds/st_ea2_kabar_dari_rumah_v1.sql`:**
+  - Event `1511` (`ST-EA2: Kabar dari Rumah`, `53` node `16700–16779`, `9` opsi `16701–16723`, `ONCE`, prioritas `60`, `blocked_by_status = 'Burnout'`, jendela utama `H24 Siang` + cadangan `H25–28 Malam` dengan adaptasi stempel waktu `17.52–20.02`, baris perpustakaan UTS, dan lampu jalan `S10`, delta `-2` s.d. `+5` GX & `+1` CE, `CONSUME_SLOT_ON_COMPLETE`).
+  - Event `1516` (`fb_ST-EA2`, node `16790`, prioritas `55`, hanya aktif bila `FLAG:ea1_done` — tidak ada fallback jika `ea1_missed`).
+- Terdaftar di `DatabaseMigrationEditor.cs` dan dimigrasikan 2× (cadangan `DbBackups/game_database.backup_20261202_st_ea2.db`, `PRAGMA integrity_check = ok`).
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang graf diperluas hingga `14000–16799`.
+- **`Assets/Scripts/Editor/Fase7nStEa2EdelweissBvaTests.cs`:** Seluruh **23 kasus BVA (`T1–T23`)** lulus penuh, termasuk verifikasi `Balanced` dan `PureSocial` mencapai `GX(104) >= 45` pada Hari `24` dan menuntaskan `ea2_done`.
+- **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **171 / 171 PASSED (`22,26` detik), 0 Failed, 0 Skipped** di seluruh 19 fixture (`Fase7nStEa2EdelweissBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
+- **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 
 

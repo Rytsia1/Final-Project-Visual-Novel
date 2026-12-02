@@ -558,6 +558,12 @@ namespace Tokimemo.Simulation
                 var optB = FindFirstId(visible, 16522);
                 if (optB != null) return optB;
             }
+            // ST-EA2 (1511): pada Pilihan 1 (node 16714), default arketipe duduk tanpa menawar (16702)
+            if (eventId == 1511 && nodeId == 16714)
+            {
+                var optB = FindFirstId(visible, 16702);
+                if (optB != null) return optB;
+            }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
 
