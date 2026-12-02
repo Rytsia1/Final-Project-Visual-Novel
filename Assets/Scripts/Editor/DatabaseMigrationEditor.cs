@@ -282,6 +282,7 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "ev147x_minor_hari31_60_v1.sql"),
             Path.Combine(seedsDir, "ev148x_pintu_arc_v1.sql"),
             Path.Combine(seedsDir, "st_ms1_penugasan_v1.sql"),
+            Path.Combine(seedsDir, "st_ms2_presentasi_proposal_v1.sql"),
             Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "background_textures_v1.sql"),
@@ -351,6 +352,7 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "ev147x_minor_hari31_60_v1.sql"),
             Path.Combine(seedsDir, "ev148x_pintu_arc_v1.sql"),
             Path.Combine(seedsDir, "st_ms1_penugasan_v1.sql"),
+            Path.Combine(seedsDir, "st_ms2_presentasi_proposal_v1.sql"),
             Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "character_sprites_v1.sql")

@@ -628,5 +628,27 @@ Seluruh spesifikasi `Assets/AgentDocs/events/st_ms1_penugasan.md` telah diimplem
 - **Simulasi 60 Hari (`Analytics/balancing_60d_summary.txt`):** Seluruh target `05` lulus & `Softlock = 0` (`Balanced` UTS `LULUS AT:58/54, AP:59/52` akibat penonaktifan Event `9` sesuai `S2`; H60 `LP=41, AT=100, AP=100, AvgGX=100.0`; tiga arketipe lain identik penuh; `ST-MS1` sendiri `0` drift stat).
 - **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 20. Fase 7l: Main Story `ST-MS2: Presentasi Proposal` (`event_id = 1501`)
+
+Seluruh spesifikasi `Assets/AgentDocs/events/st_ms2_presentasi_proposal.md` telah diimplementasikan sesuai keputusan Lampiran E (`S1–S8`).
+
+### 20.1 Config Baru, Kode Respons `ARGUE_PUBLIC`, & Janji `ms2_janji_sumber`
+- **`balance_config_v1.sql` & `BalanceConfig.cs`:** Menambahkan `ms2_at_min = 38` dan `ms2_ap_min = 36` (`is_survey_derived = 0`), serta alias `ARGUE_PUBLIC` sejajar dengan `GROUP_ARGUE_PUBLIC` di `GetDeclineGuanxiDelta` (Event `1401` tetap kompatibel).
+- **`EventEngineModels.cs`, `PromiseManager.cs`, `EventActionRunner.cs`, `ActivityExecutor.cs`, & `SimEventRunner.cs`:**
+  - Menambahkan aksi `SET_PROMISE_DEADLINE:<npcId>:<day>` agar Pilihan 2 C (`ms2_janji_sumber`) menambatkan tenggat janji NPC `101` ke Hari `17`.
+  - Menambahkan hook pemenuhan janji saat `AK-03` selesai dijalankan pada `day <= 17` (`+5 GX` ke `101`, `ms2_janji_ditepati = 1`), dan pelacakan ingkar (`-10 GX`, `ms2_janji_ingkar = 1`) di `END_OF_DAY` Hari `17`.
+  - Perbaikan bug `SimEventRunner.cs`: `rel.interactedToday = true` kini hanya diset bila `decl.deltaGuanxi > 0`, sehingga penalti negatif Mianzi/Q11 tidak lagi tanpa sengaja menghapus penalti isolasi `-5 MH`.
+- **`HUDController.cs`:** Kartu tugas `Panel_ProjectTaskCard` kini memperbarui header dengan status hasil proposal (`Proposal: Baik` / `Cukup` / `Perlu Revisi`) pasca `ST-MS2`.
+
+### 20.2 Seed, Migrasi, & Verifikasi (`T1–T20`)
+- **`Assets/Scripts/Editor/Seeds/st_ms2_presentasi_proposal_v1.sql`:** Event `1501` (`81` node `16500–16586`, `9` opsi `16501–16532`, `ONCE`, prioritas `88`, `H16–H17` Pagi hari kerja, tetap jalan saat Burnout dengan baris keadaan, callback `ms1_tanya_*`, `ms1_teh`, `e1401_*`, cabang opsional Haoran, cabang Jam Kerja, dan penentuan hasil deklaratif `ms2_hasil_baik`/`_cukup`/`_buruk`). Terdaftar di `DatabaseMigrationEditor.cs` dan dimigrasikan 2× (cadangan `DbBackups/game_database.backup_20261202_st_ms2.db`, `PRAGMA integrity_check = ok`).
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang graf diperluas hingga `14000–16599`.
+- **`Assets/Scripts/Editor/Fase7lStMs2ProposalBvaTests.cs`:** Seluruh **20 kasus BVA (`T1–T20`)** lulus penuh.
+- **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **165 / 165 PASSED (`20,17` detik), 0 Failed, 0 Skipped** di seluruh 17 fixture (`Fase7lStMs2ProposalBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
+- **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 

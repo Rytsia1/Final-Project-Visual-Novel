@@ -322,6 +322,7 @@ namespace Tokimemo.Simulation
         ForceActivityNextBlock,
         HudStatus,
         CreatePromise,
+        SetPromiseDeadline,
         AddSnack,
         ResetDs,
         OpenWeChatComposer,
@@ -597,6 +598,19 @@ namespace Tokimemo.Simulation
                     action.type = EventActionType.CreatePromise;
                     int.TryParse(rest, out action.targetNpcId);
                     action.arg1 = rest;
+                    break;
+                }
+
+                case "SET_PROMISE_DEADLINE":
+                {
+                    action.type = EventActionType.SetPromiseDeadline;
+                    string[] sub = rest.Split(':');
+                    if (sub.Length >= 2)
+                    {
+                        int.TryParse(sub[0].Trim(), out action.targetNpcId);
+                        action.arg1 = sub[0].Trim();
+                        action.arg2 = sub[1].Trim();
+                    }
                     break;
                 }
 

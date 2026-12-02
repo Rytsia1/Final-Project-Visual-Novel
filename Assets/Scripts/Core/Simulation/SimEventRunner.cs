@@ -285,6 +285,33 @@ namespace Tokimemo.Simulation
             var fired = new List<SimEventLogRecord>();
             if (rt == null || rt.dataset == null) return fired;
 
+            // ST-MS2 (Lampiran B): pemenuhan janji ms2_janji_sumber lewat AK-03 sebelum akhir H17
+            if (checks != null && rt.state != null && rt.flags.TryGetValue("ms2_janji_sumber", out int ms2PromiseFlag) && ms2PromiseFlag >= 1)
+            {
+                for (int i = 0; i < checks.Count; i++)
+                {
+                    if (checks[i].tp == EventTriggerPoint.AFTER_ACTIVITY &&
+                        !string.IsNullOrEmpty(checks[i].param) &&
+                        checks[i].param.StartsWith("AK-03", StringComparison.OrdinalIgnoreCase) &&
+                        rt.state.day <= 17)
+                    {
+                        ActivityRules.FulfillPromisesForNpc(rt.state, 101, rt.cfg);
+                        rt.flags["ms2_janji_sumber"] = 0;
+                        rt.flags["ms2_janji_ditepati"] = 1;
+                        break;
+                    }
+                    if (checks[i].tp == EventTriggerPoint.END_OF_DAY && rt.state.day >= 17)
+                    {
+                        bool anyBroken = rt.state.promises.Exists(p => p.npcId == 101 && p.status == 2);
+                        if (anyBroken)
+                        {
+                            rt.flags["ms2_janji_sumber"] = 0;
+                            rt.flags["ms2_janji_ingkar"] = 1;
+                        }
+                    }
+                }
+            }
+
             int cap = Math.Max(1, rt.cfg.EventMaxPerTrigger);
             int playedFullHere = 0;
             int lastFiredInChain = 0;
@@ -522,6 +549,13 @@ namespace Tokimemo.Simulation
                     var found = visible.Find(o => o.optionId == customId.Value);
                     if (found != null) return found;
                 }
+            }
+
+            // ST-MS2 (1501): pada Pilihan 2 (node 16528), default arketipe menerima di depan & tanya setelah kelas (16522)
+            if (eventId == 1501 && nodeId == 16528)
+            {
+                var optB = FindFirstId(visible, 16522);
+                if (optB != null) return optB;
             }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
@@ -892,7 +926,7 @@ namespace Tokimemo.Simulation
                         if (decl.deltaGuanxi != 0)
                         {
                             rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + decl.deltaGuanxi));
-                            rel.interactedToday = true;
+                            if (decl.deltaGuanxi > 0) rel.interactedToday = true;
                             ActivityRules.UpdateAffectionState(rel);
                         }
                         if (decl.deltaLoneliness != 0)
@@ -1170,6 +1204,17 @@ namespace Tokimemo.Simulation
 
                 case EventActionType.CreatePromise:
                     if (a.targetNpcId > 0) AddOrRenewPromise(s, a.targetNpcId, cfg);
+                    break;
+
+                case EventActionType.SetPromiseDeadline:
+                    if (a.targetNpcId > 0 && int.TryParse(a.arg2, out int deadlineDay) && deadlineDay > 0)
+                    {
+                        foreach (var p in s.promises)
+                        {
+                            if (p.status == 0 && p.npcId == a.targetNpcId)
+                                p.deadlineDay = deadlineDay;
+                        }
+                    }
                     break;
 
                 case EventActionType.AddSnack:

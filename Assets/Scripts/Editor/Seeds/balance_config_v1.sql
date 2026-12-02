@@ -132,4 +132,6 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('ev_status_cooldown_days', 0, '07_EVENT.md 5.1', 'Jeda minimal hari antar pemicu ulang event STATUS_ONSET'),
 ('late_class_gain_mult', 0.5, 'Desain (bukan survei, is_survey_derived = 0)', 'Pengali gain AT saat terlambat hadir kuliah pengganti 调休 (Event 1440/1441)'),
 ('late_class_gx_penalty', -3, 'Desain (bukan survei, is_survey_derived = 0)', 'Penalti Guanxi Dosen Xiang Bai saat terlambat hadir kuliah pengganti 调休'),
-('lib_candy_gx', 3, 'Desain (bukan survei, is_survey_derived = 0)', 'Hadiah kecil permen Edelweiss pada 1453 cabang belum akrab');
+('lib_candy_gx', 3, 'Desain (bukan survei, is_survey_derived = 0)', 'Hadiah kecil permen Edelweiss pada 1453 cabang belum akrab'),
+('ms2_at_min', 38, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AT proposal ST-MS2 (start_at + 9x AK-01 tanpa AK-03)'),
+('ms2_ap_min', 36, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AP proposal ST-MS2 (start_ap + 4x AK-02 Sel/Kam tanpa AK-05)');

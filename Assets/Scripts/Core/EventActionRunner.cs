@@ -242,6 +242,13 @@ public static class EventActionRunner
                 }
                 return true;
 
+            case EventActionType.SetPromiseDeadline:
+                if (action.targetNpcId > 0 && int.TryParse(action.arg2, out int deadlineDay) && deadlineDay > 0 && PromiseManager.Instance != null)
+                {
+                    PromiseManager.Instance.SetActivePromiseDeadline(action.targetNpcId, deadlineDay);
+                }
+                return true;
+
             case EventActionType.AddSnack:
                 if (PlayerStats.Instance != null && EventActionParser.TryResolveIntOrConfig(action.arg1, cfg, out int dSnack))
                 {

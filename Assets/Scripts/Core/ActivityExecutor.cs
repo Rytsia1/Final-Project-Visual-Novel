@@ -413,6 +413,15 @@ public class ActivityExecutor : MonoBehaviour
             {
                 FlagManager.Instance.SetFlag("ev02d_bersama_edelweiss", 1, "Makan bersama Edelweiss pada jendela EV-02d");
             }
+            if (codeUpper == "AK-03" && curDay <= 17 && FlagManager.Instance.GetFlag("ms2_janji_sumber", 0) >= 1)
+            {
+                FlagManager.Instance.SetFlag("ms2_janji_sumber", 0, "Janji sumber pengganti ST-MS2 ditepati lewat AK-03");
+                FlagManager.Instance.SetFlag("ms2_janji_ditepati", 1, "Janji sumber pengganti ST-MS2 ditepati sebelum akhir H17");
+                if (PromiseManager.Instance != null)
+                {
+                    PromiseManager.Instance.FulfillPromisesForNpc(101, curDay);
+                }
+            }
             if (codeUpper == "AK-06" && FlagManager.Instance.HasFlag("missed_lab_report", 1))
             {
                 if (PlayerStats.Instance != null && cfg.LnMissInfoAcadPenalty != 0)

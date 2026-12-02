@@ -106,6 +106,24 @@ public class PromiseManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Memperbarui tenggat hari janji aktif untuk NPC tertentu (mis. ST-MS2 ms2_janji_sumber -> tenggat Hari 17).
+    /// </summary>
+    public void SetActivePromiseDeadline(int npcId, int deadlineDay)
+    {
+        foreach (var p in promises)
+        {
+            if (p.status == 0 && p.npcId == npcId)
+            {
+                p.deadlineDay = deadlineDay;
+                if (DatabaseManager.Instance != null)
+                {
+                    DatabaseManager.Instance.ExecuteNonQuery($"UPDATE tbl_promises SET deadline_day = {deadlineDay} WHERE promise_id = {p.promiseId};");
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Menepati janji aktif untuk NPC tertentu saat aktivitas sosial slot dieksekusi sebelum tenggat.
     /// </summary>
     public int FulfillPromisesForNpc(int npcId, int currentDay)
@@ -158,6 +176,11 @@ public class PromiseManager : MonoBehaviour
                 if (SocialManager.Instance != null)
                 {
                     SocialManager.Instance.ModifyGuanxi(p.npcId, cfg.PromiseBrokenGx);
+                }
+                if (p.npcId == 101 && FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms2_janji_sumber", 0) >= 1)
+                {
+                    FlagManager.Instance.SetFlag("ms2_janji_sumber", 0, "Janji sumber pengganti ST-MS2 melewati tenggat");
+                    FlagManager.Instance.SetFlag("ms2_janji_ingkar", 1, "Janji sumber pengganti ST-MS2 diingkari pada akhir H17");
                 }
                 Debug.LogWarning($"<color=orange>[PromiseManager]</color> Janji ke NPC {p.npcId} diingkari (lewat Hari {p.deadlineDay}). Penalti Guanxi {cfg.PromiseBrokenGx}.");
                 if (TelemetryLogger.Instance != null)

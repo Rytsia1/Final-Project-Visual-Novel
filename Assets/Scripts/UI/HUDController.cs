@@ -359,15 +359,30 @@ public class HUDController : MonoBehaviour
 
     public static bool FormatProjectTaskDisplay(bool isProjectActive, out string header, out string title)
     {
+        return FormatProjectTaskDisplay(isProjectActive, null, out header, out title);
+    }
+
+    public static bool FormatProjectTaskDisplay(bool isProjectActive, string proposalResult, out string header, out string title)
+    {
         if (!isProjectActive)
         {
             header = string.Empty;
             title = string.Empty;
             return false;
         }
-        header = EventActionRunner.PROYEK_BIMBINGAN_LABEL;
+        header = string.IsNullOrEmpty(proposalResult)
+            ? EventActionRunner.PROYEK_BIMBINGAN_LABEL
+            : $"{EventActionRunner.PROYEK_BIMBINGAN_LABEL} ({proposalResult})";
         title = EventActionRunner.PROYEK_BIMBINGAN_TITLE;
         return true;
+    }
+
+    public static string ResolveProjectProposalStatusLabel(bool hasilBaik, bool hasilCukup, bool hasilBuruk)
+    {
+        if (hasilBaik) return "Proposal: Baik";
+        if (hasilCukup) return "Proposal: Cukup";
+        if (hasilBuruk) return "Proposal: Perlu Revisi";
+        return null;
     }
 
     public static void ConfigureProjectTaskLabel(TextMeshProUGUI tmp)
@@ -395,7 +410,14 @@ public class HUDController : MonoBehaviour
             EnsureProjectTaskCard();
         }
 
-        if (panelProjectTaskCard != null && FormatProjectTaskDisplay(true, out string header, out string title))
+        string proposalStatus = FlagManager.Instance != null
+            ? ResolveProjectProposalStatusLabel(
+                FlagManager.Instance.GetFlag("ms2_hasil_baik", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms2_hasil_cukup", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms2_hasil_buruk", 0) >= 1)
+            : null;
+
+        if (panelProjectTaskCard != null && FormatProjectTaskDisplay(true, proposalStatus, out string header, out string title))
         {
             if (txtProjectTaskHeader != null) txtProjectTaskHeader.text = $"Tugas · {header}";
             if (txtProjectTaskTitle != null)
