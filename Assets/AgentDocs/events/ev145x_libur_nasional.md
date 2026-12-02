@@ -55,7 +55,7 @@ sekarang. Tambahkan juga ke `SimConditionEvaluator` supaya simulator ikut.
 
 **Aturan `ActivityRules.Check`:** aktivitas yang butuh pertemuan tatap muka dengan NPC target (`SO-01`,
 `SO-03`, `SO-04`, `SO-05`, `SO-06`, dan peserta `SO-07`) **ditolak** untuk NPC AWAY, dengan alasan
-"sedang pulang kampung". `SO-02` (sapa lewat WeChat) **tetap boleh** untuk NPC AWAY. Jadi pemain sosial
+"sedang pulang kampung". `SO-02` (sapa lewat Tongxin) **tetap boleh** untuk NPC AWAY. Jadi pemain sosial
 tetap punya jalan, tapi tidak bisa makan bersama.
 
 **Aturan loneliness:** loneliness NPC AWAY **tidak naik** selama Hari 18–24 (ambang Q13 tidak boleh terpicu
@@ -150,20 +150,20 @@ BIBI ASRAMA: "国庆你不回家吗？" *(Guóqìng nǐ bù huí jiā ma? — "H
 Ponselku bergetar di saku.
 
 **[JIKA KNOWN:104 && !FLAG:lb17_edel]**
-> EDELWEISS (WeChat): "Aku nggak pulang, Indo kejauhan. Tapi kantin biasanya tutup pas libur. Kamu stok makanan ya, jangan nunggu laper."
+> EDELWEISS (Tongxin): "Aku nggak pulang, Indo kejauhan. Tapi kantin biasanya tutup pas libur. Kamu stok makanan ya, jangan nunggu laper."
 > `flag: lb18_pesan_edel`
 
 **[JIKA KNOWN:104 && FLAG:lb17_edel]**
 > *(Edelweiss sudah memberi peringatan kantin di Hari 17 lewat 1463, jadi pesannya tidak diulang.)*
-> EDELWEISS (WeChat): "Aku nggak pulang, Indo kejauhan. Semoga stokmu cukup ya 🥹"
+> EDELWEISS (Tongxin): "Aku nggak pulang, Indo kejauhan. Semoga stokmu cukup ya 🥹"
 > `flag: lb18_pesan_edel`
 
 **[JIKA KNOWN:103]**
-> Di Moments, foto dari Yang Mei: sepiring tumis telur dan tomat di atas meja kayu yang bukan meja asrama.
+> Di Lingkaran Teman, foto dari Yang Mei: sepiring tumis telur dan tomat di atas meja kayu yang bukan meja asrama.
 > Keterangannya cuma dua huruf: 回家了。 *(Huí jiā le. — "Sudah pulang.")*
 
 **[JIKA KNOWN:102]**
-> Status WeChat Haoran berubah: satu emoji pesawat, tanpa kata-kata.
+> Status Tongxin Haoran berubah: satu emoji pesawat, tanpa kata-kata.
 
 Grup kelas ikut berbunyi. Satu pengumuman panjang dari ketua kelas, dengan tanda 【放假通知】 di depannya.
 *(Fàngjià tōngzhī — "Pemberitahuan libur.")*
@@ -184,7 +184,7 @@ Tulisannya panjang, rapat, dan semuanya hanzi. Yang kukenali hanya 放假 di bar
 
 ### ▸ PILIHAN 1 — Pengumuman
 
-**A. [Terjemahkan seluruhnya dengan fitur terjemahan WeChat]**
+**A. [Terjemahkan seluruhnya dengan fitur terjemahan Tongxin]**
 > Aku menahan jari di pesan itu sampai menu muncul, lalu memilih terjemahkan. Hasilnya canggung tapi
 > jelas: *1–7 Oktober libur. 8 Oktober kuliah seperti biasa. 10 Oktober (Sabtu) kuliah mengikuti jadwal hari
 > Senin.*
@@ -250,8 +250,8 @@ Perutku sudah menunggu sejak tadi.
 
 **C. [HANYA JIKA GX:104 ≥ @companion_min_guanxi] [Terima ajakan Edelweiss]**
 > Ponselku bergetar sebelum aku sempat memutuskan.
-> EDELWEISS (WeChat): "Kantinnya tutup kan?? Aku di gerbang belakang. Ada warung yang buka. Ayo, aku traktir permen penutup."
-> Gerbang belakang, lima menit jalan kaki. Di luar, jalanan Qingdao penuh orang yang tidak tinggal di sini:
+> EDELWEISS (Tongxin): "Kantinnya tutup kan?? Aku di gerbang belakang. Ada warung yang buka. Ayo, aku traktir permen penutup."
+> Gerbang belakang, lima menit jalan kaki. Di luar, jalanan Canghai penuh orang yang tidak tinggal di sini:
 > koper, topi wisata, bendera kecil.
 > EDELWEISS: "Libur Hari Nasional, kota ini isinya turis. Kampus kosong, kota penuh. Aneh, kan?"
 > `flag: lb18_edel_makan`
@@ -297,21 +297,21 @@ Hanya lampu kamarku, dan satu di ujung koridor yang entah milik siapa.
 
 **[JIKA KNOWN:104 && GX:104 ≥ @companion_min_guanxi]**
 > Ponselku bergetar.
-> EDELWEISS (WeChat): "KAMU DENGER ITU??😭 aku loncat dari kursi. jangan bilang siapa2, aku kan senior."
+> EDELWEISS (Tongxin): "KAMU DENGER ITU??😭 aku loncat dari kursi. jangan bilang siapa2, aku kan senior."
 > `flag: lb19_pesan_edel`
 
 ### ▸ PILIHAN 1 — Malam Petir
 
 **A. [HANYA JIKA GX:104 ≥ @companion_min_guanxi] [Balas Edelweiss]**
-> *(→ Penyusun pesan WeChat, sama dengan SO-02. Cek etika Q10 berlaku.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Cek etika Q10 berlaku.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > EDELWEISS (WeChat): "Besok ke perpus bareng, ya? Aku takut lewat lorong sendirian kalau gelap. 🥺"
+> > EDELWEISS (Tongxin): "Besok ke perpus bareng, ya? Aku takut lewat lorong sendirian kalau gelap. 🥺"
 > > Aku membacanya dua kali. Entah kenapa itu yang paling menenangkan dari semuanya.
 > > `flag: lb19_edel_ajak`
 >
 > **[JIKA ada pelanggaran etika]**
-> > EDELWEISS (WeChat): "Hehe iya 😭" *(dan hanya itu)*
+> > EDELWEISS (Tongxin): "Hehe iya 😭" *(dan hanya itu)*
 >
 > `efek: APPLY_ACTIVITY SO-02 dengan NPC 104 (aksi cepat, tidak memakai blok)`
 
@@ -416,7 +416,7 @@ ada tawa di tangga, dan jam dindingku terdengar terlalu jelas.
 
 Ponselku bergetar saat aku sedang menatap langit-langit.
 
-HAORAN (WeChat): "Hey Devano. Are you on campus? Please say yes. I'm locked out of my own lab."
+HAORAN (Tongxin): "Hey Devano. Are you on campus? Please say yes. I'm locked out of my own lab."
 
 ### ▸ PILIHAN 1 — Pesan Haoran
 
@@ -486,14 +486,14 @@ Aku tidak sadar aku tersenyum sampai aku menyentuh wajahku.
 > `flag: lb24_oleh_yangmei`
 
 **[JIKA KNOWN:104]**
-> EDELWEISS (WeChat): "Libur selesai! UTS mulai besok, aku udah siap mental. (bohong)"
+> EDELWEISS (Tongxin): "Libur selesai! UTS mulai besok, aku udah siap mental. (bohong)"
 >
 > **[JIKA FLAG:lb18_baca]**
 > > EDELWEISS: "Oh iya, Sabtu tanggal 10 masuk lagi ya. Jadwal Senin. Jangan lupa."
 > > `flag: lb24_ingatkan_sabtu`
 
 **[JIKA DONE:1130 && FLAG:lb22_bantu_haoran]**
-> HAORAN (WeChat): "Thanks again for the lab thing. Server's back. I owe you coffee. Real coffee, not canned."
+> HAORAN (Tongxin): "Thanks again for the lab thing. Server's back. I owe you coffee. Real coffee, not canned."
 
 ### PENUTUP
 
@@ -568,7 +568,7 @@ dengan angka, dan tawarkan dua opsi (aturan `05`).
 ## LAMPIRAN D — ASUMSI DUNIA YANG DITETAPKAN
 
 Dio memutuskan (1 Des 2026) bahwa hal-hal di bawah ini disusun mengikuti kebiasaan umum universitas di
-Tiongkok, **bukan** kebijakan nyata SDUST yang diverifikasi. Naskah dan seed memakai ketetapan ini; agent tidak
+Tiongkok, **bukan** kebijakan kampus nyata mana pun yang diverifikasi. Naskah dan seed memakai ketetapan ini; agent tidak
 perlu mencari data lain. Kalau penguji bertanya, jawabannya: "disusun mengikuti kebiasaan umum kampus
 Tiongkok untuk keperluan cerita; bukan klaim dari data survei".
 
@@ -579,7 +579,7 @@ Tiongkok untuk keperluan cerita; bukan klaim dari data survei".
 | Bibi penjaga asrama (宿管阿姨) | Tetap bertugas selama libur dan menyapa penghuni yang tinggal | 1450 |
 | Kantin utama (lantai bawah asrama) | **Tutup penuh Hari 18–19.** Buka terbatas mulai Hari 20 sampai Hari 24: satu jendela makan siang (11.00–13.00) dan satu makan malam (17.00–19.00), menu terbatas. Normal lagi Hari 25. Selalu ada pengumuman kertas merah di gulungan besi: 国庆期间食堂营业时间调整 | 1451 |
 | Warung dan restoran di luar kampus | Sebagian tutup, sebagian buka dengan jam pendek; aplikasi pesan antar menampilkan 休息中 pada yang tutup | 1451 |
-| Kota di luar kampus | Penuh wisatawan (Qingdao tujuan wisata). Kampus kosong, kota penuh | 1451 |
+| Kota di luar kampus | Penuh wisatawan (Canghai tujuan wisata). Kampus kosong, kota penuh | 1451 |
 | Perpustakaan | Buka **09.00–16.30** Hari 18–24, tanpa jam malam. Hanya lantai 2 dan 3 yang dibuka. Lampu dinyalakan sebagian untuk menghemat listrik. Normal lagi Hari 25 | 1453 |
 | Gedung lab IT | Pintu dikunci dengan akses kartu mahasiswa. Penjaga di meja depan mencatat tamu di buku tamu (nama, nomor kartu mahasiswa, jam masuk). **Mahasiswa yang lupa kartu hanya boleh masuk bila ada satu mahasiswa lain yang membawa kartu dan menandatangani untuk keduanya** (alasan Haoran butuh Devano) | 1454 |
 | Bentuk pengumuman libur | Diteruskan ketua kelas (班长) dari pembimbing akademik (辅导员) ke grup kelas, berjudul 【放假通知】. Isinya berurutan: tanggal libur, tanggal masuk, hari masuk pengganti dan jadwal yang dipakai ("按周一课表"), lalu satu baris imbauan keselamatan. Hanya baris tanggal dan jadwal yang dipakai naskah | 1450 |

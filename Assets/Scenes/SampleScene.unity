@@ -13479,7 +13479,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WeTalk
+  m_text: Tongxin
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 25907e94072128547bebaaf1bf2a2d8a, type: 2}
   m_sharedMaterial: {fileID: -6820401679025370541, guid: 25907e94072128547bebaaf1bf2a2d8a, type: 2}
@@ -23094,7 +23094,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WeTalk
+  m_text: Tongxin
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9c42714c4e9c0ba408f72d96d34dfb48, type: 2}
   m_sharedMaterial: {fileID: -9083549549150641117, guid: 9c42714c4e9c0ba408f72d96d34dfb48, type: 2}

@@ -222,7 +222,7 @@ SCRIPT = [
     # =========================================================================
     # ADEGAN 4 — MAKAN SIANG
     # =========================================================================
-    n('Restoran mi Lanzhou, enam meja, papan nama hijau dengan tulisan 清真 di pojoknya. Edelweiss bilang ini restoran pertama yang dia hafal di kota ini, karena di mana pun kamu tersesat di Qingdao, selalu ada satu restoran mi Lanzhou dalam jarak lima menit.'),
+    n('Restoran mi Lanzhou, enam meja, papan nama hijau dengan tulisan 清真 di pojoknya. Edelweiss bilang ini restoran pertama yang dia hafal di kota ini, karena di mana pun kamu tersesat di Canghai, selalu ada satu restoran mi Lanzhou dalam jarak lima menit.'),
     n('Dia memesan untuk kami bertiga tanpa melihat menu. Di balik kaca dapur, seorang laki-laki berpeci putih menarik adonan sampai jadi puluhan helai mi dalam beberapa ayunan.', E),
     n('Mi datang dalam mangkuk sebesar kepalaku.'),
 
@@ -365,7 +365,7 @@ SCRIPT = [
     n('Edelweiss duduk di anak tangga ketujuh. Tepat di anak tangga ketujuh, seperti dia sudah menghitungnya.', E),
     ed('Dua tahun lalu aku duduk di sini dari jam tiga sampai gelap.'),
     n('Aku tidak duduk. Aku tidak tahu harus duduk atau tidak.', E),
-    ed('Hari pertama. Pesawatku telat, dan yang mestinya jemput udah pulang duluan. Aku nggak punya WeChat, nggak bisa baca apa-apa. Naik bus yang salah, turun di sini. (Dia tertawa kecil.) Terus aku duduk aja. Nunggu ada yang nemuin aku.'),
+    ed('Hari pertama. Pesawatku telat, dan yang mestinya jemput udah pulang duluan. Aku nggak punya Tongxin, nggak bisa baca apa-apa. Naik bus yang salah, turun di sini. (Dia tertawa kecil.) Terus aku duduk aja. Nunggu ada yang nemuin aku.'),
     ed('Nggak ada.'),
     n('Angin naik dari arah laut. Dia menarik ritsleting jaketnya sampai dagu.', E),
     ed('Makanya tiap ada anak baru, aku yang jemput. Ngotot. Biarpun nggak ada yang nyuruh.'),

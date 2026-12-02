@@ -14,4 +14,4 @@ laporan mana yang kamu pakai. Jangan bertanya dan berhenti hanya karena poin di 
 | 7 | Jadwal lab Selasa & Kamis Siang wajib. | Ya. | Dasar: Q4b 81% kuliah/lab di siang hari. Bisa diganti jadwal lain lewat `locked_slot_rule`. |
 | 8 | Pemilih NPC untuk aktivitas sosial. | Fase 3: tombol lama tetap ke Li Haoran (102). Fase 4: popup pemilih dari NPC yang sudah dikenal (relasi ada & `affection_state ≥ 0`). | Edelweiss & Yang Mei punya sprite; cek siapa yang sudah "dikenal" di hari tertentu lewat flag prolog. |
 | 9 | Respons survei mayoritas mahasiswa gelar > 1 tahun; Devano mahasiswa pertukaran (2 dari 32 responden). | Tidak memengaruhi kode. | Masukkan ke batasan penelitian Bab 1/Bab 4. |
-| 10 | Panjang teks penyusun pesan WeChat. | Label pilihan saja + contoh pesan `[TODO-NARASI]`. | Dio menulis versi final. |
+| 10 | Panjang teks penyusun pesan Tongxin. | Label pilihan saja + contoh pesan `[TODO-NARASI]`. | Dio menulis versi final. |

@@ -68,8 +68,8 @@ public class WeChatComposerUI : MonoBehaviour
         _choices = WeChatMessageChoices.PoliteDefault;
 
         _txtHeader.text = isIzin
-            ? "Pesan WeChat: izin sakit ke Laoshi"
-            : "Pesan WeChat: sapa Dosen Xiang Bai";
+            ? "Pesan Tongxin: izin sakit ke Laoshi"
+            : "Pesan Tongxin: sapa Dosen Xiang Bai";
 
         if (_rowTime != null) _rowTime.SetActive(isNightBlock);
 
@@ -146,7 +146,7 @@ public class WeChatComposerUI : MonoBehaviour
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
 
-        _txtHeader = CreateText("Txt_Header", card.transform, "Pesan WeChat", UITheme.SizeTitle, UITheme.Text, true);
+        _txtHeader = CreateText("Txt_Header", card.transform, "Pesan Tongxin", UITheme.SizeTitle, UITheme.Text, true);
         _txtHeader.rectTransform.sizeDelta = new Vector2(0f, 40f);
 
         _rowTime = BuildOptionRow(card.transform, "Waktu kirim", "Besok pagi (sopan)", "Sekarang (22.30)",

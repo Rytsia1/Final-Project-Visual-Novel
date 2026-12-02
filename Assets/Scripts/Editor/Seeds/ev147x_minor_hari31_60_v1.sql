@@ -18,7 +18,7 @@ INSERT INTO tbl_dialogue_nodes (
 (16001, 16001, 'EV1470_02', '', 'Aku tidak punya payung. Kuliah mulai dua puluh menit lagi, dan gedungnya tujuh menit berjalan kaki. Seseorang di sampingku bergumam, "带伞了吗？" *(Dài sǎn le ma? — "Bawa payung?")*, bukan padaku.', '', 16002, 0, 0, 0, 0, 10, '', 0, ''),
 (16002, 16002, 'EV1470_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (16003, 16003, 'EV1470_A1', '', 'Aku menarik tas ke atas kepala dan berlari. Aku tiba dengan sepatu yang berbunyi setiap melangkah, dan tidak ada yang menertawakan. Beberapa orang menatapku seperti sedang membaca cerita yang pernah mereka alami.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(16004, 16004, 'EV1470_B1', 'Edelweiss (WeChat)', 'Aku di lobi! Sini, payungnya cukup buat dua 🌂', 'Assets/Character/Edelweiss/Edelweiss.png', 16005, 0, 104, 0, 0, 10, '', 0, ''),
+(16004, 16004, 'EV1470_B1', 'Edelweiss (Tongxin)', 'Aku di lobi! Sini, payungnya cukup buat dua 🌂', 'Assets/Character/Edelweiss/Edelweiss.png', 16005, 0, 104, 0, 0, 10, '', 0, ''),
 (16005, 16005, 'EV1470_B2', '', 'Kami berjalan berdekatan di bawah payung sempit itu, dan sepanjang jalan dia sibuk menjaga agar bahuku tidak basah.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 (16006, 16006, 'EV1470_C1', '', 'Aku berdiri di bawah atap tangga. Hujan tidak berhenti. Aku terlambat sepuluh menit, dan Xiang Bai hanya melirik ke arah kursi kosong tanpa berkata apa-apa.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -64,19 +64,19 @@ INSERT INTO tbl_dialogue_nodes (
 (16075, 16075, 'EV1475_01', '', 'Petir pertama datang pukul sembilan lewat sedikit. Tidak keras, tapi jendela bergetar.', '', 16076, 0, 0, 0, 0, 10, '', 0, ''),
 (16076, 16076, 'EV1475_R1', '', '', '', 16077, 0, 0, 0, 0, 10, 'GX:103 >= @companion_min_guanxi', 16080, ''),
 (16077, 16077, 'EV1475_YM1', '', 'Ponselku menyala hampir bersamaan.', 'Assets/Character/Yang Mei/Yang Mei.png', 16078, 0, 103, 0, 0, 10, '', 0, ''),
-(16078, 16078, 'EV1475_YM2', 'Yang Mei (WeChat)', '……\n打雷了。 *(Dǎ léi le. — "Petir.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16079, 0, 103, 0, 0, 10, '', 0, ''),
+(16078, 16078, 'EV1475_YM2', 'Yang Mei (Tongxin)', '……\n打雷了。 *(Dǎ léi le. — "Petir.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16079, 0, 103, 0, 0, 10, '', 0, ''),
 (16079, 16079, 'EV1475_YM3', '', 'Dia tidak menulis lebih dari itu. Aku tahu dia tidak akan.', 'Assets/Character/Yang Mei/Yang Mei.png', 16080, 0, 103, 0, 0, 10, '', 0, ''),
 (16080, 16080, 'EV1475_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(16081, 16081, 'EV1475_A_PASS1', 'Yang Mei (WeChat)', '……谢谢。我没事。 *(……Xièxie. Wǒ méi shì. — "……Terima kasih. Aku baik-baik saja.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16082, 0, 103, 0, 0, 10, '', 0, ''),
+(16081, 16081, 'EV1475_A_PASS1', 'Yang Mei (Tongxin)', '……谢谢。我没事。 *(……Xièxie. Wǒ méi shì. — "……Terima kasih. Aku baik-baik saja.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16082, 0, 103, 0, 0, 10, '', 0, ''),
 (16082, 16082, 'EV1475_A_PASS2', '', 'Beberapa menit kemudian dia mengirim satu stiker kucing yang sedang menutup telinga.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(16083, 16083, 'EV1475_A_FAIL', 'Yang Mei (WeChat)', '好。 *(Hǎo. — "Baik.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(16083, 16083, 'EV1475_A_FAIL', 'Yang Mei (Tongxin)', '好。 *(Hǎo. — "Baik.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 (16084, 16084, 'EV1475_B1', '', 'Aku tidak ingin mengganggu seseorang yang sedang menahan napas. Aku menaruh ponsel di dada, dan petir terus berbunyi sampai lewat tengah malam.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16085, 16085, 'EV1475_C1', '', 'Aku menutup tirai dan menyalakan musik. Suara hujan tersisa sebagai desir halus di bawah lagu.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1476 HARI 46 PAGI: PAGI MULAI DINGIN (16090-16104) ====================
 (16090, 16090, 'EV1476_01', '', 'Napasku mengepul untuk pertama kalinya di luar ruangan. Aku mengira itu asap dari kedai sarapan, tapi bukan. Di jalan menuju gedung kuliah, mahasiswa lain sudah berganti jaket tebal. Aku masih memakai jaket tipis dari Surabaya.', '', 16091, 0, 0, 0, 0, 10, '', 0, ''),
 (16091, 16091, 'EV1476_R1', '', '', '', 16092, 0, 0, 0, 0, 10, 'KNOWN:104', 16093, ''),
-(16092, 16092, 'EV1476_ED', 'Edelweiss (WeChat)', 'Dingin ya? Jangan tunggu pemanasnya, belum ada sampai pertengahan November. Cari jaket!', 'Assets/Character/Edelweiss/Edelweiss.png', 16093, 0, 104, 0, 0, 10, '', 0, ''),
+(16092, 16092, 'EV1476_ED', 'Edelweiss (Tongxin)', 'Dingin ya? Jangan tunggu pemanasnya, belum ada sampai pertengahan November. Cari jaket!', 'Assets/Character/Edelweiss/Edelweiss.png', 16093, 0, 104, 0, 0, 10, '', 0, ''),
 (16093, 16093, 'EV1476_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (16094, 16094, 'EV1476_A1', '', 'Penjualnya melihat jaket tipisku dan tersenyum seperti sudah sering menyaksikan hal ini. Jaket itu hangat dan terlalu besar, dan aku suka itu.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16095, 16095, 'EV1476_B1', '', 'Aku menumpuk kaus dan jaket tipis. Aku kedinginan sepanjang pagi dan tidak mengaku pada siapa pun.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
@@ -87,12 +87,12 @@ INSERT INTO tbl_dialogue_nodes (
 (16107, 16107, 'EV1477_SAKIT', '', 'Aku menarik selimut sampai ke hidung. Dinginnya terasa seperti tamu yang tidak mau pulang.', '', 16108, 0, 0, 0, 0, 10, '', 0, ''),
 (16108, 16108, 'EV1477_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (16109, 16109, 'EV1477_A1', '', 'Aku menuang air panas dari dispenser dan menyelimuti kakiku. Rasanya cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(16110, 16110, 'EV1477_B1', 'Edelweiss (WeChat)', 'Tidur pakai kaus kaki, taruh botol air panas di kaki. Percaya deh!', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(16110, 16110, 'EV1477_B1', 'Edelweiss (Tongxin)', 'Tidur pakai kaus kaki, taruh botol air panas di kaki. Percaya deh!', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1478 HARI 35 SIANG: PETA BAIDU (16120-16134) ====================
 (16120, 16120, 'EV1478_01', '', 'Minggu siang. Aku sedang menuju sebuah toko buku yang kuingat dari brosur, tapi sudah lima belas menit aku berdiri di halte yang sama. Peta di ponselku tidak mencatat jalan apa pun.', '', 16121, 0, 0, 0, 0, 10, '', 0, ''),
 (16121, 16121, 'EV1478_R1', '', '', '', 16122, 0, 0, 0, 0, 10, 'APP:BAIDUMAP', 16123, ''),
-(16122, 16122, 'EV1478_BAIDU', '', 'Aku membuka Baidu Maps. Garis biru muncul di antara jalan-jalan kecil, dan bus nomor 11 akan tiba dalam tiga menit.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16122, 16122, 'EV1478_BAIDU', '', 'Aku membuka Peta Dituyun. Garis biru muncul di antara jalan-jalan kecil, dan bus nomor 11 akan tiba dalam tiga menit.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16123, 16123, 'EV1478_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (16124, 16124, 'EV1478_A1', '', 'Seorang nenek mengangkat telunjuk dan menyebut tiga kata yang sama berulang. Aku tidak mengerti, tapi dia menepuk lenganku dan menunjuk ke arah bus yang datang.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16125, 16125, 'EV1478_B1', '', 'Toko buku itu akan tetap di sana. Aku pulang dan membuka tab aplikasi yang belum kupasang.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
@@ -109,7 +109,7 @@ INSERT INTO tbl_dialogue_nodes (
 -- ==================== 1480 HARI 47 SIANG: PAKET PERTAMA (16150-16164) ====================
 (16150, 16150, 'EV1480_01', '', 'Ponselku menerima pesan pendek berisi sederet angka: 取件码 *(qǔjiàn mǎ — "kode ambil paket")*. Pos kurir kampus adalah ruangan kecil dengan rak-rak tinggi sampai langit-langit. Setiap rak diberi nomor, setiap paket diberi label.', '', 16151, 0, 0, 0, 0, 10, '', 0, ''),
 (16151, 16151, 'EV1480_R1', '', '', '', 16152, 0, 0, 0, 0, 10, 'APP:TAOBAO', 16153, ''),
-(16152, 16152, 'EV1480_TAOBAO', '', 'Itu paket pertamaku dari Taobao: sebuah lampu meja kecil.', '', 16154, 0, 0, 0, 0, 10, '', 0, ''),
+(16152, 16152, 'EV1480_TAOBAO', '', 'Itu paket pertamaku dari Xiaoshi: sebuah lampu meja kecil.', '', 16154, 0, 0, 0, 0, 10, '', 0, ''),
 (16153, 16153, 'EV1480_ELSE', '', 'Itu paket dari rumah. Ibu mengirimnya tiga minggu lalu, dan kardusnya sudah penyok di salah satu sisi.', '', 16154, 0, 0, 0, 0, 10, '', 0, ''),
 (16154, 16154, 'EV1480_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 (16155, 16155, 'EV1480_A1', '', 'Aku mengikuti nomor di layar. Rak 3B, baris kedua. Kardusnya lebih berat dari yang kukira, dan aku tersenyum ketika menemukannya.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
@@ -127,9 +127,9 @@ INSERT INTO tbl_dialogue_nodes (
 -- ==================== 1482 HARI 55 SIANG: HEBOH SHUANGSHIYI (16180-16194) ====================
 (16180, 16180, 'EV1482_01', '', 'Di antara jam ujian, lorong dipenuhi orang yang menatap ponsel dengan wajah lain: wajah orang yang sedang menghitung. "满减怎么算？" *(Mǎnjiǎn zěnme suàn? — "Diskon kelipatan itu hitungnya bagaimana?")* "先加购物车，十一号再付。" *(Xiān jiā gòuwùchē, shíyī hào zài fù. — "Masukkan keranjang dulu, bayar tanggal sebelas.")*', '', 16181, 0, 0, 0, 0, 10, '', 0, ''),
 (16181, 16181, 'EV1482_R1', '', '', '', 16182, 0, 0, 0, 0, 10, 'KNOWN:104', 16183, ''),
-(16182, 16182, 'EV1482_ED', 'Edelweiss (WeChat)', 'Keranjangku udah 40 item 😭 tolong ingatkan aku, jangan beli semua.', 'Assets/Character/Edelweiss/Edelweiss.png', 16183, 0, 104, 0, 0, 10, '', 0, ''),
+(16182, 16182, 'EV1482_ED', 'Edelweiss (Tongxin)', 'Keranjangku udah 40 item 😭 tolong ingatkan aku, jangan beli semua.', 'Assets/Character/Edelweiss/Edelweiss.png', 16183, 0, 104, 0, 0, 10, '', 0, ''),
 (16183, 16183, 'EV1482_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(16184, 16184, 'EV1482_A1', '', 'Aku membuka Taobao sebentar. Sebuah lampu belajar kecil. Aku memasukkannya ke keranjang dan menutup layar.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16184, 16184, 'EV1482_A1', '', 'Aku membuka Xiaoshi sebentar. Sebuah lampu belajar kecil. Aku memasukkannya ke keranjang dan menutup layar.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16185, 16185, 'EV1482_B1', '', 'Aku menyimpan ponsel. Ujian ada lebih dulu daripada diskon.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1483 HARI 59 SIANG: SHUANGSHIYI TIBA (16195-16209) ====================
@@ -262,7 +262,7 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 56', '', '', 1),
 
-(1478, 'Minor: Peta Baidu', NULL, 35, 35, 'Siang', 'Any',
+(1478, 'Minor: Peta Dituyun', NULL, 35, 35, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16120, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 35', '',

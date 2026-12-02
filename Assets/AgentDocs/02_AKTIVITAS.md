@@ -29,14 +29,14 @@ LN↓ (pengurangan loneliness NPC target). Sel kosong = 0.
 
 ## B. Sosial (NPC target dipilih pemain kecuali disebut lain)
 
-Invarian: **GX mengikuti bobot Q12** — makan (53%) ≥ sapa WeChat (50%) ≥ berbagi camilan (47%) ≥ belajar
+Invarian: **GX mengikuti bobot Q12** — makan (53%) ≥ sapa Tongxin (50%) ≥ berbagi camilan (47%) ≥ belajar
 bersama = game/olahraga (41%). Nilai GX = round(10 × % / 53%) dibulatkan, dengan penyesuaian biaya waktu
 (SO-02 tidak memakai slot, jadi diberi setengahnya).
 
 | ID | Aktivitas | Blok | Hari | PH | MH | LP | CE | AT/AP | GX | LN↓ | Batas | Syarat / aturan | Dasar survei |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | SO-01 | Makan Bersama / Beli Milk Tea | Siang, Malam | Semua | −5 | +10 | +1 | +5 | | +10 | 30 | — | Patokan bobot 1,00. Bisa digabung UR-02 (aksi cepat di slot yang sama). Menggantikan tombol "Makan Siang Li Haoran". | Q12 53%; Q4b 63% |
-| SO-02 | Sapa Duluan via WeChat | Aksi cepat | Semua | | | | +1* | | +5 | 20 | 1×/NPC/hari | *CE +1 hanya jika lolos semua cek etika WeChat (`03`). Penalti etika masuk ke GX NPC itu. | Q12 50%; Q10 |
+| SO-02 | Sapa Duluan via Tongxin | Aksi cepat | Semua | | | | +1* | | +5 | 20 | 1×/NPC/hari | *CE +1 hanya jika lolos semua cek etika Tongxin (`03`). Penalti etika masuk ke GX NPC itu. | Q12 50%; Q10 |
 | SO-03 | Berbagi Camilan Indonesia | Bebas | Semua | | +5 | | +3 | | +9 | 20 | — | Butuh `snack_stock ≥ 1`, mengurangi 1. Stok awal 5. | Q12 47% |
 | SO-04 | Belajar Bersama NPC | Siang, Malam | Semua | −5 | −5 | +2 | | +5 (pilih) | +8 | 30 | — | Bila CE ≥ 40: LN↓ 50 (= "Membantu Tugas NPC" di Tabel 3.5 proposal). | Q12 41% |
 | SO-05 | Main Game Bersama | Malam | Semua | −5 | +10 | +1 | | | +8 | 30 | — | | Q12 41% |
@@ -66,7 +66,7 @@ Sukses: terapkan delta. Gagal: terapkan delta gagal, aksi bisa diulang di hari l
 | UR-02 | Pesan Makanan Halal | Aksi cepat (Siang/Malam) | Semua | | | +2 | LP ≥ 20 | Event "salah menu" `[TODO-NARASI]`, MH −5 | Q9 44%; cerita responden R10 (pesan rice bowl ayam, dapat braised pork) |
 | UR-03 | Ambil Paket Kuaidi | Aksi cepat (Siang/Malam) | Semua | | | +2 | LP ≥ 15 **dan** AL ≥ 1 | MH −5, paket tertahan | Q9 41% |
 | UR-04 | Berobat ke Klinik | Pagi, Siang (saat Sakit) | Semua | +30 | | +2 | LP ≥ 35 **atau** NPC pendamping GX ≥ 30 | PH hanya +10, Sakit bertahan 1 hari lagi | Q9 41%; Q7 41% sakit |
-| UR-05 | Belajar Aplikasi Lokal | Bebas | Semua | | −5 | | Pilih 1 dari 4 aplikasi yang belum dipelajari (WeChat Pay, Alipay, Taobao, Baidu Maps) | — | Q14 69% |
+| UR-05 | Belajar Aplikasi Lokal | Bebas | Semua | | −5 | | Pilih 1 dari 4 aplikasi yang belum dipelajari (Tongxin Pay, Huipay, Xiaoshi, Peta Dituyun) | — | Q14 69% |
 
 UR-01 juga **event wajib minggu 1** (izin tinggal): buat `tbl_game_events` hari 1–7 yang mengingatkan pemain.
 Bila belum sukses di akhir hari 7: GX Xiang Bai −5 dan pengingat diulang tiap 3 hari. Cek di seed berapa GX awal
@@ -80,7 +80,7 @@ blok Pagi dan memberi PH +10 (istirahat).
 
 | ID | Aktivitas | MH | AT | GX Xiang Bai | Aturan | Dasar survei |
 |---|---|---|---|---|---|---|
-| IZ-01 | Izin via WeChat ke Laoshi | | | penalti etika | Penyusun pesan dengan cek etika WeChat (`03` bagian D). Lolos semua → CE +2. | Q8 50% |
+| IZ-01 | Izin via Tongxin ke Laoshi | | | penalti etika | Penyusun pesan dengan cek etika Tongxin (`03` bagian D). Lolos semua → CE +2. | Q8 50% |
 | IZ-02 | Formulir Izin Portal Kampus | −5 | | | Syarat AL ≥ 1 **atau** LP ≥ 25. Tanpa cek etika. | Q8 19% (+16% surat dokter) |
 | IZ-03 | Bolos Tanpa Izin | | −5 | −10 | `rumor_contribution` +5 ke semua relasi kelas (`SocialManager.TambahRumor(5)`). | Q8 6% |
 

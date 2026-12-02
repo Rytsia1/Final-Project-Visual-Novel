@@ -33,8 +33,8 @@ INSERT INTO tbl_dialogue_nodes (
 (16412, 16412, 'STMS1_10', '', 'Xiang Bai berhenti di tengah napas. Hanya setengah detik. Tangan yang memegang spidol mengencang, dan buku jarinya memutih. Lalu bahunya turun lagi.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 16413, 0, 101, 0, 0, 10, '', 0, ''),
 (16413, 16413, 'STMS1_11', 'Xiang Bai', '手机。 *(Shǒujī. — "Ponsel.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 16414, 0, 101, 0, 0, 10, '', 0, ''),
 (16414, 16414, 'STMS1_12', '', 'Dering itu mati. Dia melanjutkan tepat dari kata yang tadi terputus, dengan nada yang sama persis. Hanya spidolnya yang belum dia lepas.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 16415, 0, 101, 0, 0, 10, '', 0, ''),
-(16415, 16415, 'STMS1_13', 'Xiang Bai', '简报已经发到学习通上。有问题，现在问。 *(Jiǎnbào yǐjīng fā dào Xuéxítōng shàng. Yǒu wèntí, xiànzài wèn. — "Brief sudah diunggah di Xuexitong. Ada pertanyaan, tanyakan sekarang.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 16416, 0, 101, 0, 0, 10, '', 0, ''),
-(16416, 16416, 'STMS1_14', '', 'Ponselku bergetar sekali. Notifikasi dari 学习通, satu berkas baru. Aku belum membukanya. Tidak ada yang mengangkat tangan. Ruangan menahan napas, lima detik, enam. Xiang Bai menunggu. Dia tidak melihat jam. Aku punya satu pertanyaan, dan belum satu baris pun dari brief itu kubaca.', '', 16417, 0, 0, 0, 0, 10, '', 0, ''),
+(16415, 16415, 'STMS1_13', 'Xiang Bai', '简报已经发到智学通上。有问题，现在问。 *(Jiǎnbào yǐjīng fā dào Zhìxuétōng shàng. Yǒu wèntí, xiànzài wèn. — "Brief sudah diunggah di Zhixuetong. Ada pertanyaan, tanyakan sekarang.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 16416, 0, 101, 0, 0, 10, '', 0, ''),
+(16416, 16416, 'STMS1_14', '', 'Ponselku bergetar sekali. Notifikasi dari 智学通, satu berkas baru. Aku belum membukanya. Tidak ada yang mengangkat tangan. Ruangan menahan napas, lima detik, enam. Xiang Bai menunggu. Dia tidak melihat jam. Aku punya satu pertanyaan, dan belum satu baris pun dari brief itu kubaca.', '', 16417, 0, 0, 0, 0, 10, '', 0, ''),
 (16417, 16417, 'STMS1_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== ADEGAN 2A — DI DEPAN KELAS (16420-16435) ====================
@@ -53,7 +53,7 @@ INSERT INTO tbl_dialogue_nodes (
 (16432, 16432, 'STMS1_2A_07', '', 'Dia menulis sesuatu di buku catatannya yang bersih. Aku tidak bisa melihat apa. Dia tidak terlihat marah. Dia terlihat seperti seseorang yang menambahkan satu baris data. Aku membuka brief di bawah meja. Butir ketiga memang ada. Panjangnya dua baris.', '', 16433, 0, 0, 0, 0, 10, '', 0, ''),
 (16433, 16433, 'STMS1_2A_R2', '', '', '', 16434, 0, 0, 0, 0, 10, 'KNOWN:102', 16470, ''),
 (16434, 16434, 'STMS1_2A_HR1', '', 'Layar ponselku menyala satu kali sebelum kelas bubar.', '', 16435, 0, 0, 0, 0, 10, '', 0, ''),
-(16435, 16435, 'STMS1_2A_HR2', 'Haoran (WeChat)', 'relax. he once wrote ''this variable name is a cry for help'' on my code. that means he read it. welcome to the club', 'Assets/Character/Li Haoran/Li Haoran.png', 16470, 0, 102, 0, 0, 10, '', 0, ''),
+(16435, 16435, 'STMS1_2A_HR2', 'Haoran (Tongxin)', 'relax. he once wrote ''this variable name is a cry for help'' on my code. that means he read it. welcome to the club', 'Assets/Character/Li Haoran/Li Haoran.png', 16470, 0, 102, 0, 0, 10, '', 0, ''),
 
 -- ==================== ADEGAN 2B — JAM KERJA (16440-16468) ====================
 (16440, 16440, 'STMS1_2B_01', '', 'Aku membaca brief itu dua kali sebelum kelas bubar, dan sekali lagi sambil makan. Butir ketiga tidak menjawab pertanyaanku. Itu justru yang kuperlukan.', '', 16441, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_professor_office'),
@@ -87,7 +87,7 @@ INSERT INTO tbl_dialogue_nodes (
 (16468, 16468, 'STMS1_2B_16', '', 'Hanya itu. Aku menutup pintu pelan sampai bunyi kliknya hampir tidak terdengar.', '', 16470, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== GABUNG — BARIS KOSONG (16470-16477) ====================
-(16470, 16470, 'STMS1_G_01', '', 'Aku membuka 学习通 lagi. Berkas itu bernama *项目简报 / Project Brief*, dan hanya satu halaman.', '', 16471, 0, 0, 0, 0, 10, '', 0, ''),
+(16470, 16470, 'STMS1_G_01', '', 'Aku membuka 智学通 lagi. Berkas itu bernama *项目简报 / Project Brief*, dan hanya satu halaman.', '', 16471, 0, 0, 0, 0, 10, '', 0, ''),
 (16471, 16471, 'STMS1_G_02', '', '1. 题目自定。 *(Tímù zìdìng. — "Judul ditentukan sendiri.")* — 2. 至少三个数据来源。 *(Zhìshǎo sān ge shùjù láiyuán. — "Minimal tiga sumber data.")* — 3. 可请他人协助，须在报告中注明。 *(Kě qǐng tārén xiézhù, xū zài bàogào zhōng zhùmíng. — "Boleh meminta bantuan orang lain; wajib dicantumkan dalam laporan.")* — 4. 提案汇报：中秋假期后。 *(Tí''àn huìbào: Zhōngqiū jiàqī hòu. — "Presentasi proposal: setelah libur Zhongqiu.")* — 5. 期末汇报。 *(Qīmò huìbào. — "Presentasi akhir.")*', '', 16472, 0, 0, 0, 0, 10, '', 0, ''),
 (16472, 16472, 'STMS1_G_03', '', 'Di bawahnya ada satu baris lagi, dengan garis di tempat jawaban: 题目：______________ *(Tímù: — "Judul:")*. Garis kosong itu tidak menunggu lama. Ada satu masalah yang sudah lama tidak mau pergi dari kepalaku, dan sekarang ia punya tempat.', '', 16473, 0, 0, 0, 0, 10, '', 0, ''),
 (16473, 16473, 'STMS1_G_04', '', 'Aku mengetik pelan-pelan, karena judulnya panjang dan aku tidak mau salah huruf. 题目：*Churn Early-Warning Context Graph with Evidence-Cited AI Answers*', '', 16474, 0, 0, 0, 0, 10, '', 0, ''),

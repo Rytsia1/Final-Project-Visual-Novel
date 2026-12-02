@@ -94,12 +94,12 @@ dijalankan dari menu baru **Game Database/Terapkan Migrasi Aktivitas Survei (v1)
 | Kelas | Tanggung jawab |
 |---|---|
 | `ActivityDefinition` | POCO satu baris `tbl_activities`. |
-| `BalanceConfig` | Cache `tbl_balance_config` → `float Get(key, fallback)`; log warning bila memakai fallback. Menyediakan nilai turunan (pengali kalender, penalti WeChat, Δ menolak) dihitung dari `*_pct` dengan rumus di `03`. |
+| `BalanceConfig` | Cache `tbl_balance_config` → `float Get(key, fallback)`; log warning bila memakai fallback. Menyediakan nilai turunan (pengali kalender, penalti Tongxin, Δ menolak) dihitung dari `*_pct` dengan rumus di `03`. |
 | `SimState` | Snapshot stat pemain + relasi + hari/blok + inventori (snack, apps). Dipakai bersama gameplay & simulator. |
 | `StatusEffects` | `static Flags Evaluate(ph, mh, cfg)` → BrainFog / Homesick / Sick / Withdrawn / Burnout. |
 | `CalendarModifiers` | `static (float mhAcad, float mhAll, float phAll) For(day, cfg)` — aturan "ambil pengali terbesar". |
 | `ActivityRules` | `Availability Check(def, state, npcId)` → boleh/tidak + alasan (untuk tombol abu-abu & tooltip). `ActivityOutcome Resolve(def, state, npcId, choice)` → delta final setelah status, kalender, gerbang, canggung, Brain Fog; termasuk sukses/gagal. **Tanpa efek samping.** |
-| `EtiquetteRules` | Hitung penalti penyusun pesan WeChat dan Δ respons menolak. |
+| `EtiquetteRules` | Hitung penalti penyusun pesan Tongxin dan Δ respons menolak. |
 
 ## Kelas baru (Unity, `Scripts/Core/`)
 
@@ -145,7 +145,7 @@ atau `ActivityExecutor` (mode realistis) — keduanya memakai aturan yang sama.
 | 2 | Logika murni (`StatusEffects`, `CalendarModifiers`, `ActivityRules`, `EtiquetteRules`) + tes EditMode. | Tes mencakup setiap aturan di `01`–`03`. |
 | 3 | `ActivityExecutor` + integrasi titik 1–7 dan 10. | Gameplay lama tetap bisa dimainkan hari 1–7 tanpa error; tidak ada angka hardcode tersisa di file-file itu. |
 | 4 | UI: menu aktivitas dinamis per blok (tombol dari katalog, abu-abu + alasan bila terkunci), pemilih NPC, label status efek, tier HSK. Ikuti pola `Scripts/Editor/IngameSceneBuilder.cs` / `CanvasHierarchyBuilder.cs` untuk membangun hierarki. | Semua 25 aktivitas bisa dipicu dari UI di blok yang sah. |
-| 5 | Penyusun pesan WeChat (SO-02/IZ-01), janji (Q11), event UR-01 minggu 1, event salah menu — node dialog placeholder `[TODO-NARASI]`. Integrasi titik 8, 9, 11, 12. | Alur Sakit → izin → berobat bisa dimainkan ujung ke ujung. |
+| 5 | Penyusun pesan Tongxin (SO-02/IZ-01), janji (Q11), event UR-01 minggu 1, event salah menu — node dialog placeholder `[TODO-NARASI]`. Integrasi titik 8, 9, 11, 12. | Alur Sakit → izin → berobat bisa dimainkan ujung ke ujung. |
 | 6 | Balancing (`05`). | Ketiga arketipe memenuhi target; laporan berisi tabel hasil. |
 
 Jangan lompat ke fase berikutnya bila fase sebelumnya merusak alur lama; perbaiki dulu.

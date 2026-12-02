@@ -34,16 +34,16 @@ INSERT INTO tbl_dialogue_nodes (
 (15314, 15314, 'EV1401_A3', 'Xiang Bai (grup)', '模板已更新。以后有问题私下联系我。
 <size=80%><i>Múbǎn yǐ gēngxīn. Yǐhòu yǒu wèntí sīxià liánxì wǒ. — "Template sudah diperbarui. Lain kali kalau ada masalah, hubungi saya secara pribadi."</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15315, 0, 101, 0, 0, 10, '', 0, ''),
 (15315, 15315, 'EV1401_A4', '', 'File baru muncul di pin. Pengirimnya Xiang Bai. Beberapa menit kemudian, pesan pribadi dari Haoran.', '', 15316, 0, 0, 0, 0, 10, '', 0, ''),
-(15316, 15316, 'EV1401_A5', 'Haoran (WeChat)', 'dude. my bad on the template. u could''ve just pinged me tho 😅', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15316, 15316, 'EV1401_A5', 'Haoran (Tongxin)', 'dude. my bad on the template. u could''ve just pinged me tho 😅', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
 
 -- Cabang B: Iyakan di grup, jelaskan lewat chat pribadi (WeChat Composer)
 (15320, 15320, 'EV1401_B1', 'Devano (grup)', '收到，谢谢老师。
 <size=80%><i>Shōudào, xièxie lǎoshī. — "Diterima, terima kasih, Laoshi."</i></size>', '', 15321, 0, 0, 0, 0, 10, '', 0, ''),
 (15321, 15321, 'EV1401_B2', '', 'Lalu aku membuka chat pribadi dengan Xiang Bai.', '', 15322, 0, 101, 0, 0, 10, '', 0, ''),
 (15322, 15322, 'EV1401_B_WC', '', '', '', 0, 1, 101, 0, 0, 10, '', 0, ''),
-(15323, 15323, 'EV1401_B_PASS', 'Xiang Bai (WeChat)', '模板是去年的。我会更新。谢谢你告诉我。
+(15323, 15323, 'EV1401_B_PASS', 'Xiang Bai (Tongxin)', '模板是去年的。我会更新。谢谢你告诉我。
 <size=80%><i>Múbǎn shì qùnián de. Wǒ huì gēngxīn. Xièxie nǐ gàosu wǒ. — "Templatenya memang yang tahun lalu. Akan saya perbarui. Terima kasih sudah memberi tahu."</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15325, 0, 101, 0, 0, 10, '', 0, ''),
-(15324, 15324, 'EV1401_B_FAIL', 'Xiang Bai (WeChat)', '知道了。
+(15324, 15324, 'EV1401_B_FAIL', 'Xiang Bai (Tongxin)', '知道了。
 <size=80%><i>Zhīdào le. — "Baik."</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15325, 0, 101, 0, 0, 10, '', 0, ''),
 (15325, 15325, 'EV1401_B_END', '', 'Pagi berikutnya, template baru ada di pin grup. Tidak ada penjelasan siapa yang memberi tahu.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -53,67 +53,67 @@ INSERT INTO tbl_dialogue_nodes (
 (15329, 15329, 'EV1401_C3', '', 'Pagi berikutnya, template baru ada di pin grup. Formatnya persis seperti yang kubuat semalam.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- Cabang D: Tanya Haoran dulu lewat chat pribadi
-(15331, 15331, 'EV1401_D1', 'Devano (WeChat)', 'The template in the group, is it last year''s?', '', 15332, 0, 102, 0, 0, 10, '', 0, ''),
+(15331, 15331, 'EV1401_D1', 'Devano (Tongxin)', 'The template in the group, is it last year''s?', '', 15332, 0, 102, 0, 0, 10, '', 0, ''),
 (15332, 15332, 'EV1401_D2', '', 'Balasan datang tiga detik kemudian. Lalu satu lagi. Lalu satu lagi.', 'Assets/Character/Li Haoran/Li Haoran.png', 15333, 0, 102, 0, 0, 10, '', 0, ''),
-(15333, 15333, 'EV1401_D3', 'Haoran (WeChat)', 'wait', 'Assets/Character/Li Haoran/Li Haoran.png', 15334, 0, 102, 0, 0, 10, '', 0, ''),
-(15334, 15334, 'EV1401_D4', 'Haoran (WeChat)', 'OH NO', 'Assets/Character/Li Haoran/Li Haoran.png', 15335, 0, 102, 0, 0, 10, '', 0, ''),
-(15335, 15335, 'EV1401_D5', 'Haoran (WeChat)', 'yeah that''s 2025. my bad. i''ll tell laoshi rn, don''t worry about it', 'Assets/Character/Li Haoran/Li Haoran.png', 15336, 0, 102, 0, 0, 10, '', 0, ''),
+(15333, 15333, 'EV1401_D3', 'Haoran (Tongxin)', 'wait', 'Assets/Character/Li Haoran/Li Haoran.png', 15334, 0, 102, 0, 0, 10, '', 0, ''),
+(15334, 15334, 'EV1401_D4', 'Haoran (Tongxin)', 'OH NO', 'Assets/Character/Li Haoran/Li Haoran.png', 15335, 0, 102, 0, 0, 10, '', 0, ''),
+(15335, 15335, 'EV1401_D5', 'Haoran (Tongxin)', 'yeah that''s 2025. my bad. i''ll tell laoshi rn, don''t worry about it', 'Assets/Character/Li Haoran/Li Haoran.png', 15336, 0, 102, 0, 0, 10, '', 0, ''),
 (15336, 15336, 'EV1401_D6', '', 'Dua puluh menit kemudian, template baru muncul di pin grup. Di bawahnya, Xiang Bai menulis: "@李浩然 谢谢。"', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1410 AJAKAN EDELWEISS (15350-15399) ====================
 (15350, 15350, 'EV1410_RAFF', '', '', '', 15353, 0, 0, 0, 0, 10, 'AFF:104 >= 2', 15351, ''),
 (15351, 15351, 'EV1410_RV_T', '', '', '', 15355, 0, 0, 0, 0, 10, 'EVTVAR:1410:2 == 0', 15356, ''),
 (15353, 15353, 'EV1410_RV_A', '', '', '', 15357, 0, 0, 0, 0, 10, 'EVTVAR:1410:2 == 0', 15358, ''),
-(15355, 15355, 'EV1410_T1', 'Edelweiss (WeChat)', 'Aku lagi di toko boba deket gerbang timur. Mau nggak? Yang pertama aku traktir, yang kedua kamu.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
-(15356, 15356, 'EV1410_T2', 'Edelweiss (WeChat)', 'Devano, kamu udah makan siang belum? Kantin lantai dua ada menu baru. Temenin aku nyobain dong.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
-(15357, 15357, 'EV1410_A1', 'Edelweiss (WeChat)', 'Turun. Sekarang. Aku udah pesenin brown sugar buat kamu. Kalau nggak dateng, aku minum dua-duanya.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
-(15358, 15358, 'EV1410_A2', 'Edelweiss (WeChat)', 'Aku butuh orang buat dengerin aku ngeluh soal tugas. Bayarannya milk tea. Lima menit lagi di depan perpus.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
+(15355, 15355, 'EV1410_T1', 'Edelweiss (Tongxin)', 'Aku lagi di toko boba deket gerbang timur. Mau nggak? Yang pertama aku traktir, yang kedua kamu.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
+(15356, 15356, 'EV1410_T2', 'Edelweiss (Tongxin)', 'Devano, kamu udah makan siang belum? Kantin lantai dua ada menu baru. Temenin aku nyobain dong.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
+(15357, 15357, 'EV1410_A1', 'Edelweiss (Tongxin)', 'Turun. Sekarang. Aku udah pesenin brown sugar buat kamu. Kalau nggak dateng, aku minum dua-duanya.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
+(15358, 15358, 'EV1410_A2', 'Edelweiss (Tongxin)', 'Aku butuh orang buat dengerin aku ngeluh soal tugas. Bayarannya milk tea. Lima menit lagi di depan perpus.', 'Assets/Character/Edelweiss/Edelweiss.png', 15360, 0, 104, 0, 0, 10, '', 0, ''),
 (15360, 15360, 'EV1410_CH', '', '', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 104, 0, 0, 10, '', 0, ''),
-(15361, 15361, 'EV1410_R_ACC', 'Edelweiss (WeChat)', 'Yay! Cepetan, esnya keburu cair.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
-(15362, 15362, 'EV1410_R_PR', 'Edelweiss (WeChat)', 'Oke! Janji ya. Aku catet. (stiker kelingking)', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
-(15363, 15363, 'EV1410_R_BL', 'Edelweiss (WeChat)', '...oh. Oke.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15361, 15361, 'EV1410_R_ACC', 'Edelweiss (Tongxin)', 'Yay! Cepetan, esnya keburu cair.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15362, 15362, 'EV1410_R_PR', 'Edelweiss (Tongxin)', 'Oke! Janji ya. Aku catet. (stiker kelingking)', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15363, 15363, 'EV1410_R_BL', 'Edelweiss (Tongxin)', '...oh. Oke.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 (15364, 15364, 'EV1410_R_PUB1', '', 'Boleh, bentar ya. (Aku mengiyakan dulu di chat.)', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
-(15365, 15365, 'EV1410_R_PUB2', 'Devano (WeChat)', 'Eh maaf, nggak jadi, ada urusan.', '', 15366, 0, 104, 0, 0, 10, '', 0, ''),
-(15366, 15366, 'EV1410_R_PUB3', 'Edelweiss (WeChat)', 'Lho. Ya udah deh.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
-(15367, 15367, 'EV1410_R_SIL', 'Edelweiss (WeChat)', '(satu jam kemudian) Devano?', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15365, 15365, 'EV1410_R_PUB2', 'Devano (Tongxin)', 'Eh maaf, nggak jadi, ada urusan.', '', 15366, 0, 104, 0, 0, 10, '', 0, ''),
+(15366, 15366, 'EV1410_R_PUB3', 'Edelweiss (Tongxin)', 'Lho. Ya udah deh.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15367, 15367, 'EV1410_R_SIL', 'Edelweiss (Tongxin)', '(satu jam kemudian) Devano?', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1411 AJAKAN YANG MEI (15400-15449) ====================
 (15400, 15400, 'EV1411_RAFF', '', '', '', 15403, 0, 0, 0, 0, 10, 'AFF:103 >= 2', 15401, ''),
 (15401, 15401, 'EV1411_RV_T', '', '', '', 15405, 0, 0, 0, 0, 10, 'EVTVAR:1411:2 == 0', 15406, ''),
 (15403, 15403, 'EV1411_RV_A', '', '', '', 15407, 0, 0, 0, 0, 10, 'EVTVAR:1411:2 == 0', 15408, ''),
-(15405, 15405, 'EV1411_T1', 'Yang Mei (WeChat)', 'Good afternoon, Devano. Edelweiss and I will play badminton at the north gym tonight. We need a fourth player. Would you like to join us?', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
-(15406, 15406, 'EV1411_T2', 'Yang Mei (WeChat)', 'Hello. I am going running at the track at seven tonight. It is good for the mind before exams. You are welcome to come.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
-(15407, 15407, 'EV1411_A1', 'Yang Mei (WeChat)', 'Badminton again tonight? I promise I will not aim at your face this time. Probably.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
-(15408, 15408, 'EV1411_A2', 'Yang Mei (WeChat)', 'Seven o''clock, the track. If you are late, you run one extra lap. Those are the rules. I made them just now.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
+(15405, 15405, 'EV1411_T1', 'Yang Mei (Tongxin)', 'Good afternoon, Devano. Edelweiss and I will play badminton at the north gym tonight. We need a fourth player. Would you like to join us?', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
+(15406, 15406, 'EV1411_T2', 'Yang Mei (Tongxin)', 'Hello. I am going running at the track at seven tonight. It is good for the mind before exams. You are welcome to come.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
+(15407, 15407, 'EV1411_A1', 'Yang Mei (Tongxin)', 'Badminton again tonight? I promise I will not aim at your face this time. Probably.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
+(15408, 15408, 'EV1411_A2', 'Yang Mei (Tongxin)', 'Seven o''clock, the track. If you are late, you run one extra lap. Those are the rules. I made them just now.', 'Assets/Character/Yang Mei/Yang Mei.png', 15410, 0, 103, 0, 0, 10, '', 0, ''),
 (15410, 15410, 'EV1411_CH', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
-(15411, 15411, 'EV1411_R_ACC', 'Yang Mei (WeChat)', 'Wonderful. Please wear proper shoes.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15412, 15412, 'EV1411_R_PR', 'Yang Mei (WeChat)', 'Of course. Next week, then. I will remember.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15413, 15413, 'EV1411_R_BL', 'Yang Mei (WeChat)', 'I understand. Have a good evening.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15411, 15411, 'EV1411_R_ACC', 'Yang Mei (Tongxin)', 'Wonderful. Please wear proper shoes.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15412, 15412, 'EV1411_R_PR', 'Yang Mei (Tongxin)', 'Of course. Next week, then. I will remember.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15413, 15413, 'EV1411_R_BL', 'Yang Mei (Tongxin)', 'I understand. Have a good evening.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 (15414, 15414, 'EV1411_R_PUB1', '', 'Sure, I''ll come. (Aku mengiyakan dulu di chat.)', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15415, 15415, 'EV1411_R_PUB2', 'Devano (WeChat)', 'Sorry, something came up. I can''t make it.', '', 15416, 0, 103, 0, 0, 10, '', 0, ''),
-(15416, 15416, 'EV1411_R_PUB3', 'Yang Mei (WeChat)', 'Oh. It is alright. Perhaps another time.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15415, 15415, 'EV1411_R_PUB2', 'Devano (Tongxin)', 'Sorry, something came up. I can''t make it.', '', 15416, 0, 103, 0, 0, 10, '', 0, ''),
+(15416, 15416, 'EV1411_R_PUB3', 'Yang Mei (Tongxin)', 'Oh. It is alright. Perhaps another time.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 (15417, 15417, 'EV1411_R_SIL', '', '(tidak ada pesan lanjutan; status "dibaca" tetap terlihat di sisinya)', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15418, 15418, 'EV1411_CANCEL', 'Yang Mei (WeChat)', 'Please rest well. The court will still be there.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15418, 15418, 'EV1411_CANCEL', 'Yang Mei (Tongxin)', 'Please rest well. The court will still be there.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1412 AJAKAN LI HAORAN (15450-15499) ====================
 (15450, 15450, 'EV1412_RAFF', '', '', '', 15453, 0, 0, 0, 0, 10, 'AFF:102 >= 2', 15451, ''),
 (15451, 15451, 'EV1412_RV_T', '', '', '', 15455, 0, 0, 0, 0, 10, 'EVTVAR:1412:2 == 0', 15456, ''),
 (15453, 15453, 'EV1412_RV_A', '', '', '', 15457, 0, 0, 0, 0, 10, 'EVTVAR:1412:2 == 0', 15458, ''),
-(15455, 15455, 'EV1412_T1', 'Haoran (WeChat)', 'yo, 5v5 tonight? we''re one short. Honor of Kings. u play?', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
-(15456, 15456, 'EV1412_T2', 'Haoran (WeChat)', 'lab crew is doing a game night at 8. no skill required, i''m proof', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
-(15457, 15457, 'EV1412_A1', 'Haoran (WeChat)', 'squad needs u tonight. bring snacks (that''s a joke) (unless?)', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
-(15458, 15458, 'EV1412_A2', 'Haoran (WeChat)', 'tonight. 8pm. i saved u the support role bc u''re the only one who actually listens to calls', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
+(15455, 15455, 'EV1412_T1', 'Haoran (Tongxin)', 'yo, 5v5 tonight? we''re one short. Golden Arena. u play?', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
+(15456, 15456, 'EV1412_T2', 'Haoran (Tongxin)', 'lab crew is doing a game night at 8. no skill required, i''m proof', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
+(15457, 15457, 'EV1412_A1', 'Haoran (Tongxin)', 'squad needs u tonight. bring snacks (that''s a joke) (unless?)', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
+(15458, 15458, 'EV1412_A2', 'Haoran (Tongxin)', 'tonight. 8pm. i saved u the support role bc u''re the only one who actually listens to calls', 'Assets/Character/Li Haoran/Li Haoran.png', 15459, 0, 102, 0, 0, 10, '', 0, ''),
 (15459, 15459, 'EV1412_RKOPI', '', '', '', 15460, 0, 0, 0, 0, 10, 'FLAG:d8_hr_tawaran_kopi && PROMISE:102', 15461, ''),
-(15460, 15460, 'EV1412_KOPI', 'Haoran (WeChat)', 'also u still owe me an iced americano. large. not that i''m counting. (i''m counting)', 'Assets/Character/Li Haoran/Li Haoran.png', 15461, 0, 102, 0, 0, 10, '', 0, ''),
+(15460, 15460, 'EV1412_KOPI', 'Haoran (Tongxin)', 'also u still owe me an iced americano. large. not that i''m counting. (i''m counting)', 'Assets/Character/Li Haoran/Li Haoran.png', 15461, 0, 102, 0, 0, 10, '', 0, ''),
 (15461, 15461, 'EV1412_CH', '', '', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 1, 102, 0, 0, 10, '', 0, ''),
-(15462, 15462, 'EV1412_R_ACC', 'Haoran (WeChat)', 'LET''S GO. i''ll send the room code at 8', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15463, 15463, 'EV1412_R_PR', 'Haoran (WeChat)', 'bet. next week, holding u to it', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15464, 15464, 'EV1412_R_BL', 'Haoran (WeChat)', 'all good man', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15462, 15462, 'EV1412_R_ACC', 'Haoran (Tongxin)', 'LET''S GO. i''ll send the room code at 8', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15463, 15463, 'EV1412_R_PR', 'Haoran (Tongxin)', 'bet. next week, holding u to it', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15464, 15464, 'EV1412_R_BL', 'Haoran (Tongxin)', 'all good man', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
 (15465, 15465, 'EV1412_R_PUB1', '', 'Sure. (Aku mengiyakan dulu di chat.)', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15466, 15466, 'EV1412_R_PUB2', 'Devano (WeChat)', 'Sorry man, can''t make it tonight.', '', 15467, 0, 102, 0, 0, 10, '', 0, ''),
-(15467, 15467, 'EV1412_R_PUB3', 'Haoran (WeChat)', 'np np', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15468, 15468, 'EV1412_R_SIL', 'Haoran (WeChat)', '(dua jam kemudian) 👀', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15469, 15469, 'EV1412_CANCEL', 'Haoran (WeChat)', 'no worries, rest up. we''ll carry. badly. but we''ll carry', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15466, 15466, 'EV1412_R_PUB2', 'Devano (Tongxin)', 'Sorry man, can''t make it tonight.', '', 15467, 0, 102, 0, 0, 10, '', 0, ''),
+(15467, 15467, 'EV1412_R_PUB3', 'Haoran (Tongxin)', 'np np', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15468, 15468, 'EV1412_R_SIL', 'Haoran (Tongxin)', '(dua jam kemudian) 👀', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15469, 15469, 'EV1412_CANCEL', 'Haoran (Tongxin)', 'no worries, rest up. we''ll carry. badly. but we''ll carry', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1420-1422 PENANDA KALENDER (15500-15549) ====================
 -- 1420 Minggu UTS
@@ -126,7 +126,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15516, 15516, 'EV1421_02', '', 'Pagi ini napasku terlihat waktu keluar asrama. Mahasiswa lain sudah memakai jaket tebal yang entah kapan mereka keluarkan. Aku masih memakai jaket yang kubawa dari Indonesia, yang kupikir sudah tebal.', '', 15517, 0, 0, 0, 0, 10, '', 0, ''),
 (15517, 15517, 'EV1421_03', '', 'Radiator di kamar asrama masih dingin waktu kusentuh. Kata papan pengumuman di lantai satu, pemanas baru menyala pertengahan bulan.', '', 15518, 0, 0, 0, 0, 10, '', 0, ''),
 (15518, 15518, 'EV1421_RGX', '', '', '', 15519, 0, 0, 0, 0, 10, 'GX:104 >= @companion_min_guanxi', 0, ''),
-(15519, 15519, 'EV1421_EDEL', 'Edelweiss (WeChat)', 'Udah liat ramalan cuaca? Pake dua lapis. Serius. Tahun pertamaku aku cuma pake satu, terus seminggu flu.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15519, 15519, 'EV1421_EDEL', 'Edelweiss (Tongxin)', 'Udah liat ramalan cuaca? Pake dua lapis. Serius. Tahun pertamaku aku cuma pake satu, terus seminggu flu.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 
 -- 1422 Minggu UAS
 (15530, 15530, 'EV1422_01', '', 'Lampu perpustakaan sudah menyala waktu aku datang, padahal langit di luar masih gelap.', '', 15531, 0, 0, 0, 0, 10, '', 0, ''),
@@ -148,8 +148,8 @@ INSERT INTO tbl_dialogue_options (
 (15303, 15310, 15310, '[Iyakan, perbaiki diam-diam]', 15327, 15327, 0, 0, 0, 0, 0, 'e1401_diam_perbaiki', 'e1401_diam_perbaiki', 1, 1, '', '', ''),
 (15304, 15310, 15310, '[Tanya Haoran dulu lewat chat pribadi]', 15331, 15331, 101, 0, 0, 0, 0, 'e1401_lewat_haoran', 'e1401_lewat_haoran', 1, 1, 'DECLINE_SILENT', '', 'ADD_GX:102:2; RESET_DS:102'),
 
--- Opsi pembuka WeChat Composer di cabang 1401-B (node 15322)
-(15311, 15322, 15322, 'Susun pesan WeChat pribadi ke Dosen Xiang Bai', 15323, 15323, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15323:15324'),
+-- Opsi pembuka Tongxin Composer di cabang 1401-B (node 15322)
+(15311, 15322, 15322, 'Susun pesan Tongxin pribadi ke Dosen Xiang Bai', 15323, 15323, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15323:15324'),
 
 -- Pilihan 1410 Ajakan Edelweiss (node 15360)
 (15351, 15360, 15360, 'Otw.', 15361, 15361, 104, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
@@ -192,7 +192,7 @@ INSERT OR REPLACE INTO tbl_events (
  NULL, '', 0, 'DONE:1130',
  '', '', 1),
 
-(1410, 'Ajakan WeChat Edelweiss (Q11)', 104, 8, 59, 'Siang', 'Any',
+(1410, 'Ajakan Tongxin Edelweiss (Q11)', 104, 8, 59, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15350, 1, 0,
@@ -201,7 +201,7 @@ INSERT OR REPLACE INTO tbl_events (
  NULL, 'Burnout', 1, 'GX:104 >= @companion_min_guanxi',
  '', '', 1),
 
-(1411, 'Ajakan WeChat Yang Mei (Q11)', 103, 8, 59, 'Siang', 'Any',
+(1411, 'Ajakan Tongxin Yang Mei (Q11)', 103, 8, 59, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15400, 1, 0,
@@ -210,7 +210,7 @@ INSERT OR REPLACE INTO tbl_events (
  NULL, 'Burnout', 1, 'GX:103 >= @companion_min_guanxi && !AWAY:103',
  '', '', 1),
 
-(1412, 'Ajakan WeChat Li Haoran (Q11)', 102, 8, 59, 'Siang', 'Any',
+(1412, 'Ajakan Tongxin Li Haoran (Q11)', 102, 8, 59, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0,
  0, 0, 0, NULL,
  NULL, 1, 50, 15450, 1, 0,

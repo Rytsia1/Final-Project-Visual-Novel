@@ -4,7 +4,7 @@
 **Slot:** Sabtu Pagi + Siang (SO-07 Outing, efek per slot dari sheet tetap berlaku). Penutup di awal Malam tidak memakai slot.
 **Pengali:** Masa Adaptasi masih aktif (×1,47 untuk biaya MH aktivitas). Efek dialog di naskah ini tidak dikali.
 **Pemeran:** Devano (POV), Edelweiss, Yang Mei.
-**Latar:** Qingdao. Kampus (fiksi, dimodelkan dari SDUST) di sisi barat teluk; kota lama peninggalan konsesi Jerman di seberangnya.
+**Latar:** Canghai (kota fiksi, terinspirasi kota pesisir Tiongkok utara). Kampus Lanwan (fiksi) di sisi barat teluk; kota lama peninggalan konsesi Jerman di seberangnya.
 
 **Konvensi naskah** (sama dengan Hari 0 dan Hari 4)
 - Teks biasa = narasi / monolog batin Devano
@@ -221,7 +221,7 @@ EDELWEISS: "Woi! Laper! Ayo!"
 
 ## ADEGAN 4 — MAKAN SIANG
 
-Restoran mi Lanzhou, enam meja, papan nama hijau dengan tulisan 清真 di pojoknya. Edelweiss bilang ini restoran pertama yang dia hafal di kota ini, karena di mana pun kamu tersesat di Qingdao, selalu ada satu restoran mi Lanzhou dalam jarak lima menit.
+Restoran mi Lanzhou, enam meja, papan nama hijau dengan tulisan 清真 di pojoknya. Edelweiss bilang ini restoran pertama yang dia hafal di kota ini, karena di mana pun kamu tersesat di Canghai, selalu ada satu restoran mi Lanzhou dalam jarak lima menit.
 
 Dia memesan untuk kami bertiga tanpa melihat menu. Di balik kaca dapur, seorang laki-laki berpeci putih menarik adonan sampai jadi puluhan helai mi dalam beberapa ayunan.
 
@@ -388,7 +388,7 @@ EDELWEISS: "Dua tahun lalu aku duduk di sini dari jam tiga sampai gelap."
 
 Aku tidak duduk. Aku tidak tahu harus duduk atau tidak.
 
-EDELWEISS: "Hari pertama. Pesawatku telat, dan yang mestinya jemput udah pulang duluan. Aku nggak punya WeChat, nggak bisa baca apa-apa. Naik bus yang salah, turun di sini." (Dia tertawa kecil.) "Terus aku duduk aja. Nunggu ada yang nemuin aku."
+EDELWEISS: "Hari pertama. Pesawatku telat, dan yang mestinya jemput udah pulang duluan. Aku nggak punya Tongxin, nggak bisa baca apa-apa. Naik bus yang salah, turun di sini." (Dia tertawa kecil.) "Terus aku duduk aja. Nunggu ada yang nemuin aku."
 
 EDELWEISS: "Nggak ada."
 
@@ -537,13 +537,13 @@ Efek SO-07 per slot (PH −10, MH +15, LP +2, CE +5, Guanxi +10 ke NPC yang ikut
 2. **Pemberian nama Mandarin.** 戴文诺: 戴 dipilih karena bunyinya mirip awal "Devano" dan termasuk marga umum; 文 untuk "tulisan, budaya"; 诺 untuk "janji, kata yang bisa dipegang" (seperti dalam 承诺 dan 一诺千金). Perlu dicek ke penutur asli: apakah kombinasinya terdengar wajar sebagai nama, dan apakah ada konotasi yang tidak diinginkan.
 3. **Menerima pemberian dengan dua tangan** (Opsi P5-D). Dipakai sebagai tanda hormat. Perlu dicek apakah untuk benda sekecil kertas di meja makan hal ini terasa wajar atau berlebihan.
 4. **Kèqi saat membayar** (P4). Edelweiss menolak sekali sebagai basa-basi, dan Devano diharapkan bersikeras. Ini sejalan dengan pola dua putaran di Hari 4, tapi di sini dilakukan oleh dua orang Indonesia, jadi bisa dibaca sebagai basa-basi Indonesia juga. Kemiripan ini disengaja.
-5. **Detail Qingdao — SUDAH DIVALIDASI.**
-   - *Perjalanan:* Qingdao Metro Line 1 menghubungkan Huangdao dengan Shinan lewat terowongan bawah laut sekitar 8,1 km (sekitar 3,49 km di bawah laut). Dari kampus perlu transportasi penghubung dan ganti jalur, jadi "sekitar satu jam" diperlakukan sebagai estimasi. Sumber: [Dinas Perhubungan Shandong](https://jtt.shandong.gov.cn/art/2021/5/26/art_12459_10290462.html).
-   - *Katedral Santo Mikael (圣弥厄尔大教堂):* neo-Romanesque, dua menara, atap merah, dibangun 1932–1934 (konsesi Jerman berakhir 1914). Rancangannya dikaitkan dengan Pater Alfred Fräbel SVD, dan konstruksinya diawasi arsitek Jerman Arthur Bialucha. Kalimat Yang Mei "德国人设计的" tetap akurat. Sumber: [Pemerintah Kota Qingdao](https://www.qingdao.gov.cn/yfqd/qdwl/cjfw/wyqtsjd/202009/t20200910_521996.shtml); [Universitas Stuttgart, 2015](https://elib.uni-stuttgart.de/bitstream/11682/132/1/Band_1.pdf).
-   - *Liyuan (里院) di Dabaodao (大鲍岛):* hunian kolektif bertingkat dengan halaman tengah, perpaduan pengaruh Eropa dan tradisi hunian berhalaman Tionghoa. Sumber: [AIJ, 2022](https://www.jstage.jst.go.jp/article/aija/87/792/87_337/_article/-char/en).
-   - *Platanus (法桐):* paling dikenal di University Road (大学路). Di naskah, pohonnya ada di dekat liyuan di Dabaodao. Ini masih wajar untuk kota lama, tapi kalau mau aman, adegan catur bisa dipindah ke sekitar University Road. Sumber: [AIJ, 2013](https://www.jstage.jst.go.jp/article/aija/78/693/78_2321/_article/-char/en).
-   - *Mi Lanzhou 清真:* pilihan halal yang praktis. Dasar yang lebih kuat untuk laporan ada di surveimu sendiri: **14 dari 32 responden (44%)** di Q9 menyebut memesan makanan, khususnya memastikan menu halal, sebagai situasi bahasa yang sulit. Itu alasan dalam cerita kenapa restoran pertama yang Edelweiss hafal adalah restoran halal. Direktori cabang Mianyan 1915 cukup sebagai bukti pendukung, bukan rujukan utama.
-   - Tangga Edelweiss sengaja tidak diberi nama bukit tertentu, supaya tidak terikat ke satu lokasi nyata.
+5. **Detail Canghai (kota fiksi) — kota rujukan SUDAH DIVALIDASI.** Canghai sengaja fiktif. Detail di bawah dipinjam dari kota pesisir Tiongkok utara sebagai *inspirasi*, bukan dirujuk sebagai fakta kota nyata. Nama kota rujukan sengaja tidak ditulis di naskah; tautan sumber tetap disimpan agar klaimnya bisa dicek.
+   - *Perjalanan:* kota rujukan punya jalur metro yang menyeberangi teluk lewat terowongan bawah laut sekitar 8,1 km (sekitar 3,49 km di bawah laut). Dari kampus perlu transportasi penghubung dan ganti jalur, jadi "sekitar satu jam" diperlakukan sebagai estimasi. Sumber: [Dinas Perhubungan provinsi](https://jtt.shandong.gov.cn/art/2021/5/26/art_12459_10290462.html).
+   - *Katedral Santo Albertus:* terinspirasi gereja neo-Romanesque dua menara beratap merah yang dibangun 1932–1934 di bekas konsesi Jerman (konsesi berakhir 1914). Rancangannya dikaitkan dengan seorang pater SVD dan konstruksinya diawasi arsitek Jerman. Kalimat Yang Mei "德国人设计的" tetap masuk akal di dunia cerita. Sumber: [Pemerintah kota rujukan](https://www.qingdao.gov.cn/yfqd/qdwl/cjfw/wyqtsjd/202009/t20200910_521996.shtml); [Universitas Stuttgart, 2015](https://elib.uni-stuttgart.de/bitstream/11682/132/1/Band_1.pdf).
+   - *Liyuan (里院) di Hongyu:* Hongyu adalah kawasan kota lama fiktif. Liyuan sendiri jenis hunian nyata: kolektif bertingkat dengan halaman tengah, perpaduan pengaruh Eropa dan tradisi hunian berhalaman Tionghoa. Sumber: [AIJ, 2022](https://www.jstage.jst.go.jp/article/aija/87/792/87_337/_article/-char/en).
+   - *Platanus (法桐):* pohon jalan khas kota-kota bekas konsesi. Di naskah, pohonnya ada di dekat liyuan di Hongyu. Wajar untuk kota lama bergaya Eropa. Sumber: [AIJ, 2013](https://www.jstage.jst.go.jp/article/aija/78/693/78_2321/_article/-char/en).
+   - *Mi Lanzhou 清真:* pilihan halal yang praktis (jenis kedai nyata yang tersebar di banyak kota). Dasar yang lebih kuat untuk laporan ada di surveimu sendiri: **14 dari 32 responden (44%)** di Q9 menyebut memesan makanan, khususnya memastikan menu halal, sebagai situasi bahasa yang sulit. Itu alasan dalam cerita kenapa restoran pertama yang Edelweiss hafal adalah restoran halal. Direktori cabang Mianyan 1915 cukup sebagai bukti pendukung, bukan rujukan utama.
+   - Tangga Edelweiss sengaja tidak diberi nama bukit tertentu, supaya tidak terikat ke satu lokasi.
    - *Catatan sumber:* link di riset asal berakhiran `utm_source=chatgpt.com`. Di sini parameter itu sudah dibuang. Sebelum masuk daftar pustaka, buka sendiri tiap sumber dan pastikan isinya memang mendukung klaimnya.
 
 ## LAMPIRAN D — CATATAN UNTUK EVENT BERIKUTNYA

@@ -85,10 +85,10 @@ XIANG BAI: "手机。" *(Shǒujī. — "Ponsel.")*
 Dering itu mati. Dia melanjutkan tepat dari kata yang tadi terputus, dengan nada yang sama persis. Hanya spidolnya
 yang belum dia lepas.
 
-XIANG BAI: "简报已经发到学习通上。有问题，现在问。" *(Jiǎnbào yǐjīng fā dào Xuéxítōng shàng. Yǒu wèntí,
-xiànzài wèn. — "Brief sudah diunggah di Xuexitong. Ada pertanyaan, tanyakan sekarang.")*
+XIANG BAI: "简报已经发到智学通上。有问题，现在问。" *(Jiǎnbào yǐjīng fā dào Zhìxuétōng shàng. Yǒu wèntí,
+xiànzài wèn. — "Brief sudah diunggah di Zhixuetong. Ada pertanyaan, tanyakan sekarang.")*
 
-Ponselku bergetar sekali. Notifikasi dari 学习通, satu berkas baru. Aku belum membukanya.
+Ponselku bergetar sekali. Notifikasi dari 智学通, satu berkas baru. Aku belum membukanya.
 
 Tidak ada yang mengangkat tangan. Ruangan menahan napas, lima detik, enam. Xiang Bai menunggu. Dia tidak melihat
 jam.
@@ -142,7 +142,7 @@ Aku membuka brief di bawah meja. Butir ketiga memang ada. Panjangnya dua baris.
 
 **[JIKA KNOWN:102]**
 > Layar ponselku menyala satu kali sebelum kelas bubar.
-> HAORAN (WeChat): "relax. he once wrote 'this variable name is a cry for help' on my code. that means he read it. welcome to the club"
+> HAORAN (Tongxin): "relax. he once wrote 'this variable name is a cry for help' on my code. that means he read it. welcome to the club"
 
 *(→ ⤷ GABUNG)*
 
@@ -231,7 +231,7 @@ Hanya itu. Aku menutup pintu pelan sampai bunyi kliknya hampir tidak terdengar.
 
 *Kedua cabang bertemu. Waktu bebas.*
 
-Aku membuka 学习通 lagi. Berkas itu bernama *项目简报 / Project Brief*, dan hanya satu halaman.
+Aku membuka 智学通 lagi. Berkas itu bernama *项目简报 / Project Brief*, dan hanya satu halaman.
 
 > 1. 题目自定。 *(Tímù zìdìng. — "Judul ditentukan sendiri.")*
 > 2. 至少三个数据来源。 *(Zhìshǎo sān ge shùjù láiyuán. — "Minimal tiga sumber data.")*
@@ -313,7 +313,7 @@ Arah baris, bukan teks final. Teks akhir ditulis bersama naskah masing-masing.
 | T7 | Pilihan A | `ms1_tanya_publik` set; `ms1_tanya_privat` tidak set |
 | T8 | Pilihan B | `ms1_tanya_privat` dan `ms1_teh` set; `ms1_tanya_publik` tidak set |
 | T9 | Kedua cabang | `ms_proyek_aktif` dan `ms1_aturan_bantuan` set; HUD tugas muncul |
-| T10 | `KNOWN:102` saat Pilihan A vs tidak | Baris WeChat Haoran muncul vs tidak |
+| T10 | `KNOWN:102` saat Pilihan A vs tidak | Baris Tongxin Haoran muncul vs tidak |
 | T11 | Event dimainkan dua kali (kembali ke save lama) | `ONCE`; tidak terpicu lagi |
 | T12 | Event 9 (Xiang Bai: tawaran asisten penelitian) aktif di Pagi yang sama | Event 9 sudah dinonaktifkan; tidak ada dua tawaran proyek yang bertumpuk (lihat Lampiran E, S2) |
 | T13 | 1130 (debut Haoran) terjadi sebelum atau sesudah MS1 | MS1 jalan benar dengan atau tanpa `KNOWN:102` |
@@ -334,11 +334,11 @@ Arah baris, bukan teks final. Teks akhir ditulis bersama naskah masing-masing.
 
 ## LAMPIRAN F — ASUMSI DUNIA YANG DITETAPKAN
 
-Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan SDUST yang diverifikasi.
+Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan kampus nyata mana pun yang diverifikasi.
 
 | Elemen | Ketetapan |
 |---|---|
-| 学习通 | Platform pengumpulan tugas dan unggahan brief (sama dengan EV-02e) |
+| 智学通 | Platform pengumpulan tugas dan unggahan brief (sama dengan EV-02e) |
 | Jam kerja dosen | 12.30–13.30 pada hari kerja, tertempel di pintu ruang kerja |
 | Ruang kerja | Lorong dosen di lantai tiga gedung kuliah |
 | Teh | Dosen menyuguhkan teh tanpa bertanya; tamu menerima dengan dua tangan. Longjing sesuai lembar karakter |

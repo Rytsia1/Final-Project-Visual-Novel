@@ -42,11 +42,16 @@ namespace Tokimemo.Simulation
             string compact = rawCodeOrName.Trim().Replace(" ", "").Replace("_", "").ToUpperInvariant();
             switch (compact)
             {
-                case "WECHATPAY": return "WeChat Pay";
-                case "ALIPAY": return "Alipay";
-                case "TAOBAO": return "Taobao";
+                case "WECHATPAY":
+                case "TONGXINPAY": return "Tongxin Pay";
+                case "ALIPAY":
+                case "HUIPAY": return "Huipay";
+                case "TAOBAO":
+                case "XIAOSHI": return "Xiaoshi";
                 case "BAIDUMAP":
-                case "BAIDUMAPS": return "Baidu Maps";
+                case "BAIDUMAPS":
+                case "PETADITUYUN":
+                case "DITUYUN": return "Peta Dituyun";
                 default: return rawCodeOrName.Trim();
             }
         }

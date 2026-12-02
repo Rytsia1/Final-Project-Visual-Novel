@@ -53,8 +53,8 @@ Di kamar, aku membuka koper. Di kantong samping ada plastik kecil berisi obat-ob
 **C. [Kabari Edelweiss]**
 > Aku mengetik *aku kayaknya sakit*, menghapusnya, lalu mengetiknya lagi dan menekan kirim sebelum sempat berubah pikiran.
 > Balasannya datang dalam waktu kurang dari semenit.
-> EDELWEISS (WeChat): "Demam? Minum air anget. Kalau besok masih, ke klinik kampus. Aku temenin."
-> EDELWEISS (WeChat): "Jangan cuma dibaca. Bales 'oke'."
+> EDELWEISS (Tongxin): "Demam? Minum air anget. Kalau besok masih, ke klinik kampus. Aku temenin."
+> EDELWEISS (Tongxin): "Jangan cuma dibaca. Bales 'oke'."
 > Aku membalas *oke*.
 > `flag: s1203_kabari_edelweiss`
 
@@ -121,13 +121,13 @@ Aku memutarnya sekali lagi. Bagian "masa nggak makan" kudengar tiga kali.
 | Trigger | `STATUS_ONSET Withdrawn` (MH < `@withdrawn_mh_below`) |
 | Prioritas / ulang | 73 / `FIRST_FULL_THEN_TOAST` |
 | Lokasi | Kamar asrama |
-| `toast_text` | `Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.` |
+| `toast_text` | `Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via Tongxin.` |
 
 Ponselku menyala di meja. Aku melihat cahayanya dari tempat tidur dan tidak bergerak.
 
 Menyala lagi.
 
-Waktu akhirnya kuambil, ada angka merah di ikon WeChat. Grup kelas: 99+. Di bawahnya, pesan pribadi yang belum kubuka. Aku membaca pratinjaunya tanpa membukanya, supaya tanda "dibaca" tidak muncul di layar mereka.
+Waktu akhirnya kuambil, ada angka merah di ikon Tongxin. Grup kelas: 99+. Di bawahnya, pesan pribadi yang belum kubuka. Aku membaca pratinjaunya tanpa membukanya, supaya tanda "dibaca" tidak muncul di layar mereka.
 
 Pratinjau yang tampil: satu baris dari setiap NPC yang **sudah dikenal** (`affection_state ≥ 0`), kecuali Xiang Bai, diurutkan dari Guanxi tertinggi. Paling banyak tiga baris.
 
@@ -144,7 +144,7 @@ Pratinjau yang tampil: satu baris dari setiap NPC yang **sudah dikenal** (`affec
 
 **A. [Balas satu pesan]**
 > Aku membuka pesan teratas. Mengetik, menghapus, mengetik lagi. Yang akhirnya terkirim pendek sekali.
-> DEVANO (WeChat): "masih. cuma capek."
+> DEVANO (Tongxin): "masih. cuma capek."
 > Aku menaruh ponsel sebelum balasannya datang. Tapi aku tidak membaliknya.
 > `flag: s1202_balas`
 > `efek: APPLY_ACTIVITY SO-02 ke NPC teratas (aksi cepat; satu-satunya aktivitas sosial yang tidak dikunci status Menarik Diri). Bila SO-02 ke NPC itu sudah dipakai hari ini, efek Guanxi tidak diberikan, DS tetap direset.`
@@ -181,10 +181,10 @@ Brain Fog tidak punya adegan (07 bagian 6.3, keputusan K10). Teks badge dan toas
 | Elemen | Klaim / dasar | Perlu dicek |
 |---|---|---|
 | 请假 (qǐngjià) | Kata kunci untuk izin; muncul di grup kelas | Konfirmasi |
-| Tiga cara izin | WeChat ke Laoshi 50%, formulir portal 19%, bolos 6% (Q8). Surat dokter 16% tidak dijadikan pilihan terpisah | Apakah SDUST mewajibkan surat dokter untuk izin lebih dari satu hari |
+| Tiga cara izin | Tongxin ke Laoshi 50%, formulir portal 19%, bolos 6% (Q8). Surat dokter 16% tidak dijadikan pilihan terpisah | Apakah kampus ini mewajibkan surat dokter untuk izin lebih dari satu hari |
 | Obat dari rumah | Mahasiswa Indonesia biasa membawa obat sendiri dari rumah | Konfirmasi ke responden |
 | Membaca pratinjau tanpa membuka pesan | Menghindari tanda "dibaca" adalah perilaku isolasi yang umum | — |
-| Ibu mengirim pesan suara | Pola komunikasi keluarga Indonesia di grup WhatsApp/WeChat | — |
+| Ibu mengirim pesan suara | Pola komunikasi keluarga Indonesia di grup WhatsApp/Tongxin | — |
 
 ## LAMPIRAN D — KASUS UJI (BVA)
 

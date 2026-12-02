@@ -4,7 +4,7 @@
 - *Gerbang stat diturunkan ke angka yang bisa dicapai: LP ≥ 10 (sebelumnya 30), CE ≥ 15 (sebelumnya 25).*
 - *Jalur Mandarin ditulis ulang ke level HSK 0 ("Mandarin seadanya"): Devano hanya memakai kalimat hafalan, dan kalimat panjang Yang Mei tetap dalam bahasa Inggris.*
 - *Angka efek diperkecil mengikuti patokan sheet (makan bersama = Guanxi +10, SO-02 = CE +1). Guanxi awal Yang Mei 10.*
-- *Aturan baru untuk status Burnout, dan varian sapaan Edelweiss untuk pemain yang sudah chat via WeChat.*
+- *Aturan baru untuk status Burnout, dan varian sapaan Edelweiss untuk pemain yang sudah chat via Tongxin.*
 
 **Konvensi naskah** (lanjutan dari Hari 0)
 - Teks biasa = narasi / monolog batin Devano
@@ -92,7 +92,7 @@ Dia setengah berlari ke arahku, lalu berhenti, berbalik, dan menyerahkan dua kan
 
 Waktu menjemputku dulu, dia tidak seperti ini. Hari itu dia ramah dengan hati-hati. Sekarang dia ramah seperti orang yang sedang di rumah sendiri.
 
-**[JIKA DS(Edelweiss) < 4 sebelum event, artinya pemain sempat menyapa lewat WeChat]**
+**[JIKA DS(Edelweiss) < 4 sebelum event, artinya pemain sempat menyapa lewat Tongxin]**
 > EDELWEISS: "Akhirnya ketemu juga! Chat doang nggak cukup, tahu. Mukamu aja aku udah lupa."
 
 **[JIKA DS(Edelweiss) ≥ 4, artinya pemain tidak pernah menyapa]**
@@ -465,11 +465,11 @@ Aku tahu jawabannya. Aku cuma tidak mau mengatakannya, bahkan di kepalaku sendir
 | P4 Menerima Pujian ★ | `d4_pujian_terima` · `d4_pujian_rendah` · `d4_pujian_bangga` |
 | P5 Nama Baru ★ | `d4_nama_terima_langsung` · `d4_nama_terima_kedua` · `d4_nama_tolak` |
 
-**Data dari sebelum event yang dibaca:** flag `d0_tolak_canda`, `d0_sapa_formal`, `d0_excited_antusias`; nilai DS Edelweiss (ada/tidaknya sapaan WeChat di Hari 1–3, yang terbuka lewat `d0_wechat_edelweiss`)
+**Data dari sebelum event yang dibaca:** flag `d0_tolak_canda`, `d0_sapa_formal`, `d0_excited_antusias`; nilai DS Edelweiss (ada/tidaknya sapaan Tongxin di Hari 1–3, yang terbuka lewat `d0_wechat_edelweiss`)
 
 ## LAMPIRAN B — MATRIKS EFEK
 
-Patokan dari sheet: makan bersama (aktivitas sosial paling efektif) = Guanxi +10; SO-02 Sapa via WeChat = Guanxi +5, CE +1. Satu opsi dialog dibuat jauh di bawah satu aktivitas penuh.
+Patokan dari sheet: makan bersama (aktivitas sosial paling efektif) = Guanxi +10; SO-02 Sapa via Tongxin = Guanxi +5, CE +1. Satu opsi dialog dibuat jauh di bawah satu aktivitas penuh.
 
 | Titik | Opsi | Syarat | Guanxi Yang Mei | CE | Guanxi Edelweiss |
 |---|---|---|---|---|---|

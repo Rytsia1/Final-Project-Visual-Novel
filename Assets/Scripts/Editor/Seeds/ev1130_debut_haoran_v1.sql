@@ -15,11 +15,11 @@ INSERT INTO tbl_dialogue_nodes (
 ) VALUES
 -- ==================== ADEGAN 1 — KALIMAT TERAKHIR ====================
 (15000, 15000, 'EV1130_01', '', 'Kelas Xiang Bai selesai seperti biasanya: tepat waktu, tanpa basa-basi. Dia menutup laptop, lalu mengucapkan satu kalimat terakhir sambil memasukkan kabel ke tas.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15001, 0, 101, 0, 0, 10, '', 0, ''),
-(15001, 15001, 'EV1130_02', 'Xiang Bai', '作业周三之前交到学习通，格式和上次一样。
-<size=80%><i>Zuòyè zhōusān zhīqián jiāo dào Xuéxítōng, géshì hé shàng cì yíyàng. — "Tugas dikumpulkan di Xuexitong sebelum Rabu, formatnya sama seperti kemarin."</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15002, 0, 101, 0, 0, 10, '', 0, ''),
+(15001, 15001, 'EV1130_02', 'Xiang Bai', '作业周三之前交到智学通，格式和上次一样。
+<size=80%><i>Zuòyè zhōusān zhīqián jiāo dào Zhìxuétōng, géshì hé shàng cì yíyàng. — "Tugas dikumpulkan di Zhixuetong sebelum Rabu, formatnya sama seperti kemarin."</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15002, 0, 101, 0, 0, 10, '', 0, ''),
 (15002, 15002, 'EV1130_R1', '', '', '', 15003, 0, 0, 0, 0, 10, 'LP >= @lp_tier1', 15004, ''),
-(15003, 15003, 'EV1130_03_HI', '', '周三. Rabu. 学习通. Sisanya terlalu cepat, tapi dua kata itu cukup untuk tahu apa yang harus kucari.', '', 15005, 0, 0, 0, 0, 10, '', 0, ''),
-(15004, 15004, 'EV1130_03_LO', '', 'Satu-satunya kata yang kutangkap: 学习通. Aku hafal kata itu sejak Xiang Bai menulisnya di WeChat malam itu. Kalimat sebelum dan sesudahnya lewat begitu saja.', '', 15005, 0, 0, 0, 0, 10, '', 0, ''),
+(15003, 15003, 'EV1130_03_HI', '', '周三. Rabu. 智学通. Sisanya terlalu cepat, tapi dua kata itu cukup untuk tahu apa yang harus kucari.', '', 15005, 0, 0, 0, 0, 10, '', 0, ''),
+(15004, 15004, 'EV1130_03_LO', '', 'Satu-satunya kata yang kutangkap: 智学通. Aku hafal kata itu sejak Xiang Bai menulisnya di Tongxin malam itu. Kalimat sebelum dan sesudahnya lewat begitu saja.', '', 15005, 0, 0, 0, 0, 10, '', 0, ''),
 (15005, 15005, 'EV1130_04', '', 'Ruangan mulai bergerak. Kursi bergeser, ritsleting tas, seseorang tertawa di barisan belakang.', '', 15006, 0, 0, 0, 0, 10, '', 0, ''),
 (15006, 15006, 'EV1130_05', '', 'Dua baris di depanku, seorang laki-laki memutar badan sambil memegang gelas kopi kertas. Rambutnya bergelombang dan tidak rapi dengan cara yang kelihatan disengaja. Kemejanya dikancingkan meleset satu lubang. Kerah kirinya lebih tinggi daripada kanannya.', 'Assets/Character/Li Haoran/Li Haoran.png', 15007, 0, 102, 0, 0, 10, '', 0, ''),
 (15007, 15007, 'EV1130_06', '', 'Wajahnya kukenal dari foto profil di grup kelas. Orang yang menulis @全体成员 malam itu.', 'Assets/Character/Li Haoran/Li Haoran.png', 15008, 0, 102, 0, 0, 10, '', 0, ''),
@@ -32,7 +32,7 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>Nǐ jiù shì nàge… — "Kamu yang…"</i></size>', 'Assets/Character/Li Haoran/Li Haoran.png', 15012, 0, 102, 0, 0, 10, '', 0, ''),
 (15012, 15012, 'EV1130_L04', 'Haoran', 'Oh. You''re the residence permit guy. Laoshi told me. Go, go, don''t make him wait.', 'Assets/Character/Li Haoran/Li Haoran.png', 15013, 0, 102, 0, 0, 10, '', 0, ''),
 (15013, 15013, 'EV1130_L05', '', 'Dia merobek pinggiran kertas pembungkus gelas kopinya, menulis sesuatu dengan pulpen yang dia temukan di saku kedua yang dia periksa, lalu menyelipkannya ke tanganku.', 'Assets/Character/Li Haoran/Li Haoran.png', 15014, 0, 102, 0, 0, 10, '', 0, ''),
-(15014, 15014, 'EV1130_L06', 'Haoran', 'WeChat. Add me later. I''m Haoran.', 'Assets/Character/Li Haoran/Li Haoran.png', 15015, 0, 102, 0, 0, 10, '', 0, ''),
+(15014, 15014, 'EV1130_L06', 'Haoran', 'Tongxin. Add me later. I''m Haoran.', 'Assets/Character/Li Haoran/Li Haoran.png', 15015, 0, 102, 0, 0, 10, '', 0, ''),
 (15015, 15015, 'EV1130_L07', '', 'Tulisannya: <code>lihaoran_0211</code>.', 'Assets/Character/Li Haoran/Li Haoran.png', 15016, 0, 102, 0, 0, 10, '', 0, ''),
 (15016, 15016, 'EV1130_L08', '', 'Aku mengikuti Xiang Bai keluar. Waktu menoleh, Haoran sedang menepuk-nepuk saku celananya, mencari pulpen yang baru saja dia pegang.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -56,7 +56,7 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- Balasan Pilihan 1 -> Gabung 15040
 (15033, 15033, 'EV1130_P1A_1', 'Haoran', 'Okay, that''s actually the most important word.', 'Assets/Character/Li Haoran/Li Haoran.png', 15034, 0, 102, 0, 0, 10, '', 0, ''),
-(15034, 15034, 'EV1130_P1A_2', '', '(Dia menarik buku catatanku, menulis 周三 dan sebuah angka di pojok halaman, lalu menggambar panah dari 周三 ke 学习通.)', 'Assets/Character/Li Haoran/Li Haoran.png', 15035, 0, 102, 0, 0, 10, '', 0, ''),
+(15034, 15034, 'EV1130_P1A_2', '', '(Dia menarik buku catatanku, menulis 周三 dan sebuah angka di pojok halaman, lalu menggambar panah dari 周三 ke 智学通.)', 'Assets/Character/Li Haoran/Li Haoran.png', 15035, 0, 102, 0, 0, 10, '', 0, ''),
 (15035, 15035, 'EV1130_P1A_3', 'Haoran', 'Homework. Due Wednesday. Same format as last time. That''s the whole sentence.', 'Assets/Character/Li Haoran/Li Haoran.png', 15040, 0, 102, 0, 0, 10, '', 0, ''),
 
 (15036, 15036, 'EV1130_P1B_1', 'Haoran', 'Cool, cool.', 'Assets/Character/Li Haoran/Li Haoran.png', 15037, 0, 102, 0, 0, 10, '', 0, ''),
@@ -64,7 +64,7 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>(Dia mengangguk juga, menyesap kopinya, lalu berkata ke arah gelas, tidak ke arahku.)</i></size>', 'Assets/Character/Li Haoran/Li Haoran.png', 15040, 0, 102, 0, 0, 10, '', 0, ''),
 
 (15038, 15038, 'EV1130_P1C_1', 'Haoran', '对对对！周三！', 'Assets/Character/Li Haoran/Li Haoran.png', 15039, 0, 102, 0, 0, 10, '', 0, ''),
-(15039, 15039, 'EV1130_P1C_2', 'Haoran', 'Dude. Your tones are legit. Wednesday, Xuexitong, same format. You got it.
+(15039, 15039, 'EV1130_P1C_2', 'Haoran', 'Dude. Your tones are legit. Wednesday, Zhixuetong, same format. You got it.
 <size=80%><i>(Dia mengangkat gelas kopinya seperti bersulang, sedikit kopinya tumpah ke punggung tangannya tanpa dia perhatikan.)</i></size>', 'Assets/Character/Li Haoran/Li Haoran.png', 15040, 0, 102, 0, 0, 10, '', 0, ''),
 
 -- ==================== ADEGAN 3 — SATU PERSEN ====================
@@ -72,7 +72,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15041, 15041, 'EV1130_A3_02', '', 'Dia mengangkat ponselnya. Layarnya menyala sebentar, menampilkan ikon baterai merah, lalu mati.', 'Assets/Character/Li Haoran/Li Haoran.png', 15042, 0, 102, 0, 0, 10, '', 0, ''),
 (15042, 15042, 'EV1130_A3_03', '', 'Haoran menatap layar hitam itu cukup lama.', 'Assets/Character/Li Haoran/Li Haoran.png', 15043, 0, 102, 0, 0, 10, '', 0, ''),
 (15043, 15043, 'EV1130_A3_04', 'Haoran', '...It was at one percent this morning. I thought, ''one percent is a number.''', 'Assets/Character/Li Haoran/Li Haoran.png', 15044, 0, 102, 0, 0, 10, '', 0, ''),
-(15044, 15044, 'EV1130_A3_05', '', 'Dia memasukkan ponsel ke saku, lalu mengulurkan tangan ke arahku. Aku butuh sedetik untuk paham bahwa yang dia minta adalah ponselku. Dia membuka Xuexitong di ponselku, menekan tiga kali, dan berhenti di halaman tugas. Lalu dia mengembalikannya dengan layar menghadapku.', 'Assets/Character/Li Haoran/Li Haoran.png', 15045, 0, 102, 0, 0, 10, '', 0, ''),
+(15044, 15044, 'EV1130_A3_05', '', 'Dia memasukkan ponsel ke saku, lalu mengulurkan tangan ke arahku. Aku butuh sedetik untuk paham bahwa yang dia minta adalah ponselku. Dia membuka Zhixuetong di ponselku, menekan tiga kali, dan berhenti di halaman tugas. Lalu dia mengembalikannya dengan layar menghadapku.', 'Assets/Character/Li Haoran/Li Haoran.png', 15045, 0, 102, 0, 0, 10, '', 0, ''),
 (15045, 15045, 'EV1130_RCE', '', '', '', 15046, 0, 0, 0, 0, 10, 'CE >= @gate_d4_ce', 15047, ''),
 (15046, 15046, 'EV1130_A3_CE', '', 'Di dekat pintu, dua mahasiswi belum pergi. Mereka tidak sedang berbicara satu sama lain. Mereka sedang melihat Haoran, lalu melihat kerahnya, lalu saling melihat.', 'Assets/Character/Li Haoran/Li Haoran.png', 15047, 0, 102, 0, 0, 10, '', 0, ''),
 (15047, 15047, 'EV1130_A3_06', '', 'Kancing kemejanya masih meleset satu lubang.', 'Assets/Character/Li Haoran/Li Haoran.png', 15048, 0, 102, 0, 0, 10, '', 0, ''),
@@ -91,9 +91,9 @@ INSERT INTO tbl_dialogue_nodes (
 (15057, 15057, 'EV1130_P2C_1', '', '(Aku tidak mengatakan apa-apa. Bukan urusanku, dan kami baru kenal tiga menit.)', 'Assets/Character/Li Haoran/Li Haoran.png', 15060, 0, 102, 0, 0, 10, '', 0, ''),
 
 -- ==================== ADEGAN 4 — GELAS KOPI ====================
-(15060, 15060, 'EV1130_A4_01', 'Haoran', 'Okay, add me on WeChat. If the group''s too much, just ping me. I''ll translate. I like translating, honestly. It''s like debugging but for people.', 'Assets/Character/Li Haoran/Li Haoran.png', 15061, 0, 102, 0, 0, 10, '', 0, ''),
+(15060, 15060, 'EV1130_A4_01', 'Haoran', 'Okay, add me on Tongxin. If the group''s too much, just ping me. I''ll translate. I like translating, honestly. It''s like debugging but for people.', 'Assets/Character/Li Haoran/Li Haoran.png', 15061, 0, 102, 0, 0, 10, '', 0, ''),
 (15061, 15061, 'EV1130_RWC', '', '', '', 15062, 0, 0, 0, 0, 10, '!FLAG:d8_wechat_haoran', 15065, ''),
-(15062, 15062, 'EV1130_A4_02', '', 'Ponselnya mati. Dia melihat sekeliling, lalu merobek pinggiran kertas pembungkus gelas kopinya dan menulis ID WeChat-nya dengan pulpen yang dia temukan di saku kedua yang dia periksa.', 'Assets/Character/Li Haoran/Li Haoran.png', 15063, 0, 102, 0, 0, 10, '', 0, ''),
+(15062, 15062, 'EV1130_A4_02', '', 'Ponselnya mati. Dia melihat sekeliling, lalu merobek pinggiran kertas pembungkus gelas kopinya dan menulis ID Tongxin-nya dengan pulpen yang dia temukan di saku kedua yang dia periksa.', 'Assets/Character/Li Haoran/Li Haoran.png', 15063, 0, 102, 0, 0, 10, '', 0, ''),
 (15063, 15063, 'EV1130_A4_03', '', 'Tulisannya: <code>lihaoran_0211</code>.', 'Assets/Character/Li Haoran/Li Haoran.png', 15064, 0, 102, 0, 0, 10, '', 0, ''),
 (15064, 15064, 'EV1130_A4_04', '', 'Aku menambahkannya saat itu juga. Permintaan pertemanan menunggu di ponsel yang sedang mati.', 'Assets/Character/Li Haoran/Li Haoran.png', 15065, 0, 102, 0, 0, 10, '', 0, ''),
 (15065, 15065, 'EV1130_A4_05', 'Haoran', 'And if you ever want to go through the lab stuff together, I''m usually in the lab after five. I''m serious. I''d rather explain stuff than debug alone.', 'Assets/Character/Li Haoran/Li Haoran.png', 15066, 0, 102, 0, 0, 10, '', 0, ''),
@@ -111,20 +111,20 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- Penutup Adegan 4
 (15073, 15073, 'EV1130_END_1', '', 'Haoran berjalan ke pintu, berhenti, berbalik, kembali ke mejanya, dan mengambil gelas kopi yang dia tinggalkan di sana. Sambil lewat, dia mengangkat gelas itu sedikit ke arahku.', 'Assets/Character/Li Haoran/Li Haoran.png', 15074, 0, 102, 0, 0, 10, '', 0, ''),
-(15074, 15074, 'EV1130_END_2', '', 'Kertas pembungkusnya sudah sobek di satu sisi, tempat ID WeChat-nya tadi ditulis.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+(15074, 15074, 'EV1130_END_2', '', 'Kertas pembungkusnya sudah sobek di satu sisi, tempat ID Tongxin-nya tadi ditulis.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
     target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1: Kalimat Terakhir (node 15032)
-(15001, 15032, 15032, '[Jujur] "Honestly? I got 学习通. That''s it."', 15033, 15033, 102, 3, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
+(15001, 15032, 15032, '[Jujur] "Honestly? I got 智学通. That''s it."', 15033, 15033, 102, 3, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
 (15002, 15032, 15032, '[Mengangguk] "Yeah, I got it."', 15036, 15036, 102, 0, 0, 0, 0, 'd8_hr_angguk', 'd8_hr_angguk', 1, 1, '', ''),
 (15003, 15032, 15032, '[Mencoba dalam Mandarin] "老师说……周三？" (Lǎoshī shuō… zhōusān?)', 15038, 15038, 102, 4, 0, 0, 0, 'd8_hr_mandarin', 'd8_hr_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
 
 -- Pilihan 2: Kancing (node 15048)
 (15011, 15048, 15048, '[Bilang pelan, hanya ke dia] "Hey. Your shirt. It''s off by one button."', 15049, 15049, 102, 3, 1, 0, 0, 'd8_hr_kancing_pelan', 'd8_hr_kancing_pelan', 1, 1, '', ''),
-(15012, 15048, 15048, '[Bercanda keras] "Nice look. Is that a Qingdao thing or an American thing?"', 15053, 15053, 102, -2, 0, 0, 0, 'd8_hr_kancing_keras', 'd8_hr_kancing_keras', 1, 1, '', ''),
+(15012, 15048, 15048, '[Bercanda keras] "Nice look. Is that a Canghai thing or an American thing?"', 15053, 15053, 102, -2, 0, 0, 0, 'd8_hr_kancing_keras', 'd8_hr_kancing_keras', 1, 1, '', ''),
 (15013, 15048, 15048, '[Diam saja]', 15057, 15057, 102, 0, 0, 0, 0, 'd8_hr_kancing_diam', 'd8_hr_kancing_diam', 1, 1, '', ''),
 
 -- Pilihan 3: Tawaran (node 15066)

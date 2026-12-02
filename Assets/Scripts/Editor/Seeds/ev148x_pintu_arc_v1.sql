@@ -65,7 +65,7 @@ INSERT INTO tbl_dialogue_nodes (
 (16244, 16244, 'EV1491_C1', '', 'Aku mundur tanpa suara dan menutup pintu sedikit. Di belakangku frasa itu mulai lagi, kali ini sampai selesai.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1492 HARI 37-40 SIANG: YANG TIDAK PERNAH MINTA (16250-16269) ====================
-(16250, 16250, 'EV1492_01', '', 'Siang itu mendung, dan Edelweiss duduk sendirian di meja dekat jendela dengan satu ponsel dan tiga grup WeChat yang bergetar bergantian.', 'Assets/Character/Edelweiss/Edelweiss.png', 16251, 0, 104, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_campus_canteen'),
+(16250, 16250, 'EV1492_01', '', 'Siang itu mendung, dan Edelweiss duduk sendirian di meja dekat jendela dengan satu ponsel dan tiga grup Tongxin yang bergetar bergantian.', 'Assets/Character/Edelweiss/Edelweiss.png', 16251, 0, 104, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_campus_canteen'),
 (16251, 16251, 'EV1492_02', '', 'Aku melihatnya membalas satu per satu. Seseorang minta catatan bab empat. Seseorang bertanya apakah loket cetak masih buka. Seseorang lain bertanya di mana letak ruang rapat yang pindah. Dia menjawab semuanya dalam hitungan detik.', 'Assets/Character/Edelweiss/Edelweiss.png', 16252, 0, 104, 0, 0, 10, '', 0, ''),
 (16252, 16252, 'EV1492_03', '', 'Di sebelah ponselnya ada semangkuk bubur yang sudah dingin dan sama sekali belum disentuh.', 'Assets/Character/Edelweiss/Edelweiss.png', 16253, 0, 104, 0, 0, 10, '', 0, ''),
 (16253, 16253, 'EV1492_04', 'Devano', 'Kamu sudah makan?', '', 16254, 0, 0, 0, 0, 10, '', 0, ''),

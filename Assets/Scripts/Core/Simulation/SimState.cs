@@ -49,7 +49,7 @@ namespace Tokimemo.Simulation
     /// </summary>
     public class SimState
     {
-        public static readonly string[] AllLocalApps = { "WeChat Pay", "Alipay", "Taobao", "Baidu Maps" };
+        public static readonly string[] AllLocalApps = { "Tongxin Pay", "Huipay", "Xiaoshi", "Peta Dituyun" };
 
         public int day = 1;
         public SimTimeBlock timeBlock = SimTimeBlock.Pagi;
@@ -118,11 +118,26 @@ namespace Tokimemo.Simulation
             return false;
         }
 
+        public bool HasLearnedApp(string appName)
+        {
+            if (appsLearned == null || appsLearned.Count == 0 || string.IsNullOrWhiteSpace(appName))
+                return false;
+            string canonical = SimConditionData.NormalizeAppName(appName);
+            if (appsLearned.Contains(canonical) || appsLearned.Contains(appName.Trim()))
+                return true;
+            foreach (string learned in appsLearned)
+            {
+                if (string.Equals(SimConditionData.NormalizeAppName(learned), canonical, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         public string GetNextUnlearnedApp()
         {
             for (int i = 0; i < AllLocalApps.Length; i++)
             {
-                if (!appsLearned.Contains(AllLocalApps[i])) return AllLocalApps[i];
+                if (!HasLearnedApp(AllLocalApps[i])) return AllLocalApps[i];
             }
             return null;
         }
@@ -132,7 +147,7 @@ namespace Tokimemo.Simulation
             var result = new List<string>();
             for (int i = 0; i < AllLocalApps.Length; i++)
             {
-                if (!appsLearned.Contains(AllLocalApps[i])) result.Add(AllLocalApps[i]);
+                if (!HasLearnedApp(AllLocalApps[i])) result.Add(AllLocalApps[i]);
             }
             return result;
         }

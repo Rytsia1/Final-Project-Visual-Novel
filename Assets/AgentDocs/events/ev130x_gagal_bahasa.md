@@ -112,7 +112,7 @@ PETUGAS: "下一个。" *(Xià yí gè. — "Berikutnya.")*
 > Di dinding dekat pintu ada papan berisi empat baris hanzi dan gambar ponsel dengan angka yang dilingkari. Aku memotretnya. Nanti.
 > `flag: s1302_foto_papan`
 
-**B. [Tanya teman lewat WeChat]**
+**B. [Tanya teman lewat Tongxin]**
 > Aku memotret papan petunjuk di dinding dan mengirimnya ke orang pertama di daftar chat yang bukan grup.
 >
 > Balasan datang dari NPC dikenal dengan Guanxi tertinggi (104 / 102 / 103):
@@ -157,7 +157,7 @@ Aku membuka aplikasi terjemahan dan mengangkatnya ke arahnya. Dia mengulang pert
 Dia menunggu. Lalu berhenti menunggu, menulis sesuatu, dan menyodorkan dua kotak obat dan selembar kertas resep.
 
 **[JIKA flag `s1203_kabari_edelweiss`]**
-> Di WeChat, pesan Edelweiss masih paling atas sejak semalam. *Aku temenin.* Aku datang sendiri.
+> Di Tongxin, pesan Edelweiss masih paling atas sejak semalam. *Aku temenin.* Aku datang sendiri.
 
 Di kotak obat tertulis 一日三次，一次两片. Aku mengenali 一, 三, 两. Angka. Tapi angka yang mana untuk apa?
 
@@ -176,8 +176,8 @@ Di kotak obat tertulis 一日三次，一次两片. Aku mengenali 一, 三, 两.
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
 **C. [Kirim foto ke Edelweiss]**
-> EDELWEISS (WeChat): "3x sehari, 2 tablet, abis makan. Itu obat flu biasa kok."
-> EDELWEISS (WeChat): "Lain kali bilang. Aku kan udah bilang aku temenin."
+> EDELWEISS (Tongxin): "3x sehari, 2 tablet, abis makan. Itu obat flu biasa kok."
+> EDELWEISS (Tongxin): "Lain kali bilang. Aku kan udah bilang aku temenin."
 > `flag: s1303_tanya_edelweiss`
 > `efek: dihitung sebagai interaksi dengan Edelweiss (DS direset), tanpa Guanxi`
 
@@ -212,10 +212,10 @@ Semua opsi lain tanpa efek stat. Efek ini hanya berlaku saat adegan penuh diputa
 
 | Elemen | Klaim | Perlu dicek |
 |---|---|---|
-| 清真 (qīngzhēn) | Penanda makanan halal di kantin dan restoran | Apakah kantin SDUST punya jendela 清真 terpisah |
+| 清真 (qīngzhēn) | Penanda makanan halal di kantin dan restoran | Apakah kantin kampus ini punya jendela 清真 terpisah |
 | 红烧肉 | Babi masak kecap, menu kantin yang umum dan berwarna mirip ayam kecap dari jauh | Konfirmasi |
 | R10 | Membeli dua porsi ayam, satu tertukar dengan braised pork. Naskah menambahkan alasan beli dua porsi dan reaksi Devano; inti kejadiannya dari responden | Bila responden R10 bersedia diwawancara (Q15), tanyakan apa yang dia lakukan setelahnya |
-| 驿站 dan 取件码 | Paket kampus diambil di pos pengambilan dengan kode ambil atau empat digit terakhir nomor ponsel | Konfirmasi prosedur di SDUST |
+| 驿站 dan 取件码 | Paket kampus diambil di pos pengambilan dengan kode ambil atau empat digit terakhir nomor ponsel | Konfirmasi prosedur di kampus rujukan |
 | Klinik kampus | Dokter bertanya cepat dan menulis resep dalam hanzi; petunjuk obat 一日三次，一次两片 | Konfirmasi |
 | Kompor listrik kecil di asrama | Banyak asrama melarangnya, tapi mahasiswa tetap memakainya | Bila dianggap menyinggung pihak kampus, ganti dengan ketel listrik |
 

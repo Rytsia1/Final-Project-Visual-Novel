@@ -22,7 +22,7 @@ Node: 16000–16209 (15 node per event).
 | 1475 | Petir malam hari | 57 Malam (Senin) | 58 | 16075–16089 |
 | 1476 | Pagi mulai dingin | 46 Pagi (Kamis) | 50 | 16090–16104 |
 | 1477 | Pemanas belum menyala | 56 Malam (Minggu) | 52 | 16105–16119 |
-| 1478 | Peta Baidu | 35 Siang (Minggu) | 48 | 16120–16134 |
+| 1478 | Peta Dituyun | 35 Siang (Minggu) | 48 | 16120–16134 |
 | 1479 | Pesan antar (外卖) | 41 Siang (Sabtu) | 48 | 16135–16149 |
 | 1480 | Paket pertama di 驿站 | 47 Siang (Jumat) | 50 | 16150–16164 |
 | 1481 | Bayar QR di pedagang jalanan | 51 Siang (Selasa) | 48 | 16165–16179 |
@@ -60,7 +60,7 @@ Seseorang di sampingku bergumam, "带伞了吗？" *(Dài sǎn le ma? — "Bawa 
 > `flag: mn33_lari`
 
 **B. [HANYA JIKA KNOWN:104] [Kirim pesan ke Edelweiss]**
-> EDELWEISS (WeChat): "Aku di lobi! Sini, payungnya cukup buat dua 🌂"
+> EDELWEISS (Tongxin): "Aku di lobi! Sini, payungnya cukup buat dua 🌂"
 > Kami berjalan berdekatan di bawah payung sempit itu, dan sepanjang jalan dia sibuk menjaga agar bahuku tidak basah.
 > `flag: mn33_payung_edel`
 
@@ -227,22 +227,22 @@ Petir pertama datang pukul sembilan lewat sedikit. Tidak keras, tapi jendela ber
 
 **[JIKA GX:103 ≥ @companion_min_guanxi]**
 > Ponselku menyala hampir bersamaan.
-> YANG MEI (WeChat): "……"
-> YANG MEI (WeChat): "打雷了。" *(Dǎ léi le. — "Petir.")*
+> YANG MEI (Tongxin): "……"
+> YANG MEI (Tongxin): "打雷了。" *(Dǎ léi le. — "Petir.")*
 > Dia tidak menulis lebih dari itu. Aku tahu dia tidak akan.
 
 ### ▸ PILIHAN 1 — Balasan
 
 **A. [HANYA JIKA GX:103 ≥ @companion_min_guanxi] [Balas Yang Mei]**
-> *(→ Penyusun pesan WeChat, sama dengan SO-02. Cek etika Q10 berlaku.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Cek etika Q10 berlaku.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > YANG MEI (WeChat): "……谢谢。我没事。" *(……Xièxie. Wǒ méi shì. — "……Terima kasih. Aku baik-baik saja.")*
+> > YANG MEI (Tongxin): "……谢谢。我没事。" *(……Xièxie. Wǒ méi shì. — "……Terima kasih. Aku baik-baik saja.")*
 > > Beberapa menit kemudian dia mengirim satu stiker kucing yang sedang menutup telinga.
 > > `flag: mn57_balas_yangmei`
 >
 > **[JIKA ada pelanggaran etika]**
-> > YANG MEI (WeChat): "好。" *(Hǎo. — "Baik.")* *(dan hanya itu)*
+> > YANG MEI (Tongxin): "好。" *(Hǎo. — "Baik.")* *(dan hanya itu)*
 >
 > `efek: APPLY_ACTIVITY SO-02 dengan NPC 103 (aksi cepat)`
 
@@ -273,7 +273,7 @@ Di jalan menuju gedung kuliah, mahasiswa lain sudah berganti jaket tebal. Aku ma
 Surabaya.
 
 **[JIKA KNOWN:104]**
-> EDELWEISS (WeChat): "Dingin ya? Jangan tunggu pemanasnya, belum ada sampai pertengahan November. Cari jaket!"
+> EDELWEISS (Tongxin): "Dingin ya? Jangan tunggu pemanasnya, belum ada sampai pertengahan November. Cari jaket!"
 
 ### ▸ PILIHAN 1 — Di Gerbang
 
@@ -313,14 +313,14 @@ sentral mulai 15 November.")* Sepuluh hari lebih lambat dari rasa dinginku.
 > `flag: mn56_hangat`
 
 **B. [HANYA JIKA KNOWN:104] [Tanya Edelweiss bagaimana dia bertahan]**
-> EDELWEISS (WeChat): "Tidur pakai kaus kaki, taruh botol air panas di kaki. Percaya deh!"
+> EDELWEISS (Tongxin): "Tidur pakai kaus kaki, taruh botol air panas di kaki. Percaya deh!"
 > `flag: mn56_tips_edel`
 
 *(Event selesai. Tidak ada efek angka. Status `Sakit` tidak diubah.)*
 
 ---
 
-## 1478 — HARI 35 SIANG: PETA BAIDU
+## 1478 — HARI 35 SIANG: PETA DITUYUN
 
 | Field | Nilai |
 |---|---|
@@ -333,7 +333,7 @@ di halte yang sama.
 Peta di ponselku tidak mencatat jalan apa pun.
 
 **[JIKA APP:BAIDUMAP]**
-> Aku membuka Baidu Maps. Garis biru muncul di antara jalan-jalan kecil, dan bus nomor 11 akan tiba dalam tiga menit.
+> Aku membuka Peta Dituyun. Garis biru muncul di antara jalan-jalan kecil, dan bus nomor 11 akan tiba dalam tiga menit.
 > `flag: mn35_peta_baidu`
 > *(Event selesai.)*
 
@@ -400,7 +400,7 @@ Pos kurir kampus adalah ruangan kecil dengan rak-rak tinggi sampai langit-langit
 paket diberi label.
 
 **[JIKA APP:TAOBAO]**
-> Itu paket pertamaku dari Taobao: sebuah lampu meja kecil.
+> Itu paket pertamaku dari Xiaoshi: sebuah lampu meja kecil.
 > `flag: mn47_paket`
 
 **[SELAIN ITU]**
@@ -474,12 +474,12 @@ TEMAN SEKELAS: "满减怎么算？" *(Mǎnjiǎn zěnme suàn? — "Diskon kelipa
 TEMAN SEKELAS LAIN: "先加购物车，十一号再付。" *(Xiān jiā gòuwùchē, shíyī hào zài fù. — "Masukkan keranjang dulu, bayar tanggal sebelas.")*
 
 **[JIKA KNOWN:104]**
-> EDELWEISS (WeChat): "Keranjangku udah 40 item 😭 tolong ingatkan aku, jangan beli semua."
+> EDELWEISS (Tongxin): "Keranjangku udah 40 item 😭 tolong ingatkan aku, jangan beli semua."
 
 ### ▸ PILIHAN 1 — Di Lorong
 
 **A. [Ikut lihat-lihat keranjang]**
-> Aku membuka Taobao sebentar. Sebuah lampu belajar kecil. Aku memasukkannya ke keranjang dan menutup layar.
+> Aku membuka Xiaoshi sebentar. Sebuah lampu belajar kecil. Aku memasukkannya ke keranjang dan menutup layar.
 > `flag: mn55_keranjang`
 
 **B. [Abaikan, fokus belajar]**
@@ -562,11 +562,11 @@ Tidak ada kunci config baru. Tidak ada perubahan inventori (`snack_stock` tidak 
 
 ## LAMPIRAN C — ASUMSI DUNIA YANG DITETAPKAN
 
-Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan SDUST yang diverifikasi.
+Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan kampus nyata mana pun yang diverifikasi.
 
 | Elemen | Ketetapan |
 |---|---|
-| Pemanas sentral Qingdao | Musim pemanas resmi kota 16 November–5 April (iFeng). Tidak ada pengumuman resmi 2026 yang ditemukan, jadi asrama diumumkan "mulai 15 November" sebagai pengumuman internal. Game berakhir 12 November, sehingga pemain tidak pernah merasakan pemanas |
+| Pemanas sentral Canghai | Kota fiksi ini memakai jadwal pemanas kota rujukan: 16 November–5 April (iFeng). Tidak ada pengumuman resmi 2026 yang ditemukan, jadi asrama diumumkan "mulai 15 November" sebagai pengumuman internal. Game berakhir 12 November, sehingga pemain tidak pernah merasakan pemanas |
 | Radiator | Dingin sampai pemanas sentral dinyalakan |
 | 外卖 | Dipesan lewat aplikasi; kurir menelepon saat tiba |
 | 快递驿站 | Paket ditaruh di rak bernomor; 取件码 dikirim lewat pesan |
@@ -603,7 +603,7 @@ Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan ke
 
 | # | Hal | Default |
 |---|---|---|
-| M1 | Pengumuman asrama "mulai 15 November" | Fiktif internal, tidak mengklaim pengumuman resmi SDUST |
+| M1 | Pengumuman asrama "mulai 15 November" | Fiktif internal, tidak mengklaim pengumuman resmi kampus mana pun |
 | M2 | Event di UAS (Hari 53, 55–59) | Adegan ringan, prioritas di bawah penanda UAS |
 | M3 | Dampak mekanis pilihan | Tidak ada; flag dan callback saja |
 | M4 | Keranjang belanja (1482) | Tidak ada pembelian di dalam game; hanya atmosfer |

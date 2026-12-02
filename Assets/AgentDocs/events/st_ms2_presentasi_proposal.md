@@ -212,7 +212,7 @@ Blog itu memang mengutip laporan resmi. Aku tahu itu. Laporannya ada di tabku, e
 > `efek: response_code DECLINE_PUBLIC_YES ke 101 (kunci decline_public_yes_laoshi_pct). mianzi_ok = 1. Adegan 3 membuka cabang kunjungan jam kerja`
 
 **C. [Terima, dan sebut janji]**
-> AKU: "谢谢老师。放假前我补上替代来源，发到学习通。" *(Xièxie lǎoshī. Fàngjià qián wǒ bǔshàng tìdài láiyuán, fā dào Xuéxítōng. — "Terima kasih, Laoshi. Sebelum libur saya lengkapi sumber penggantinya dan kirim ke Xuexitong.")*
+> AKU: "谢谢老师。放假前我补上替代来源，发到智学通。" *(Xièxie lǎoshī. Fàngjià qián wǒ bǔshàng tìdài láiyuán, fā dào Zhìxuétōng. — "Terima kasih, Laoshi. Sebelum libur saya lengkapi sumber penggantinya dan kirim ke Zhixuetong.")*
 > Xiang Bai menulis sesuatu. Kali ini aku melihat tulisannya: satu garis, lalu sebuah angka. Tanggal.
 > XIANG BAI: "好。" *(Hǎo. — "Baik.")*
 > Aku baru sadar bahwa aku baru saja membuat janji, dan bahwa "sebelum libur" tinggal dua hari.
@@ -306,21 +306,21 @@ XIANG BAI: "你当着全班说'我会更换'。很好。" *(Nǐ dāngzhe quán b
 **[HASIL: baik → `ms2_hasil_baik`]**
 > Aku keluar dari ruang kuliah dengan perasaan bahwa tidak ada yang runtuh. Itu bukan perasaan menang. Itu perasaan sesuatu yang bisa dipertahankan.
 > Satu pesan masuk saat aku menuruni tangga.
-> XIANG BAI (WeChat): "反馈已发到学习通。周三前读完。" *(Fǎnkuì yǐ fā dào Xuéxítōng. Zhōusān qián dú wán. — "Umpan balik sudah diunggah di Xuexitong. Baca sebelum Rabu.")*
+> XIANG BAI (Tongxin): "反馈已发到智学通。周三前读完。" *(Fǎnkuì yǐ fā dào Zhìxuétōng. Zhōusān qián dú wán. — "Umpan balik sudah diunggah di Zhixuetong. Baca sebelum Rabu.")*
 > Tidak ada kata pujian. Tapi dia menulis "baca sebelum Rabu", bukan "baca". Itu berarti dia menunggu aku membacanya.
 
 **[HASIL: cukup → `ms2_hasil_cukup`]**
 > Aku keluar dari ruang kuliah dengan kepala yang terasa dua ukuran lebih besar. Bukan gagal. Tapi bukan juga yang kuharapkan.
-> XIANG BAI (WeChat): "有基础，但不稳。放假前把第二部分改好。" *(Yǒu jīchǔ, dàn bù wěn. Fàngjià qián bǎ dì-èr bùfen gǎi hǎo. — "Ada dasarnya, tapi belum stabil. Perbaiki bagian kedua sebelum libur.")*
+> XIANG BAI (Tongxin): "有基础，但不稳。放假前把第二部分改好。" *(Yǒu jīchǔ, dàn bù wěn. Fàngjià qián bǎ dì-èr bùfen gǎi hǎo. — "Ada dasarnya, tapi belum stabil. Perbaiki bagian kedua sebelum libur.")*
 > Dua kalimat, tanpa tanda seru. Tapi ada tenggat, dan tenggat berarti dia masih menganggap ini layak diperbaiki.
 
 **[HASIL: buruk → `ms2_hasil_buruk`]**
 > Aku berdiri di tangga lama sekali. Orang-orang melewatiku. Tidak ada yang menyentuhku, dan itu pun kebaikan kecil.
-> XIANG BAI (WeChat): "第二、第三部分重做。放假前提交。" *(Dì-èr, dì-sān bùfen chóngzuò. Fàngjià qián tíjiāo. — "Bagian kedua dan ketiga dikerjakan ulang. Kumpulkan sebelum libur.")*
+> XIANG BAI (Tongxin): "第二、第三部分重做。放假前提交。" *(Dì-èr, dì-sān bùfen chóngzuò. Fàngjià qián tíjiāo. — "Bagian kedua dan ketiga dikerjakan ulang. Kumpulkan sebelum libur.")*
 > Dia menulisnya dengan kalimat yang sama pendek seperti biasa. Aku memutuskan bahwa ketenangan itu lebih mudah ditanggung daripada kemarahan.
 
 **[SEMUA HASIL]**
-> Ponselku bergetar sekali lagi. Notifikasi 学习通: satu halaman baru, dengan judul proyekku di bagian atas dan sebuah kolom komentar di bawahnya. Kosong, belum ada isi.
+> Ponselku bergetar sekali lagi. Notifikasi 智学通: satu halaman baru, dengan judul proyekku di bagian atas dan sebuah kolom komentar di bawahnya. Kosong, belum ada isi.
 > Aku membukanya, melihat judul yang kuketik di brief itu, lalu menutupnya.
 
 `flag: ms2_selesai`
@@ -433,7 +433,7 @@ Arah baris, bukan teks final.
 
 ## LAMPIRAN F — ASUMSI DUNIA YANG DITETAPKAN
 
-Mengikuti kebiasaan kampus Tiongkok. Bukan data survei dan bukan kebijakan SDUST yang diverifikasi.
+Mengikuti kebiasaan kampus Tiongkok. Bukan data survei dan bukan kebijakan kampus nyata mana pun yang diverifikasi.
 
 | Elemen | Ketetapan |
 |---|---|

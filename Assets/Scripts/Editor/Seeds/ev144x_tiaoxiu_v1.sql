@@ -18,7 +18,7 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- Cabang A: Tahu info grup
 (15651, 15651, 'EV1440_A_R1', '', '', '', 15652, 0, 0, 0, 0, 10, 'GX:104 >= @companion_min_guanxi && !(LP >= @lp_tier1)', 15653, ''),
-(15652, 15652, 'EV1440_A_ED', 'Edelweiss (WeChat)', 'Besok Minggu masuk ya!! 调休. Jangan bangun siang.', 'Assets/Character/Edelweiss/Edelweiss.png', 15654, 0, 104, 0, 0, 10, '', 0, ''),
+(15652, 15652, 'EV1440_A_ED', 'Edelweiss (Tongxin)', 'Besok Minggu masuk ya!! 调休. Jangan bangun siang.', 'Assets/Character/Edelweiss/Edelweiss.png', 15654, 0, 104, 0, 0, 10, '', 0, ''),
 (15653, 15653, 'EV1440_A_GRUP', '', 'Pengumuman di grup kelas dua hari lalu: 9月20日（周日）正常上课. Tanggal 20, hari Minggu, kuliah seperti biasa. Waktu pertama membacanya, kupikir aku salah menerjemahkan.', '', 15654, 0, 0, 0, 0, 10, '', 0, ''),
 (15654, 15654, 'EV1440_A_END', '', 'Aku berangkat jam tujuh empat puluh. Jalan ke gedung kuliah sama ramainya dengan hari Senin. Toko-toko di luar gerbang buka seperti biasa. Hanya kalender di ponselku yang masih mewarnai hari ini dengan merah.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -31,8 +31,8 @@ INSERT INTO tbl_dialogue_nodes (
 (15666, 15666, 'EV1440_B_CH1', '', '', '', 0, 1, 101, 0, 0, 10, '', 0, ''),
 
 (15667, 15667, 'EV1440_B_A1', '', 'Aku sampai di pintu kelas dengan napas terputus-putus, kaus yang kupakai tidur masih di balik jaket. Xiang Bai berhenti bicara. Dia melihat jam di dinding, lalu melihatku, lalu menunjuk kursi kosong di barisan paling belakang dengan dagunya. Dia melanjutkan kalimatnya dari kata yang tadi terputus.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15672, 0, 101, 0, 0, 10, '', 0, ''),
-(15668, 15668, 'EV1440_B_B1_OK', 'Xiang Bai (WeChat)', '调休。以后注意看群通知。 *(Tiáoxiū. Yǐhòu zhùyì kàn qún tōngzhī. — "Hari masuk pengganti. Lain kali perhatikan pengumuman di grup.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15670, 0, 101, 0, 0, 10, '', 0, ''),
-(15669, 15669, 'EV1440_B_B1_FAIL', 'Xiang Bai (WeChat)', '知道了。 *(Zhīdào le. — "Baik.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15670, 0, 101, 0, 0, 10, '', 0, ''),
+(15668, 15668, 'EV1440_B_B1_OK', 'Xiang Bai (Tongxin)', '调休。以后注意看群通知。 *(Tiáoxiū. Yǐhòu zhùyì kàn qún tōngzhī. — "Hari masuk pengganti. Lain kali perhatikan pengumuman di grup.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15670, 0, 101, 0, 0, 10, '', 0, ''),
+(15669, 15669, 'EV1440_B_B1_FAIL', 'Xiang Bai (Tongxin)', '知道了。 *(Zhīdào le. — "Baik.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 15670, 0, 101, 0, 0, 10, '', 0, ''),
 (15670, 15670, 'EV1440_B_B2', '', 'Aku mencari 调休 di aplikasi terjemahan. *Penyesuaian hari kerja dan libur.* Lalu artikel panjang soal libur Hari Nasional yang kubaca sampai habis.', '', 15672, 0, 0, 0, 0, 10, '', 0, ''),
 (15671, 15671, 'EV1440_B_C1', '', 'Kuliahnya tinggal satu jam. Aku menaruh ponsel dan menatap langit-langit. Notifikasi grup masih masuk satu per satu.', '', 15672, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -59,7 +59,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15712, 15712, 'EV1441_B_03', '', 'Butuh beberapa detik sampai aku sadar. Ini bukan pertama kalinya.', '', 15713, 0, 0, 0, 0, 10, '', 0, ''),
 (15713, 15713, 'EV1441_B_CH', '', '', '', 0, 1, 101, 0, 0, 10, '', 0, ''),
 (15714, 15714, 'EV1441_B_A1', '', 'Xiang Bai tidak berhenti bicara kali ini. Dia hanya melihat jam di dinding, lalu kembali ke papan tulis. Itu lebih buruk.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, ''),
-(15715, 15715, 'EV1441_B_B1', 'Xiang Bai (WeChat)', '知道了。 *(Zhīdào le. — "Baik.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, ''),
+(15715, 15715, 'EV1441_B_B1', 'Xiang Bai (Tongxin)', '知道了。 *(Zhīdào le. — "Baik.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, ''),
 (15716, 15716, 'EV1441_B_C1', '', 'Kuliahnya tinggal satu jam. Aku menaruh ponsel dan menatap langit-langit. Notifikasi grup masih masuk satu per satu.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (

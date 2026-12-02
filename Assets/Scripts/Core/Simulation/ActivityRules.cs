@@ -255,7 +255,7 @@ namespace Tokimemo.Simulation
                 def.isSurveyDerived &&
                 !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
             {
-                return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa WeChat (SO-02).");
+                return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa Tongxin (SO-02).");
             }
 
             // 8. Prasyarat keras IZ-02 (AL >= 1 atau LP >= gate_lp_portal)
@@ -329,7 +329,7 @@ namespace Tokimemo.Simulation
                 {
                     if (targetNpcId > 0 && state.wechatGreetedNpcIdsToday.Contains(targetNpcId))
                     {
-                        return ActivityAvailability.Locked("Sudah menyapa NPC ini lewat WeChat hari ini (maks 1x/NPC/hari).");
+                        return ActivityAvailability.Locked("Sudah menyapa NPC ini lewat Tongxin hari ini (maks 1x/NPC/hari).");
                     }
                     if (targetNpcId == 0 && state.relations.Count > 0)
                     {
@@ -339,7 +339,7 @@ namespace Tokimemo.Simulation
                             if (r.affectionState >= 0 && !state.wechatGreetedNpcIdsToday.Contains(r.npcId)) { anyLeft = true; break; }
                         }
                         if (!anyLeft)
-                            return ActivityAvailability.Locked("Semua NPC sudah disapa lewat WeChat hari ini.");
+                            return ActivityAvailability.Locked("Semua NPC sudah disapa lewat Tongxin hari ini.");
                     }
                 }
                 else
@@ -516,8 +516,9 @@ namespace Tokimemo.Simulation
             // 3. UR-05: belajar 1 aplikasi lokal
             if (code == "UR-05")
             {
-                string chosenApp = !string.IsNullOrEmpty(choice.appNameToLearn) && !state.appsLearned.Contains(choice.appNameToLearn)
-                    ? choice.appNameToLearn
+                string requestedApp = SimConditionData.NormalizeAppName(choice.appNameToLearn);
+                string chosenApp = !string.IsNullOrEmpty(requestedApp) && !state.HasLearnedApp(requestedApp)
+                    ? requestedApp
                     : state.GetNextUnlearnedApp();
                 outcome.learnedAppName = chosenApp;
                 outcome.dAppLiteracy = string.IsNullOrEmpty(chosenApp) ? 0 : 1;
@@ -554,11 +555,11 @@ namespace Tokimemo.Simulation
                 dEtiq += wcEval.bonusEtiquette;
                 if (!wcEval.passedAll)
                 {
-                    outcome.summaryNote = "Pelanggaran etika WeChat: " + string.Join(", ", wcEval.violations);
+                    outcome.summaryNote = "Pelanggaran etika Tongxin: " + string.Join(", ", wcEval.violations);
                 }
                 else
                 {
-                    outcome.summaryNote = $"Etika WeChat sempurna (CE +{wcEval.bonusEtiquette}).";
+                    outcome.summaryNote = $"Etika Tongxin sempurna (CE +{wcEval.bonusEtiquette}).";
                 }
             }
 

@@ -71,7 +71,7 @@ di grup kelas.
 
 `TAHU_INFO_GRUP` = `LP >= @lp_tier1 || AL >= 1 || FLAG:tx_cek_grup || GX:104 >= @companion_min_guanxi`
 
-Artinya Devano tahu kalau dia bisa membaca hanzi pengumumannya, bisa memakai fitur terjemahan WeChat, sudah
+Artinya Devano tahu kalau dia bisa membaca hanzi pengumumannya, bisa memakai fitur terjemahan Tongxin, sudah
 terbiasa memeriksa grup (pelajaran dari Hari 7), atau cukup dekat dengan Edelweiss sampai Edelweiss
 memberi tahu. Simpan sebagai kunci ekspresi bernama di config atau konstanta evaluator, supaya tidak ditulis
 ulang di setiap node.
@@ -121,13 +121,13 @@ Jam di layar: 09.40. Kuliahnya mulai jam delapan.
 > `efek: APPLY_ACTIVITY AK-01 varian terlambat (biaya normal; gain AT × @late_class_gain_mult; Guanxi Xiang Bai @late_class_gx_penalty)`
 
 **B. [Kirim pesan izin ke Xiang Bai]**
-> *(→ Penyusun pesan WeChat, sama dengan IZ-01. Isi alasan: tidak tahu ada kuliah pengganti.)*
+> *(→ Penyusun pesan Tongxin, sama dengan IZ-01. Isi alasan: tidak tahu ada kuliah pengganti.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > XIANG BAI (WeChat): "调休。以后注意看群通知。" *(Tiáoxiū. Yǐhòu zhùyì kàn qún tōngzhī. — "Hari masuk pengganti. Lain kali perhatikan pengumuman di grup.")*
+> > XIANG BAI (Tongxin): "调休。以后注意看群通知。" *(Tiáoxiū. Yǐhòu zhùyì kàn qún tōngzhī. — "Hari masuk pengganti. Lain kali perhatikan pengumuman di grup.")*
 >
 > **[JIKA ada pelanggaran etika]**
-> > XIANG BAI (WeChat): "知道了。" *(Zhīdào le. — "Baik.")*
+> > XIANG BAI (Tongxin): "知道了。" *(Zhīdào le. — "Baik.")*
 >
 > Aku mencari 调休 di aplikasi terjemahan. *Penyesuaian hari kerja dan libur.* Lalu artikel panjang soal libur Hari Nasional yang kubaca sampai habis.
 > `flag: tx7_izin`
@@ -199,7 +199,7 @@ Grup kelas: 51 pesan baru.
 
 Butuh beberapa detik sampai aku sadar. Ini bukan pertama kalinya.
 
-Pilihan dan efek **sama dengan P1 Hari 7** (A lari ke kelas / B izin lewat WeChat / C tidak masuk), dengan
+Pilihan dan efek **sama dengan P1 Hari 7** (A lari ke kelas / B izin lewat Tongxin / C tidak masuk), dengan
 teks berikut:
 
 | Opsi | Teks pengganti |
@@ -246,7 +246,7 @@ Tandai keduanya `is_survey_derived = 0` di kolom `source` supaya tidak ikut inva
 | Elemen | Klaim | Perlu dicek |
 |---|---|---|
 | 调休 | Hari libur nasional digabung dengan akhir pekan, lalu "dibayar" dengan masuk di hari Sabtu/Minggu. Tanggal 2026 dari pengumuman resmi | — |
-| Jadwal kuliah di hari pengganti | Naskah memakai kuliah Xiang Bai seperti hari Senin. Kampus biasanya mengumumkan jadwal hari mana yang dipakai | Bagaimana SDUST mengumumkannya, dan apakah lewat grup kelas |
+| Jadwal kuliah di hari pengganti | Naskah memakai kuliah Xiang Bai seperti hari Senin. Kampus biasanya mengumumkan jadwal hari mana yang dipakai | Bagaimana kampus rujukan mengumumkannya, dan apakah lewat grup kelas |
 | Absen oleh dosen dan permintaan penjelasan di grup | Umum di kelas Tiongkok | Konfirmasi |
 | Toko di luar kampus tetap buka hari Minggu | Wajar, toko memang buka hari Minggu; dipakai hanya sebagai suasana | — |
 

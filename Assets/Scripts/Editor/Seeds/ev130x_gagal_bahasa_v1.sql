@@ -63,13 +63,13 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
 (15239, 15239, 'EV1302_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 -- Cabang A: Foto papan petunjuk
 (15240, 15240, 'EV1302_A1', '', 'Di dinding dekat pintu ada papan berisi empat baris hanzi dan gambar ponsel dengan angka yang dilingkari. Aku memotretnya. Nanti.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
--- Cabang B: Tanya teman lewat WeChat (NPC dikenal dengan Guanxi tertinggi: 104 / 102 / 103)
+-- Cabang B: Tanya teman lewat Tongxin (NPC dikenal dengan Guanxi tertinggi: 104 / 102 / 103)
 (15241, 15241, 'EV1302_B1', '', 'Aku memotret papan petunjuk di dinding dan mengirimnya ke orang pertama di daftar chat yang bukan grup.', '', 15242, 0, 0, 0, 0, 10, '', 0, ''),
 (15242, 15242, 'EV1302_B_R1', '', '', '', 15245, 0, 0, 0, 0, 10, 'KNOWN:102 && GX:102 > GX:104 && (!KNOWN:103 || GX:102 >= GX:103)', 15243, ''),
 (15243, 15243, 'EV1302_B_R2', '', '', '', 15246, 0, 0, 0, 0, 10, 'KNOWN:103 && GX:103 > GX:104', 15244, ''),
-(15244, 15244, 'EV1302_B_104', 'Edelweiss (WeChat)', '取件码 = kode ambil, biasanya angka kayak 8-2-3-1. 尾号 = 4 angka terakhir nomor HP-mu. Besok bawa dua-duanya. Mau aku temenin?', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
-(15245, 15245, 'EV1302_B_102', 'Li Haoran (WeChat)', '取件码 is the pickup code, 尾号 is the last 4 digits of your phone number. If you don''t have the app, just tell them the 4 digits. Ez.', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
-(15246, 15246, 'EV1302_B_103', 'Yang Mei (WeChat)', '取件码 means pickup code. 尾号 means the last four digits of your phone number. You may tell them only the four digits. Good luck tomorrow.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15244, 15244, 'EV1302_B_104', 'Edelweiss (Tongxin)', '取件码 = kode ambil, biasanya angka kayak 8-2-3-1. 尾号 = 4 angka terakhir nomor HP-mu. Besok bawa dua-duanya. Mau aku temenin?', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15245, 15245, 'EV1302_B_102', 'Li Haoran (Tongxin)', '取件码 is the pickup code, 尾号 is the last 4 digits of your phone number. If you don''t have the app, just tell them the 4 digits. Ez.', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(15246, 15246, 'EV1302_B_103', 'Yang Mei (Tongxin)', '取件码 means pickup code. 尾号 means the last four digits of your phone number. You may tell them only the four digits. Good luck tomorrow.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 -- Cabang C: Pulang
 (15247, 15247, 'EV1302_C1', '', 'Paketnya akan menunggu. Aku tidak tahu berapa lama.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -83,7 +83,7 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
 (15263, 15263, 'EV1303_05', '', 'Aku membuka aplikasi terjemahan dan mengangkatnya ke arahnya. Dia mengulang pertanyaannya ke ponselku dengan suara lebih keras. Aplikasinya menerjemahkan tiga pertanyaan sebagai satu kalimat yang tidak masuk akal.', 'Assets/Character/Minor/Petugas_Medis.png', 15264, 0, 0, 0, 0, 10, '', 0, ''),
 (15264, 15264, 'EV1303_06', '', 'Dia menunggu. Lalu berhenti menunggu, menulis sesuatu, dan menyodorkan dua kotak obat dan selembar kertas resep.', 'Assets/Character/Minor/Petugas_Medis.png', 15265, 0, 0, 0, 0, 10, '', 0, ''),
 (15265, 15265, 'EV1303_R1', '', '', '', 15266, 0, 0, 0, 0, 10, 'FLAG:s1203_kabari_edelweiss', 15267, ''),
-(15266, 15266, 'EV1303_EDEL_CALL', '', 'Di WeChat, pesan Edelweiss masih paling atas sejak semalam. <i>Aku temenin.</i> Aku datang sendiri.', '', 15267, 0, 0, 0, 0, 10, '', 0, ''),
+(15266, 15266, 'EV1303_EDEL_CALL', '', 'Di Tongxin, pesan Edelweiss masih paling atas sejak semalam. <i>Aku temenin.</i> Aku datang sendiri.', '', 15267, 0, 0, 0, 0, 10, '', 0, ''),
 (15267, 15267, 'EV1303_07', '', 'Di kotak obat tertulis 一日三次，一次两片. Aku mengenali 一, 三, 两. Angka. Tapi angka yang mana untuk apa?', '', 15268, 0, 0, 0, 0, 10, '', 0, ''),
 (15268, 15268, 'EV1303_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 -- Cabang A: Tanya sekali lagi dengan isyarat
@@ -93,8 +93,8 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
 -- Cabang B: Foto petunjuk obat
 (15272, 15272, 'EV1303_B1', '', 'Di kamar, aplikasi terjemahan membaca kotaknya dengan benar: <i>tiga kali sehari, sekali dua tablet.</i> Kertas resepnya tidak terbaca sama sekali.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 -- Cabang C: Kirim foto ke Edelweiss
-(15273, 15273, 'EV1303_C1', 'Edelweiss (WeChat)', '3x sehari, 2 tablet, abis makan. Itu obat flu biasa kok.', 'Assets/Character/Edelweiss/Edelweiss.png', 15274, 0, 104, 0, 0, 10, '', 0, ''),
-(15274, 15274, 'EV1303_C2', 'Edelweiss (WeChat)', 'Lain kali bilang. Aku kan udah bilang aku temenin.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, '');
+(15273, 15273, 'EV1303_C1', 'Edelweiss (Tongxin)', '3x sehari, 2 tablet, abis makan. Itu obat flu biasa kok.', 'Assets/Character/Edelweiss/Edelweiss.png', 15274, 0, 104, 0, 0, 10, '', 0, ''),
+(15274, 15274, 'EV1303_C2', 'Edelweiss (Tongxin)', 'Lain kali bilang. Aku kan udah bilang aku temenin.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
@@ -107,7 +107,7 @@ INSERT INTO tbl_dialogue_options (
 
 -- Pilihan 1302 Paket Kuaidi (node 15239)
 (15231, 15239, 15239, 'Foto papan petunjuk di dinding', 15240, 15240, 0, 0, 0, 0, 0, 's1302_foto_papan', 's1302_foto_papan', 1, 1, '', ''),
-(15232, 15239, 15239, 'Tanya teman lewat WeChat', 15241, 15241, 0, 0, 0, 0, 0, 's1302_tanya_teman', 's1302_tanya_teman', 1, 1, '', 'RESET_DS:TOP_KNOWN_PEER'),
+(15232, 15239, 15239, 'Tanya teman lewat Tongxin', 15241, 15241, 0, 0, 0, 0, 0, 's1302_tanya_teman', 's1302_tanya_teman', 1, 1, '', 'RESET_DS:TOP_KNOWN_PEER'),
 (15233, 15239, 15239, 'Pulang', 15247, 15247, 0, 0, 0, 0, 0, 's1302_pulang', 's1302_pulang', 1, 1, '', ''),
 
 -- Pilihan 1303 Gagal di Klinik (node 15268)

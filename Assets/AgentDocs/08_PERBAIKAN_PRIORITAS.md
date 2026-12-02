@@ -233,11 +233,11 @@ sekarang `BLOCK_START` Malam sudah cukup.
 | `node_id` | `speaker_name` | `dialogue_text` | `condition_expr` | `next_dialogue_id` | `alt_next_node_id` | `has_options` |
 |---|---|---|---|---|---|---|
 | 14560 | (kosong) | (kosong) — node router | `FLAG:d4_ditunda` | 14562 | 14561 | 0 |
-| 14561 | `Edelweiss (WeChat)` | `Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.` | | 14563 | 0 | 0 |
-| 14562 | `Edelweiss (WeChat)` | `Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.` | | 14563 | 0 | 0 |
+| 14561 | `Edelweiss (Tongxin)` | `Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.` | | 14563 | 0 | 0 |
+| 14562 | `Edelweiss (Tongxin)` | `Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.` | | 14563 | 0 | 0 |
 | 14563 | (kosong) | (kosong) — pemegang pilihan | | 0 | 0 | 1 |
 
-`npc_id` node 104; `character_sprite_path` ikuti pola node WeChat Edelweiss yang sudah ada (bila tidak ada,
+`npc_id` node 104; `character_sprite_path` ikuti pola node Tongxin Edelweiss yang sudah ada (bila tidak ada,
 pakai sprite Edelweiss biasa seperti node 12004).
 
 **Opsi node 14563** (`target_npc_id = 104` untuk semua):
@@ -300,8 +300,8 @@ Karena memakai `DAY > @admin_deadline_day` dan `Workday`, event ini jalan di har
 | `node_id` | `speaker_name` | `dialogue_text` | `next_dialogue_id` |
 |---|---|---|---|
 | 14100 | (kosong) | `Ponselku bergetar sebelum kelas. Xiang Bai.` | 14101 |
-| 14101 | `Xiang Bai (WeChat)` | `Devano，你的居留许可还没办。办公室刚联系我。 (Devano, izin tinggalmu belum diurus. Kantor barusan menghubungi saya.)` | 14102 |
-| 14102 | `Xiang Bai (WeChat)` | `下课以后跟我一起去。 (Setelah kelas, ikut saya ke sana.)` | 14103 |
+| 14101 | `Xiang Bai (Tongxin)` | `Devano，你的居留许可还没办。办公室刚联系我。 (Devano, izin tinggalmu belum diurus. Kantor barusan menghubungi saya.)` | 14102 |
+| 14102 | `Xiang Bai (Tongxin)` | `下课以后跟我一起去。 (Setelah kelas, ikut saya ke sana.)` | 14103 |
 | 14103 | (kosong) | `Bukan teguran panjang. Justru itu yang bikin tidak enak.` | 0 |
 
 `npc_id` node 101, sprite Xiang Bai seperti node 11020. Terjemahan dalam kurung ditampilkan apa adanya. Mekanik

@@ -34,7 +34,7 @@ Rute B dicek lebih dulu supaya pemain yang LP-nya tinggi tetap bisa memilih dite
 
 **Kelayakan di minggu 1 (hitungan dari nilai awal sheet Stat):**
 
-- Rute B: Guanxi awal 10, butuh +20. Contoh tercepat: Hari 1 sapa via WeChat (+5) dan makan malam bersama (+10) = 25, Hari 2 pagi sapa lagi (+5) = 30, lalu Hari 2 Siang berangkat. Paling cepat lolos di Hari 2.
+- Rute B: Guanxi awal 10, butuh +20. Contoh tercepat: Hari 1 sapa via Tongxin (+5) dan makan malam bersama (+10) = 25, Hari 2 pagi sapa lagi (+5) = 30, lalu Hari 2 Siang berangkat. Paling cepat lolos di Hari 2.
 - Rute A: LP awal 5, butuh +40 = 8 sesi Belajar Kosakata (+5). Tiap sesi MH −10 × 1,47 ≈ −15, jadi 8 sesi menghabiskan sekitar 120 MH. Pemain pasti burnout sebelum sampai. Rute A praktis tertutup di minggu 1, dan itu disengaja: pesannya, minggu pertama tidak bisa diselesaikan sendirian. Rute A tetap ada untuk perpanjangan izin di semester berikutnya (kalau nanti dibuat).
 
 ## 4. Naskah
@@ -118,9 +118,9 @@ POV orang pertama (Devano), sama dengan prolog Hari 0. Teks Mandarin ditampilkan
 
 > *Ponselku bergetar sebelum kelas. Xiang Bai.*
 
-**Xiang Bai (WeChat):** Devano，你的居留许可还没办。办公室刚联系我。 *(Devano, izin tinggalmu belum diurus. Kantor barusan menghubungi saya.)*
+**Xiang Bai (Tongxin):** Devano，你的居留许可还没办。办公室刚联系我。 *(Devano, izin tinggalmu belum diurus. Kantor barusan menghubungi saya.)*
 
-**Xiang Bai (WeChat):** 下课以后跟我一起去。 *(Setelah kelas, ikut saya ke sana.)*
+**Xiang Bai (Tongxin):** 下课以后跟我一起去。 *(Setelah kelas, ikut saya ke sana.)*
 
 > *Bukan teguran panjang. Justru itu yang bikin tidak enak.*
 
@@ -156,7 +156,7 @@ MH −5 per pilihan salah, lalu pemain memilih lagi dalam kunjungan yang sama (t
 
 **Efek berhasil:** PH −5, MH +5 (lega), LP +1. card\_collected = 1. Kartu izin masuk inventaris (bisa dirujuk event lain, misalnya perjalanan ke luar kota atau check-in hotel).
 
-**Kalau jendela 5 hari kerja lewat:** pagi berikutnya Xiang Bai mengirim WeChat 「办公室说你的卡还没拿。」 *(Kantor bilang kartumu belum diambil.)* Guanxi Xiang Bai −5, dan slot Siang hari itu otomatis terpakai untuk mengambil kartu (pilihan dokumen tetap dimainkan).
+**Kalau jendela 5 hari kerja lewat:** pagi berikutnya Xiang Bai mengirim Tongxin 「办公室说你的卡还没拿。」 *(Kantor bilang kartumu belum diambil.)* Guanxi Xiang Bai −5, dan slot Siang hari itu otomatis terpakai untuk mengambil kartu (pilihan dokumen tetap dimainkan).
 
 ## 5. Mekanik bacaan hanzi berdasarkan LP
 
@@ -207,7 +207,7 @@ Cocok untuk subbab 3.4.1 proposal.
 | 12 | Hari = card\_due\_day, slot Siang | Ambil Kartu Izin muncul |
 | 13 | EV-01d, pilih 护照 lalu 回执 | MH −5 sekali, lalu berhasil; card\_collected = 1 |
 | 14 | LP 14 vs LP 15, tanpa pendamping | LP 14: hanzi saja; LP 15: dengan terjemahan |
-| 15 | Hari ke-6 kerja sejak card\_due\_day, card\_collected = 0 | WeChat Xiang Bai terpicu, Guanxi Xiang Bai −5, slot Siang terpakai otomatis |
+| 15 | Hari ke-6 kerja sejak card\_due\_day, card\_collected = 0 | Tongxin Xiang Bai terpicu, Guanxi Xiang Bai −5, slot Siang terpakai otomatis |
 
 ## 9. Keputusan
 

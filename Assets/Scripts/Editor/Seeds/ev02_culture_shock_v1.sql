@@ -30,8 +30,8 @@ INSERT INTO tbl_dialogue_nodes (
 <size=80%><i>Untuk semua anggota: laporan praktikum dikumpulkan hari Kamis, format lihat file.</i></size>', '', 14524, 0, 102, 0, 0, 10, '', 0, ''),
 (14523, 14523, 'EV02C_02_HZ', 'Li Haoran (grup)', '@全体成员 周四交实验报告，格式看文件。', '', 14524, 0, 102, 0, 0, 10, '', 0, ''),
 (14524, 14524, 'EV02C_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(14525, 14525, 'EV02C_EDEL', 'Edelweiss (WeChat)', 'Laporan praktikum dikumpulkan hari Kamis, formatnya lihat file PDF di grup ya!', 'Assets/Character/Edelweiss/Edelweiss.png', 14527, 0, 104, 0, 0, 10, '', 0, ''),
-(14526, 14526, 'EV02C_WECHAT', '', 'Terjemahan WeChat: "Untuk semua anggota: laporan praktikum dikumpulkan hari Kamis, format lihat file."', '', 14527, 0, 0, 0, 0, 10, '', 0, ''),
+(14525, 14525, 'EV02C_EDEL', 'Edelweiss (Tongxin)', 'Laporan praktikum dikumpulkan hari Kamis, formatnya lihat file PDF di grup ya!', 'Assets/Character/Edelweiss/Edelweiss.png', 14527, 0, 104, 0, 0, 10, '', 0, ''),
+(14526, 14526, 'EV02C_WECHAT', '', 'Terjemahan Tongxin: "Untuk semua anggota: laporan praktikum dikumpulkan hari Kamis, format lihat file."', '', 14527, 0, 0, 0, 0, 10, '', 0, ''),
 (14527, 14527, 'EV02C_KNOWN', '', 'Kamis. Dua hari lagi. Aku bahkan belum tahu laboratoriumnya di gedung mana.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== EV-02d KASIR QR (Event 1123, AFTER_ACTIVITY SO-01,UR-02 H3-H7 Siang) ====================
@@ -42,13 +42,13 @@ INSERT INTO tbl_dialogue_nodes (
 (14543, 14543, 'EV02D_R1', '', '', '', 14545, 0, 0, 0, 0, 10, 'AL >= 1', 14544, ''),
 (14544, 14544, 'EV02D_R2', '', '', '', 14546, 0, 0, 0, 0, 10, 'FLAG:ev02d_bersama_edelweiss', 14547, ''),
 (14545, 14545, 'EV02D_OK', '', 'Aku scan, bunyi "ding", selesai. Rasanya seperti lulus ujian kecil.', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(14546, 14546, 'EV02D_EDEL', 'Edelweiss', 'Ganti nanti ya. Dan pasang Alipay malam ini, serius.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 104, 0, 0, 10, '', 0, ''),
+(14546, 14546, 'EV02D_EDEL', 'Edelweiss', 'Ganti nanti ya. Dan pasang Huipay malam ini, serius.', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 104, 0, 0, 10, '', 0, ''),
 (14547, 14547, 'EV02D_ALONE', '', 'Kasir akhirnya menerima tunai dengan wajah kesal setelah lama mencari kembalian.', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== EV-02g AJAKAN EDELWEISS (Event 1126, Hari 5 END_OF_DAY chain 1125) ====================
 (14560, 14560, 'EV02G_R1', '', '', '', 14562, 0, 0, 0, 0, 10, 'FLAG:d4_ditunda', 14561, ''),
-(14561, 14561, 'EV02G_D4OK', 'Edelweiss (WeChat)', 'Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
-(14562, 14562, 'EV02G_D4SKIP', 'Edelweiss (WeChat)', 'Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
+(14561, 14561, 'EV02G_D4OK', 'Edelweiss (Tongxin)', 'Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
+(14562, 14562, 'EV02G_D4SKIP', 'Edelweiss (Tongxin)', 'Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.', 'Assets/Character/Edelweiss/Edelweiss.png', 14563, 0, 104, 0, 0, 10, '', 0, ''),
 (14563, 14563, 'EV02G_CH', '', '', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 104, 0, 0, 10, '', 0, ''),
 
 -- ==================== EV-02e CHAT KE LAOSHI (Event 1124, Hari 3 Malam) ====================
@@ -56,9 +56,9 @@ INSERT INTO tbl_dialogue_nodes (
 (14571, 14571, 'EV02E_01A', '', 'Laporan praktikum hampir selesai, tapi aku tidak tahu harus dikumpulkan ke mana. Satu-satunya yang bisa kutanya cuma Xiang Bai.', '', 14573, 0, 0, 0, 0, 10, '', 0, ''),
 (14572, 14572, 'EV02E_01B', '', 'Tadi siang Haoran menyebut laporan praktikum yang dikumpulkan besok. Aku baru tahu sekarang, dan aku bahkan tidak tahu harus dikumpulkan ke mana.', '', 14573, 0, 0, 0, 0, 10, '', 0, ''),
 (14573, 14573, 'EV02E_CH', '', '', '', 0, 1, 101, 0, 0, 10, '', 0, ''),
-(14575, 14575, 'EV02E_PASS', 'Xiang Bai (WeChat)', '交到学习通上就可以。你的消息写得很有礼貌。
+(14575, 14575, 'EV02E_PASS', 'Xiang Bai (Tongxin)', '交到智学通上就可以。你的消息写得很有礼貌。
 <size=80%><i>Kumpulkan di platform pembelajaran saja. Pesanmu sopan sekali.</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, ''),
-(14576, 14576, 'EV02E_FAIL', 'Xiang Bai (WeChat)', '学习通。以后太晚了可以明天再问。
+(14576, 14576, 'EV02E_FAIL', 'Xiang Bai (Tongxin)', '智学通。以后太晚了可以明天再问。
 <size=80%><i>Di platform. Lain kali kalau sudah terlalu malam, tanya besok saja.</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 14577, 0, 101, 0, 0, 10, '', 0, ''),
 (14577, 14577, 'EV02E_FAIL2', '', 'Satu kalimat. Tidak marah, tapi aku tahu aku salah.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -83,7 +83,7 @@ INSERT INTO tbl_dialogue_options (
 ) VALUES
 -- EV-02c Pilihan Grup Kelas (node 14524)
 (14521, 14524, 14524, 'Tanya Edelweiss lewat chat pribadi', 14525, 14525, 104, 0, 0, 0, 0, 'ev02c_tanya_edelweiss', 'ev02c_tanya_edelweiss', 1, 1, '', '', 'APPLY_ACTIVITY:SO-02:npc=104'),
-(14522, 14524, 14524, 'Pakai fitur terjemahan WeChat', 14526, 14526, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'AL >= 1', ''),
+(14522, 14524, 14524, 'Pakai fitur terjemahan Tongxin', 14526, 14526, 0, 0, 0, 0, 0, '', '', 1, 1, '', 'AL >= 1', ''),
 (14523, 14524, 14524, 'Biarkan, baca besok saja', 0, 0, 0, 0, 0, 0, 0, 'missed_lab_report', 'missed_lab_report', 1, 1, '', '', ''),
 
 -- EV-02d Konfirmasi cabang otomatis (nodes 14545, 14546, 14547)
@@ -91,8 +91,8 @@ INSERT INTO tbl_dialogue_options (
 (14542, 14546, 14546, 'Lanjutkan', 0, 0, 104, 0, 0, 0, 0, 'ev02d_traktir_aktif', 'ev02d_traktir_aktif', 1, 1, '', '', 'CREATE_PROMISE:104'),
 (14543, 14547, 14547, 'Lanjutkan', 0, 0, 0, 0, 0, 0, -5, '', '', 1, 1, '', '', ''),
 
--- EV-02e Buka WeChat Composer (node 14573)
-(14571, 14573, 14573, 'Susun pesan WeChat ke Dosen Xiang Bai', 14575, 14575, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:14575:14576'),
+-- EV-02e Buka Tongxin Composer (node 14573)
+(14571, 14573, 14573, 'Susun pesan Tongxin ke Dosen Xiang Bai', 14575, 14575, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:14575:14576'),
 
 -- EV-02f Pilihan Rindu Rumah (node 14592)
 (14591, 14592, 14592, 'Buka satu sekarang', 0, 0, 0, 0, 0, 0, 5, '', '', 1, 1, '', '', 'ADD_SNACK:-1'),

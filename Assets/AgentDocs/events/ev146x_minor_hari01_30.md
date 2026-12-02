@@ -54,7 +54,7 @@ gōngyìng shíjiān: shíbā diǎn zhì èrshí'èr diǎn — "Jam air panas: 1
 
 **[JIKA KNOWN:104]**
 > Ponselku bergetar saat aku masih memegang keran.
-> EDELWEISS (WeChat): "Eh, air panasnya cuma sampai jam 10 lho 😭 maaf lupa bilang!!"
+> EDELWEISS (Tongxin): "Eh, air panasnya cuma sampai jam 10 lho 😭 maaf lupa bilang!!"
 
 ### ▸ PILIHAN 1 — Jam 22.40
 
@@ -159,14 +159,14 @@ Kelas sore dibatalkan separuh. Di lorong, mahasiswa berdiri berkelompok menatap 
 yang menunggu hasil ujian.
 
 TEMAN SEKELAS: "票抢到了吗？" *(Piào qiǎng dào le ma? — "Sudah dapat tiketnya?")*
-TEMAN SEKELAS LAIN: "没呢，12306一直转圈。" *(Méi ne, 12306 yìzhí zhuànquān. — "Belum, 12306 muter terus.")*
+TEMAN SEKELAS LAIN: "没呢，铁宝一直转圈。" *(Méi ne, Tiěbǎo yìzhí zhuànquān. — "Belum, Tiebao muter terus.")*
 
 **[JIKA LP ≥ @lp_tier1]**
-> Aku mengerti separuh dari semuanya sekarang. 12306 adalah aplikasi tiket kereta, dan malam ini seluruh
+> Aku mengerti separuh dari semuanya sekarang. Tiěbǎo adalah aplikasi tiket kereta, dan malam ini seluruh
 > kampus berebut kursi di dalamnya.
 
 **[SELAIN ITU]**
-> Aku mengenali angka 12306 dan wajah-wajah panik. Itu sudah cukup untuk tahu ada sesuatu yang besar.
+> Aku mengenali nama aplikasi itu dan wajah-wajah panik. Itu sudah cukup untuk tahu ada sesuatu yang besar.
 
 **[JIKA KNOWN:103]**
 > Yang Mei berhenti di sampingku. Kopernya sudah di tangan.
@@ -177,7 +177,7 @@ TEMAN SEKELAS LAIN: "没呢，12306一直转圈。" *(Méi ne, 12306 yìzhí zhu
 > HAORAN: "My flight's at six. I haven't packed. Or maybe I did. Have you seen a black charger?"
 
 **[JIKA KNOWN:104]**
-> EDELWEISS (WeChat): "Besok mulai libur 7 hari, kantin tutup. Stok makanan sekarang ya, minimarket gerbang pasti penuh sore ini."
+> EDELWEISS (Tongxin): "Besok mulai libur 7 hari, kantin tutup. Stok makanan sekarang ya, minimarket gerbang pasti penuh sore ini."
 > `flag: lb17_edel`
 
 ### ▸ PILIHAN 1 — Sore Terakhir
@@ -260,7 +260,7 @@ jaket di kursi dan langsung berlari ke kursi di seberangnya untuk menaruh buku.
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
 > Ponselku bergetar saat aku masih di tengah antrean.
-> EDELWEISS (WeChat): "Aku udah di dalam. Ada kursi kosong di sebelahku, aku taruh buku catatan kamu di situ. Lantai 2, dekat jendela."
+> EDELWEISS (Tongxin): "Aku udah di dalam. Ada kursi kosong di sebelahku, aku taruh buku catatan kamu di situ. Lantai 2, dekat jendela."
 
 ### ▸ PILIHAN 1 — Pagi Minggu
 
@@ -289,48 +289,48 @@ jaket di kursi dan langsung berlari ke kursi di seberangnya untuk menaruh buku.
 |---|---|
 | Prioritas / ulang | 70 / `ONCE` |
 | Lokasi | Kamar asrama |
-| Dasar | Q10, Q11 (etika WeChat dan cara menanggapi teman) |
+| Dasar | Q10, Q11 (etika Tongxin dan cara menanggapi teman) |
 
 Malam ini asrama tidak bersuara. Bukan jam tenang; ini sunyi orang yang pura-pura belajar.
 
 Ponselku berbunyi beberapa kali.
 
 **[JIKA GX:102 ≥ @companion_min_guanxi && DONE:1130]**
-> HAORAN (WeChat): "Wait. Exam's TOMORROW? Okay. Okay. Thank you for existing."
+> HAORAN (Tongxin): "Wait. Exam's TOMORROW? Okay. Okay. Thank you for existing."
 
 **[JIKA GX:103 ≥ @companion_min_guanxi]**
-> YANG MEI (WeChat): "明天加油。早点睡。" *(Míngtiān jiāyóu. Zǎodiǎn shuì. — "Semangat besok. Tidur lebih awal.")*
+> YANG MEI (Tongxin): "明天加油。早点睡。" *(Míngtiān jiāyóu. Zǎodiǎn shuì. — "Semangat besok. Tidur lebih awal.")*
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
-> EDELWEISS (WeChat): "Aku nggak bisa tidur 😭 rangkuman bab 4 belum selesai. Kalau aku gagal gimana??"
+> EDELWEISS (Tongxin): "Aku nggak bisa tidur 😭 rangkuman bab 4 belum selesai. Kalau aku gagal gimana??"
 
 **[JIKA !FLAG:uts_info_lengkap && GX:104 ≥ @companion_min_guanxi]**
-> EDELWEISS (WeChat): "Oh iya, jangan lupa bawa kartu mahasiswa besok!!"
+> EDELWEISS (Tongxin): "Oh iya, jangan lupa bawa kartu mahasiswa besok!!"
 > *(Pengingat ini ada supaya ketidaktahuan karena 1464 tidak membuat pemain gagal masuk ruang ujian.)*
 
 ### ▸ PILIHAN 1 — Satu Pesan Sebelum Tidur
 
 **A. [HANYA JIKA GX:104 ≥ @companion_min_guanxi] [Balas Edelweiss]**
-> *(→ Penyusun pesan WeChat, sama dengan SO-02. Cek etika Q10 berlaku.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Cek etika Q10 berlaku.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > EDELWEISS (WeChat): "…Iya. Kamu bener. Aku belajar dua kali lipat dari siapa pun. Makasih. 🥺"
+> > EDELWEISS (Tongxin): "…Iya. Kamu bener. Aku belajar dua kali lipat dari siapa pun. Makasih. 🥺"
 > > `flag: mn29_balas_edel`
 >
 > **[JIKA ada pelanggaran etika]**
-> > EDELWEISS (WeChat): "Iya 😭" *(dan hanya itu)*
+> > EDELWEISS (Tongxin): "Iya 😭" *(dan hanya itu)*
 >
 > `efek: APPLY_ACTIVITY SO-02 dengan NPC 104 (aksi cepat)`
 
 **B. [HANYA JIKA GX:103 ≥ @companion_min_guanxi] [Balas Yang Mei]**
-> *(→ Penyusun pesan WeChat, sama dengan SO-02.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > YANG MEI (WeChat): "谢谢。你也是，别熬夜。" *(Xièxie. Nǐ yě shì, bié áoyè. — "Terima kasih. Kamu juga, jangan begadang.")*
+> > YANG MEI (Tongxin): "谢谢。你也是，别熬夜。" *(Xièxie. Nǐ yě shì, bié áoyè. — "Terima kasih. Kamu juga, jangan begadang.")*
 > > `flag: mn29_balas_yangmei`
 >
 > **[JIKA ada pelanggaran etika]**
-> > YANG MEI (WeChat): "好。" *(Hǎo. — "Baik.")*
+> > YANG MEI (Tongxin): "好。" *(Hǎo. — "Baik.")*
 >
 > `efek: APPLY_ACTIVITY SO-02 dengan NPC 103 (aksi cepat)`
 
@@ -372,15 +372,15 @@ Tidak ada kunci config baru. Tidak ada angka di luar yang sudah ada di `tbl_acti
 
 ## LAMPIRAN C — ASUMSI DUNIA YANG DITETAPKAN
 
-Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan SDUST yang diverifikasi.
+Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan kampus nyata mana pun yang diverifikasi.
 
 | Elemen | Ketetapan |
 |---|---|
 | Air panas asrama | Hanya tersedia 18.00–22.00, jadwal ditempel di pintu kamar mandi |
 | 午休 | Jam tenang siang 12.30–14.00; catatan tulis tangan diselipkan di bawah pintu |
-| Sepeda bersama | Dibuka dengan memindai QR lewat WeChat Pay atau Alipay. Tanpa aplikasi tidak bisa dibuka |
+| Sepeda bersama | Dibuka dengan memindai QR lewat Tongxin Pay atau Huipay. Tanpa aplikasi tidak bisa dibuka |
 | Gedung lab praktikum | Di seberang kampus, sekitar 15 menit berjalan kaki |
-| 抢票 12306 | Kereta penuh menjelang libur panjang; mahasiswa berebut tiket lewat aplikasi |
+| 抢票 铁宝 | Kereta penuh menjelang libur panjang; mahasiswa berebut tiket lewat aplikasi |
 | Minimarket gerbang | Ramai pada H-1 libur. Label dibaca dua kali karena halal |
 | Format UTS | Tutup buku, bab 1–6, wajib bawa kartu mahasiswa. Tanggal 13 Oktober (Selasa) |
 | 占座 | Menaruh buku/jaket di kursi perpustakaan untuk memesan; kebiasaan umum di minggu ujian |

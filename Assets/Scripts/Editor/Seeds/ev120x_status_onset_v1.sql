@@ -30,8 +30,8 @@ INSERT INTO tbl_dialogue_nodes (
 -- Cabang C: Kabari Edelweiss
 (15111, 15111, 'EV1203_C1', '', 'Aku mengetik <i>aku kayaknya sakit</i>, menghapusnya, lalu mengetiknya lagi dan menekan kirim sebelum sempat berubah pikiran.', '', 15112, 0, 0, 0, 0, 10, '', 0, ''),
 (15112, 15112, 'EV1203_C2', '', 'Balasannya datang dalam waktu kurang dari semenit.', '', 15113, 0, 0, 0, 0, 10, '', 0, ''),
-(15113, 15113, 'EV1203_C3', 'Edelweiss (WeChat)', 'Demam? Minum air anget. Kalau besok masih, ke klinik kampus. Aku temenin.', 'Assets/Character/Edelweiss/Edelweiss.png', 15114, 0, 104, 0, 0, 10, '', 0, ''),
-(15114, 15114, 'EV1203_C4', 'Edelweiss (WeChat)', 'Jangan cuma dibaca. Bales ''oke''.', 'Assets/Character/Edelweiss/Edelweiss.png', 15115, 0, 104, 0, 0, 10, '', 0, ''),
+(15113, 15113, 'EV1203_C3', 'Edelweiss (Tongxin)', 'Demam? Minum air anget. Kalau besok masih, ke klinik kampus. Aku temenin.', 'Assets/Character/Edelweiss/Edelweiss.png', 15114, 0, 104, 0, 0, 10, '', 0, ''),
+(15114, 15114, 'EV1203_C4', 'Edelweiss (Tongxin)', 'Jangan cuma dibaca. Bales ''oke''.', 'Assets/Character/Edelweiss/Edelweiss.png', 15115, 0, 104, 0, 0, 10, '', 0, ''),
 (15115, 15115, 'EV1203_C5', '', 'Aku membalas <i>oke</i>.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1201 HOMESICK (15120-15139) ====================
@@ -56,20 +56,20 @@ INSERT INTO tbl_dialogue_nodes (
 -- ==================== 1202 MENARIK DIRI (15140-15159) ====================
 (15140, 15140, 'EV1202_01', '', 'Ponselku menyala di meja. Aku melihat cahayanya dari tempat tidur dan tidak bergerak.', '', 15141, 0, 0, 0, 0, 10, '', 0, ''),
 (15141, 15141, 'EV1202_02', '', 'Menyala lagi.', '', 15142, 0, 0, 0, 0, 10, '', 0, ''),
-(15142, 15142, 'EV1202_03', '', 'Waktu akhirnya kuambil, ada angka merah di ikon WeChat. Grup kelas: 99+. Di bawahnya, pesan pribadi yang belum kubuka. Aku membaca pratinjaunya tanpa membukanya, supaya tanda "dibaca" tidak muncul di layar mereka.', '', 15143, 0, 0, 0, 0, 10, '', 0, ''),
+(15142, 15142, 'EV1202_03', '', 'Waktu akhirnya kuambil, ada angka merah di ikon Tongxin. Grup kelas: 99+. Di bawahnya, pesan pribadi yang belum kubuka. Aku membaca pratinjaunya tanpa membukanya, supaya tanda "dibaca" tidak muncul di layar mereka.', '', 15143, 0, 0, 0, 0, 10, '', 0, ''),
 -- Pratinjau per NPC dikenal (affection_state >= 0), kecuali Xiang Bai
 (15143, 15143, 'EV1202_R104', '', '', '', 15144, 0, 0, 0, 0, 10, 'KNOWN:104', 15145, ''),
-(15144, 15144, 'EV1202_P104', 'Edelweiss (WeChat)', 'Devanoooo kamu masih hidup?? 🍬', 'Assets/Character/Edelweiss/Edelweiss.png', 15145, 0, 104, 0, 0, 10, '', 0, ''),
+(15144, 15144, 'EV1202_P104', 'Edelweiss (Tongxin)', 'Devanoooo kamu masih hidup?? 🍬', 'Assets/Character/Edelweiss/Edelweiss.png', 15145, 0, 104, 0, 0, 10, '', 0, ''),
 (15145, 15145, 'EV1202_R103', '', '', '', 15146, 0, 0, 0, 0, 10, 'KNOWN:103', 15147, ''),
-(15146, 15146, 'EV1202_P103', 'Yang Mei (WeChat)', 'Hello, Devano. Edelweiss says you have been quiet. Are you well?', 'Assets/Character/Yang Mei/Yang Mei.png', 15147, 0, 103, 0, 0, 10, '', 0, ''),
+(15146, 15146, 'EV1202_P103', 'Yang Mei (Tongxin)', 'Hello, Devano. Edelweiss says you have been quiet. Are you well?', 'Assets/Character/Yang Mei/Yang Mei.png', 15147, 0, 103, 0, 0, 10, '', 0, ''),
 (15147, 15147, 'EV1202_R102', '', '', '', 15148, 0, 0, 0, 0, 10, 'KNOWN:102', 15149, ''),
-(15148, 15148, 'EV1202_P102', 'Li Haoran (WeChat)', 'yo u alive? lab''s open till 10 if u need anything', 'Assets/Character/Li Haoran/Li Haoran.png', 15149, 0, 102, 0, 0, 10, '', 0, ''),
+(15148, 15148, 'EV1202_P102', 'Li Haoran (Tongxin)', 'yo u alive? lab''s open till 10 if u need anything', 'Assets/Character/Li Haoran/Li Haoran.png', 15149, 0, 102, 0, 0, 10, '', 0, ''),
 (15149, 15149, 'EV1202_RONLY104', '', '', '', 15150, 0, 0, 0, 0, 10, 'KNOWN:104 && !KNOWN:103 && !KNOWN:102', 15151, ''),
 (15150, 15150, 'EV1202_ONLY104', '', 'Satu nama. Pesannya dikirim empat jam lalu. Ada pesan lain di bawahnya, dikirim satu jam lalu, isinya hanya stiker kucing yang mengintip dari balik tembok.', '', 15151, 0, 0, 0, 0, 10, '', 0, ''),
 (15151, 15151, 'EV1202_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 -- Cabang A: Balas satu pesan
 (15152, 15152, 'EV1202_A1', '', 'Aku membuka pesan teratas. Mengetik, menghapus, mengetik lagi. Yang akhirnya terkirim pendek sekali.', '', 15153, 0, 0, 0, 0, 10, '', 0, ''),
-(15153, 15153, 'EV1202_A2', 'Devano (WeChat)', 'masih. cuma capek.', '', 15154, 0, 0, 0, 0, 10, '', 0, ''),
+(15153, 15153, 'EV1202_A2', 'Devano (Tongxin)', 'masih. cuma capek.', '', 15154, 0, 0, 0, 0, 10, '', 0, ''),
 (15154, 15154, 'EV1202_A3', '', 'Aku menaruh ponsel sebelum balasannya datang. Tapi aku tidak membaliknya.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 -- Cabang B: Balikkan ponsel
 (15155, 15155, 'EV1202_B1', '', 'Layar menghadap meja. Cahayanya masih terlihat di sela-sela, setiap kali ada yang masuk. Aku menghitungnya sampai berhenti peduli berapa.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
@@ -129,7 +129,7 @@ INSERT OR REPLACE INTO tbl_events (
  NULL, 1, 73, 15140, 1, 0,
  0, 0,
  'STATUS_ONSET', 'Withdrawn', 'FIRST_FULL_THEN_TOAST', 0,
- 'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via WeChat.',
+ 'Kamu menarik diri. Aktivitas sosial terkunci kecuali Sapa Duluan via Tongxin.',
  NULL, '', 0, 'STATUS:Withdrawn',
  '', '', 1);
 

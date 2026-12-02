@@ -69,7 +69,7 @@ Dia mengatakannya sambil mengetik, tanpa melihat. Aku menendang sisi kirinya. Pr
 > EDELWEISS: "Minggu lalu kamu bilang 'oke' terus jalan." Dia tertawa. "Nggak apa-apa, kok. Aku yang bilang nggak usah, kan."
 > Jawabannya terlalu cepat. Aku baru sadar bahwa aku sedang menunggu yang lain.
 
-Ponselnya bergetar lagi. Aku tidak sengaja melihat layarnya, karena kursi printer memang menghadap ke sana. Nama grup di bagian atas: *Anak Indo SDUST (38)*. Aku ada di grup itu. Aku membisukan notifikasinya sejak minggu pertama.
+Ponselnya bergetar lagi. Aku tidak sengaja melihat layarnya, karena kursi printer memang menghadap ke sana. Nama grup di bagian atas: *Anak Indo Lanwan (38)*. Aku ada di grup itu. Aku membisukan notifikasinya sejak minggu pertama.
 
 Edelweiss tidak.
 

@@ -8,7 +8,7 @@ selalu = jumlah responden ÷ 32.
 | Rumus | Dipakai untuk | Contoh |
 |---|---|---|
 | **Pengali biaya = 1 + %** | Modifier kalender (Q6) | UAS 22/32 = 69% → ×1,69 |
-| **Penalti = −round(10 × %)** | Pelanggaran etika WeChat (Q10) | Chat larut malam 19/32 = 59% → −6 |
+| **Penalti = −round(10 × %)** | Pelanggaran etika Tongxin (Q10) | Chat larut malam 19/32 = 59% → −6 |
 | **Kehilangan = −round(10 × (1 − % / %maks))** | Respons menolak ajakan (Q11) | Lugas 28% vs maks 41% → −3 |
 | **Urutan ambang mengikuti frekuensi** | Status efek (Q7), dampak isolasi (Q13), gerbang bahasa (Q9) | Lebih sering dialami → terpicu lebih dulu |
 
@@ -57,7 +57,7 @@ Lihat tabel di `01_STAT.md`. Config: `brainfog_mh_below = 40`, `homesick_mh_belo
 per-NPC menjadi ≥ 90 (dari config), **pertahankan** logika `globalRumorLevel` 0–3 dan `EksekusiLedakanRumor`
 apa adanya, tetapi pindahkan ambang 50/80/100 ke config juga. Lihat `06` #3.
 
-## D. Etika chat WeChat ke Laoshi (Q10)
+## D. Etika chat Tongxin ke Laoshi (Q10)
 
 Dipakai oleh SO-02 (bila target Xiang Bai) dan IZ-01. Implementasikan sebagai **penyusun pesan** sederhana:
 pemain memilih 4 hal, lalu sistem menghitung penalti.

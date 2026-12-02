@@ -4,22 +4,22 @@
 -- 1. Karakter Utama
 UPDATE tbl_dialogue_nodes
 SET character_sprite_path = 'Assets/Character/Xiang Bai/Xiang Bai.png'
-WHERE speaker_name IN ('Xiang Bai', 'Dosen Xiang Bai', 'Xiang Bai (WeChat)')
+WHERE speaker_name IN ('Xiang Bai', 'Dosen Xiang Bai', 'Xiang Bai (Tongxin)', 'Xiang Bai (grup)')
   AND TRIM(COALESCE(character_sprite_path, '')) = '';
 
 UPDATE tbl_dialogue_nodes
 SET character_sprite_path = 'Assets/Character/Li Haoran/Li Haoran.png'
-WHERE speaker_name = 'Li Haoran'
+WHERE speaker_name IN ('Li Haoran', 'Li Haoran (Tongxin)', 'Haoran (Tongxin)', 'Li Haoran (grup)')
   AND TRIM(COALESCE(character_sprite_path, '')) = '';
 
 UPDATE tbl_dialogue_nodes
 SET character_sprite_path = 'Assets/Character/Yang Mei/Yang Mei.png'
-WHERE speaker_name IN ('Yang Mei', 'Yang Mei (WeTalk)')
+WHERE speaker_name IN ('Yang Mei', 'Yang Mei (Tongxin)')
   AND TRIM(COALESCE(character_sprite_path, '')) = '';
 
 UPDATE tbl_dialogue_nodes
 SET character_sprite_path = 'Assets/Character/Edelweiss/Edelweiss.png'
-WHERE speaker_name = 'Edelweiss'
+WHERE speaker_name IN ('Edelweiss', 'Edelweiss (Tongxin)')
   AND TRIM(COALESCE(character_sprite_path, '')) = '';
 
 -- 2. NPC Minor

@@ -462,7 +462,7 @@ public class PhoneUIController : MonoBehaviour
         if (!hasGreetedEdelweiss)
         {
             hasGreetedEdelweiss = true;
-            AddEdelweissMessage("Hai Devano! Selamat datang di WeTalk. Ada kabar teman atau dosen yang ingin kamu tanyakan hari ini?");
+            AddEdelweissMessage("Hai Devano! Selamat datang di Tongxin. Ada kabar teman atau dosen yang ingin kamu tanyakan hari ini?");
         }
         ScrollToBottom();
     }

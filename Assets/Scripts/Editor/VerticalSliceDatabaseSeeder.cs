@@ -360,7 +360,7 @@ public static class VerticalSliceDatabaseSeeder
             (101, 'Pertemuan Pertama Yang Mei', 103, 1, 1, 'Pagi', 'Workday', 0, 0, NULL, 1, 10101, 0, 0, 85, 0, 0),
             (102, 'Memesan Makanan di Kantin Kampus', NULL, 2, 2, 'Siang', 'Workday', 25, 0, NULL, 1, 10201, 10203, 0, 80, 0, 0),
             (103, 'Konsultasi Lab & Uji Etika Mianzi', 101, 3, 3, 'Pagi', 'Workday', 0, 20, NULL, 1, 10301, 0, 10303, 80, 0, 0),
-            (104, 'Obrolan Malam WeTalk Yang Mei', 103, 4, 4, 'Malam', 'Workday', 0, 0, NULL, 1, 10401, 0, 0, 75, 0, 0),
+            (104, 'Obrolan Malam Tongxin Yang Mei', 103, 4, 4, 'Malam', 'Workday', 0, 0, NULL, 1, 10401, 0, 0, 75, 0, 0),
             (105, 'Ajakan Akhir Pekan Yang Mei', 103, 5, 5, 'Siang', 'Workday', 0, 0, NULL, 1, 10501, 0, 0, 80, 0, 0),
             (106, 'Eksekusi Pilihan Akhir Pekan', 103, 6, 6, 'Siang', 'Weekend', 0, 0, NULL, 1, 10601, 0, 0, 80, 0, 0),
             (107, 'Review & Evaluasi Akademik Mingguan', 101, 7, 7, 'Siang', 'Weekend', 0, 0, NULL, 1, 10701, 0, 0, 90, 0, 0);
@@ -396,9 +396,9 @@ public static class VerticalSliceDatabaseSeeder
             (10303, 10303, 'D_DOSEN_FAIL_MIANZI', 'Dosen Xiang Bai', 'Lancang sekali kamu! Membantah dosen secara agresif di hadapan rekan-rekanmu bukan hanya merusak etika tata krama, tapi juga mencoreng kehormatan (diu lian) forum ilmiah ini! Jaga integritas dan kesopananmu!', '', 10304, 0, 101, 0, 0, 10),
             (10304, 10304, 'D_DOSEN_TEGURAN', 'Devano', 'Ruang lab mendadak hening membeku. Teguran keras Dosen Xiang Bai membuatku sangat terpukul dan rumor mulai menyebar di antara asisten lab. (Guanxi Dosen -15, Mental Health -15, Rumor +10, Flag dosen_teguran = 1).', '', 0, 0, 101, 0, 0, 10),
 
-            -- HARI 4: WETALK CHAT ASRAMA
-            (10401, 10401, 'D_CHAT_01', 'Yang Mei (WeTalk)', '[Pesan WeTalk] Ding-dong! Devano, masih sibuk ngoding di kamar asrama? Tadi siang aku dengar kamu menyelesaikan modul sulit di lab. Jangan lupa minum air hangat dan istirahat ya!', '{spriteYangMei}', 0, 1, 103, 0, 0, 10),
-            (10402, 10402, 'D_CHAT_02', 'Yang Mei (WeTalk)', 'Hehe, senang mendengarnya! Obrolan singkat malam ini membuat suasana asrama jadi tidak sepi. Selamat tidur dan mimpi indah, Devano!', '{spriteYangMei}', 0, 0, 103, 0, 0, 10),
+            -- HARI 4: TONGXIN CHAT ASRAMA
+            (10401, 10401, 'D_CHAT_01', 'Yang Mei (Tongxin)', '[Pesan Tongxin] Ding-dong! Devano, masih sibuk ngoding di kamar asrama? Tadi siang aku dengar kamu menyelesaikan modul sulit di lab. Jangan lupa minum air hangat dan istirahat ya!', '{spriteYangMei}', 0, 1, 103, 0, 0, 10),
+            (10402, 10402, 'D_CHAT_02', 'Yang Mei (Tongxin)', 'Hehe, senang mendengarnya! Obrolan singkat malam ini membuat suasana asrama jadi tidak sepi. Selamat tidur dan mimpi indah, Devano!', '{spriteYangMei}', 0, 0, 103, 0, 0, 10),
 
             -- HARI 5: AJAKAN AKHIR PEKAN
             (10501, 10501, 'D_INVITE_01', 'Yang Mei', 'Devano! Besok sudah akhir pekan lho. Di dekat stasiun ada pasar malam dan toko buku seni rupa tradisional. Mau pergi jalan-jalan bareng aku Sabtu siang besok?', '{spriteYangMei}', 0, 1, 103, 0, 0, 10),

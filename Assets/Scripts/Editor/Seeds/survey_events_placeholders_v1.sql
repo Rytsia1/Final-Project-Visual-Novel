@@ -34,8 +34,8 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (
  'Di klinik kampus, kamu kesulitan menjelaskan gejala kepada dokter karena kendala bahasa. Pemulihan fisik terbatas dan kondisi Sakit masih bertahan satu hari lagi.',
  0, 0, 'EVT_UR04_FAIL'),
 
-(11020, 101, 'Xiang Bai (WeChat)',
- 'Pesan WeChat telah dikirim ke Dosen Xiang Bai.',
+(11020, 101, 'Xiang Bai (Tongxin)',
+ 'Pesan Tongxin telah dikirim ke Dosen Xiang Bai.',
  0, 0, 'EVT_WECHAT_LAOSHI_SENT');
 
 -- Event pengingat wajib minggu 1 (UR-01 Izin Tinggal) di tbl_events (otoritatif)

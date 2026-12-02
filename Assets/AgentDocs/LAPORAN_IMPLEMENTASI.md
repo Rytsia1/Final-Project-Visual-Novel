@@ -14,7 +14,7 @@
 | 1 | Backup DB dibuat sebelum migrasi; migrasi idempoten & lolos dijalankan 2× beruntun | **SELESAI** | `Assets/StreamingAssets/game_database.backup_20261130.db`; verifikasi 2× via `DatabaseMigrationEditor` & tes `DatabaseMigration_IdempotentAndNewSaveColumnsRoundTrip` |
 | 2 | Semua 25 aktivitas survei (+ `SO-90` lama = 26 baris) tersimpan di `tbl_activities`; parameter di `tbl_balance_config` (89 kunci); 0 angka gameplay di-hardcode di C# | **SELESAI** | `activities_v1.sql`, `balance_config_v1.sql`, `ActivityCatalog.cs`, `BalanceConfig.cs` |
 | 3 | Semua aturan di `03_MODIFIER_DAN_ATURAN.md` jalan pada gameplay & simulator lewat logika murni C# bersama | **SELESAI** | `Assets/Scripts/Core/Simulation/*` dipakai langsung oleh `ActivityExecutor`, `GameManager`, `SocialManager`, `DialogueManager`, `HeadlessSimulationRunner`, `BalancingSimulator`, & `AutomatedBalancingSimulator` |
-| 4 | UI menu aktivitas dinamis menampilkan semua aktivitas, alasan terkunci saat hover, panel status/kalender, & WeChat composer 4 opsi | **SELESAI** | `DynamicActivityMenuUI.cs`, `WeChatComposerUI.cs`, `HUDController.cs`, `ActivityButtonHandler.cs` |
+| 4 | UI menu aktivitas dinamis menampilkan semua aktivitas, alasan terkunci saat hover, panel status/kalender, & Tongxin composer 4 opsi | **SELESAI** | `DynamicActivityMenuUI.cs`, `WeChatComposerUI.cs`, `HUDController.cs`, `ActivityButtonHandler.cs` |
 | 5 | Save/Load semua kolom & tabel baru (`app_literacy`, `snack_stock`, `apps_learned`, `tbl_promises` ↔ `tbl_save_promises`) round-trip utuh | **SELESAI** | `SaveManager.cs`, `DatabaseManager.cs`, tes `DatabaseMigration_IdempotentAndNewSaveColumnsRoundTrip` & `DatabaseRefreshTests` (3/3) |
 | 6 | Semua target simulasi 60 hari untuk 4 arketipe hijau, 7 invarian survei lolos, & 4 CSV telemetri diekspor ke `Analytics/` | **SELESAI** | `BalancingTargetVerificationTests` (2/2 PASSED), `Analytics/telemetry_survey_*.csv`, `Analytics/balancing_60d_summary.txt` |
 | 7 | Laporan ini tersedia dengan semua daftar berkas, perubahan balancing, keputusan default, & `[TODO-NARASI]` | **SELESAI** | Dokumen ini (`Assets/AgentDocs/LAPORAN_IMPLEMENTASI.md`) |
@@ -45,7 +45,7 @@
 - `Assets/Scripts/Core/Simulation/BalanceConfig.cs` — Cache `tbl_balance_config`, aturan pembulatan (`CeilCost`, `FloorGainMin1`, `RoundHalfAwayFromZero`), dan seluruh rumus turunan survei (Q6, Q10, Q11).
 - `Assets/Scripts/Core/Simulation/StatusEffects.cs` — Evaluasi status (`BrainFog`, `Homesick`, `Withdrawn`, `Sick`, `Burnout`) & tier HSK (`HSK 0` s.d. `HSK 5-6`).
 - `Assets/Scripts/Core/Simulation/CalendarModifiers.cs` — Evaluasi jendela kalender (Awal Kedatangan, UTS, Musim Dingin, UAS) dengan aturan tumpang tindih terbesar (`Math.Max`).
-- `Assets/Scripts/Core/Simulation/EtiquetteRules.cs` — Evaluasi 5 pelanggaran WeChat ke Laoshi (Q10) & 4 respons menolak ajakan (Q11).
+- `Assets/Scripts/Core/Simulation/EtiquetteRules.cs` — Evaluasi 5 pelanggaran Tongxin ke Laoshi (Q10) & 4 respons menolak ajakan (Q11).
 - `Assets/Scripts/Core/Simulation/SimState.cs` — Snapshot state simulasi murni C# yang dipakai bersama gameplay & simulator.
 - `Assets/Scripts/Core/Simulation/ActivityRules.cs` — Aturan ketersediaan (`Check`), resolusi efek (`Resolve`), penerapan outcome (`ApplyOutcome`), pemenuhan janji Q11, dan evaluasi akhir hari (`AdvanceEndOfDay`).
 - `Assets/Scripts/Core/Simulation/HeadlessSimulationRunner.cs` — Runner simulasi deterministik 60 hari untuk 4 arketipe + eksportir CSV.
@@ -55,7 +55,7 @@
 - `Assets/Scripts/Core/ActivityExecutor.cs` — Eksekutor tunggal seluruh 25+1 aktivitas di runtime (membangun `SimState`, memanggil `ActivityRules`, menulis ke `PlayerStats`/`SocialManager`/`PromiseManager`/`GameManager`).
 - `Assets/Scripts/Core/PromiseManager.cs` — Manajemen `tbl_promises` (buat janji Q11, penuhi saat aktivitas sosial slot, penalti saat melewati tenggat 3 hari).
 - `Assets/Scripts/UI/DynamicActivityMenuUI.cs` — Menu katalog aktivitas dinamis bertab kategori (`Semua`, `Akademik`, `Sosial`, `Pemulihan`, `Urusan`, `Izin`), tombol abu-abu + alasan terkunci saat hover, picker NPC / AT-AP / Aplikasi / Pendamping, dan dialog izin sakit pagi.
-- `Assets/Scripts/UI/WeChatComposerUI.cs` — Antarmuka 4 opsi komposer pesan WeChat ke Dosen Xiang Bai (Q10) dengan pratinjau `[TODO-NARASI]`.
+- `Assets/Scripts/UI/WeChatComposerUI.cs` — Antarmuka 4 opsi komposer pesan Tongxin ke Dosen Xiang Bai (Q10) dengan pratinjau `[TODO-NARASI]`.
 
 **Seed SQL & Tes EditMode:**
 - `Assets/Scripts/Editor/Seeds/activities_v1.sql` — Seed 25 aktivitas survei + `SO-90` (idempoten).
@@ -189,8 +189,8 @@ Seluruh 10 butir keputusan terbuka menggunakan **default yang direkomendasikan**
 | 6 | Pemicu `IZ-*` saat Sakit | Pagi hari kerja saat status `Sick` aktif mengganti auto-kelas `AK-01` dengan pilihan wajib `IZ-01 / IZ-02 / IZ-03` |
 | 7 | `AK-06` Ujian & hari evaluasi | `AK-06` diterapkan di UTS Hari 30 dan evaluasi akhir dengan modifier kalender aktif |
 | 8 | Integrasi `SO-07` dengan `PhoneOutingManager` | Nilai dasar dari `tbl_activities` (`SO-07`) + modifier venue yang sudah ada di `PhoneOutingManager` |
-| 9 | Daftar 4 aplikasi lokal `UR-05` | `WeChat Pay`, `Alipay`, `Taobao`, `Baidu Maps` (`SimState.AllLocalApps`) |
-| 10 | Konten teks UI WeChat Composer & dialog baru | Placeholder bertanda `[TODO-NARASI]` tanpa mengarang narasi final |
+| 9 | Daftar 4 aplikasi lokal `UR-05` | `Tongxin Pay`, `Huipay`, `Xiaoshi`, `Peta Dituyun` (`SimState.AllLocalApps`) |
+| 10 | Konten teks UI Tongxin Composer & dialog baru | Placeholder bertanda `[TODO-NARASI]` tanpa mengarang narasi final |
 
 ---
 
@@ -204,8 +204,8 @@ Seluruh 10 butir keputusan terbuka menggunakan **default yang direkomendasikan**
 | `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` | `node_id = 11010` (`EVT_SALAH_MENU`) | Narasi salah pesan makanan halal (`UR-02`, inspirasi cerita responden R01) |
 | `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` | `node_id = 11011` (`EVT_UR03_FAIL`) | Narasi gagal mengambil paket kuaidi (`UR-03`) |
 | `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` | `node_id = 11012` (`EVT_UR04_FAIL`) | Narasi kendala bahasa saat berobat di klinik (`UR-04`) |
-| `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` | `node_id = 11020` (`EVT_WECHAT_LAOSHI_SENT`) | Konfirmasi pengiriman pesan WeChat ke Dosen Xiang Bai |
-| `Assets/Scripts/UI/WeChatComposerUI.cs` (baris 103) | Pratinjau komposer WeChat | Templat kalimat pratinjau 4 opsi (waktu, kata ganti `您`/`你`, salam & identitas, teks vs voice note) |
+| `Assets/Scripts/Editor/Seeds/survey_events_placeholders_v1.sql` | `node_id = 11020` (`EVT_WECHAT_LAOSHI_SENT`) | Konfirmasi pengiriman pesan Tongxin ke Dosen Xiang Bai |
+| `Assets/Scripts/UI/WeChatComposerUI.cs` (baris 103) | Pratinjau komposer Tongxin | Templat kalimat pratinjau 4 opsi (waktu, kata ganti `您`/`你`, salam & identitas, teks vs voice note) |
 
 ---
 
@@ -342,7 +342,7 @@ Eksekusi langsung via Unity Pipeline (`unity recompile --format json` → **`0` 
 | **P80–88** (Cerita Utama, Debut, Pengambilan Kartu) | `104` Hari 4: Dua Wajah · `106` Hari 6: Kota Lama · `1130` Debut Li Haoran · `103` Lab & Uji Mianzi · `1113` EV-01d Ambil Kartu | `BLOCK_START` / `AFTER_ACTIVITY` (`AK-01` pada `1130`, `UR-06` pada `1113`) | `ONCE` | `FLAG:d6_outing_accepted \|\| FLAG:weekend_outing_accepted` (`106`) · `FLAG:ur01_admin_done && !FLAG:card_collected` (`1113`) |
 | **P70–78** (Onset Status & Gagal Bahasa UR) | `4` Peringatan Edelweiss · `1203` Sakit · `1201` Homesick · `1202` Menarik Diri · `1303` Gagal Klinik · `1301` Salah Menu (R10) · `1302` Kuaidi Tertahan | `BLOCK_START` (`4`) / `STATUS_ONSET` (`1201–1203`) / `AFTER_ACTIVITY` (`UR-02/03/04:FAIL`) | `ONCE` (`4`) / `FIRST_FULL_THEN_TOAST` | `STATUS:Sick` (`1203`) · `DAY != 5 && STATUS:Homesick` (`1201`) · `STATUS:Withdrawn` (`1202`) |
 | **P60–66** (Vignette Adaptation, Kalender, Cuaca) | `1123` EV-02d · `1420` Minggu UTS · `1421` Musim Dingin · `1422` Minggu UAS · `6` Festival · `7` Open House · `1121–1122, 1124–1127` EV-02b/c/e/f/g/h · `1003` Badai Perpus · `1050` Ingatan Haoran | `BLOCK_START` / `AFTER_ACTIVITY` (`SO-01,UR-02` pada `1123`) / `END_OF_DAY` (`1125–1127`) | `ONCE` | `DAY == @cal_uts_start` (`1420`) · `DAY == @cal_winter_start` (`1421`) · `DAY == @cal_uas_start` (`1422`) |
-| **P50–55** (Sosial Lanjutan & Q11 WeChat) | `1401` Koreksi Dosen Grup Kelas · `1002` Baozi & Debugging · `1410` Ajakan Edelweiss · `1411` Ajakan Yang Mei · `1412` Ajakan Haoran | `BLOCK_START` | `ONCE` (`1401, 1002`) / `ONCE_PER_DAY` (`cooldown 7` pd `1410–1412`) | `DONE:1130` (`1401`) · `KNOWN:102` (`1002`) · `GX:104 >= @companion_min_guanxi` (`1410`) · `GX:103 >= @companion_min_guanxi` (`1411`) · `GX:102 >= @companion_min_guanxi` (`1412`) |
+| **P50–55** (Sosial Lanjutan & Q11 Tongxin) | `1401` Koreksi Dosen Grup Kelas · `1002` Baozi & Debugging · `1410` Ajakan Edelweiss · `1411` Ajakan Yang Mei · `1412` Ajakan Haoran | `BLOCK_START` | `ONCE` (`1401, 1002`) / `ONCE_PER_DAY` (`cooldown 7` pd `1410–1412`) | `DONE:1130` (`1401`) · `KNOWN:102` (`1002`) · `GX:104 >= @companion_min_guanxi` (`1410`) · `GX:103 >= @companion_min_guanxi` (`1411`) · `GX:102 >= @companion_min_guanxi` (`1412`) |
 | **P40–45** (Opsional NPC) | `9` Tawaran Riset Xiang Bai · `8` Belajar Bersama Haoran · `10` Glitch Seni Yang Mei | `BLOCK_START` | `ONCE` | Berbasis kolom stat/guanxi |
 
 **4 Event Dinonaktifkan (`is_enabled = 0`):**
@@ -362,7 +362,7 @@ Eksekusi langsung via Unity Pipeline (`unity recompile --format json` → **`0` 
 
 ### 12.3 Catatan Budaya & Penyederhanaan Desain (`07_EVENT.md` Lampiran C)
 - **Pemadatan Periode Adaptasi (`EV-02`):** Narasi "bulan-bulan awal" dari responden survei dipadatkan menjadi 7 hari pertama kalender 60 hari; pengali `1,47` (`cal_arrival_pct = 0,46875`) berfungsi sebagai bobot relatif konsisten bersama UTS (`1,31`), UAS (`1,69`), dan musim dingin (`1,22`).
-- **Musim Dingin Awal November (`1421`):** Hari ke-50 kalender gim bertepatan dengan 2 November di Qingdao (ketika pemanas kota biasanya menyala pertengahan November), sehingga naskah menggambarkannya sebagai peralihan cuaca dingin awal sebelum ekstrem.
+- **Musim Dingin Awal November (`1421`):** Hari ke-50 kalender gim bertepatan dengan 2 November di Canghai (ketika pemanas kota biasanya menyala pertengahan November), sehingga naskah menggambarkannya sebagai peralihan cuaca dingin awal sebelum ekstrem.
 - **Tabu Grup Kelas Q10 (`1401` / `GROUP_ARGUE_PUBLIC`):** Meski `62,5%` responden tidak memilih membantah dosen di grup sebagai tabu, `37,5%` (`wechat_group_argue_pct = 0,375`, >⅓ responden) mencatatnya sebagai tabu sehingga penalti Guanxi `-4` tetap diterapkan dan didokumentasikan.
 
 ### 12.4 Hasil Verifikasi Lengkap (T1–T10 & 42 Kasus Naskah 7e)
@@ -404,7 +404,7 @@ Terdapat **4 node placeholder legacy** yang masih memuat tag `[TODO-NARASI]` (se
 - Node `11001` (`Edelweiss` — pengingat legacy milik Event `1101` yang dinonaktifkan).
 - Node `11002` (`Xiang Bai` — teguran legacy milik Event `1101` yang dinonaktifkan).
 - Node `11003` (`Sistem` — fallback kegagalan UR-01 lama; digantikan Event `1111` EV-01b).
-- Node `11020` (`Xiang Bai (WeChat)` — fallback placeholder konfirmasi WeChat lama; digantikan naskah penuh EV-02e `14570–14589` & `1401` `15300–15335`).
+- Node `11020` (`Xiang Bai (Tongxin)` — fallback placeholder konfirmasi Tongxin lama; digantikan naskah penuh EV-02e `14570–14589` & `1401` `15300–15335`).
 
 ---
 
@@ -432,8 +432,8 @@ Seluruh mekanika kalender dinamis, seed naskah `ev143x_zhongqiu.md` (`1430–143
   - Penyelarasan `SO-01` `guanxiTarget = 'chosen'` agar tetap menerapkan `partyNpcIds` saat diinisiasi melalui `1432` opsi `15631`.
 
 ### 13.3 Seed Event `1430–1432` & `1440–1441` (Graf `15550–15749`)
-- `Assets/Scripts/Editor/Seeds/ev143x_zhongqiu_v1.sql`: Mengisi Event `1430` (Pagi Libur), `1431` (Kue Bulan — V1 Yang Mei `DONE:106` beserta alur `P1`/`P2` langsung & WeChat serta janji `DECLINE_SOFT_PROMISE`, maupun V2 Tetangga dengan balas camilan `SNACK >= 1` / `ADD_SNACK:-1`), dan `1432` (Malam Zhongqiu — opsi `15631` `SO-01:party`, `15632` foto bulan, `15633` `PU-04` saat Homesick). Rentang `15550–15649` terverifikasi 0 broken links.
-- `Assets/Scripts/Editor/Seeds/ev144x_tiaoxiu_v1.sql`: Mengisi Event `1440` (Hari 7 — Minggu pengganti) dan Event `1441` (Hari 27 — Sabtu pengganti, cabang A tahu vs cabang B terlambat; opsi `late=1`, WeChat `IZ-01`, dan `IZ-03`). Rentang `15650–15749` terverifikasi 0 broken links.
+- `Assets/Scripts/Editor/Seeds/ev143x_zhongqiu_v1.sql`: Mengisi Event `1430` (Pagi Libur), `1431` (Kue Bulan — V1 Yang Mei `DONE:106` beserta alur `P1`/`P2` langsung & Tongxin serta janji `DECLINE_SOFT_PROMISE`, maupun V2 Tetangga dengan balas camilan `SNACK >= 1` / `ADD_SNACK:-1`), dan `1432` (Malam Zhongqiu — opsi `15631` `SO-01:party`, `15632` foto bulan, `15633` `PU-04` saat Homesick). Rentang `15550–15649` terverifikasi 0 broken links.
+- `Assets/Scripts/Editor/Seeds/ev144x_tiaoxiu_v1.sql`: Mengisi Event `1440` (Hari 7 — Minggu pengganti) dan Event `1441` (Hari 27 — Sabtu pengganti, cabang A tahu vs cabang B terlambat; opsi `late=1`, Tongxin `IZ-01`, dan `IZ-03`). Rentang `15650–15749` terverifikasi 0 broken links.
 - Keduanya didaftarkan di `DatabaseMigrationEditor.cs` dan terverifikasi idempoten 2× pada `Assets/StreamingAssets/game_database.db` (backup tersimpan di `Assets/StreamingAssets/game_database.backup_20261201_143x144x.db`).
 
 ### 13.4 Penyesuaian Simulasi 60 Hari (40 Hari Kerja) & Keputusan Desain (`T1–T3`)
@@ -464,7 +464,7 @@ Seluruh fitur minggu Libur Hari Nasional Hari `18–24` dari `Assets/AgentDocs/E
 - **Skema & Seed:** Tabel konten `tbl_npc_presence (npc_id, day_from, day_to, state, note, PRIMARY KEY (npc_id, day_from))` ditambahkan ke `SaveSchemaTables` (`Assets/Scripts/Database/DatabaseManager.cs`) dan diisi lewat `Assets/Scripts/Editor/Seeds/npc_presence_v1.sql` (`103` Yang Mei `AWAY` Hari `18–24`; `102` Li Haoran `AWAY` Hari `18–21`; `104` Edelweiss tetap hadir). Sinkronisasi runtime/Editor berjalan via `SimEventDatasetLoader.SyncNpcPresenceFromDefault()` / `SyncNpcPresenceFromSqliteFile()` dan `Assets/Scripts/Core/Simulation/NpcPresence.cs`.
 - **Evaluator & Guard Aktivitas:**
   - `SimConditionEvaluator.cs` mendukung atom `AWAY:<npcId>` dan `PRESENT:<npcId>`.
-  - `ActivityRules.Check`: menolak aktivitas tatap muka (`SO-01`, `SO-03`, `SO-04`, `SO-05`, `SO-06`, `SO-07`) bila NPC target sedang `AWAY` (*"Sedang pulang kampung."*), sementara `SO-02` WeChat tetap diizinkan. `SO-07` party mengecualikan NPC `AWAY` saat membangun daftar rekan hadir. UI `DynamicActivityMenuUI.cs` dan `PhoneOutingManager.cs` turut menampilkan/menolak target yang sedang pulang kampung.
+  - `ActivityRules.Check`: menolak aktivitas tatap muka (`SO-01`, `SO-03`, `SO-04`, `SO-05`, `SO-06`, `SO-07`) bila NPC target sedang `AWAY` (*"Sedang pulang kampung."*), sementara `SO-02` Tongxin tetap diizinkan. `SO-07` party mengecualikan NPC `AWAY` saat membangun daftar rekan hadir. UI `DynamicActivityMenuUI.cs` dan `PhoneOutingManager.cs` turut menampilkan/menolak target yang sedang pulang kampung.
 - **Pembekuan Loneliness & Event NPC `AWAY`:**
   - `ActivityRules.AdvanceEndOfDay` dan `SocialManager.ProsesAkhirHari` / `ApplyWithdrawnExtraLoneliness` membekukan kenaikan loneliness (termasuk penalti ekstra `Withdrawn`) saat NPC `AWAY`, lalu melanjutkan normal saat kembali.
   - Guard eksplisit `!AWAY:103` ditambahkan pada `condition_expr` Event `1411`, `1003`, `10` dan `!AWAY:102` pada `1412`, `1002`, `8` (`ev14xx_sosial_kalender_v1.sql`, `event_engine_v1.sql`), sehingga event kenangan `1050` (`npc_id = 102`) tetap dapat berjalan sesuai ketentuan `0.1`.
@@ -476,7 +476,7 @@ Seluruh fitur minggu Libur Hari Nasional Hari `18–24` dari `Assets/AgentDocs/E
 - **`lib_candy_gx = 3` & `@ur02_fail_mh`:** Kunci non-survei `lib_candy_gx = 3` (`is_survey_derived = 0`) ditambahkan ke `balance_config_v1.sql` & `BalanceConfig.cs`, sedangkan `@ur02_fail_mh` diturunkan langsung dari `UR-02.fail_delta_mh` untuk opsi `1451-D`.
 - **`TAHU_HARI_27`:** Router `15700` dan `on_complete_action` Event `1441` (`ev144x_tiaoxiu_v1.sql`) diperbarui menjadi `TAHU_INFO_GRUP || FLAG:tx7_izin || FLAG:lb18_baca`.
 
-### 14.3 Seed Event `1450–1455` (`15750–15899`) & WeChat Mode `sapa`
+### 14.3 Seed Event `1450–1455` (`15750–15899`) & Tongxin Mode `sapa`
 - `EventEngineModels.cs`, `EventActionRunner.cs`, & `SimEventRunner.cs` mendukung parameter mode `sapa` (`isIzin = false`) serta `:SET_FLAG:<flag>` pada `OPEN_WECHAT_COMPOSER` untuk opsi `1452-A` (`OPEN_WECHAT_COMPOSER:104:15811:15813:sapa:SET_FLAG:lb19_edel_ajak; APPLY_ACTIVITY:SO-02:npc=104`).
 - `Assets/Scripts/Editor/Seeds/ev145x_libur_nasional_v1.sql` didaftarkan ke `DatabaseMigrationEditor.cs` dan dimigrasikan idempoten 2× pada `Assets/StreamingAssets/game_database.db` (backup: `Assets/StreamingAssets/game_database.backup_20261201_145x.db`) dengan `0` broken links (`14000–15899`).
 
@@ -497,7 +497,7 @@ Kebutuhan **K11–K12** dari `Assets/AgentDocs/07_EVENT.md` beserta seluruh nask
 
 ### 15.1 Atom `APP:<kode>` & Verifikasi Prasyarat `ev145x`
 - **Penyimpanan `UR-05` per aplikasi (sudah ada):** `PlayerStats.appsLearned` (`List<string>`, persisted CSV di `tbl_player_profile.apps_learned` & `tbl_save_metadata.apps_learned`) dan `SimState.appsLearned` (`HashSet<string>` dengan daftar kanonik `SimState.AllLocalApps`) sudah menyimpan masing-masing aplikasi secara eksplisit.
-- **Evaluator `APP:<kode>`:** `SimConditionData`, `DialogueConditionContext`, `EventEvaluationContext`, dan `SimEventRuntime.BuildConditionData()` kini meneruskan `appsLearned`, sementara `SimConditionEvaluator.EvaluatePositiveAtom` mendukung atom `APP:<kode>` untuk `WECHATPAY` (`WeChat Pay`), `ALIPAY` (`Alipay`), `TAOBAO` (`Taobao`), dan `BAIDUMAP` (`Baidu Maps`).
+- **Evaluator `APP:<kode>`:** `SimConditionData`, `DialogueConditionContext`, `EventEvaluationContext`, dan `SimEventRuntime.BuildConditionData()` kini meneruskan `appsLearned`, sementara `SimConditionEvaluator.EvaluatePositiveAtom` mendukung atom `APP:<kode>` untuk `WECHATPAY` (`Tongxin Pay`), `ALIPAY` (`Huipay`), `TAOBAO` (`Xiaoshi`), dan `BAIDUMAP` (`Peta Dituyun`).
 - **Prasyarat `ev145x` terverifikasi di DB & C#:** `tbl_npc_presence` + `AWAY:`/`PRESENT:` (`102` AWAY Hari `18–21`, `103` AWAY Hari `18–24`), badai Hari `12 → 11` (`tbl_weather_calendar` HujanBadai: `11, 19, 23, 33, 38, 44, 49, 53, 57`), serta `cal_uts_start = 25.0`.
 - **Integrasi Callback `1463 → 1450/1451` (`ev145x_libur_nasional_v1.sql`):**
   - `1450` node `15762` & `15778–15779` membedakan pengingat singkat Edelweiss saat `FLAG:lb17_edel` aktif (`T29`).

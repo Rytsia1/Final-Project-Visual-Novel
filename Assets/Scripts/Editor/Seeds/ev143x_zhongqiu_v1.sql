@@ -26,7 +26,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15560, 15560, 'EV1431_RV', '', '', '', 15561, 0, 0, 0, 0, 10, 'DONE:106', 15610, ''),
 
 -- V1: Yang Mei (15561-15609)
-(15561, 15561, 'EV1431_V1_01', 'Yang Mei (WeChat)', 'Good afternoon. I am in the lobby of your dormitory. I brought something. It will only take one minute.', 'Assets/Character/Yang Mei/Yang Mei.png', 15562, 0, 103, 0, 0, 10, '', 0, ''),
+(15561, 15561, 'EV1431_V1_01', 'Yang Mei (Tongxin)', 'Good afternoon. I am in the lobby of your dormitory. I brought something. It will only take one minute.', 'Assets/Character/Yang Mei/Yang Mei.png', 15562, 0, 103, 0, 0, 10, '', 0, ''),
 (15562, 15562, 'EV1431_V1_02', '', 'Dia berdiri di dekat papan pengumuman lobi, memegang kaleng biskuit bulat dengan dua tangan. Pitanya hari ini merah, bukan putih.', 'Assets/Character/Yang Mei/Yang Mei.png', 15563, 0, 103, 0, 0, 10, '', 0, ''),
 (15563, 15563, 'EV1431_V1_03', 'Yang Mei', 'Happy Mid-Autumn Festival. These are mooncakes. My grandmother''s recipe.', 'Assets/Character/Yang Mei/Yang Mei.png', 15564, 0, 103, 0, 0, 10, '', 0, ''),
 (15564, 15564, 'EV1431_V1_04', '', 'Dia membuka tutup kalengnya. Enam kue bundar, kulitnya berlapis-lapis tipis dan mengilap, dengan cap merah kecil di tengah masing-masing.', 'Assets/Character/Yang Mei/Yang Mei.png', 15565, 0, 103, 0, 0, 10, '', 0, ''),
@@ -48,22 +48,22 @@ INSERT INTO tbl_dialogue_nodes (
 -- Adegan 2 Kamar
 (15577, 15577, 'EV1431_S2_01', '', 'Di kamar, aku membuka kalengnya lagi. Kulitnya rapuh dan meninggalkan serpihan berkilap minyak di jariku.', '', 15578, 0, 0, 0, 0, 10, '', 0, ''),
 (15578, 15578, 'EV1431_S2_R1', '', '', '', 15579, 0, 0, 0, 0, 10, 'AL >= 1', 15581, ''),
-(15579, 15579, 'EV1431_S2_AL1', '', 'Aku memotretnya dan mencari 酥皮月饼 di Baidu. Hasil pertama: resep. Baris kedua daftar bahannya: 低筋面粉、猪油.', '', 15580, 0, 0, 0, 0, 10, '', 0, ''),
+(15579, 15579, 'EV1431_S2_AL1', '', 'Aku memotretnya dan mencari 酥皮月饼 di Souyun. Hasil pertama: resep. Baris kedua daftar bahannya: 低筋面粉、猪油.', '', 15580, 0, 0, 0, 0, 10, '', 0, ''),
 (15580, 15580, 'EV1431_S2_AL2', '', '猪. Babi.', '', 15593, 0, 0, 0, 0, 10, '', 0, ''),
 (15581, 15581, 'EV1431_S2_R2', '', '', '', 15582, 0, 0, 0, 0, 10, 'GX:104 >= @companion_min_guanxi', 15584, ''),
-(15582, 15582, 'EV1431_S2_ED1', 'Edelweiss (WeChat)', 'Yang Mei ngasih kamu kue bulan buatan neneknya ya?', 'Assets/Character/Edelweiss/Edelweiss.png', 15583, 0, 104, 0, 0, 10, '', 0, ''),
-(15583, 15583, 'EV1431_S2_ED2', 'Edelweiss (WeChat)', 'Jangan dimakan dulu. Kulit yang model gitu biasanya pake 猪油, lemak babi. Dia pasti lupa. Dia nggak bakal sengaja.', 'Assets/Character/Edelweiss/Edelweiss.png', 15593, 0, 104, 0, 0, 10, '', 0, ''),
+(15582, 15582, 'EV1431_S2_ED1', 'Edelweiss (Tongxin)', 'Yang Mei ngasih kamu kue bulan buatan neneknya ya?', 'Assets/Character/Edelweiss/Edelweiss.png', 15583, 0, 104, 0, 0, 10, '', 0, ''),
+(15583, 15583, 'EV1431_S2_ED2', 'Edelweiss (Tongxin)', 'Jangan dimakan dulu. Kulit yang model gitu biasanya pake 猪油, lemak babi. Dia pasti lupa. Dia nggak bakal sengaja.', 'Assets/Character/Edelweiss/Edelweiss.png', 15593, 0, 104, 0, 0, 10, '', 0, ''),
 (15584, 15584, 'EV1431_S2_EL1', '', 'Isinya kacang merah. Yang Mei bilang begitu, dan aku percaya. Tapi aku tidak tahu kulitnya dibuat dari apa, dan aku tidak tahu kata untuk menanyakannya.', '', 15585, 0, 0, 0, 0, 10, '', 0, ''),
 (15585, 15585, 'EV1431_S2_EL2', '', 'Aku menutup kalengnya dan menaruhnya di meja.', '', 15586, 0, 0, 0, 0, 10, '', 0, ''),
 (15586, 15586, 'EV1431_CH2', '', '', '', 0, 1, 103, 0, 0, 10, '', 0, ''),
 
-(15587, 15587, 'EV1431_P2A_WC1', 'Yang Mei (WeChat)', 'Flour and lard. Lard is pig fat.', 'Assets/Character/Yang Mei/Yang Mei.png', 15588, 0, 103, 0, 0, 10, '', 0, ''),
-(15588, 15588, 'EV1431_P2A_WC2', 'Yang Mei (WeChat)', 'Oh no.', 'Assets/Character/Yang Mei/Yang Mei.png', 15589, 0, 103, 0, 0, 10, '', 0, ''),
-(15589, 15589, 'EV1431_P2A_WC3', 'Yang Mei (WeChat)', 'Devano, I am so sorry. I only thought about the filling.', 'Assets/Character/Yang Mei/Yang Mei.png', 15602, 0, 103, 0, 0, 10, '', 0, ''),
+(15587, 15587, 'EV1431_P2A_WC1', 'Yang Mei (Tongxin)', 'Flour and lard. Lard is pig fat.', 'Assets/Character/Yang Mei/Yang Mei.png', 15588, 0, 103, 0, 0, 10, '', 0, ''),
+(15588, 15588, 'EV1431_P2A_WC2', 'Yang Mei (Tongxin)', 'Oh no.', 'Assets/Character/Yang Mei/Yang Mei.png', 15589, 0, 103, 0, 0, 10, '', 0, ''),
+(15589, 15589, 'EV1431_P2A_WC3', 'Yang Mei (Tongxin)', 'Devano, I am so sorry. I only thought about the filling.', 'Assets/Character/Yang Mei/Yang Mei.png', 15602, 0, 103, 0, 0, 10, '', 0, ''),
 (15591, 15591, 'EV1431_P2B_DIAM', '', 'Kalengnya tetap di meja, tidak dibuka lagi.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
-(15593, 15593, 'EV1431_WC_INIT1', 'Devano (WeChat)', 'The mooncakes, I think the crust has lard. I can''t eat pork, including lard. I''m sorry.', '', 15594, 0, 0, 0, 0, 10, '', 0, ''),
-(15594, 15594, 'EV1431_WC_INIT2', 'Yang Mei (WeChat)', 'Oh no. Devano, I am so sorry. I only thought about the filling.', 'Assets/Character/Yang Mei/Yang Mei.png', 15602, 0, 103, 0, 0, 10, '', 0, ''),
+(15593, 15593, 'EV1431_WC_INIT1', 'Devano (Tongxin)', 'The mooncakes, I think the crust has lard. I can''t eat pork, including lard. I''m sorry.', '', 15594, 0, 0, 0, 0, 10, '', 0, ''),
+(15594, 15594, 'EV1431_WC_INIT2', 'Yang Mei (Tongxin)', 'Oh no. Devano, I am so sorry. I only thought about the filling.', 'Assets/Character/Yang Mei/Yang Mei.png', 15602, 0, 103, 0, 0, 10, '', 0, ''),
 
 -- P2 Versi Langsung
 (15595, 15595, 'EV1431_P2_DIR_CH', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
@@ -75,10 +75,10 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- P2 Versi WeChat
 (15602, 15602, 'EV1431_P2_WC_CH', '', '', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 1, 103, 0, 0, 10, '', 0, ''),
-(15603, 15603, 'EV1431_P2_WC_A1', 'Yang Mei (WeChat)', 'With oil. Yes. I will ask my grandmother how.', 'Assets/Character/Yang Mei/Yang Mei.png', 15604, 0, 103, 0, 0, 10, '', 0, ''),
-(15604, 15604, 'EV1431_P2_WC_A2', 'Yang Mei (WeChat)', 'Tea, yes. Thank you for telling me.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15605, 15605, 'EV1431_P2_WC_B1', 'Yang Mei (WeChat)', 'I understand. Sorry again.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
-(15606, 15606, 'EV1431_P2_WC_C1', 'Yang Mei (WeChat)', 'Are you sure?', 'Assets/Character/Yang Mei/Yang Mei.png', 15607, 0, 103, 0, 0, 10, '', 0, ''),
+(15603, 15603, 'EV1431_P2_WC_A1', 'Yang Mei (Tongxin)', 'With oil. Yes. I will ask my grandmother how.', 'Assets/Character/Yang Mei/Yang Mei.png', 15604, 0, 103, 0, 0, 10, '', 0, ''),
+(15604, 15604, 'EV1431_P2_WC_A2', 'Yang Mei (Tongxin)', 'Tea, yes. Thank you for telling me.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15605, 15605, 'EV1431_P2_WC_B1', 'Yang Mei (Tongxin)', 'I understand. Sorry again.', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
+(15606, 15606, 'EV1431_P2_WC_C1', 'Yang Mei (Tongxin)', 'Are you sure?', 'Assets/Character/Yang Mei/Yang Mei.png', 15607, 0, 103, 0, 0, 10, '', 0, ''),
 (15607, 15607, 'EV1431_P2_WC_C2', '', 'Aku membalas dengan stiker jempol. Kalengnya akan tetap di mejaku, tidak dimakan.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- V2: Tetangga Kamar (15610-15629)
@@ -106,12 +106,12 @@ INSERT INTO tbl_dialogue_nodes (
 (15630, 15630, 'EV1432_01', '', 'Dari jendela kamar, bulannya terlihat di atas atap gedung seberang. Bulat, lebih kuning daripada yang kuingat.', '', 15631, 0, 0, 0, 0, 10, '', 0, ''),
 (15631, 15631, 'EV1432_02', '', 'Lantai asrama sepi. Kamar-kamar di kiri dan kananku gelap. Yang tidak pulang kampung sedang di luar, entah di mana.', '', 15632, 0, 0, 0, 0, 10, '', 0, ''),
 (15632, 15632, 'EV1432_R1', '', '', '', 15633, 0, 0, 0, 0, 10, 'GX:104 >= @companion_min_guanxi', 15639, ''),
-(15633, 15633, 'EV1432_ED1', 'Edelweiss (WeChat)', 'Turun ke lapangan! Aku bawa kue bulan 清真, beli di toko roti deket restoran Lanzhou.', 'Assets/Character/Edelweiss/Edelweiss.png', 15634, 0, 104, 0, 0, 10, '', 0, ''),
-(15634, 15634, 'EV1432_ED2', 'Edelweiss (WeChat)', 'Zhongqiu tuh kayak Lebaran-nya mereka. Semua pulang. Yang nggak pulang, ya kumpul sama yang ada.', 'Assets/Character/Edelweiss/Edelweiss.png', 15635, 0, 104, 0, 0, 10, '', 0, ''),
+(15633, 15633, 'EV1432_ED1', 'Edelweiss (Tongxin)', 'Turun ke lapangan! Aku bawa kue bulan 清真, beli di toko roti deket restoran Lanzhou.', 'Assets/Character/Edelweiss/Edelweiss.png', 15634, 0, 104, 0, 0, 10, '', 0, ''),
+(15634, 15634, 'EV1432_ED2', 'Edelweiss (Tongxin)', 'Zhongqiu tuh kayak Lebaran-nya mereka. Semua pulang. Yang nggak pulang, ya kumpul sama yang ada.', 'Assets/Character/Edelweiss/Edelweiss.png', 15635, 0, 104, 0, 0, 10, '', 0, ''),
 (15635, 15635, 'EV1432_R2', '', '', '', 15636, 0, 0, 0, 0, 10, 'DONE:106', 15639, ''),
-(15636, 15636, 'EV1432_ED3', 'Edelweiss (WeChat)', 'Yang Mei juga ikut.', 'Assets/Character/Edelweiss/Edelweiss.png', 15637, 0, 104, 0, 0, 10, '', 0, ''),
+(15636, 15636, 'EV1432_ED3', 'Edelweiss (Tongxin)', 'Yang Mei juga ikut.', 'Assets/Character/Edelweiss/Edelweiss.png', 15637, 0, 104, 0, 0, 10, '', 0, ''),
 (15637, 15637, 'EV1432_R3', '', '', '', 15638, 0, 0, 0, 0, 10, 'FLAG:zq_iyakan || FLAG:zq_simpan_diam', 15639, ''),
-(15638, 15638, 'EV1432_ED4', 'Edelweiss (WeChat)', 'Dia nanya kamu suka kuenya nggak. Aku bilang tanya sendiri.', 'Assets/Character/Edelweiss/Edelweiss.png', 15639, 0, 104, 0, 0, 10, '', 0, ''),
+(15638, 15638, 'EV1432_ED4', 'Edelweiss (Tongxin)', 'Dia nanya kamu suka kuenya nggak. Aku bilang tanya sendiri.', 'Assets/Character/Edelweiss/Edelweiss.png', 15639, 0, 104, 0, 0, 10, '', 0, ''),
 (15639, 15639, 'EV1432_CH3', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
 
 (15640, 15640, 'EV1432_A1', '', 'Lapangan olahraga penuh mahasiswa yang tidak pulang. Duduk melingkar di atas rumput sintetis, ponsel menyala, kotak kue bulan dibuka di tengah. Edelweiss melambai dengan dua tangan dari lingkaran paling dekat dengan lampu.', 'Assets/Character/Edelweiss/Edelweiss.png', 15641, 0, 104, 0, 0, 10, '', 0, ''),
@@ -124,7 +124,7 @@ INSERT INTO tbl_dialogue_nodes (
 
 (15647, 15647, 'EV1432_B1', '', 'Aku memotret bulan dari jendela. Lensaku tidak cukup panjang; hasilnya titik putih di langit hitam. Aku tetap mengirimnya.', '', 15648, 0, 0, 0, 0, 10, '', 0, ''),
 (15648, 15648, 'EV1432_B2', '', 'Satu jam kemudian Ibu membalas dengan foto juga. Bulan di atas genteng rumah, sama kecilnya, sama putihnya, dengan kabel listrik melintang di depannya.', '', 15649, 0, 0, 0, 0, 10, '', 0, ''),
-(15649, 15649, 'EV1432_B3', 'Ibu (WeChat)', 'Di sini juga bulat.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+(15649, 15649, 'EV1432_B3', 'Ibu (Tongxin)', 'Di sini juga bulat.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
@@ -137,7 +137,7 @@ INSERT INTO tbl_dialogue_options (
 (15563, 15566, 15566, '[Tanya soal minyaknya] "皮里……有猪油吗？"', 15572, 15572, 103, 0, 0, 0, 0, 'zq_tanya_minyak', 'zq_tanya_minyak', 1, 1, '', 'LP >= @lp_tier1 || FLAG:s1301_catat_kata', ''),
 
 -- 1431 P2-tahu (node 15586)
-(15571, 15586, 15586, '[Tanya Yang Mei lewat WeChat] "Thank you again! Can I ask what the crust is made of?"', 15587, 15587, 103, 0, 0, 0, 0, 'zq_tahu_minyak', 'zq_tahu_minyak', 1, 1, '', '', ''),
+(15571, 15586, 15586, '[Tanya Yang Mei lewat Tongxin] "Thank you again! Can I ask what the crust is made of?"', 15587, 15587, 103, 0, 0, 0, 0, 'zq_tahu_minyak', 'zq_tahu_minyak', 1, 1, '', '', ''),
 (15572, 15586, 15586, '[Simpan, tidak dimakan, tidak bertanya]', 15591, 15591, 103, 0, 0, 0, 0, 'zq_simpan_diam', 'zq_simpan_diam', 1, 1, '', '', ''),
 
 -- 1431 P2 Versi Langsung (node 15595)

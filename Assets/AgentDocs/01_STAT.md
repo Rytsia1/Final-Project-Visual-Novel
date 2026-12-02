@@ -18,7 +18,7 @@ Semua stat pemain ada di `tbl_player_stats` dan di-cache runtime oleh `PlayerSta
 Alasan nilai awal:
 - **MH 70**: 47% responden menyebut bulan-bulan awal kedatangan sebagai puncak burnout (Q6).
 - **LP 5**: 44% responden tiba di HSK 0; Devano mahasiswa pertukaran dengan Mandarin tingkat survival.
-- **AL**: 69% responden menyebut penguasaan aplikasi lokal (WeChat, Alipay, Taobao, Baidu Maps) sebagai
+- **AL**: 69% responden menyebut penguasaan aplikasi lokal (chat, pembayaran, belanja, peta; di gim diberi nama fiksi: Tongxin, Huipay, Xiaoshi, Peta Dituyun) sebagai
   persiapan terpenting nomor dua (Q14). Tidak ada di proposal — lihat `06_KEPUTUSAN_TERBUKA.md` #1.
 
 Nilai awal disimpan di `tbl_balance_config` (`start_ph`, `start_mh`, …) dan dipakai oleh: new game,

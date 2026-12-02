@@ -141,7 +141,7 @@ Buku sketsa itu bergeser setengah ke bawah lengannya tanpa dia sadari.
 | Beat tujuan | ST-EA3 (H41–48, akhir pekan) |
 | Dasar | Tema ST-EA: pemandu yang lupa dirinya |
 
-Siang itu mendung, dan Edelweiss duduk sendirian di meja dekat jendela dengan satu ponsel dan tiga grup WeChat yang bergetar bergantian.
+Siang itu mendung, dan Edelweiss duduk sendirian di meja dekat jendela dengan satu ponsel dan tiga grup Tongxin yang bergetar bergantian.
 
 Aku melihatnya membalas satu per satu. Seseorang minta catatan bab empat. Seseorang bertanya apakah loket cetak masih buka. Seseorang lain bertanya di mana letak ruang rapat yang pindah. Dia menjawab semuanya dalam hitungan detik.
 
@@ -220,7 +220,7 @@ Aku melihat kaus kakinya. Satu biru, satu abu-abu. Di sebelah laptop ada bungkus
 |---|---|
 | Lokasi | Ruang kerja Xiang Bai |
 | Beat tujuan | ST-XB1 (H31–33) |
-| Dasar | Karakter Xiang Bai: kelelahan tersembunyi, fobia suara mendadak. Q10 (etika ke Laoshi: 您, ketuk pintu, WeChat) |
+| Dasar | Karakter Xiang Bai: kelelahan tersembunyi, fobia suara mendadak. Q10 (etika ke Laoshi: 您, ketuk pintu, Tongxin) |
 
 Aku membawa lembar tugas untuk dikumpulkan. Pintu ruang kerja Xiang Bai tidak tertutup rapat, dan dari celahnya tidak ada suara apa pun.
 
@@ -357,7 +357,7 @@ Contoh arah baris callback; teks akhirnya ditulis bersama naskah ST-* masing-mas
 
 ## LAMPIRAN F — ASUMSI DUNIA YANG DITETAPKAN
 
-Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan SDUST yang diverifikasi.
+Disusun mengikuti kebiasaan umum kampus Tiongkok. Bukan data survei dan bukan kebijakan kampus nyata mana pun yang diverifikasi.
 
 | Elemen | Ketetapan | Event |
 |---|---|---|

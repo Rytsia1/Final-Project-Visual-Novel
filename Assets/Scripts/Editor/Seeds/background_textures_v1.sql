@@ -1,4 +1,4 @@
--- Migrasi bg_texture untuk seluruh transisi adegan cerita Under the Same Sky (Qingdao)
+-- Migrasi bg_texture untuk seluruh transisi adegan cerita Under the Same Sky (Canghai)
 -- Idempoten: aman dijalankan berulang kali. Node 13067 tetap Textures/ingame_bedroom_bg
 -- sesuai kontrak Day4AndDay6NarrativeTests (otomatis di-resolve Siang/Malam di GameManager).
 

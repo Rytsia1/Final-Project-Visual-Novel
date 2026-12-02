@@ -89,7 +89,7 @@ namespace Tokimemo.Simulation
             if ((flags & StatusFlag.Sick) != 0)
                 lines.Add($"Sakit (PH < {cfg.SickPhBelow}): Pagi hari kerja kelas wajib diganti pilihan izin (IZ-01/02/03). Berobat ke Klinik (UR-04) terbuka.");
             if ((flags & StatusFlag.Withdrawn) != 0)
-                lines.Add($"Menarik Diri (MH < {cfg.WithdrawnMhBelow}): Aktivitas Sosial terkunci kecuali Sapa WeChat (SO-02). Loneliness semua NPC +{cfg.WithdrawnExtraLoneliness}/hari.");
+                lines.Add($"Menarik Diri (MH < {cfg.WithdrawnMhBelow}): Aktivitas Sosial terkunci kecuali Sapa Tongxin (SO-02). Loneliness semua NPC +{cfg.WithdrawnExtraLoneliness}/hari.");
             if ((flags & StatusFlag.Burnout) != 0)
                 lines.Add("Burnout (PH/MH = 0): Seluruh aktivitas terkunci; wajib tidur untuk pemulihan darurat.");
 

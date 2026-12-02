@@ -1,7 +1,7 @@
 # Paket Kerja Agen — Sistem Aktivitas & Stat Berbasis Data Survei
 
 Proyek: **Tokimemo TA** — serious game life simulation adaptasi budaya Indonesia–Tiongkok (Unity, C#, SQLite).
-Pemilik & desainer: Dio Stania Adinata. Protagonis: Devano Baskara Pratama. Latar: Qingdao (SDUST).
+Pemilik & desainer: Dio Stania Adinata. Protagonis: Devano Baskara Pratama. Latar: Canghai, kota fiksi yang terinspirasi kota pesisir Tiongkok utara; kampus Lanwan fiktif. Tidak ada institusi, kota, atau merek nyata di teks dalam gim.
 
 Folder ini adalah instruksi untuk AI agent (Claude Code atau sejenisnya) yang akan mengimplementasikan
 daftar aktivitas dan parameter stat hasil olah data survei ke dalam proyek Unity yang **sudah berjalan**.
@@ -13,12 +13,34 @@ database** (`tbl_activities` + `tbl_balance_config`), tambahkan **status efek, m
 bahasa, dan aturan etika** dari data survei, lalu **seimbangkan ulang** untuk kalender 60 hari dan buktikan
 lewat `BalancingSimulator`.
 
+## Peta nama fiksi (wajib dipatuhi)
+
+Semua teks yang dilihat pemain memakai nama fiksi. **Identifier kode tidak diganti** (nama kelas, nama file `.cs`, kode `APP:*`, kunci config, nama flag), supaya kode yang sudah berjalan tidak rusak. Kalau menemukan string nyata di kode, UI, atau database yang tampil ke pemain, ganti ke nama di kolom kanan.
+
+| Nyata (jangan tampil ke pemain) | Fiksi | Catatan |
+|---|---|---|
+| Kota Qingdao | **Canghai** (沧海) | kota pesisir, bekas konsesi asing |
+| Kawasan kota lama Dabaodao | **Hongyu** (红屿) | |
+| Katedral Santo Mikael | **Katedral Santo Albertus** | |
+| Kampus dan grup kampus | **Lanwan** (蓝湾); grup *Anak Indo Lanwan (38)* | |
+| WeChat / WeChat Pay | **Tongxin** / **Tongxin Pay** | kode tetap `WECHATPAY`; kelas `WeChatComposerUI` tidak diganti |
+| Alipay | **Huipay** | kode tetap `ALIPAY` |
+| Taobao | **Xiaoshi** | kode tetap `TAOBAO` |
+| Baidu Maps / Baidu (mesin cari) | **Peta Dituyun** / **Souyun** | kode tetap `BAIDUMAP` |
+| Didi | **Yuehang** | |
+| 12306 (tiket kereta) | **Tiěbǎo** (铁宝) | |
+| 学习通 Xuexitong | **智学通 Zhixuetong** | |
+| Honor of Kings | **Golden Arena** | |
+
+Dibiarkan nyata karena berupa budaya umum, bukan merek atau tempat: Hari Pertengahan Musim Gugur, 双十一, 外卖, 快递驿站, mi Lanzhou 清真 (jenis kedai), kue bulan model Suzhou, etnis Hui.
+Lampiran validasi menyimpan tautan sumber dari kota rujukan nyata. Itu dibiarkan agar klaimnya bisa dicek, tetapi nama kota rujukan tidak ditulis di naskah.
+
 ## Urutan baca (wajib, sebelum menulis kode apa pun)
 
 1. `README.md` — file ini: aturan kerja dan definisi selesai.
 2. `01_STAT.md` — parameter, nilai awal, ambang, status efek.
 3. `02_AKTIVITAS.md` — 25 aktivitas beserta efek, slot, syarat, dan dasar surveinya.
-4. `03_MODIFIER_DAN_ATURAN.md` — rumus turunan survei, modifier kalender, etika WeChat, respons menolak ajakan.
+4. `03_MODIFIER_DAN_ATURAN.md` — rumus turunan survei, modifier kalender, etika Tongxin, respons menolak ajakan.
 5. `04_IMPLEMENTASI.md` — skema DB, kelas baru, titik integrasi dengan kode lama, fase kerja.
 6. `05_BALANCING_DAN_VERIFIKASI.md` — target 60 hari per arketipe, invarian yang tidak boleh dilanggar, tes.
 7. `06_KEPUTUSAN_TERBUKA.md` — hal yang belum diputuskan Dio, beserta default yang harus kamu pakai.

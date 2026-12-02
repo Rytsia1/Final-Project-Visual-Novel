@@ -28,13 +28,13 @@ INSERT INTO tbl_dialogue_nodes (
 
 (15761, 15761, 'EV1450_S2_01', '', 'Ponselku bergetar di saku.', '', 15762, 0, 0, 0, 0, 10, '', 0, ''),
 (15762, 15762, 'EV1450_S2_R1', '', '', '', 15763, 0, 0, 0, 0, 10, 'KNOWN:104 && !FLAG:lb17_edel', 15778, ''),
-(15763, 15763, 'EV1450_ED', 'Edelweiss (WeChat)', 'Aku nggak pulang, Indo kejauhan. Tapi kantin biasanya tutup pas libur. Kamu stok makanan ya, jangan nunggu laper.', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
+(15763, 15763, 'EV1450_ED', 'Edelweiss (Tongxin)', 'Aku nggak pulang, Indo kejauhan. Tapi kantin biasanya tutup pas libur. Kamu stok makanan ya, jangan nunggu laper.', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
 (15778, 15778, 'EV1450_S2_R1B', '', '', '', 15779, 0, 0, 0, 0, 10, 'KNOWN:104 && FLAG:lb17_edel', 15764, ''),
-(15779, 15779, 'EV1450_ED_REMIND', 'Edelweiss (WeChat)', 'Aku nggak pulang, Indo kejauhan. Semoga stokmu cukup ya 🥹', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
+(15779, 15779, 'EV1450_ED_REMIND', 'Edelweiss (Tongxin)', 'Aku nggak pulang, Indo kejauhan. Semoga stokmu cukup ya 🥹', 'Assets/Character/Edelweiss/Edelweiss.png', 15764, 0, 104, 0, 0, 10, '', 0, ''),
 (15764, 15764, 'EV1450_S2_R2', '', '', '', 15765, 0, 0, 0, 0, 10, 'KNOWN:103', 15766, ''),
 (15765, 15765, 'EV1450_YM', '', 'Di Moments, foto dari Yang Mei: sepiring tumis telur dan tomat di atas meja kayu yang bukan meja asrama. Keterangannya cuma dua huruf: 回家了。 *(Huí jiā le. — "Sudah pulang.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 15766, 0, 103, 0, 0, 10, '', 0, ''),
 (15766, 15766, 'EV1450_S2_R3', '', '', '', 15767, 0, 0, 0, 0, 10, 'KNOWN:102', 15768, ''),
-(15767, 15767, 'EV1450_HR', '', 'Status WeChat Haoran berubah: satu emoji pesawat, tanpa kata-kata.', 'Assets/Character/Li Haoran/Li Haoran.png', 15768, 0, 102, 0, 0, 10, '', 0, ''),
+(15767, 15767, 'EV1450_HR', '', 'Status Tongxin Haoran berubah: satu emoji pesawat, tanpa kata-kata.', 'Assets/Character/Li Haoran/Li Haoran.png', 15768, 0, 102, 0, 0, 10, '', 0, ''),
 (15768, 15768, 'EV1450_S2_GRUP', '', 'Grup kelas ikut berbunyi. Satu pengumuman panjang dari ketua kelas, dengan tanda 【放假通知】 di depannya. *(Fàngjià tōngzhī — "Pemberitahuan libur.")*', '', 15769, 0, 0, 0, 0, 10, '', 0, ''),
 (15769, 15769, 'EV1450_R2', '', '', '', 15770, 0, 0, 0, 0, 10, 'TAHU_INFO_GRUP', 15772, ''),
 (15770, 15770, 'EV1450_A1', '', 'Aku membacanya sampai habis. 10月1日至10月7日放假，10月8日正常上课。10月10日（周六）上课，按周一课表。 *(1 Oktober sampai 7 Oktober libur; 8 Oktober kuliah seperti biasa; 10 Oktober (Sabtu) kuliah, mengikuti jadwal hari Senin.)*', '', 15771, 0, 0, 0, 0, 10, '', 0, ''),
@@ -59,8 +59,8 @@ INSERT INTO tbl_dialogue_nodes (
 (15794, 15794, 'EV1451_B1_BEKAL', '', 'Aku membuka kantong dari minimarket kemarin: roti, susu, dan sebungkus kacang. Aku memilih kacang lebih dulu. Tidak mengenyangkan, tapi cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (15795, 15795, 'EV1451_B1', '', 'Aku membuka kaleng camilan dari koper. Makan siangku: biskuit, teh hangat dari termos, dan satu bungkus kacang. Tidak mengenyangkan, tapi cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (15789, 15789, 'EV1451_C1', '', 'Ponselku bergetar sebelum aku sempat memutuskan.', '', 15790, 0, 104, 0, 0, 10, '', 0, ''),
-(15790, 15790, 'EV1451_C2', 'Edelweiss (WeChat)', 'Kantinnya tutup kan?? Aku di gerbang belakang. Ada warung yang buka. Ayo, aku traktir permen penutup.', 'Assets/Character/Edelweiss/Edelweiss.png', 15791, 0, 104, 0, 0, 10, '', 0, ''),
-(15791, 15791, 'EV1451_C3', '', 'Gerbang belakang, lima menit jalan kaki. Di luar, jalanan Qingdao penuh orang yang tidak tinggal di sini: koper, topi wisata, bendera kecil.', 'Assets/Character/Edelweiss/Edelweiss.png', 15792, 0, 104, 0, 0, 10, '', 0, ''),
+(15790, 15790, 'EV1451_C2', 'Edelweiss (Tongxin)', 'Kantinnya tutup kan?? Aku di gerbang belakang. Ada warung yang buka. Ayo, aku traktir permen penutup.', 'Assets/Character/Edelweiss/Edelweiss.png', 15791, 0, 104, 0, 0, 10, '', 0, ''),
+(15791, 15791, 'EV1451_C3', '', 'Gerbang belakang, lima menit jalan kaki. Di luar, jalanan Canghai penuh orang yang tidak tinggal di sini: koper, topi wisata, bendera kecil.', 'Assets/Character/Edelweiss/Edelweiss.png', 15792, 0, 104, 0, 0, 10, '', 0, ''),
 (15792, 15792, 'EV1451_C4', 'Edelweiss', 'Libur Hari Nasional, kota ini isinya turis. Kampus kosong, kota penuh. Aneh, kan?', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 (15793, 15793, 'EV1451_D1', '', 'Aku kembali ke kamar dan berbaring. Itu bukan keputusan; itu hanya yang tersisa.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -73,11 +73,11 @@ INSERT INTO tbl_dialogue_nodes (
 (15805, 15805, 'EV1452_OK1', '', 'Petirnya tidak menakutiku. Yang mengusikku adalah gemanya di koridor: suaranya terdengar sendirian.', '', 15806, 0, 0, 0, 0, 10, '', 0, ''),
 (15806, 15806, 'EV1452_R2', '', '', '', 15807, 0, 0, 0, 0, 10, 'KNOWN:104 && GX:104 >= @companion_min_guanxi', 15809, ''),
 (15807, 15807, 'EV1452_ED1', '', 'Ponselku bergetar.', 'Assets/Character/Edelweiss/Edelweiss.png', 15808, 0, 104, 0, 0, 10, '', 0, ''),
-(15808, 15808, 'EV1452_ED2', 'Edelweiss (WeChat)', 'KAMU DENGER ITU??😭 aku loncat dari kursi. jangan bilang siapa2, aku kan senior.', 'Assets/Character/Edelweiss/Edelweiss.png', 15809, 0, 104, 0, 0, 10, '', 0, ''),
+(15808, 15808, 'EV1452_ED2', 'Edelweiss (Tongxin)', 'KAMU DENGER ITU??😭 aku loncat dari kursi. jangan bilang siapa2, aku kan senior.', 'Assets/Character/Edelweiss/Edelweiss.png', 15809, 0, 104, 0, 0, 10, '', 0, ''),
 (15809, 15809, 'EV1452_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
-(15811, 15811, 'EV1452_A_PASS1', 'Edelweiss (WeChat)', 'Besok ke perpus bareng, ya? Aku takut lewat lorong sendirian kalau gelap. 🥺', 'Assets/Character/Edelweiss/Edelweiss.png', 15812, 0, 104, 0, 0, 10, '', 0, ''),
+(15811, 15811, 'EV1452_A_PASS1', 'Edelweiss (Tongxin)', 'Besok ke perpus bareng, ya? Aku takut lewat lorong sendirian kalau gelap. 🥺', 'Assets/Character/Edelweiss/Edelweiss.png', 15812, 0, 104, 0, 0, 10, '', 0, ''),
 (15812, 15812, 'EV1452_A_PASS2', '', 'Aku membacanya dua kali. Entah kenapa itu yang paling menenangkan dari semuanya.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(15813, 15813, 'EV1452_A_FAIL', 'Edelweiss (WeChat)', 'Hehe iya 😭', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
+(15813, 15813, 'EV1452_A_FAIL', 'Edelweiss (Tongxin)', 'Hehe iya 😭', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 (15814, 15814, 'EV1452_B1', '', 'Sinyal wifi asrama putus-putus karena badai, tapi cukup untuk melihat wajah-wajah di sofa rumah. Mereka bertanya apakah aku sudah makan. Aku bilang sudah, bahkan sebelum mereka selesai bertanya.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (15815, 15815, 'EV1452_C1', '', 'Aku menarik selimut sampai ke dagu dan menghitung jeda antara kilat dan gemuruh, seperti yang diajarkan orang waktu aku kecil. Satu, dua, tiga. Jaraknya makin jauh.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -102,7 +102,7 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- ==================== 1454 HARI 22 SIANG: HAORAN LUPA KARTU (15860-15879) ====================
 (15860, 15860, 'EV1454_01', '', 'Ponselku bergetar saat aku sedang menatap langit-langit.', '', 15861, 0, 0, 0, 0, 10, '', 0, ''),
-(15861, 15861, 'EV1454_02', 'Haoran (WeChat)', 'Hey Devano. Are you on campus? Please say yes. I''m locked out of my own lab.', 'Assets/Character/Li Haoran/Li Haoran.png', 15862, 0, 102, 0, 0, 10, '', 0, ''),
+(15861, 15861, 'EV1454_02', 'Haoran (Tongxin)', 'Hey Devano. Are you on campus? Please say yes. I''m locked out of my own lab.', 'Assets/Character/Li Haoran/Li Haoran.png', 15862, 0, 102, 0, 0, 10, '', 0, ''),
 (15862, 15862, 'EV1454_CH1', '', '', '', 0, 1, 102, 0, 0, 10, '', 0, ''),
 (15863, 15863, 'EV1454_A1', '', 'Di depan pintu gedung lab, Li Haoran berdiri dengan gelas kopi kaleng di satu tangan dan ransel laptop di bahu. Kancing bajunya meleset satu lubang. Penjaga gedung menunggu dengan buku catatan.', 'Assets/Character/Li Haoran/Li Haoran.png', 15864, 0, 102, 0, 0, 10, '', 0, ''),
 (15864, 15864, 'EV1454_A2', 'Haoran', 'My card''s in my other jacket. At home. Probably.', 'Assets/Character/Li Haoran/Li Haoran.png', 15865, 0, 102, 0, 0, 10, '', 0, ''),
@@ -124,11 +124,11 @@ INSERT INTO tbl_dialogue_nodes (
 (15887, 15887, 'EV1455_YM3B', 'Yang Mei', 'Tidak ada daging di dalamnya. Aku sudah cek ke ibuku.', 'Assets/Character/Yang Mei/Yang Mei.png', 15888, 0, 103, 0, 0, 10, '', 0, ''),
 (15888, 15888, 'EV1455_YM4', '', 'Dia pergi sebelum aku sempat berterima kasih dengan benar.', '', 15889, 0, 0, 0, 0, 10, '', 0, ''),
 (15889, 15889, 'EV1455_R2', '', '', '', 15890, 0, 0, 0, 0, 10, 'KNOWN:104', 15893, ''),
-(15890, 15890, 'EV1455_ED1', 'Edelweiss (WeChat)', 'Libur selesai! UTS mulai besok, aku udah siap mental. (bohong)', 'Assets/Character/Edelweiss/Edelweiss.png', 15891, 0, 104, 0, 0, 10, '', 0, ''),
+(15890, 15890, 'EV1455_ED1', 'Edelweiss (Tongxin)', 'Libur selesai! UTS mulai besok, aku udah siap mental. (bohong)', 'Assets/Character/Edelweiss/Edelweiss.png', 15891, 0, 104, 0, 0, 10, '', 0, ''),
 (15891, 15891, 'EV1455_ED_R', '', '', '', 15892, 0, 0, 0, 0, 10, 'FLAG:lb18_baca', 15893, ''),
-(15892, 15892, 'EV1455_ED2', 'Edelweiss (WeChat)', 'Oh iya, Sabtu tanggal 10 masuk lagi ya. Jadwal Senin. Jangan lupa.', 'Assets/Character/Edelweiss/Edelweiss.png', 15893, 0, 104, 0, 0, 10, '', 0, ''),
+(15892, 15892, 'EV1455_ED2', 'Edelweiss (Tongxin)', 'Oh iya, Sabtu tanggal 10 masuk lagi ya. Jadwal Senin. Jangan lupa.', 'Assets/Character/Edelweiss/Edelweiss.png', 15893, 0, 104, 0, 0, 10, '', 0, ''),
 (15893, 15893, 'EV1455_R3', '', '', '', 15894, 0, 0, 0, 0, 10, 'DONE:1130 && FLAG:lb22_bantu_haoran', 15895, ''),
-(15894, 15894, 'EV1455_HR1', 'Haoran (WeChat)', 'Thanks again for the lab thing. Server''s back. I owe you coffee. Real coffee, not canned.', 'Assets/Character/Li Haoran/Li Haoran.png', 15895, 0, 102, 0, 0, 10, '', 0, ''),
+(15894, 15894, 'EV1455_HR1', 'Haoran (Tongxin)', 'Thanks again for the lab thing. Server''s back. I owe you coffee. Real coffee, not canned.', 'Assets/Character/Li Haoran/Li Haoran.png', 15895, 0, 102, 0, 0, 10, '', 0, ''),
 (15895, 15895, 'EV1455_PEN1', '', 'Tujuh hari. Aku menghitungnya dari jendela: bendera merah kecil di pintu masuk, spanduk yang sudah mulai pudar, dan bangunan kuliah yang malam ini dinyalakan lagi lampunya satu per satu.', '', 15896, 0, 0, 0, 0, 10, '', 0, ''),
 (15896, 15896, 'EV1455_PEN_R', '', '', '', 15897, 0, 0, 0, 0, 10, 'FLAG:lb19_sendiri && FLAG:lb20_kamar', 15898, ''),
 (15897, 15897, 'EV1455_PEN2A', '', 'Dalam tujuh hari, yang paling banyak kuajak bicara adalah bibi penjaga asrama. Aku tidak tahu apakah itu lucu atau tidak.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
@@ -140,7 +140,7 @@ INSERT INTO tbl_dialogue_options (
     response_code, condition_expr, action_code
 ) VALUES
 -- 1450 B Pilihan 1 (node 15773)
-(15771, 15773, 15773, '[Terjemahkan seluruhnya dengan fitur terjemahan WeChat]', 15774, 15774, NULL, 0, 0, 0, 0, 'lb18_baca', 'lb18_baca', 1, 1, '', '', ''),
+(15771, 15773, 15773, '[Terjemahkan seluruhnya dengan fitur terjemahan Tongxin]', 15774, 15774, NULL, 0, 0, 0, 0, 'lb18_baca', 'lb18_baca', 1, 1, '', '', ''),
 (15772, 15773, 15773, '[Cukup tahu bahwa libur]', 15776, 15776, NULL, 0, 0, 0, 0, 'lb18_lewati', 'lb18_lewati', 1, 1, '', '', ''),
 
 -- 1451 Pilihan 1 (node 15786)

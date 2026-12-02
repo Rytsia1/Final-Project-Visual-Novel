@@ -32,13 +32,13 @@ pernah bicara dengannya. Event ini mengubah nama di grup menjadi orang.
 
 Kelas Xiang Bai selesai seperti biasanya: tepat waktu, tanpa basa-basi. Dia menutup laptop, lalu mengucapkan satu kalimat terakhir sambil memasukkan kabel ke tas.
 
-XIANG BAI: "作业周三之前交到学习通，格式和上次一样。" *(Zuòyè zhōusān zhīqián jiāo dào Xuéxítōng, géshì hé shàng cì yíyàng. — "Tugas dikumpulkan di Xuexitong sebelum Rabu, formatnya sama seperti kemarin.")*
+XIANG BAI: "作业周三之前交到智学通，格式和上次一样。" *(Zuòyè zhōusān zhīqián jiāo dào Zhìxuétōng, géshì hé shàng cì yíyàng. — "Tugas dikumpulkan di Zhixuetong sebelum Rabu, formatnya sama seperti kemarin.")*
 
 **[JIKA LP ≥ @lp_tier1]**
-> 周三. Rabu. 学习通. Sisanya terlalu cepat, tapi dua kata itu cukup untuk tahu apa yang harus kucari.
+> 周三. Rabu. 智学通. Sisanya terlalu cepat, tapi dua kata itu cukup untuk tahu apa yang harus kucari.
 
 **[JIKA LP < @lp_tier1]**
-> Satu-satunya kata yang kutangkap: 学习通. Aku hafal kata itu sejak Xiang Bai menulisnya di WeChat malam itu. Kalimat sebelum dan sesudahnya lewat begitu saja.
+> Satu-satunya kata yang kutangkap: 智学通. Aku hafal kata itu sejak Xiang Bai menulisnya di Tongxin malam itu. Kalimat sebelum dan sesudahnya lewat begitu saja.
 
 Ruangan mulai bergerak. Kursi bergeser, ritsleting tas, seseorang tertawa di barisan belakang.
 
@@ -60,7 +60,7 @@ HAORAN: "Oh. You're the residence permit guy. Laoshi told me. Go, go, don't make
 
 Dia merobek pinggiran kertas pembungkus gelas kopinya, menulis sesuatu dengan pulpen yang dia temukan di saku kedua yang dia periksa, lalu menyelipkannya ke tanganku.
 
-HAORAN: "WeChat. Add me later. I'm Haoran."
+HAORAN: "Tongxin. Add me later. I'm Haoran."
 
 Tulisannya: `lihaoran_0211`.
 
@@ -97,9 +97,9 @@ HAORAN: "Sorry, sorry. Devano, right? I'm Haoran. I'm the guy who keeps spamming
 
 HAORAN: "So. Did you catch the last thing Laoshi said? He talks fast when he's packing up."
 
-**A. [Jujur]** "Honestly? I got 学习通. That's it."
+**A. [Jujur]** "Honestly? I got 智学通. That's it."
 > HAORAN: "Okay, that's actually the most important word."
-> (Dia menarik buku catatanku, menulis 周三 dan sebuah angka di pojok halaman, lalu menggambar panah dari 周三 ke 学习通.)
+> (Dia menarik buku catatanku, menulis 周三 dan sebuah angka di pojok halaman, lalu menggambar panah dari 周三 ke 智学通.)
 > HAORAN: "Homework. Due Wednesday. Same format as last time. That's the whole sentence."
 > `flag: d8_hr_jujur`
 
@@ -112,7 +112,7 @@ HAORAN: "So. Did you catch the last thing Laoshi said? He talks fast when he's p
 **C. [Mencoba dalam Mandarin] [HANYA JIKA LP ≥ @gate_d4_lp]** "老师说……周三？" *(Lǎoshī shuō… zhōusān? — "Laoshi bilang… Rabu?")*
 > HAORAN: "对对对！周三！"
 > (Dia mengangkat gelas kopinya seperti bersulang, dan sedikit kopinya tumpah ke punggung tangannya. Dia tidak memperhatikannya.)
-> HAORAN: "Dude. Your tones are legit. Wednesday, Xuexitong, same format. You got it."
+> HAORAN: "Dude. Your tones are legit. Wednesday, Zhixuetong, same format. You got it."
 > `flag: d8_hr_mandarin`
 
 ### ⤷ GABUNG
@@ -129,7 +129,7 @@ Haoran menatap layar hitam itu cukup lama.
 
 HAORAN: "...It was at one percent this morning. I thought, 'one percent is a number.'"
 
-Dia memasukkan ponsel ke saku, lalu mengulurkan tangan ke arahku. Aku butuh sedetik untuk paham bahwa yang dia minta adalah ponselku. Dia membuka Xuexitong di ponselku, menekan tiga kali, dan berhenti di halaman tugas. Lalu dia mengembalikannya dengan layar menghadapku.
+Dia memasukkan ponsel ke saku, lalu mengulurkan tangan ke arahku. Aku butuh sedetik untuk paham bahwa yang dia minta adalah ponselku. Dia membuka Zhixuetong di ponselku, menekan tiga kali, dan berhenti di halaman tugas. Lalu dia mengembalikannya dengan layar menghadapku.
 
 **[JIKA CE ≥ @gate_d4_ce]**
 > Di dekat pintu, dua mahasiswi belum pergi. Mereka tidak sedang berbicara satu sama lain. Mereka sedang melihat Haoran, lalu melihat kerahnya, lalu saling melihat.
@@ -145,7 +145,7 @@ Kancing kemejanya masih meleset satu lubang.
 > HAORAN: "Thanks, man. For real."
 > `flag: d8_hr_kancing_pelan`
 
-**B. [Bercanda keras]** "Nice look. Is that a Qingdao thing or an American thing?"
+**B. [Bercanda keras]** "Nice look. Is that a Canghai thing or an American thing?"
 > (Salah satu mahasiswi di pintu tertawa. Haoran ikut tertawa, sedikit terlalu cepat.)
 > HAORAN: "Haha. Yeah. Fashion."
 > (Dia membetulkan kancingnya dengan cepat sambil tetap tersenyum. Telinganya merah. Dia tidak melihat ke arah pintu lagi.)
@@ -161,10 +161,10 @@ Kancing kemejanya masih meleset satu lubang.
 
 ## ADEGAN 4 — GELAS KOPI
 
-HAORAN: "Okay, add me on WeChat. If the group's too much, just ping me. I'll translate. I like translating, honestly. It's like debugging but for people."
+HAORAN: "Okay, add me on Tongxin. If the group's too much, just ping me. I'll translate. I like translating, honestly. It's like debugging but for people."
 
 **[JIKA bukan `d8_wechat_haoran`]**
-> Ponselnya mati. Dia melihat sekeliling, lalu merobek pinggiran kertas pembungkus gelas kopinya dan menulis ID WeChat-nya dengan pulpen yang dia temukan di saku kedua yang dia periksa.
+> Ponselnya mati. Dia melihat sekeliling, lalu merobek pinggiran kertas pembungkus gelas kopinya dan menulis ID Tongxin-nya dengan pulpen yang dia temukan di saku kedua yang dia periksa.
 > Tulisannya: `lihaoran_0211`.
 > Aku menambahkannya saat itu juga. Permintaan pertemanan menunggu di ponsel yang sedang mati.
 > `flag: d8_wechat_haoran` (sistem, tanpa pilihan)
@@ -193,7 +193,7 @@ HAORAN: "And if you ever want to go through the lab stuff together, I'm usually 
 
 Haoran berjalan ke pintu, berhenti, berbalik, kembali ke mejanya, dan mengambil gelas kopi yang dia tinggalkan di sana. Sambil lewat, dia mengangkat gelas itu sedikit ke arahku.
 
-Kertas pembungkusnya sudah sobek di satu sisi, tempat ID WeChat-nya tadi ditulis.
+Kertas pembungkusnya sudah sobek di satu sisi, tempat ID Tongxin-nya tadi ditulis.
 
 ---
 
@@ -241,12 +241,12 @@ yang umum.
 
 | Elemen | Klaim di naskah | Perlu dicek ke responden |
 |---|---|---|
-| 学习通 (Xuexitong) | Platform tugas yang umum dipakai kampus di Tiongkok, sudah muncul di EV-02e | Apakah SDUST memakai Xuexitong atau platform lain |
+| 智学通 (Zhixuetong) | Platform tugas yang umum dipakai kampus di Tiongkok, sudah muncul di EV-02e | Apakah kampus ini memakai Zhixuetong atau platform lain |
 | Mahasiswa lokal membuka dengan Mandarin lalu beralih ke Inggris | Sama dengan Yang Mei di Hari 4 | Konfirmasi |
 | Memberi tahu kesalahan penampilan secara pribadi | Menegur pelan berdua menjaga muka; bercanda di depan orang lain membuat malu, meski yang bersangkutan ikut tertawa | Apakah reaksi "ikut tertawa tapi malu" ini umum |
-| Mahasiswa yang mengelola grup kelas | Ada mahasiswa yang dipercaya dosen meneruskan pengumuman di grup kelas | Apakah di SDUST ini peran 班长 (ketua kelas) atau asisten lab |
+| Mahasiswa yang mengelola grup kelas | Ada mahasiswa yang dipercaya dosen meneruskan pengumuman di grup kelas | Apakah di kampus ini peran 班长 (ketua kelas) atau asisten lab |
 | Membalas bantuan dengan mentraktir kopi | Wajar di antara teman sebaya; pihak yang dibantu menawarkan balasan kecil | Konfirmasi |
-| Menulis ID WeChat di kertas | Biasanya bertukar lewat scan QR; ditulis tangan hanya karena ponsel Haoran mati | — |
+| Menulis ID Tongxin di kertas | Biasanya bertukar lewat scan QR; ditulis tangan hanya karena ponsel Haoran mati | — |
 
 ## LAMPIRAN D — KASUS UJI (BVA)
 
@@ -256,7 +256,7 @@ yang umum.
 | 2 | Hari 8, `residence_late = 0` | Adegan 2–4 penuh |
 | 3 | LP = @gate_d4_lp − 1 | Opsi P1-C tidak muncul; sapaan Adegan 2 jalur Inggris |
 | 4 | LP = @gate_d4_lp | Opsi P1-C muncul; sapaan Adegan 2 jalur Mandarin |
-| 5 | LP = @lp_tier1 − 1 vs @lp_tier1 | Adegan 1: hanya 学习通 vs 周三 + 学习通 |
+| 5 | LP = @lp_tier1 − 1 vs @lp_tier1 | Adegan 1: hanya 智学通 vs 周三 + 智学通 |
 | 6 | `missed_lab_report = 1` | Tiga baris Haoran soal laporan muncul |
 | 7 | CE = @gate_d4_ce − 1 vs @gate_d4_ce | Baris dua mahasiswi di pintu tidak muncul vs muncul |
 | 8 | Hari 8 izin sakit (tanpa AK-01) | Event tidak jalan Hari 8; jalan setelah AK-01 berikutnya, paling lambat Hari 12 |

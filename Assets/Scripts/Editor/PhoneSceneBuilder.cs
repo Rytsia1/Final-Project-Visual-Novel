@@ -398,7 +398,7 @@ public static class PhoneSceneBuilder
         hlg.childControlWidth = hlg.childControlHeight = false;
         hlg.childForceExpandWidth = hlg.childForceExpandHeight = false;
 
-        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppWeTalk", ICON_CHAT, "WeTalk").onClick, phone.OnClick_AppWeTalk);
+        UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppWeTalk", ICON_CHAT, "Tongxin").onClick, phone.OnClick_AppWeTalk);
         phone.btnAppOuting = PhAppIcon(apps.transform, "Btn_AppOuting", ICON_RELATION, "Akhir Pekan");
         UnityEventTools.AddPersistentListener(phone.btnAppOuting.onClick, phone.OnClick_AppOuting);
         UnityEventTools.AddPersistentListener(PhAppIcon(apps.transform, "Btn_AppSave", ICON_SAVE, "Simpan").onClick, phone.OnClick_AppSave);
@@ -417,7 +417,7 @@ public static class PhoneSceneBuilder
         // --- Daftar chat ---
         GameObject list = CreateUIObject("Panel_ChatList", scr.transform);
         StretchFull((RectTransform)list.transform);
-        PhHeader(list.transform, "WeTalk", false, null);
+        PhHeader(list.transform, "Tongxin", false, null);
 
         Image card = PhRect("Btn_ChatEdelweiss", list.transform, new Vector2(0.5f, 1f), new Vector2(0f, -PH_HEADER_H - 20f), new Vector2(PH_SCREEN_W - 48f, 100f), PH_GLASS);
         PhRounded(card, 0.3f);

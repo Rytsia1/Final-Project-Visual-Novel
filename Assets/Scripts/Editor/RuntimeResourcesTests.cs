@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using System.Data.SQLite;
 using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -95,6 +97,62 @@ public class RuntimeResourcesTests
                 Assert.AreEqual(0L, System.Convert.ToInt64(cmd.ExecuteScalar()), "Masih ada tag [TODO-NARASI]/PLACEHOLDER di tbl_events.toast_text.");
             }
         }
+    }
+
+    [Test]
+    public void Database_ContainsNoRealWorldBrandOrCityNames()
+    {
+        string dbPath = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        Assert.IsTrue(File.Exists(dbPath), "game_database.db tidak ditemukan di StreamingAssets.");
+
+        var forbidden = new Regex(
+            @"Q[iī]ngd[aǎ]o|青岛|D[aà]b[aà]od[aǎ]o|大鲍岛|Santo\s+Mikael|SDUST|Sh[aā]nd[oō]ng|Hu[aá]ngd[aǎ]o|黄岛|Zh[aà]nqi[aá]o|栈桥|" +
+            @"WeChat|W[eē]ix[iì]n|微信|WeTalk|Alipay|Zh[iī]f[uù]b[aǎ]o|支付宝|Taobao|T[aá]ob[aǎ]o|淘宝|Baidu|B[aǎ]id[uù]|百度|" +
+            @"\bDidi\b|\bD[iī]d[iī]\b|滴滴|12306|Xu[eé]x[ií]t[oō]ng|学习通|Honor\s+of\s+Kings|王者荣耀",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        var queries = new (string label, string sql)[]
+        {
+            ("tbl_dialogue_nodes.speaker_name", "SELECT node_id, COALESCE(speaker_name, '') FROM tbl_dialogue_nodes;"),
+            ("tbl_dialogue_nodes.dialogue_text", "SELECT node_id, COALESCE(dialogue_text, '') FROM tbl_dialogue_nodes;"),
+            ("tbl_dialogue_options.option_text", "SELECT option_id, COALESCE(option_text, '') FROM tbl_dialogue_options;"),
+            ("tbl_activities.activity_name", "SELECT activity_code, COALESCE(activity_name, '') FROM tbl_activities;"),
+            ("tbl_activities.description", "SELECT activity_code, COALESCE(description, '') FROM tbl_activities;"),
+            ("tbl_events.event_title", "SELECT event_id, COALESCE(event_title, '') FROM tbl_events;"),
+            ("tbl_events.toast_text", "SELECT event_id, COALESCE(toast_text, '') FROM tbl_events;"),
+            ("tbl_game_events.event_name", "SELECT event_id, COALESCE(event_name, '') FROM tbl_game_events;"),
+            ("tbl_game_events.toast_text", "SELECT event_id, COALESCE(toast_text, '') FROM tbl_game_events;")
+        };
+
+        var violations = new List<string>();
+        using (var conn = new SQLiteConnection("Data Source=" + dbPath + ";Version=3;"))
+        {
+            conn.Open();
+            foreach (var (label, sql) in queries)
+            {
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = sql;
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string id = reader.GetValue(0)?.ToString() ?? "";
+                            string text = reader.GetString(1);
+                            var m = forbidden.Match(text);
+                            if (m.Success)
+                            {
+                                violations.Add($"{label}[{id}] memuat '{m.Value}'");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.IsEmpty(violations,
+            "Masih ditemukan nama kota/kampus/landmark/aplikasi nyata pada teks pemain di DB:\n" +
+            string.Join("\n", violations));
     }
 }
 #endif

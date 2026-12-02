@@ -47,20 +47,20 @@ Tahun lalu.
 > XIANG BAI (grup): "模板已更新。以后有问题私下联系我。" *(Múbǎn yǐ gēngxīn. Yǐhòu yǒu wèntí sīxià liánxì wǒ. — "Template sudah diperbarui. Lain kali kalau ada masalah, hubungi saya secara pribadi.")*
 > File baru muncul di pin. Pengirimnya Xiang Bai.
 > Beberapa menit kemudian, pesan pribadi dari Haoran.
-> HAORAN (WeChat): "dude. my bad on the template. u could've just pinged me tho 😅"
+> HAORAN (Tongxin): "dude. my bad on the template. u could've just pinged me tho 😅"
 > `flag: e1401_bantah_grup`
 > `efek: response_code GROUP_ARGUE_PUBLIC ke 101 (penalti dari wechat_group_argue_pct). Guanxi Haoran −2 (namanya ikut tersorot di depan kelas)`
 
 **B. [Iyakan di grup, jelaskan lewat chat pribadi]**
 > DEVANO (grup): "收到，谢谢老师。" *(Shōudào, xièxie lǎoshī. — "Diterima, terima kasih, Laoshi.")*
 > Lalu aku membuka chat pribadi dengan Xiang Bai.
-> *(→ Penyusun pesan WeChat terbuka, sama dengan SO-02 ke Laoshi. Karena blok Malam, pilihan waktu kirim "sekarang" vs "besok pagi" ikut muncul.)*
+> *(→ Penyusun pesan Tongxin terbuka, sama dengan SO-02 ke Laoshi. Karena blok Malam, pilihan waktu kirim "sekarang" vs "besok pagi" ikut muncul.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
-> > XIANG BAI (WeChat): "模板是去年的。我会更新。谢谢你告诉我。" *(Múbǎn shì qùnián de. Wǒ huì gēngxīn. Xièxie nǐ gàosu wǒ. — "Templatenya memang yang tahun lalu. Akan saya perbarui. Terima kasih sudah memberi tahu.")*
+> > XIANG BAI (Tongxin): "模板是去年的。我会更新。谢谢你告诉我。" *(Múbǎn shì qùnián de. Wǒ huì gēngxīn. Xièxie nǐ gàosu wǒ. — "Templatenya memang yang tahun lalu. Akan saya perbarui. Terima kasih sudah memberi tahu.")*
 >
 > **[JIKA ada pelanggaran etika]**
-> > XIANG BAI (WeChat): "知道了。" *(Zhīdào le. — "Baik.")*
+> > XIANG BAI (Tongxin): "知道了。" *(Zhīdào le. — "Baik.")*
 >
 > Pagi berikutnya, template baru ada di pin grup. Tidak ada penjelasan siapa yang memberi tahu.
 > `flag: e1401_iyakan_privat`
@@ -74,11 +74,11 @@ Tahun lalu.
 > `efek: tanpa response_code (menerima koreksi bukan "berbeda pendapat"). Tanpa perubahan Guanxi`
 
 **D. [Tanya Haoran dulu lewat chat pribadi]**
-> DEVANO (WeChat): "The template in the group, is it last year's?"
+> DEVANO (Tongxin): "The template in the group, is it last year's?"
 > Balasan datang tiga detik kemudian. Lalu satu lagi. Lalu satu lagi.
-> HAORAN (WeChat): "wait"
-> HAORAN (WeChat): "OH NO"
-> HAORAN (WeChat): "yeah that's 2025. my bad. i'll tell laoshi rn, don't worry about it"
+> HAORAN (Tongxin): "wait"
+> HAORAN (Tongxin): "OH NO"
+> HAORAN (Tongxin): "yeah that's 2025. my bad. i'll tell laoshi rn, don't worry about it"
 > Dua puluh menit kemudian, template baru muncul di pin grup. Di bawahnya, Xiang Bai menulis: "@李浩然 谢谢。"
 > `flag: e1401_lewat_haoran`
 > `efek: response_code DECLINE_SILENT ke 101 (kunci decline_silent_laoshi_pct; Q11 "diam atau meminta bantuan teman sebagai penengah"). Guanxi Haoran +2. Dihitung sebagai interaksi dengan Haoran (DS direset)`
@@ -115,7 +115,7 @@ nilai yang kamu dasarkan pada literatur, lalu catat sumbernya di laporan.
 | Trigger | `BLOCK_START`, blok Siang, Hari 8–59 |
 | Syarat | `GX:<npc> >= @companion_min_guanxi`, NPC dikenal, `is_npc_initiative = 1` (otomatis berhenti saat loneliness NPC ≥ `@ln_stop_invite`) |
 | Prioritas / ulang | 50 / `ONCE_PER_DAY`, `cooldown_days 7` |
-| Bentuk | Pesan WeChat. Tidak terikat lokasi |
+| Bentuk | Pesan Tongxin. Tidak terikat lokasi |
 | Dasar data | Q11 (respons menolak ajakan), Q12 (makan/milk tea 53%, game/olahraga 41%), Q13 (rekan berhenti mengajak 47%) |
 
 **Variasi teks:** setiap NPC punya dua ajakan untuk tiap pita kedekatan. Pita "Teman" = `affection_state ≤ 1`,
@@ -149,12 +149,12 @@ privat": Devano mengiyakan, lalu satu blok kemudian mengirim pembatalan. Narasin
 ### 1410 — Edelweiss
 
 **Ajakan, pita Teman**
-1. EDELWEISS (WeChat): "Aku lagi di toko boba deket gerbang timur. Mau nggak? Yang pertama aku traktir, yang kedua kamu."
-2. EDELWEISS (WeChat): "Devano, kamu udah makan siang belum? Kantin lantai dua ada menu baru. Temenin aku nyobain dong."
+1. EDELWEISS (Tongxin): "Aku lagi di toko boba deket gerbang timur. Mau nggak? Yang pertama aku traktir, yang kedua kamu."
+2. EDELWEISS (Tongxin): "Devano, kamu udah makan siang belum? Kantin lantai dua ada menu baru. Temenin aku nyobain dong."
 
 **Ajakan, pita Akrab**
-1. EDELWEISS (WeChat): "Turun. Sekarang. Aku udah pesenin brown sugar buat kamu. Kalau nggak dateng, aku minum dua-duanya."
-2. EDELWEISS (WeChat): "Aku butuh orang buat dengerin aku ngeluh soal tugas. Bayarannya milk tea. Lima menit lagi di depan perpus."
+1. EDELWEISS (Tongxin): "Turun. Sekarang. Aku udah pesenin brown sugar buat kamu. Kalau nggak dateng, aku minum dua-duanya."
+2. EDELWEISS (Tongxin): "Aku butuh orang buat dengerin aku ngeluh soal tugas. Bayarannya milk tea. Lima menit lagi di depan perpus."
 
 | Opsi | Teks Devano | Reaksi Edelweiss |
 |---|---|---|
@@ -170,12 +170,12 @@ privat": Devano mengiyakan, lalu satu blok kemudian mengirim pembatalan. Narasin
 Bahasa Inggrisnya rapi dan formal. Di pita Akrab, sisi jahilnya mulai terlihat, tapi kalimatnya tetap rapi.
 
 **Ajakan, pita Teman**
-1. YANG MEI (WeChat): "Good afternoon, Devano. Edelweiss and I will play badminton at the north gym tonight. We need a fourth player. Would you like to join us?"
-2. YANG MEI (WeChat): "Hello. I am going running at the track at seven tonight. It is good for the mind before exams. You are welcome to come."
+1. YANG MEI (Tongxin): "Good afternoon, Devano. Edelweiss and I will play badminton at the north gym tonight. We need a fourth player. Would you like to join us?"
+2. YANG MEI (Tongxin): "Hello. I am going running at the track at seven tonight. It is good for the mind before exams. You are welcome to come."
 
 **Ajakan, pita Akrab**
-1. YANG MEI (WeChat): "Badminton again tonight? I promise I will not aim at your face this time. Probably."
-2. YANG MEI (WeChat): "Seven o'clock, the track. If you are late, you run one extra lap. Those are the rules. I made them just now."
+1. YANG MEI (Tongxin): "Badminton again tonight? I promise I will not aim at your face this time. Probably."
+2. YANG MEI (Tongxin): "Seven o'clock, the track. If you are late, you run one extra lap. Those are the rules. I made them just now."
 
 | Opsi | Teks Devano | Reaksi Yang Mei |
 |---|---|---|
@@ -191,15 +191,15 @@ Bahasa Inggrisnya rapi dan formal. Di pita Akrab, sisi jahilnya mulai terlihat, 
 Bahasa Inggris santai, huruf kecil, singkatan. Dia tidak pernah menunjukkan kecewa secara langsung (people pleaser).
 
 **Ajakan, pita Teman**
-1. HAORAN (WeChat): "yo, 5v5 tonight? we're one short. Honor of Kings. u play?"
-2. HAORAN (WeChat): "lab crew is doing a game night at 8. no skill required, i'm proof"
+1. HAORAN (Tongxin): "yo, 5v5 tonight? we're one short. Golden Arena. u play?"
+2. HAORAN (Tongxin): "lab crew is doing a game night at 8. no skill required, i'm proof"
 
 **Ajakan, pita Akrab**
-1. HAORAN (WeChat): "squad needs u tonight. bring snacks (that's a joke) (unless?)"
-2. HAORAN (WeChat): "tonight. 8pm. i saved u the support role bc u're the only one who actually listens to calls"
+1. HAORAN (Tongxin): "squad needs u tonight. bring snacks (that's a joke) (unless?)"
+2. HAORAN (Tongxin): "tonight. 8pm. i saved u the support role bc u're the only one who actually listens to calls"
 
 **[JIKA flag `d8_hr_tawaran_kopi` dan janji kopi masih aktif]** tambahkan satu baris setelah ajakan:
-> HAORAN (WeChat): "also u still owe me an iced americano. large. not that i'm counting. (i'm counting)"
+> HAORAN (Tongxin): "also u still owe me an iced americano. large. not that i'm counting. (i'm counting)"
 
 | Opsi | Teks Devano | Reaksi Haoran |
 |---|---|---|
@@ -251,7 +251,7 @@ Pagi ini napasku terlihat waktu keluar asrama. Mahasiswa lain sudah memakai jake
 Radiator di kamar asrama masih dingin waktu kusentuh. Kata papan pengumuman di lantai satu, pemanas baru menyala pertengahan bulan.
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
-> EDELWEISS (WeChat): "Udah liat ramalan cuaca? Pake dua lapis. Serius. Tahun pertamaku aku cuma pake satu, terus seminggu flu."
+> EDELWEISS (Tongxin): "Udah liat ramalan cuaca? Pake dua lapis. Serius. Tahun pertamaku aku cuma pake satu, terus seminggu flu."
 
 ### 1422 — Minggu UAS
 
@@ -287,7 +287,7 @@ dengan rumus Q10 yang sama (`−round(10 × pct)`). Kunci sudah ada di config; y
 | Event | Opsi | Efek |
 |---|---|---|
 | 1401 | A | `GROUP_ARGUE_PUBLIC` ke 101; Guanxi Haoran −2 |
-| 1401 | B | `DECLINE_PUBLIC_YES` ke 101 + penyusun pesan WeChat |
+| 1401 | B | `DECLINE_PUBLIC_YES` ke 101 + penyusun pesan Tongxin |
 | 1401 | C | — |
 | 1401 | D | `DECLINE_SILENT` ke 101; Guanxi Haoran +2; DS Haoran direset |
 | 1410–1412 | Terima | Aktivitas katalog (SO-01 / SO-06 / SO-05) |
@@ -298,15 +298,15 @@ dengan rumus Q10 yang sama (`−round(10 × pct)`). Kunci sudah ada di config; y
 
 | Elemen | Klaim | Perlu dicek |
 |---|---|---|
-| GB/T 7714 | Standar nasional Tiongkok untuk format daftar pustaka, umum dipakai di tugas kuliah | Apakah jurusan IT SDUST memakai GB/T 7714 atau gaya lain |
+| GB/T 7714 | Standar nasional Tiongkok untuk format daftar pustaka, umum dipakai di tugas kuliah | Apakah jurusan IT kampus ini memakai GB/T 7714 atau gaya lain |
 | Koreksi dosen di grup | Dosen menyebut beberapa nama sekaligus, bukan satu nama, untuk mengurangi rasa malu | Konfirmasi |
 | Template tahun lalu di pin grup | Kejadian yang umum di grup kelas | — |
 | Jawaban 收到 | Cara standar membalas pengumuman dosen di grup | Konfirmasi |
 | Q10 hanya 37,5% | 62,5% responden **tidak** memilih "membantah di grup" sebagai tabu. Event tetap memberi penalti karena tabu itu dicatat sepertiga lebih responden; sebutkan angka ini apa adanya di laporan | — |
-| Honor of Kings | Game yang disebut responden di Q12 | — |
+| Golden Arena | Game MOBA populer yang disebut responden di Q12 (nama diganti fiksi) | — |
 | Badminton / lari malam | Olahraga malam umum di kampus Tiongkok | — |
-| Pemanas menyala pertengahan bulan | Pemanas kota Qingdao menyala 16 November. Di kalender gim, hari 50 jatuh pada 2 November, jadi radiator masih dingin | Konfirmasi apakah asrama SDUST mengikuti jadwal kota |
-| "Musim dingin" di hari 50 | Responden menulis "pergantian cuaca / musim dingin ekstrem". Awal November di Qingdao baru mulai dingin, belum ekstrem. Naskah menggambarkannya sebagai pergantian cuaca | Sebut sebagai penyederhanaan di laporan |
+| Pemanas menyala pertengahan bulan | Pemanas kota Canghai (fiksi) mengikuti jadwal kota rujukan: menyala 16 November. Di kalender gim, hari 50 jatuh pada 2 November, jadi radiator masih dingin | Konfirmasi apakah asrama kampus rujukan mengikuti jadwal kota |
+| "Musim dingin" di hari 50 | Responden menulis "pergantian cuaca / musim dingin ekstrem". Awal November di kota rujukan baru mulai dingin, belum ekstrem. Naskah menggambarkannya sebagai pergantian cuaca | Sebut sebagai penyederhanaan di laporan |
 
 ## LAMPIRAN D — KASUS UJI (BVA)
 

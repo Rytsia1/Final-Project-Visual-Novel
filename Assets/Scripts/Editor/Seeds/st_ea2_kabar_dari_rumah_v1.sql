@@ -15,8 +15,8 @@ INSERT INTO tbl_dialogue_nodes (
 ) VALUES
 -- ==================== ADEGAN 1 — DUA JAM SEPULUH MENIT (16700-16718) ====================
 (16700, 16700, 'STEA2_R_GRUP', '', '', '', 16701, 0, 0, 0, 0, 10, 'DAY >= 25', 16702, ''),
-(16701, 16701, 'STEA2_01_MALAM', '', 'Aku membuka bisuan grup *Anak Indo SDUST (38)* sehari setelah ruang santai. Malam ini grup itu bergerak pelan: Rizky (17.52) tanya isi ulang kartu bus, Nadia (18.40) tanya jadwal bus, Bayu (19.35) heran Kak Edel belum membalas, lalu Rizky (20.02): "yaudah, aku tanya anak lain deh". Dua jam sepuluh menit tanpa jawaban.', '', 16703, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_lobby'),
-(16702, 16702, 'STEA2_01_SIANG', '', 'Aku membuka bisuan grup *Anak Indo SDUST (38)* sehari setelah ruang santai. Siang ini grup itu bergerak pelan: Rizky (11.52) tanya isi ulang kartu bus, Nadia (12.40) tanya jadwal bus, Bayu (13.35) heran Kak Edel belum membalas, lalu Rizky (14.02): "yaudah, aku tanya anak lain deh". Dua jam sepuluh menit tanpa jawaban.', '', 16703, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_lobby'),
+(16701, 16701, 'STEA2_01_MALAM', '', 'Aku membuka bisuan grup *Anak Indo Lanwan (38)* sehari setelah ruang santai. Malam ini grup itu bergerak pelan: Rizky (17.52) tanya isi ulang kartu bus, Nadia (18.40) tanya jadwal bus, Bayu (19.35) heran Kak Edel belum membalas, lalu Rizky (20.02): "yaudah, aku tanya anak lain deh". Dua jam sepuluh menit tanpa jawaban.', '', 16703, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_lobby'),
+(16702, 16702, 'STEA2_01_SIANG', '', 'Aku membuka bisuan grup *Anak Indo Lanwan (38)* sehari setelah ruang santai. Siang ini grup itu bergerak pelan: Rizky (11.52) tanya isi ulang kartu bus, Nadia (12.40) tanya jadwal bus, Bayu (13.35) heran Kak Edel belum membalas, lalu Rizky (14.02): "yaudah, aku tanya anak lain deh". Dua jam sepuluh menit tanpa jawaban.', '', 16703, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_lobby'),
 (16703, 16703, 'STEA2_02', '', 'Ruang santai kosong. Dispenser menyala hijau. Printer diam, dengan selembar kertas miring di nampannya.', '', 16704, 0, 0, 0, 0, 10, '', 0, ''),
 (16704, 16704, 'STEA2_R_TUKAR1', '', '', '', 16705, 0, 0, 0, 0, 10, 'FLAG:ea1_tukar', 16706, ''),
 (16705, 16705, 'STEA2_TUKAR1', '', 'Aku mengisi satu gelas kertas dari dispenser tanpa memutuskan untuk melakukannya, dan membawanya.', '', 16706, 0, 0, 0, 0, 10, '', 0, ''),
@@ -71,7 +71,7 @@ INSERT INTO tbl_dialogue_nodes (
 (16773, 16773, 'STEA2_3_RTUK', '', '', '', 16774, 0, 0, 0, 0, 10, 'FLAG:ea1_tukar', 16775, ''),
 (16774, 16774, 'STEA2_3_TUK_Y', '', 'Gelas kertas itu ikut naik bersamanya. Tidak dikembalikan. Belum impas.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16775, 16775, 'STEA2_3_TUK_N', '', 'Aku duduk di anak tangga keenam sampai lampu itu padam lagi.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(16776, 16776, 'STEA2_3_ALT', 'Edelweiss (WeChat)', 'Kamar, pukul 17.05. Di grup: "Maaf baru bales!! Isi ulang kartu bus di mesin dekat gerbang timur, bawa KTP 🐱👍" — Tiga detik setelah pesan Rizky yang terakhir. Seolah dua jam sepuluh menit itu tidak pernah ada.', 'Assets/Character/Edelweiss/Edelweiss.png', 16777, 0, 104, 0, 0, 10, '', 0, ''),
+(16776, 16776, 'STEA2_3_ALT', 'Edelweiss (Tongxin)', 'Kamar, pukul 17.05. Di grup: "Maaf baru bales!! Isi ulang kartu bus di mesin dekat gerbang timur, bawa KTP 🐱👍" — Tiga detik setelah pesan Rizky yang terakhir. Seolah dua jam sepuluh menit itu tidak pernah ada.', 'Assets/Character/Edelweiss/Edelweiss.png', 16777, 0, 104, 0, 0, 10, '', 0, ''),
 (16777, 16777, 'STEA2_3_RDESAK', '', '', '', 16778, 0, 0, 0, 0, 10, 'FLAG:ea2_desak', 16779, ''),
 (16778, 16778, 'STEA2_3_DESAK', '', 'Aku tidak mengirim apa-apa. Aku sudah tahu bunyi pintu lantai dua yang ditutup pelan.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16779, 16779, 'STEA2_3_PERGI', '', 'Aku masih memikirkan anak tangga kesembilan, dan apakah seharusnya aku berbalik.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),

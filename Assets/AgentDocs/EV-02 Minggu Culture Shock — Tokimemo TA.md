@@ -10,7 +10,7 @@ Rangkaian event Hari 1–7. Dasar data: Q6 survei (47% responden menyebut bulan-
 - **Masalah yang diselesaikan event ini:** pengali yang diam-diam bekerja di belakang angka tidak terasa sebagai "culture shock". Pemain hanya melihat MH turun lebih cepat tanpa tahu sebabnya. EV-02 membungkus pengali itu dengan cerita: satu pembuka yang menjelaskannya, satu kejadian kecil tiap hari yang memperlihatkan sumber kelelahannya, dan satu penutup yang menandai berakhirnya.
 - **Sifat:** deterministik. Tiap vignette terpicu di hari dan slot tertentu, sekali saja. Cabang ditentukan oleh pilihan pemain dan stat, bukan peluang.
 - **Prinsip angka:** efek stat di vignette sudah final dan **tidak** dikali 1,47. Pengali hanya berlaku untuk biaya aktivitas, supaya tidak terhitung ganda.
-- **Pemeran:** Devano (POV orang pertama), Edelweiss sebagai teman paling dekat di minggu ini, Li Haoran di grup kelas, Xiang Bai lewat WeChat.
+- **Pemeran:** Devano (POV orang pertama), Edelweiss sebagai teman paling dekat di minggu ini, Li Haoran di grup kelas, Xiang Bai lewat Tongxin.
 
 ## 2. Jadwal event
 
@@ -20,7 +20,7 @@ Rangkaian event Hari 1–7. Dasar data: Q6 survei (47% responden menyebut bulan-
 | EV-02b Toilet | Hari 1 | Awal Siang | Flavor, tanpa pilihan | Q15 (R16) |
 | EV-02c Grup kelas | Hari 2 (Selasa) | Awal Malam | Pengumuman tugas dalam hanzi | Q9, Q13 ketinggalan info 34% |
 | EV-02d Kasir QR | Hari 3 (Rabu) | Saat aktivitas makan di Siang | Kasir hanya terima scan QR | Q14 aplikasi lokal 69% |
-| EV-02e Chat ke Laoshi | Hari 3 (Rabu) | Malam, pukul 22.00 | Penyusun pesan WeChat pertama | Q10 |
+| EV-02e Chat ke Laoshi | Hari 3 (Rabu) | Malam, pukul 22.00 | Penyusun pesan Tongxin pertama | Q10 |
 | EV-02f Rindu rumah | Hari 5 (Jumat) | Akhir Malam | Camilan Indonesia: makan sendiri atau simpan | Q7 homesick 59%, Q12 berbagi camilan 47% |
 | EV-02g Ajakan Edelweiss | Hari 5 (Jumat) | Setelah EV-02f | Ajakan outing Sabtu | Q5, Q11 |
 | EV-02h Penutup | Hari 7 (Minggu) | Akhir Malam | Pengali dicabut, refleksi | Q6 |
@@ -60,7 +60,7 @@ Urutan kalau bertabrakan dengan EV-01: EV-02a → EV-01a di Hari 1 pagi. Vignett
 **Pilihan:**
 
 - **Tanya Edelweiss lewat chat pribadi** → Edelweiss menjelaskan singkat. Flag ev02c\_tanya\_edelweiss = 1. Dihitung sebagai SO-02 Sapa Duluan (Guanxi Edelweiss +5, days\_since\_last\_interact direset). Kalau SO-02 ke Edelweiss sudah dipakai hari ini, Guanxi tidak naik, tapi info tetap didapat.
-- **Pakai fitur terjemahan WeChat** (syarat app\_literacy ≥ 1) → arti didapat, tanpa Guanxi.
+- **Pakai fitur terjemahan Tongxin** (syarat app\_literacy ≥ 1) → arti didapat, tanpa Guanxi.
 - **Biarkan, baca besok saja** → flag missed\_lab\_report = 1: di AK-06 berikutnya AP −3 (sama dengan efek "ketinggalan info" di sheet Modifier bagian C).
 
 > *Kalau pemain tahu artinya: Kamis. Dua hari lagi. Aku bahkan belum tahu laboratoriumnya di gedung mana.*
@@ -77,8 +77,8 @@ Terpicu hanya kalau pemain mengambil SO-01 atau UR-02 di kantin pada Hari 3. Kal
 
 **Cabang otomatis:**
 
-- **app\_literacy ≥ 1 (sudah belajar WeChat Pay/Alipay lewat UR-05)** → *Aku scan, bunyi "ding", selesai. Rasanya seperti lulus ujian kecil.* MH +3.
-- **app\_literacy = 0, makan bersama Edelweiss** → Edelweiss membayarkan. *"Ganti nanti ya. Dan pasang Alipay malam ini, serius."* Guanxi Edelweiss +0, terbentuk **janji** (aturan janji Q11: dibalas lewat traktir dalam ≤ 3 hari → Guanxi +5, tidak → −10). UR-05 diberi tanda "disarankan".
+- **app\_literacy ≥ 1 (sudah belajar Tongxin Pay/Huipay lewat UR-05)** → *Aku scan, bunyi "ding", selesai. Rasanya seperti lulus ujian kecil.* MH +3.
+- **app\_literacy = 0, makan bersama Edelweiss** → Edelweiss membayarkan. *"Ganti nanti ya. Dan pasang Huipay malam ini, serius."* Guanxi Edelweiss +0, terbentuk **janji** (aturan janji Q11: dibalas lewat traktir dalam ≤ 3 hari → Guanxi +5, tidak → −10). UR-05 diberi tanda "disarankan".
 - **app\_literacy = 0, makan sendiri** → kasir akhirnya menerima tunai dengan wajah kesal setelah lama mencari kembalian. MH −5. UR-05 diberi tanda "disarankan".
 
 ### EV-02e Chat ke Laoshi (Hari 3, Malam pukul 22.00)
@@ -87,7 +87,7 @@ Terpicu hanya kalau pemain mengambil SO-01 atau UR-02 di kantin pada Hari 3. Kal
 
 Kalau missed\_lab\_report = 1, baris di atas diganti: *Tadi siang Haoran menyebut laporan praktikum yang dikumpulkan besok. Aku baru tahu sekarang, dan aku bahkan tidak tahu harus dikumpulkan ke mana.*
 
-Layar berganti ke **penyusun pesan WeChat** dengan empat keputusan. Penalti memakai sheet Modifier bagian D (Guanxi Xiang Bai):
+Layar berganti ke **penyusun pesan Tongxin** dengan empat keputusan. Penalti memakai sheet Modifier bagian D (Guanxi Xiang Bai):
 
 | Keputusan | Pilihan aman | Pilihan berisiko | Penalti |
 | --- | --- | --- | --- |
@@ -98,13 +98,13 @@ Layar berganti ke **penyusun pesan WeChat** dengan empat keputusan. Penalti mema
 
 **Kalau semua aman (dikirim besok pagi):**
 
-**Xiang Bai:** 交到学习通上就可以。你的消息写得很有礼貌。 *(Kumpulkan di platform pembelajaran saja. Pesanmu sopan sekali.)*
+**Xiang Bai:** 交到智学通上就可以。你的消息写得很有礼貌。 *(Kumpulkan di platform pembelajaran saja. Pesanmu sopan sekali.)*
 
 CE +2 (sesuai IZ-01 di sheet; ini pesan resmi pertama ke dosen).
 
 **Kalau ada pelanggaran:** Xiang Bai tetap menjawab info yang sama, tapi lebih pendek, dan penalti Guanxi dijumlahkan. Contoh kirim sekarang + 你好: −6 + −5 = −11.
 
-**Xiang Bai (kalau dikirim 22.00):** 学习通。以后太晚了可以明天再问。 *(Di platform. Lain kali kalau sudah terlalu malam, tanya besok saja.)*
+**Xiang Bai (kalau dikirim 22.00):** 智学通。以后太晚了可以明天再问。 *(Di platform. Lain kali kalau sudah terlalu malam, tanya besok saja.)*
 
 > *Satu kalimat. Tidak marah, tapi aku tahu aku salah.*
 
@@ -123,9 +123,9 @@ Kalau MH < 25 saat event ini terpicu, status Homesick sudah aktif dan muncul pil
 
 ### EV-02g Ajakan Edelweiss (Hari 5, setelah EV-02f)
 
-**Edelweiss (WeChat), kalau event Hari 4 sudah terpicu:** Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.
+**Edelweiss (Tongxin), kalau event Hari 4 sudah terpicu:** Jadi besok ya! Kota lama, spot foto yang kubilang kemarin. Jalan kaki, makan, foto-foto. Jam sembilan di gerbang.
 
-**Edelweiss (WeChat), kalau event Hari 4 belum terpicu (d4\_ditunda):** Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.
+**Edelweiss (Tongxin), kalau event Hari 4 belum terpicu (d4\_ditunda):** Besok ada yang mau ke kota lama. Mau ikut? Jalan kaki, makan, foto-foto. Biar kamu tahu kota ini bukan cuma kampus.
 
 **Pilihan** (mekanik Q11, sheet Modifier bagian E):
 
@@ -165,7 +165,7 @@ Cabang berdasarkan MH di akhir hari:
 | EV-02a | — | Pengali MH ×1,47 aktif Hari 1–7 |
 | EV-02b | — | Flag seen\_toilet |
 | EV-02c | Tanya Edelweiss | Guanxi Edelweiss +5, DS direset |
-| EV-02c | Terjemahan WeChat (AL ≥ 1) | — |
+| EV-02c | Terjemahan Tongxin (AL ≥ 1) | — |
 | EV-02c | Biarkan | AP −3 di AK-06 berikutnya |
 | EV-02d | AL ≥ 1 | MH +3 |
 | EV-02d | AL = 0, bersama Edelweiss | Janji (+5 / −10) |

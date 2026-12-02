@@ -64,7 +64,7 @@ Gerbang tambahan di event ini:
 
 #### ADEGAN 1 — LOBI ASRAMA
 
-YANG MEI (WeChat): "Good afternoon. I am in the lobby of your dormitory. I brought something. It will only take one minute."
+YANG MEI (Tongxin): "Good afternoon. I am in the lobby of your dormitory. I brought something. It will only take one minute."
 
 Dia berdiri di dekat papan pengumuman lobi, memegang kaleng biskuit bulat dengan dua tangan. Pitanya hari ini merah, bukan putih.
 
@@ -105,13 +105,13 @@ YANG MEI: "I made too many. Edelweiss already has six. Please, take these."
 Di kamar, aku membuka kalengnya lagi. Kulitnya rapuh dan meninggalkan serpihan berkilap minyak di jariku.
 
 **[JIKA AL ≥ 1]**
-> Aku memotretnya dan mencari 酥皮月饼 di Baidu. Hasil pertama: resep. Baris kedua daftar bahannya: 低筋面粉、猪油.
+> Aku memotretnya dan mencari 酥皮月饼 di Souyun. Hasil pertama: resep. Baris kedua daftar bahannya: 低筋面粉、猪油.
 > 猪. Babi.
 > `flag: zq_tahu_minyak`
 
 **[JIKA bukan AL ≥ 1, dan GX:104 ≥ @companion_min_guanxi]**
-> EDELWEISS (WeChat): "Yang Mei ngasih kamu kue bulan buatan neneknya ya?"
-> EDELWEISS (WeChat): "Jangan dimakan dulu. Kulit yang model gitu biasanya pake 猪油, lemak babi. Dia pasti lupa. Dia nggak bakal sengaja."
+> EDELWEISS (Tongxin): "Yang Mei ngasih kamu kue bulan buatan neneknya ya?"
+> EDELWEISS (Tongxin): "Jangan dimakan dulu. Kulit yang model gitu biasanya pake 猪油, lemak babi. Dia pasti lupa. Dia nggak bakal sengaja."
 > `flag: zq_tahu_minyak`
 
 **[SELAIN ITU]**
@@ -122,39 +122,39 @@ Di kamar, aku membuka kalengnya lagi. Kulitnya rapuh dan meninggalkan serpihan b
 
 *(Hanya untuk cabang [SELAIN ITU] di atas.)*
 
-**A. [Tanya Yang Mei lewat WeChat]** "Thank you again! Can I ask what the crust is made of? I have to be careful with some ingredients."
-> YANG MEI (WeChat): "Flour and lard. Lard is pig fat."
-> YANG MEI (WeChat): "Oh no."
-> YANG MEI (WeChat): "Devano, I am so sorry. I only thought about the filling."
+**A. [Tanya Yang Mei lewat Tongxin]** "Thank you again! Can I ask what the crust is made of? I have to be careful with some ingredients."
+> YANG MEI (Tongxin): "Flour and lard. Lard is pig fat."
+> YANG MEI (Tongxin): "Oh no."
+> YANG MEI (Tongxin): "Devano, I am so sorry. I only thought about the filling."
 > `flag: zq_tahu_minyak`
-> *(→ P2 versi WeChat)*
+> *(→ P2 versi Tongxin)*
 
 **B. [Simpan, tidak dimakan, tidak bertanya]**
 > Kalengnya tetap di meja, tidak dibuka lagi.
 > `flag: zq_simpan_diam`
 > *(Tanpa response_code: Yang Mei tidak tahu ada yang ditolak. Lihat event 1432.)*
 
-### ▸ P2 — Menanggapi (versi langsung di lobi / versi WeChat)
+### ▸ P2 — Menanggapi (versi langsung di lobi / versi Tongxin)
 
-*(Untuk P1-C, cabang Adegan 2 yang memberi `zq_tahu_minyak`, dan P2-A di atas. Bila tahu dari Baidu atau
-Edelweiss, Devano yang memulai lewat WeChat: "The mooncakes, I think the crust has lard. I can't eat pork,
+*(Untuk P1-C, cabang Adegan 2 yang memberi `zq_tahu_minyak`, dan P2-A di atas. Bila tahu dari Souyun atau
+Edelweiss, Devano yang memulai lewat Tongxin: "The mooncakes, I think the crust has lard. I can't eat pork,
 including lard. I'm sorry." Yang Mei lalu membalas dengan permintaan maaf seperti di P2-A.)*
 
 **A. [Jujur, lalu tawarkan ganti]** "It's okay, really. Teach me to make them with oil one day? And this weekend, tea? Edelweiss knows a place."
 > **Langsung:** Yang Mei menatapku sebentar, lalu menutup kalengnya pelan-pelan dan memeluknya ke dada. "With oil. Yes. I will ask my grandmother how." Bahunya turun sedikit. "Tea. Yes."
-> **WeChat:** "With oil. Yes. I will ask my grandmother how." Lalu, semenit kemudian: "Tea, yes. Thank you for telling me."
+> **Tongxin:** "With oil. Yes. I will ask my grandmother how." Lalu, semenit kemudian: "Tea, yes. Thank you for telling me."
 > `flag: zq_jujur_janji`
 > `efek: response_code DECLINE_SOFT_PROMISE ke 103 (janji; Hari 13–14 akhir pekan, SO-01 dengan 103 menepatinya)`
 
 **B. [Jujur, singkat]** "Sorry, I can't eat lard."
 > **Langsung:** "Of course. Of course." Dia menutup kalengnya dan mengangguk dua kali, terlalu cepat.
-> **WeChat:** "I understand. Sorry again."
+> **Tongxin:** "I understand. Sorry again."
 > `flag: zq_jujur_singkat`
 > `efek: response_code DECLINE_BLUNT ke 103`
 
 **C. [Terima saja, bilang tidak apa-apa]** "No, no, it's fine. I'll keep them. Thank you."
 > **Langsung:** Dia ragu, lalu menyerahkan kalengnya. "Are you sure?" Aku mengangguk.
-> **WeChat:** "Are you sure?" Aku membalas dengan stiker jempol.
+> **Tongxin:** "Are you sure?" Aku membalas dengan stiker jempol.
 > Kalengnya akan tetap di mejaku, tidak dimakan.
 > `flag: zq_iyakan`
 > `efek: response_code DECLINE_PUBLIC_YES ke 103`
@@ -217,14 +217,14 @@ Dari jendela kamar, bulannya terlihat di atas atap gedung seberang. Bulat, lebih
 Lantai asrama sepi. Kamar-kamar di kiri dan kananku gelap. Yang tidak pulang kampung sedang di luar, entah di mana.
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
-> EDELWEISS (WeChat): "Turun ke lapangan! Aku bawa kue bulan 清真, beli di toko roti deket restoran Lanzhou."
-> EDELWEISS (WeChat): "Zhongqiu tuh kayak Lebaran-nya mereka. Semua pulang. Yang nggak pulang, ya kumpul sama yang ada."
+> EDELWEISS (Tongxin): "Turun ke lapangan! Aku bawa kue bulan 清真, beli di toko roti deket restoran Lanzhou."
+> EDELWEISS (Tongxin): "Zhongqiu tuh kayak Lebaran-nya mereka. Semua pulang. Yang nggak pulang, ya kumpul sama yang ada."
 >
 > **[JIKA `DONE:106`]**
-> > EDELWEISS (WeChat): "Yang Mei juga ikut."
+> > EDELWEISS (Tongxin): "Yang Mei juga ikut."
 > >
 > > **[JIKA flag `zq_iyakan` atau `zq_simpan_diam`]**
-> > > EDELWEISS (WeChat): "Dia nanya kamu suka kuenya nggak. Aku bilang tanya sendiri."
+> > > EDELWEISS (Tongxin): "Dia nanya kamu suka kuenya nggak. Aku bilang tanya sendiri."
 
 ### ▸ PILIHAN 3 — Malam Zhongqiu
 
@@ -247,7 +247,7 @@ Lantai asrama sepi. Kamar-kamar di kiri dan kananku gelap. Yang tidak pulang kam
 **B. [Foto bulan, kirim ke grup keluarga]**
 > Aku memotret bulan dari jendela. Lensaku tidak cukup panjang; hasilnya titik putih di langit hitam. Aku tetap mengirimnya.
 > Satu jam kemudian Ibu membalas dengan foto juga. Bulan di atas genteng rumah, sama kecilnya, sama putihnya, dengan kabel listrik melintang di depannya.
-> IBU (WeChat): "Di sini juga bulat."
+> IBU (Tongxin): "Di sini juga bulat."
 > `flag: zq_foto_bulan`
 
 **C. [Video call keluarga] [HANYA JIKA STATUS:Homesick]**
@@ -292,12 +292,12 @@ akhirnya ketahuan (1432).
 | Elemen | Klaim | Status |
 |---|---|---|
 | Tanggal libur | Zhongqiu 25–27 Sep 2026 | Dari pengumuman resmi |
-| Kulit 酥皮 dengan 猪油 | Bahan utama kulit kue bulan model Suzhou adalah tepung terigu protein rendah dan lemak babi | Sudah dicek dari sumber resep dan standar produk; tetap tanyakan ke responden apakah ini yang biasa diberikan teman di Qingdao |
+| Kulit 酥皮 dengan 猪油 | Bahan utama kulit kue bulan model Suzhou adalah tepung terigu protein rendah dan lemak babi | Sudah dicek dari sumber resep dan standar produk; tetap tanyakan ke responden apakah ini yang biasa diberikan teman di kota kampus mereka |
 | 鲜肉月饼 | Kue bulan isi daging babi segar, dijual dalam kemasan | Sudah dicek dari resep |
-| 清真月饼 | Kue bulan halal dijual di toko roti/restoran milik Muslim Hui | **Belum dicek** untuk Qingdao. Bila tidak ada, ganti dengan kue bulan isi kacang dari toko yang jelas memakai minyak nabati |
+| 清真月饼 | Kue bulan halal dijual di toko roti/restoran milik Muslim Hui | **Belum dicek** untuk kota rujukan. Bila tidak ada, ganti dengan kue bulan isi kacang dari toko yang jelas memakai minyak nabati |
 | Zhongqiu sebagai hari kumpul keluarga (团圆) | Disampaikan lewat analogi Edelweiss dengan Lebaran | Analogi milik karakter, bukan klaim naskah. Cek ke responden apakah terasa pas |
 | Menerima pemberian dengan dua tangan | Sama dengan Hari 6 | — |
-| Mahasiswi masuk lobi asrama laki-laki | Lobi biasanya boleh, kamar tidak | Cek aturan SDUST |
+| Mahasiswi masuk lobi asrama laki-laki | Lobi biasanya boleh, kamar tidak | Cek aturan kampus rujukan |
 | 回礼 (huílǐ) | Membalas pemberian adalah kebiasaan yang kuat | — |
 
 ## LAMPIRAN D — KASUS UJI (BVA)

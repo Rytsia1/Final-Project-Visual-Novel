@@ -80,7 +80,7 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('rumor_level2_ln', 80, '06 #3 (SocialManager lama)', 'Ambang loneliness untuk globalRumorLevel 2'),
 ('rumor_level3_value', 100, '06 #3 (SocialManager lama)', 'Ambang loneliness / rumor_contribution untuk Ledakan Rumor Level 3'),
 
--- 8. Etika chat WeChat ke Laoshi (Q10: penalti = -round(10 * pct), n = 32)
+-- 8. Etika chat Tongxin ke Laoshi (Q10: penalti = -round(10 * pct), n = 32)
 ('wechat_late_pct', 0.59375, 'Q10 19/32', 'Pelanggaran: chat larut malam -> penalti -6'),
 ('wechat_ni_pct', 0.5, 'Q10 16/32', 'Pelanggaran: pakai ni bukan nin -> penalti -5'),
 ('wechat_no_greeting_pct', 0.40625, 'Q10 13/32', 'Pelanggaran: tanpa salam & identitas -> penalti -4'),

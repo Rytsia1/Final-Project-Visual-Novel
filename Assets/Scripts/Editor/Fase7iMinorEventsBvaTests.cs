@@ -118,6 +118,30 @@ public class Fase7iMinorEventsBvaTests
     }
 
     [Test]
+    public void FictionalAppNames_AndLegacySaveAliases_MapToCanonicalAppCodes()
+    {
+        CollectionAssert.AreEquivalent(
+            new[] { "Tongxin Pay", "Huipay", "Xiaoshi", "Peta Dituyun" },
+            SimState.AllLocalApps,
+            "Daftar 4 aplikasi lokal harus memakai nama fiksi kanonik.");
+
+        var rt = NewRuntime(day: 15, block: SimTimeBlock.Siang);
+        var outcome = ActivityRules.Resolve(_catalog["UR-05"], rt.state, _cfg, new ActivityChoice { appNameToLearn = "Xiaoshi" });
+        ActivityRules.ApplyOutcome(rt.state, outcome, _cfg);
+
+        Assert.AreEqual("Xiaoshi", outcome.learnedAppName);
+        Assert.IsTrue(SimConditionEvaluator.Evaluate("APP:TAOBAO", rt.BuildConditionData()));
+        Assert.IsFalse(rt.state.GetUnlearnedApps().Contains("Xiaoshi"));
+
+        // Save lama memakai nama nyata ("WeChat Pay", "Alipay", "Baidu Maps") -> tetap dikenali dan tidak ditawarkan ulang
+        rt.state.appsLearned.Add("WeChat Pay");
+        rt.state.appsLearned.Add("Alipay");
+        rt.state.appsLearned.Add("Baidu Maps");
+        Assert.IsTrue(SimConditionEvaluator.Evaluate("APP:WECHATPAY && APP:ALIPAY && APP:BAIDUMAP", rt.BuildConditionData()));
+        Assert.IsEmpty(rt.state.GetUnlearnedApps(), "Keempat aplikasi harus dianggap sudah dikuasai meski sebagian berasal dari alias save lama.");
+    }
+
+    [Test]
     public void Ev145xCallbacks_And_Ev146x_AllFifteenBvaCases_Pass()
     {
         // Kasus 1: 1460 LP = @lp_tier1 - 1 vs @lp_tier1

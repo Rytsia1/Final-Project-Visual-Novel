@@ -79,17 +79,21 @@ public class PlayerStats : MonoBehaviour
 
     public bool HasLearnedApp(string appName)
     {
+        string canonical = SimConditionData.NormalizeAppName(appName);
+        if (string.IsNullOrEmpty(canonical)) return false;
         for (int i = 0; i < appsLearned.Count; i++)
         {
-            if (string.Equals(appsLearned[i], appName, StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(SimConditionData.NormalizeAppName(appsLearned[i]), canonical, StringComparison.OrdinalIgnoreCase))
+                return true;
         }
         return false;
     }
 
     public void MarkAppLearned(string appName)
     {
-        if (string.IsNullOrEmpty(appName) || HasLearnedApp(appName)) return;
-        appsLearned.Add(appName);
+        string canonical = SimConditionData.NormalizeAppName(appName);
+        if (string.IsNullOrEmpty(canonical) || HasLearnedApp(canonical)) return;
+        appsLearned.Add(canonical);
         appLiteracy = Mathf.Clamp(appsLearned.Count, 0, MAX_APP_LITERACY);
     }
 
@@ -105,10 +109,10 @@ public class PlayerStats : MonoBehaviour
         string[] parts = csv.Split(',');
         for (int i = 0; i < parts.Length; i++)
         {
-            string trimmed = parts[i].Trim();
-            if (!string.IsNullOrEmpty(trimmed) && !HasLearnedApp(trimmed))
+            string canonical = SimConditionData.NormalizeAppName(parts[i]);
+            if (!string.IsNullOrEmpty(canonical) && !HasLearnedApp(canonical))
             {
-                appsLearned.Add(trimmed);
+                appsLearned.Add(canonical);
             }
         }
     }

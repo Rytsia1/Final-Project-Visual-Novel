@@ -77,9 +77,9 @@ INSERT INTO tbl_dialogue_nodes (
 
 -- ==================== EV-01c TENGGAT LEWAT (Event 1112, Hari 8 Pagi) ====================
 (14100, 14100, 'EV01C_01', '', 'Ponselku bergetar sebelum kelas. Xiang Bai.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 14101, 0, 101, 0, 0, 10, '', 0, ''),
-(14101, 14101, 'EV01C_02', 'Xiang Bai (WeChat)', 'Devano，你的居留许可还没办。办公室刚联系我。
+(14101, 14101, 'EV01C_02', 'Xiang Bai (Tongxin)', 'Devano，你的居留许可还没办。办公室刚联系我。
 <size=80%><i>Devano, izin tinggalmu belum diurus. Kantor barusan menghubungi saya.</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 14102, 0, 101, 0, 0, 10, '', 0, ''),
-(14102, 14102, 'EV01C_03', 'Xiang Bai (WeChat)', '下课以后跟我一起去。
+(14102, 14102, 'EV01C_03', 'Xiang Bai (Tongxin)', '下课以后跟我一起去。
 <size=80%><i>Setelah kelas, ikut saya ke sana.</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 14103, 0, 101, 0, 0, 10, '', 0, ''),
 (14103, 14103, 'EV01C_04', '', 'Bukan teguran panjang. Justru itu yang bikin tidak enak.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
@@ -105,7 +105,7 @@ INSERT INTO tbl_dialogue_nodes (
 (14131, 14131, 'EV01D_END', '', 'Kartu kecil dengan fotoku yang terlalu pucat. Baru sekarang rasanya aku resmi tinggal di sini.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 
 -- ==================== EV-01d TERLAMBAT (Event 1114, Hari kerja ke-6 sejak card_due_day) ====================
-(14170, 14170, 'EV01DL_01', 'Xiang Bai (WeChat)', '办公室说你的卡还没拿。
+(14170, 14170, 'EV01DL_01', 'Xiang Bai (Tongxin)', '办公室说你的卡还没拿。
 <size=80%><i>Kantor bilang kartumu belum diambil.</i></size>', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (

@@ -93,7 +93,7 @@ INSERT OR REPLACE INTO tbl_activities (
  'Makan bersama atau membeli milk tea dengan rekan pilihan. Efektif menaikkan Guanxi dan memulihkan Mental.',
  110, 1),
 
-('SO-02', 'Sapa Duluan via WeChat', 'Sosial', 'Quick', 'Any',
+('SO-02', 'Sapa Duluan via Tongxin', 'Sosial', 'Quick', 'Any',
  0, 0,
  0, 0, 0, 0, 0, 0, 0,
  5, 'chosen', 20,
@@ -101,7 +101,7 @@ INSERT OR REPLACE INTO tbl_activities (
  0, 0, NULL,
  1, NULL, 1, 1,
  'Q12 50%; Q10',
- 'Aksi cepat menyapa NPC lewat WeChat (1x/NPC/hari, tanpa memakai blok waktu). Menyapa Dosen Xiang Bai dikenai cek etika WeChat.',
+ 'Aksi cepat menyapa NPC lewat Tongxin (1x/NPC/hari, tanpa memakai blok waktu). Menyapa Dosen Xiang Bai dikenai cek etika Tongxin.',
  120, 1),
 
 ('SO-03', 'Berbagi Camilan Indonesia', 'Sosial', 'Pagi,Siang,Malam', 'Any',
@@ -268,7 +268,7 @@ INSERT OR REPLACE INTO tbl_activities (
  0, 0, NULL,
  0, NULL, 0, 1,
  'Q14 69%',
- 'Mempelajari 1 dari 4 aplikasi lokal penting (WeChat Pay, Alipay, Taobao, Baidu Maps). Menaikkan Literasi Aplikasi +1.',
+ 'Mempelajari 1 dari 4 aplikasi lokal penting (Tongxin Pay, Huipay, Xiaoshi, Peta Dituyun). Menaikkan Literasi Aplikasi +1.',
  350, 1),
 
 ('UR-06', 'Ambil Kartu Izin', 'Urusan', 'Siang', 'Workday',
@@ -283,7 +283,7 @@ INSERT OR REPLACE INTO tbl_activities (
  360, 1),
 
 -- E. IZIN & ETIKA (SAAT STATUS SAKIT DI PAGI HARI KERJA)
-('IZ-01', 'Izin via WeChat ke Laoshi', 'Izin', 'Pagi', 'Workday',
+('IZ-01', 'Izin via Tongxin ke Laoshi', 'Izin', 'Pagi', 'Workday',
  1, 0,
  10, 0, 0, 0, 0, 0, 0,
  0, 'npc:101', 0,
@@ -291,7 +291,7 @@ INSERT OR REPLACE INTO tbl_activities (
  0, 0, NULL,
  0, NULL, 0, 1,
  'Q8 50%',
- 'Mengirim pesan izin sakit ke Dosen Xiang Bai lewat WeChat (dengan cek etika pesan). Memberi istirahat pagi PH +10.',
+ 'Mengirim pesan izin sakit ke Dosen Xiang Bai lewat Tongxin (dengan cek etika pesan). Memberi istirahat pagi PH +10.',
  410, 1),
 
 ('IZ-02', 'Formulir Izin Portal Kampus', 'Izin', 'Pagi', 'Workday',

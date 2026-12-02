@@ -14,7 +14,7 @@ izin dari Mama ("nggak apa-apa nggak pulang"). Yang diuji adalah apakah pemain m
 penolakan yang sungguhan. Jawaban yang benar bukan tawaran ketiga dan bukan pergi, melainkan **tinggal tanpa
 membawa tugas**.
 
-**Keputusan Dio yang dipakai (2 Des 2026):** (1) Edelweiss belum pernah pulang dalam dua tahun di Qingdao;
+**Keputusan Dio yang dipakai (2 Des 2026):** (1) Edelweiss belum pernah pulang dalam dua tahun di Canghai;
 (2) kabar dari rumah berupa **izin** dari Mama, bukan masalah di rumah. Penjabaran di dalam naskah (empat belas pesan
 yang belum dibuka = pertanyaan "kapan pulang", dan Mama yang berhenti bertanya) adalah usulan penyusun; lihat
 Lampiran E.
@@ -55,7 +55,7 @@ Edelweiss di 1455 terbaca dua kali bila EA2 sudah terjadi (lihat Lampiran F).
 
 *Asrama internasional. Siang.*
 
-Aku membuka bisuan grup *Anak Indo SDUST (38)* sehari setelah ruang santai. Aku tidak menuliskan alasannya di mana pun.
+Aku membuka bisuan grup *Anak Indo Lanwan (38)* sehari setelah ruang santai. Aku tidak menuliskan alasannya di mana pun.
 
 Siang ini grup itu bergerak pelan, dengan pertanyaan-pertanyaan kecil yang menunggu seseorang.
 
