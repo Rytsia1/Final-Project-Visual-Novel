@@ -162,6 +162,7 @@ namespace Tokimemo.Simulation
         public List<SimEventLogRecord> log = new List<SimEventLogRecord>();
         public bool pendingConsumeSlotOnComplete;
         public bool consumedSlotByEventAction;
+        public bool consumedEveningByEventAction;
 
         public SimConditionData BuildConditionData()
         {
@@ -420,6 +421,12 @@ namespace Tokimemo.Simulation
                     rt.consumedSlotByEventAction = true;
                 }
 
+                // Jika event menutup sisa hari (ADVANCE_TO:EndOfDay, mis. ST-EA3 2-blok), hentikan evaluasi titik cek ini
+                if (rt.consumedEveningByEventAction)
+                {
+                    break;
+                }
+
                 bool hasChainCandidate = rt.dataset.events.Exists(x => x.isEnabled && x.chainAfter == chosen.eventId);
                 if (!hasChainCandidate)
                 {
@@ -448,6 +455,13 @@ namespace Tokimemo.Simulation
         private static bool CheckCandidateEligibility(SimEventDef cand, EventTriggerPoint candTp, SimEventRuntime rt, out EventLogMode modeToPlay)
         {
             modeToPlay = EventLogMode.FULL;
+            // Maksimal 1 story event per hari: jika main story (1500-1509) sudah tayang FULL hari ini,
+            // event arc karakter (1510-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
+            if (cand.eventId >= 1510 && cand.eventId <= 1549 && cand.priority >= 60 &&
+                rt.history.HasPlayedEventInRangeOnDay(1500, 1509, rt.state.day))
+            {
+                return false;
+            }
             bool condPassed = EvaluateEventConditions(cand, rt);
             EventRepeatMode rep = cand.GetEffectiveRepeatMode();
             if (rep == EventRepeatMode.ONCE_PER_ONSET)
@@ -563,6 +577,14 @@ namespace Tokimemo.Simulation
             {
                 var optB = FindFirstId(visible, 16702);
                 if (optB != null) return optB;
+            }
+            // ST-EA3 (1512): default arketipe menempuh jalur datang (1A -> 3D/3B -> 4A -> 5A)
+            if (eventId == 1512)
+            {
+                if (nodeId == 16819) { var pick = FindFirstId(visible, 16801); if (pick != null) return pick; }
+                if (nodeId == 16846) { var pick = FindFirstId(visible, 16814, 16812); if (pick != null) return pick; }
+                if (nodeId == 16873) { var pick = FindFirstId(visible, 16821); if (pick != null) return pick; }
+                if (nodeId == 16877) { var pick = FindFirstId(visible, 16831); if (pick != null) return pick; }
             }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
@@ -1135,7 +1157,14 @@ namespace Tokimemo.Simulation
                     break;
 
                 case EventActionType.AdvanceTo:
-                    if (Enum.TryParse(a.arg1, true, out SimTimeBlock targetBlock))
+                    if (string.Equals(a.arg1, "EndOfDay", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(a.arg1, "NextDay", StringComparison.OrdinalIgnoreCase))
+                    {
+                        s.timeBlock = SimTimeBlock.Malam;
+                        rt.consumedSlotByEventAction = true;
+                        rt.consumedEveningByEventAction = true;
+                    }
+                    else if (Enum.TryParse(a.arg1, true, out SimTimeBlock targetBlock))
                     {
                         s.timeBlock = targetBlock;
                         rt.consumedSlotByEventAction = true;

@@ -369,6 +369,16 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Menutup hari langsung setelah event 2-blok (Siang + Malam, mis. ST-EA3) tanpa membuka blok Malam
+    /// maupun memicu BLOCK_START Malam hari itu, lalu menjalankan evaluasi akhir hari menuju Pagi berikutnya.
+    /// </summary>
+    public void AdvanceDirectlyToEndOfDay()
+    {
+        currentTimeBlock = TimeBlock.Malam;
+        EvaluasiAkhirHari(sleptEarly: false);
+    }
+
     // Latar dimuat hanya lewat Resources (Assets/Resources/Textures) supaya jalurnya identik
     // di Editor dan di build; jalur AssetDatabase lama membuat latar hanya berganti di Editor.
     private void SetBackgroundTexture(string resPath)

@@ -113,7 +113,13 @@ public static class EventActionRunner
             case EventActionType.AdvanceTo:
                 if (GameManager.Instance != null)
                 {
-                    if (string.Equals(action.arg1, "Malam", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(action.arg1, "EndOfDay", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(action.arg1, "NextDay", StringComparison.OrdinalIgnoreCase))
+                    {
+                        GameManager.Instance.AdvanceDirectlyToEndOfDay();
+                        handledTimeTransition = true;
+                    }
+                    else if (string.Equals(action.arg1, "Malam", StringComparison.OrdinalIgnoreCase))
                     {
                         GameManager.Instance.AdvanceDirectlyToEvening();
                         handledTimeTransition = true;

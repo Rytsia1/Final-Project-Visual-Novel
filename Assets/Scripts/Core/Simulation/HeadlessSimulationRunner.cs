@@ -496,6 +496,7 @@ namespace Tokimemo.Simulation
                 // =========================================================
                 // BLOK 2: SIANG
                 // =========================================================
+                bool malamConsumedBySiangEvent = false;
                 if (!sleptEarlyToday && !siangConsumedByOuting && !advancedToNightAtPagi)
                 {
                     state.timeBlock = SimTimeBlock.Siang;
@@ -503,12 +504,19 @@ namespace Tokimemo.Simulation
                     if (rt != null)
                     {
                         rt.consumedSlotByEventAction = false;
+                        rt.consumedEveningByEventAction = false;
                         FireEvents(EventTriggerPoint.BLOCK_START);
                         TryConsumePendingDeferredDialogue();
+                        malamConsumedBySiangEvent = rt.consumedEveningByEventAction;
                         siangConsumedByEvent = rt.consumedSlotByEventAction || state.timeBlock != SimTimeBlock.Siang;
                         if (siangConsumedByEvent)
                         {
                             rt.consumedSlotByEventAction = false;
+                            rt.consumedEveningByEventAction = false;
+                            actionsExecutedToday++;
+                        }
+                        if (malamConsumedBySiangEvent)
+                        {
                             actionsExecutedToday++;
                         }
                     }
@@ -627,7 +635,7 @@ namespace Tokimemo.Simulation
                 // =========================================================
                 // BLOK 3: MALAM
                 // =========================================================
-                if (!sleptEarlyToday)
+                if (!sleptEarlyToday && !malamConsumedBySiangEvent)
                 {
                     state.timeBlock = SimTimeBlock.Malam;
 

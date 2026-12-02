@@ -378,6 +378,7 @@ namespace Tokimemo.Simulation
         public int Ms2ApMin => GetInt("ms2_ap_min", 36);
         public int Ea1MinGx => GetInt("ea1_min_gx", 30);
         public int Ea2MinGx => GetInt("ea2_min_gx", 45);
+        public int Ea3MinGx => GetInt("ea3_min_gx", 60);
         public int GateEv01dRead => ContainsKey("gate_lp_kuaidi") ? GateLpKuaidi : GetInt("gate_ev01d_read", 15);
         public int CardLateGxPenalty => GetInt("card_late_gx_penalty", -5);
         public int CardDueOffsetDays => GetInt("card_due_offset_days", 14);
@@ -430,7 +431,7 @@ namespace Tokimemo.Simulation
             ["lp_tier1"] = 25, ["lp_tier2"] = 50, ["lp_tier3"] = 75,
             ["pass_theory"] = 54, ["pass_practice"] = 52,
             ["gate_d4_lp"] = 9, ["gate_d4_ce"] = 15, ["gate_d4_ce_high"] = 25, ["gate_d6_ce_high"] = 25,
-            ["ms2_at_min"] = 38, ["ms2_ap_min"] = 36, ["ea1_min_gx"] = 30, ["ea2_min_gx"] = 45,
+            ["ms2_at_min"] = 38, ["ms2_ap_min"] = 36, ["ea1_min_gx"] = 30, ["ea2_min_gx"] = 45, ["ea3_min_gx"] = 60,
             ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
             ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,
             ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0,

@@ -94,6 +94,16 @@ namespace Tokimemo.Simulation
         {
             return _lastPlayedDay.TryGetValue(eventId, out int day) ? day : 0;
         }
+
+        public bool HasPlayedEventInRangeOnDay(int minEventId, int maxEventId, int day)
+        {
+            foreach (var kv in _lastPlayedDay)
+            {
+                if (kv.Key >= minEventId && kv.Key <= maxEventId && kv.Value == day && _playedFullEvents.Contains(kv.Key))
+                    return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>

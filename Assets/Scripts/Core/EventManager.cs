@@ -254,6 +254,14 @@ public class EventManager : MonoBehaviour
                 }
                 if (!matchedTrigger) continue;
 
+                // Maksimal 1 story event per hari: jika main story (1500-1509) sudah tayang FULL hari ini,
+                // event arc karakter (1510-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
+                if (candidate.eventId >= 1510 && candidate.eventId <= 1549 && candidate.priority >= 60 &&
+                    history.HasPlayedEventInRangeOnDay(1500, 1509, currentDay))
+                {
+                    continue;
+                }
+
                 bool condPassed = EvaluateConditions(candidate, ctx);
                 EventRepeatMode repMode = candidate.GetEffectiveRepeatMode();
 

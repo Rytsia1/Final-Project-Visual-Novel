@@ -69,7 +69,9 @@ public class NPCRelationCardUI : MonoBehaviour
                     FlagManager.Instance.GetFlag("ea1_done", 0) >= 1,
                     FlagManager.Instance.GetFlag("ea1_missed", 0) >= 1,
                     FlagManager.Instance.GetFlag("ea2_done", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea2_missed", 0) >= 1)
+                    FlagManager.Instance.GetFlag("ea2_missed", 0) >= 1,
+                    FlagManager.Instance.GetFlag("ea3_done", 0) >= 1,
+                    FlagManager.Instance.GetFlag("ea3_missed", 0) >= 1)
                 : null;
             txtNpcRole.text = string.IsNullOrEmpty(arcBadge) ? baseRole : $"{baseRole} · {arcBadge}";
         }
@@ -122,12 +124,23 @@ public class NPCRelationCardUI : MonoBehaviour
 
     public static string FormatArcBadge(int npcId, bool ea1Done, bool ea1Missed)
     {
-        return FormatArcBadge(npcId, ea1Done, ea1Missed, false, false);
+        return FormatArcBadge(npcId, ea1Done, ea1Missed, false, false, false, false);
     }
 
     public static string FormatArcBadge(int npcId, bool ea1Done, bool ea1Missed, bool ea2Done, bool ea2Missed)
     {
+        return FormatArcBadge(npcId, ea1Done, ea1Missed, ea2Done, ea2Missed, false, false);
+    }
+
+    public static string FormatArcBadge(
+        int npcId,
+        bool ea1Done, bool ea1Missed,
+        bool ea2Done, bool ea2Missed,
+        bool ea3Done, bool ea3Missed)
+    {
         if (npcId != 104) return null;
+        if (ea3Done) return "Arc 3/3";
+        if (ea2Done && ea3Missed) return "Arc 2/3 (Sebagian)";
         if (ea2Done) return "Arc 2/3";
         if (ea1Done && ea2Missed) return "Arc 1/3 (Terlewat)";
         if (ea1Done) return "Arc 1/3";
