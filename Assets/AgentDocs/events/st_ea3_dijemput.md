@@ -665,10 +665,10 @@ dilakukan ([Wikipedia](https://en.wikipedia.org/wiki/Moments_(social_networking)
 
 | # | Hal | Default |
 |---|---|---|
-| S1 | Blok dan slot | Event memakai dua blok (Siang dan Malam) di hari yang sama tanpa efek aktivitas. Alternatif: menerapkan `APPLY_ACTIVITY:SO-07` (Outing) ke dua blok itu (PH −10, MH +15, LP +2, CE +5, Guanxi +10 per slot, sesuai Hari 6). Usulan: **tanpa SO-07**, supaya +10 Guanxi gratis tidak ikut menaikkan hitungan G ending. Putuskan |
+| S1 | Blok dan slot | **Dikunci Dio (9 Des 2026): tanpa `SO-07`.** Event memakai dua blok Siang dan Malam (`ADVANCE_TO:EndOfDay`) tanpa efek aktivitas `SO-07`, menjaga bobot +2 s.d. +10 GX murni dari pilihan dialog EA3. |
 | S2 | Angka dan gate | +2 s.d. +10. Kunci config baru `ea3_min_gx` = 60 (tabel gate bible §4). Guanxi 60 pada H41 dari 45 pada H24 berarti selisih 15 harus datang dari aktivitas biasa; lihat T28 |
 | S3 | ID dan node | Alias `1512`, node 16800–16899. Mengikuti K15 di `07_EVENT.md`; K17 baru |
-| S4 | "Dijemput" tanpa pulang | **Dikunci Dio:** Edelweiss tetap di Canghai. **Usulan penyusun:** yang "dijemput" adalah Edelweiss dari anak tangga ketujuh ke asrama; kata *pulang* dipakai dua arti (pulang ke Indonesia yang tidak terjadi, pulang ke asrama yang terjadi). Opsi D "Ayo pulang." (`ea3_pulang`) hanya muncul bila `ea2_tanya_maunya`, dan memberi bonus tertinggi. Bisa dibuang bila terasa terlalu rapi |
+| S4 | "Dijemput" tanpa pulang | **Dikunci Dio (9 Des 2026):** Edelweiss tetap di Canghai, dan **opsi D "Ayo pulang." (`ea3_pulang`, syarat `FLAG:ea2_tanya_maunya`, node `16858`) dipertahankan** sebagai payoff EA2 dan varian epilog ST-MS5. |
 | S5 | Isyarat lokasi (usulan) | Edelweiss menulis "Jangan ada yang nyariin aku" di grup (semua patuh), tapi berbagi lokasi hanya ke bibi. Pemain yang melewati Hari 6 mengenali bukit; yang lain mengikuti titik biru di peta. Alternatif bila Dio tidak mau ada fitur lokasi: bibi menyebut "老城" saja |
 | S6 | Jalur tidak datang | Pilihan 1 C atau percaya setelah ditanya: Adegan 1X, `ea3_missed`, tanpa `ea3_done`, tanpa angka. Arc berstatus `sebagian` (EA1, EA2 selesai). Edelweiss tidak dihukum, hanya dibiarkan sendirian. Putuskan apakah ini harus menghitung sebagai `terlewat` penuh |
 | S7 | Pesan ke Mama (usulan) | Isi pesan Edelweiss **tidak ditampilkan**; Mama membalas "Udah makan, Nak?" dan Edelweiss menjawab "Udah, Ma." Tidak ada janji pulang. Dengan ini EA2 ("Mama berhenti nanya") ditutup tanpa memutuskan apakah dia akan pulang. Dio bisa mengungkap isi pesan di epilog MS5 atau tidak sama sekali |
@@ -677,8 +677,8 @@ dilakukan ([Wikipedia](https://en.wikipedia.org/wiki/Moments_(social_networking)
 | S10 | "Utang jemput" | Pilihan 5 C (biarkan dia membayar) menutup hutang secara sosial: "Impas ya." Itu sengaja, bukan hukuman angka; hanya adegan 6 yang berubah. Tidak ada janji di `tbl_promises` |
 | S11 | `dr_ea3_senyum` | Tidak dipakai. Hanya `dr_ea3_tawar` (Adegan 3) dan `dr_ea3_permen` (Adegan 6) yang dibaca. Bisa ditambah satu baris bila mau |
 | S12 | Fallback | `fb_ST-EA3`: Edelweiss masuk lewat gerbang sendirian, tidak melonjak pada pintu. Itu kebalikan EA2 (sengaja: dia sudah baik-baik saja sendirian, dan itu pahit) |
-| S13 | Sintaks hari | Gate memakai "hari ∈ {41, 42, 48}"; agent memakai sintaks yang sudah didukung parser (`DAY` dengan `>=`, `<=`, `!=` terbukti dipakai; operator `==` atau daftar harus dicek) |
-| S14 | Dua baris yang mungkin dipangkas | "Dua tahun." (Adegan 3B) dan "Itu asrama. Ada tangganya." (jalur "pulang") adalah baris paling eksplisit. Keduanya bisa dihapus tanpa merusak alur |
+| S13 | Sintaks hari | **Terverifikasi:** `SimConditionEvaluator` mendukung operator `==` penuh; Event `1512` memakai `(DAY == 41 || DAY == 42 || DAY == 48)` dan lulus uji `T5`. |
+| S14 | Dua baris yang mungkin dipangkas | **Dikunci Dio (9 Des 2026): keduanya dipertahankan.** `"Dua tahun."` (node `16855`) menjaga motif hitungan tiga dan `"Itu asrama. Ada tangganya."` (node `16858`) menjaga ritme 2× `"Iya."` sebelum `"…Curang kamu."`. |
 | S15 | Akhir "Kan aku—" | Edelweiss berhenti sebelum menyebut "senior" dan mengatakan "Terserah". Topengnya tidak kembali penuh seperti di EA2. Selaras dengan pintu 1492 (H37–40), yang menampilkan topeng sebelum EA3 |
 | S16 | Pemain yang melewati Hari 6 | EA3 tidak mengasumsikan Hari 6: anak tangga ketujuh dan cerita dua tahun lalu diceritakan ulang singkat di Adegan 3B bila `d6_outing_accepted` tidak ada |
 
