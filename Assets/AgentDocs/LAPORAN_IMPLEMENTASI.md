@@ -691,6 +691,36 @@ Seluruh spesifikasi `Assets/AgentDocs/events/st_ea2_kabar_dari_rumah.md` telah d
 - **Suite EditMode Penuh (`unity test "." --mode EditMode`):** **171 / 171 PASSED (`22,26` detik), 0 Failed, 0 Skipped** di seluruh 19 fixture (`Fase7nStEa2EdelweissBvaTests` **3/3**, `BalancingTargetVerificationTests` **2/2**, `EventScheduleTests` **8/8**, `RuntimeResourcesTests` **18/18**, dsb.).
 - **`TokimekiIntegrityValidator.RunAllValidations` (batch EditMode):** `3/3 [PASS]` — `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 23. Fase 7o (`ST-EA3: Dijemput`), Audit Nama Fiksi Kode & DB, Sinkronisasi Migrasi, & Rebuild Windows
+
+### 23.1 Status `ST-EA3: Dijemput` (`1512` & `fb_ST-EA3` `1517`)
+- **`Assets/Scripts/Editor/Seeds/st_ea3_dijemput_v1.sql` & `balance_config_v1.sql`:** Event `1512` (`ST-EA3: Dijemput`, node `16800–16894`), fallback `1517` (`fb_ST-EA3`, node `16895`), kunci non-survei `ea3_min_gx = 60`, konsumsi 2 blok Siang + Malam (`ADVANCE_TO:EndOfDay`), serta penanda HUD `"Arc 3/3"` / `"Arc 2/3 (Sebagian)"` telah aktif dan terverifikasi lewat `Fase7oStEa3EdelweissBvaTests` (**4/4 PASSED**, mencakup seluruh 28 kasus BVA `T1–T28`).
+- **`Assets/Scripts/Editor/EventScheduleTests.cs`:** Rentang cek integritas tautan graf node & opsi pada `T7` diperluas dari `14000–16799` menjadi **`14000–16899`** (`0` tautan rusak).
+
+### 23.2 Audit & Pembersihan Nama Fiksi Kode C# + Database (`README.md`)
+- **Label `UR-05` & Teks Pemain DB:** `SimState.AllLocalApps` (`{"Tongxin Pay", "Huipay", "Xiaoshi", "Peta Dituyun"}`), `ActivityDefinition.CreateDefaultV1Catalog()`, `WeChatComposerUI.cs`, `PhoneSceneBuilder.cs`, serta seluruh tabel teks pemain di `game_database.db` (`tbl_dialogue_nodes`, `tbl_dialogue_options`, `tbl_activities`, `tbl_events`, `tbl_game_events`) terverifikasi **0 pelanggaran nama nyata**.
+- **Pembersihan sisa string deskriptif non-identifier:**
+  - `Assets/Scripts/UI/PhoneUIController.cs`: atribut `[Header("Sub-Panel WeTalk")]` → `[Header("Sub-Panel Tongxin")]`, `[Header("...sapa WeTalk")]` → `[Header("...sapa Tongxin")]`, dan log telemetry `"WeTalk intel Edelweiss: ..."` → `"Tongxin intel Edelweiss: ..."`.
+  - `Assets/Scripts/Core/EventActionRunner.cs`: deskripsi flag `"WeChat composer lolos seluruh cek etika"` → `"Komposer Tongxin lolos seluruh cek etika"`.
+- **Identifier & aset internal dipertahankan sesuai `README.md`:** kelas `WeChatComposerUI`, field `screenWeTalkApp`, `Panel_WeChatComposerModal`, kode `APP:WECHATPAY`/`ALIPAY`/`TAOBAO`/`BAIDUMAP`, kunci config `wechat_*`, nama flag `d8_wechat_haoran`, tes backward-compatibility save lama (`"WeChat Pay,Alipay"`), dan path tekstur fallback internal `Textures/Backgrounds/bg_qingdao_*`.
+- **Tes regresi baru (`Assets/Scripts/Editor/RuntimeResourcesTests.cs`):** Menambahkan `CodebasePlayerFacingStrings_ContainNoRealWorldBrandOrCityNames` yang secara otomatis memverifikasi `SimState.AllLocalApps`, `ActivityDefinition.CreateDefaultV1Catalog()`, dan seluruh string literal di `Assets/Scripts/UI/*.cs`.
+
+### 23.3 Sinkronisasi Migrasi 2×, Verifikasi Penuh, & Rebuild Windows `.exe`
+- **`Assets/Scripts/Editor/DatabaseMigrationEditor.cs`:** Menyinkronkan `ApplyEventEngineMigrationPhase7a()` dengan menambahkan `background_textures_v1.sql` agar identik dengan `ApplySurveyActivitiesMigrationV1()`.
+- **Cadangan & Migrasi Idempoten 2×:** Cadangan dibuat di `DbBackups/game_database.backup_20261209_sync_1490_1512.db` (`692.224` byte). Menu `Game Database/Terapkan Migrasi Aktivitas Survei (v1)` dijalankan **2× berturut-turut** tanpa error pada `Assets/StreamingAssets/game_database.db` dan DB runtime `AppData\LocalLow\DefaultCompany\Under the Same Sky\game_database.db` (`PRAGMA integrity_check = ok`, 16 event target `9` nonaktif + `1003` bertambal `dr_ym2_headphone`/`dr_ym2_genggam` + `1490–1495` + `1500` + `1501` + `1510–1512` + `1515–1517`, `0` pelanggaran nama nyata).
+  - *Catatan:* DB lama tak terpakai di `AppData\LocalLow\DefaultCompany\My project (1)\game_database.db` (sisa sebelum `productName` diubah ke `Under the Same Sky`) sengaja tidak dihapus sesuai aturan `README.md`.
+- **Suite EditMode Penuh (`unity command run_tests -- --mode editor`):** **178 / 178 PASSED (`34,11` detik), 0 Failed, 0 Skipped** di seluruh 20 fixture (`RuntimeResourcesTests` **20/20**, `EventScheduleTests` **8/8**, `Fase7jPintuArcBvaTests` **3/3**, `Fase7kStMs1PenugasanBvaTests` **3/3**, `Fase7lStMs2ProposalBvaTests` **3/3**, `Fase7mStEa1EdelweissBvaTests` **3/3**, `Fase7nStEa2EdelweissBvaTests` **3/3**, `Fase7oStEa3EdelweissBvaTests` **4/4**, `BalancingTargetVerificationTests` **2/2**, `EventManagerConditionTests` **69/69**, dsb.).
+- **Simulasi 60 Hari (`Analytics/balancing_60d_summary.txt`):** `Softlock = 0` pada keempat arketipe (`Balanced`: Burnout `0`, UTS **LULUS** `AT:58/54 AP:59/52`, H60 `LP=37 AT=100 AP=100 AvgGX=100.0`, `UR01<=H7=True`; `PureAcademic`: Burnout `41`, UTS **LULUS**, `UR01<=H7=False`; `PureSocial`: Burnout `33`, UTS **GAGAL**, `AvgGX=95.5`, `UR01<=H7=True`; `Penyendiri`: Burnout `1`, UTS **LULUS**, `UR01<=H7=False`).
+- **`TokimekiIntegrityValidator.RunAllValidations`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+- **Rebuild Windows Standalone 64-bit (`Build/Windows/UnderTheSameSky.exe`):** Status **`Succeeded`** (`0` error kompilasi). Artefak terverifikasi:
+  - `Build/Windows/UnderTheSameSky.exe` (`667.648` byte)
+  - `Build/Windows/UnderTheSameSky_Data/StreamingAssets/game_database.db` (`692.224` byte, MD5 `9485a3f90469709b7fc3c2bc37d5e465` — **identik byte-per-byte** dengan `Assets/StreamingAssets/game_database.db`, memuat seluruh event `1490–1512`, tambalan `1003`, dan `0` pelanggaran nama nyata)
+  - `Build/Windows/UnderTheSameSky_Data/Plugins/x86_64/SQLite.Interop.dll` (`2.005.688` byte)
+  - `Build/Windows/UnderTheSameSky_Data/Managed/System.Data.SQLite.dll` (`446.136` byte)
+
+
 
 
 

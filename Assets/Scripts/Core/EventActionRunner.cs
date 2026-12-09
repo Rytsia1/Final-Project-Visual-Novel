@@ -306,7 +306,7 @@ public static class EventActionRunner
                         }
                         if (wcEval.passedAll && !string.IsNullOrEmpty(passFlag) && FlagManager.Instance != null)
                         {
-                            FlagManager.Instance.SetFlag(passFlag, 1, "WeChat composer lolos seluruh cek etika");
+                            FlagManager.Instance.SetFlag(passFlag, 1, "Komposer Tongxin lolos seluruh cek etika");
                         }
                         if (DialogueManager.Instance != null)
                         {

@@ -361,6 +361,7 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "st_ea3_dijemput_v1.sql"),
             Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
+            Path.Combine(seedsDir, "background_textures_v1.sql"),
             Path.Combine(seedsDir, "character_sprites_v1.sql")
         };
 

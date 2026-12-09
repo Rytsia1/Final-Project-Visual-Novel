@@ -4,6 +4,7 @@ using System.Data.SQLite;
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using Tokimemo.Simulation;
 using UnityEngine;
 
 /// <summary>
@@ -99,17 +100,17 @@ public class RuntimeResourcesTests
         }
     }
 
+    private static readonly Regex ForbiddenRealWorldNames = new Regex(
+        @"Q[iī]ngd[aǎ]o|青岛|D[aà]b[aà]od[aǎ]o|大鲍岛|Santo\s+Mikael|SDUST|Sh[aā]nd[oō]ng|Hu[aá]ngd[aǎ]o|黄岛|Zh[aà]nqi[aá]o|栈桥|" +
+        @"WeChat|W[eē]ix[iì]n|微信|WeTalk|Alipay|Zh[iī]f[uù]b[aǎ]o|支付宝|Taobao|T[aá]ob[aǎ]o|淘宝|Baidu|B[aǎ]id[uù]|百度|" +
+        @"\bDidi\b|\bD[iī]d[iī]\b|滴滴|12306|Xu[eé]x[ií]t[oō]ng|学习通|Honor\s+of\s+Kings|王者荣耀",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     [Test]
     public void Database_ContainsNoRealWorldBrandOrCityNames()
     {
         string dbPath = Path.Combine(Application.streamingAssetsPath, "game_database.db");
         Assert.IsTrue(File.Exists(dbPath), "game_database.db tidak ditemukan di StreamingAssets.");
-
-        var forbidden = new Regex(
-            @"Q[iī]ngd[aǎ]o|青岛|D[aà]b[aà]od[aǎ]o|大鲍岛|Santo\s+Mikael|SDUST|Sh[aā]nd[oō]ng|Hu[aá]ngd[aǎ]o|黄岛|Zh[aà]nqi[aá]o|栈桥|" +
-            @"WeChat|W[eē]ix[iì]n|微信|WeTalk|Alipay|Zh[iī]f[uù]b[aǎ]o|支付宝|Taobao|T[aá]ob[aǎ]o|淘宝|Baidu|B[aǎ]id[uù]|百度|" +
-            @"\bDidi\b|\bD[iī]d[iī]\b|滴滴|12306|Xu[eé]x[ií]t[oō]ng|学习通|Honor\s+of\s+Kings|王者荣耀",
-            RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         var queries = new (string label, string sql)[]
         {
@@ -139,7 +140,7 @@ public class RuntimeResourcesTests
                         {
                             string id = reader.GetValue(0)?.ToString() ?? "";
                             string text = reader.GetString(1);
-                            var m = forbidden.Match(text);
+                            var m = ForbiddenRealWorldNames.Match(text);
                             if (m.Success)
                             {
                                 violations.Add($"{label}[{id}] memuat '{m.Value}'");
@@ -152,6 +153,67 @@ public class RuntimeResourcesTests
 
         Assert.IsEmpty(violations,
             "Masih ditemukan nama kota/kampus/landmark/aplikasi nyata pada teks pemain di DB:\n" +
+            string.Join("\n", violations));
+    }
+
+    [Test]
+    public void CodebasePlayerFacingStrings_ContainNoRealWorldBrandOrCityNames()
+    {
+        var violations = new List<string>();
+
+        // 1. Label pilihan aplikasi lokal UR-05 (SimState.AllLocalApps)
+        CollectionAssert.AreEqual(
+            new[] { "Tongxin Pay", "Huipay", "Xiaoshi", "Peta Dituyun" },
+            SimState.AllLocalApps,
+            "SimState.AllLocalApps (label UR-05) harus memakai nama fiksi sesuai README.");
+        foreach (string app in SimState.AllLocalApps)
+        {
+            var m = ForbiddenRealWorldNames.Match(app);
+            if (m.Success) violations.Add($"SimState.AllLocalApps memuat '{m.Value}' ({app})");
+        }
+
+        // 2. Katalog fallback aktivitas C# (ActivityDefinition.CreateDefaultV1Catalog)
+        foreach (var kv in ActivityDefinition.CreateDefaultV1Catalog())
+        {
+            var def = kv.Value;
+            var mName = ForbiddenRealWorldNames.Match(def.activityName ?? "");
+            if (mName.Success) violations.Add($"ActivityDefinition[{kv.Key}].activityName memuat '{mName.Value}'");
+            var mDesc = ForbiddenRealWorldNames.Match(def.description ?? "");
+            if (mDesc.Success) violations.Add($"ActivityDefinition[{kv.Key}].description memuat '{mDesc.Value}'");
+        }
+
+        // 3. String literal pada skrip UI (kecuali nama GameObject internal sesuai README)
+        string uiDir = Path.Combine(Application.dataPath, "Scripts", "UI");
+        var allowedInternalLiterals = new HashSet<string>(System.StringComparer.Ordinal)
+        {
+            "Panel_WeChatComposerModal"
+        };
+        var stringLiteralRegex = new Regex("\"((?:[^\"\\\\]|\\\\.)*)\"", RegexOptions.Compiled);
+
+        if (Directory.Exists(uiDir))
+        {
+            foreach (string file in Directory.GetFiles(uiDir, "*.cs", SearchOption.AllDirectories))
+            {
+                string fileName = Path.GetFileName(file);
+                string[] lines = File.ReadAllLines(file);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    foreach (Match sm in stringLiteralRegex.Matches(lines[i]))
+                    {
+                        string literal = sm.Groups[1].Value;
+                        if (allowedInternalLiterals.Contains(literal)) continue;
+                        var m = ForbiddenRealWorldNames.Match(literal);
+                        if (m.Success)
+                        {
+                            violations.Add($"{fileName}:{i + 1} memuat '{m.Value}' dalam \"{literal}\"");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.IsEmpty(violations,
+            "Masih ditemukan nama kota/kampus/landmark/aplikasi nyata pada string kode C# yang tampil ke pemain/UI:\n" +
             string.Join("\n", violations));
     }
 }

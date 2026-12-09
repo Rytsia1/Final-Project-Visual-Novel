@@ -71,7 +71,7 @@ public class PhoneUIController : MonoBehaviour
     public PhoneSaveSlotItemUI[] manualSlotItems;
     public TextMeshProUGUI txtSaveAppStatus;
 
-    [Header("Sub-Panel WeTalk")]
+    [Header("Sub-Panel Tongxin")]
     public GameObject panelChatList;
     public GameObject panelChatRoom;
     public TextMeshProUGUI txtChatRoomContactName;
@@ -98,7 +98,7 @@ public class PhoneUIController : MonoBehaviour
     public Button btnNavHome;
     public Button btnNavClose;
 
-    [Header("Remodel: kalender, ujian berikutnya, aplikasi akhir pekan, sapa WeTalk")]
+    [Header("Remodel: kalender, ujian berikutnya, aplikasi akhir pekan, sapa Tongxin")]
     public Transform calendarGrid;
     public TextMeshProUGUI txtNextExam;
     public TextMeshProUGUI txtNextExamSub;
@@ -604,7 +604,7 @@ public class PhoneUIController : MonoBehaviour
 
         if (TelemetryLogger.Instance != null)
         {
-            TelemetryLogger.Instance.RecordCriticalEvent("PHONE_INTEL", $"WeTalk intel Edelweiss: {npcName} (Guanxi: {guanxi}, Loneliness: {loneliness})");
+            TelemetryLogger.Instance.RecordCriticalEvent("PHONE_INTEL", $"Tongxin intel Edelweiss: {npcName} (Guanxi: {guanxi}, Loneliness: {loneliness})");
         }
     }
 
