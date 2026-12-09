@@ -456,6 +456,19 @@ public class ActivityExecutor : MonoBehaviour
                     }
                 }
             }
+            if (codeUpper == "AK-03" &&
+                curDay >= Ms5Rules.PRESENTATION_DAY && curDay <= Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY &&
+                FlagManager.Instance.GetFlag("ms5_promise_active", 0) >= 1 &&
+                FlagManager.Instance.GetFlag("ms5_janji_ditepati", 0) == 0 &&
+                FlagManager.Instance.GetFlag("ms5_janji_ingkar", 0) == 0)
+            {
+                FlagManager.Instance.SetFlag("ms5_promise_active", 0, "Janji jawaban tertulis ST-MS5A ditepati lewat AK-03");
+                FlagManager.Instance.SetFlag("ms5_janji_ditepati", 1, "Janji jawaban tertulis ST-MS5A ditepati sebelum akhir H59");
+                if (PromiseManager.Instance != null)
+                {
+                    PromiseManager.Instance.FulfillPromisesForNpc(Ms5Rules.XIANG_BAI_NPC_ID, curDay, allowMs4ProjectFulfill: true);
+                }
+            }
             if (codeUpper == "AK-06" && FlagManager.Instance.HasFlag("missed_lab_report", 1))
             {
                 if (PlayerStats.Instance != null && cfg.LnMissInfoAcadPenalty != 0)

@@ -16,6 +16,7 @@ WHERE is_repeatable = 1 AND (repeat_mode IS NULL OR repeat_mode = '' OR repeat_m
 UPDATE tbl_events
 SET priority = 90,
     repeat_mode = 'ONCE_PER_ONSET',
+    condition_expr = '!(DAY == 58 && BLOCK:Pagi)',
     on_start_action = 'RUMOR_RESET:2'
 WHERE event_id = 1;
 

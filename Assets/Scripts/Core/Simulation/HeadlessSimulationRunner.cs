@@ -276,6 +276,7 @@ namespace Tokimemo.Simulation
                     if (rt != null)
                     {
                         SimEventRunner.TryRecordMs4QualifyingBlock(rt, code, lockedRuleBeforeExec, ch != null && ch.choosePractical);
+                        SimEventRunner.TryFulfillMs5WrittenPromise(rt, code);
                     }
 
                     if (!prevBurnout && state.isBurnedOut)
@@ -932,6 +933,7 @@ namespace Tokimemo.Simulation
                 if (rt != null)
                 {
                     SimEventRunner.ResolveMs4ExpiredPromise(rt, day, eod.brokenPromiseNpcIds);
+                    SimEventRunner.ResolveMs5ExpiredPromise(rt, day, eod.brokenPromiseNpcIds);
                 }
                 if (!hadBurnoutToday && eod.recoveredFromBurnout)
                 {

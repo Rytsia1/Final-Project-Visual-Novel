@@ -129,7 +129,9 @@ public class PromiseManager : MonoBehaviour
     public int FulfillPromisesForNpc(int npcId, int currentDay, bool allowMs4ProjectFulfill = false)
     {
         if (npcId == Ms4Rules.XIANG_BAI_NPC_ID && !allowMs4ProjectFulfill &&
-            FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1)
+            FlagManager.Instance != null &&
+            (FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1 ||
+             FlagManager.Instance.GetFlag("ms5_promise_active", 0) >= 1))
         {
             return 0;
         }
@@ -196,6 +198,13 @@ public class PromiseManager : MonoBehaviour
                     FlagManager.Instance.SetFlag("ms4_janji_ingkar", 1, "Janji blok kerja ST-MS4 diingkari pada akhir H53");
                     FlagManager.Instance.SetFlag("ms4_telat", 1, "ST-MS4 berakhir terlambat karena janji tidak tercapai di H53");
                     if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+                }
+                if (p.npcId == Ms5Rules.XIANG_BAI_NPC_ID && currentDay >= Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY &&
+                    FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms5_promise_active", 0) >= 1 &&
+                    FlagManager.Instance.GetFlag("ms5_janji_ditepati", 0) == 0)
+                {
+                    FlagManager.Instance.SetFlag("ms5_promise_active", 0, "Janji jawaban tertulis ST-MS5A melewati tenggat H59");
+                    FlagManager.Instance.SetFlag("ms5_janji_ingkar", 1, "Janji jawaban tertulis ST-MS5A diingkari pada akhir H59");
                 }
                 Debug.LogWarning($"<color=orange>[PromiseManager]</color> Janji ke NPC {p.npcId} diingkari (lewat Hari {p.deadlineDay}). Penalti Guanxi {cfg.PromiseBrokenGx}.");
                 if (TelemetryLogger.Instance != null)

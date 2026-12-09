@@ -335,9 +335,114 @@ public static class EventActionRunner
                 ExecuteMs4Rencana(action.arg1);
                 return true;
 
+            case EventActionType.Ms5Init:
+                ExecuteMs5Init();
+                return true;
+
+            case EventActionType.Ms5JanjiTertulis:
+                ExecuteMs5JanjiTertulis();
+                return true;
+
+            case EventActionType.Ms5Hasil:
+                ExecuteMs5Hasil();
+                return true;
+
             default:
                 Debug.LogWarning($"<color=orange>[EventActionRunner]</color> Aksi tidak dikenal: '{action.rawToken}'");
                 return false;
+        }
+    }
+
+    private static void ExecuteMs5Init()
+    {
+        if (FlagManager.Instance == null) return;
+        BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+
+        int at0 = PlayerStats.Instance != null ? PlayerStats.Instance.academicTheoretical : 0;
+        int ap0 = PlayerStats.Instance != null ? PlayerStats.Instance.academicPractical : 0;
+        int ce0 = PlayerStats.Instance != null ? PlayerStats.Instance.culturalEtiquette : 0;
+
+        FlagManager.Instance.SetFlag("ms5_at0", at0, "ST-MS5A: AT dibekukan saat event mulai");
+        FlagManager.Instance.SetFlag("ms5_ap0", ap0, "ST-MS5A: AP dibekukan saat event mulai");
+        FlagManager.Instance.SetFlag("ms5_ce0", ce0, "ST-MS5A: CE dibekukan saat event mulai");
+        FlagManager.Instance.SetFlag("ms5_at_ok", at0 >= cfg.Ms5AtMin ? 1 : 0, "ST-MS5A: AT >= ms5_at_min");
+        FlagManager.Instance.SetFlag("ms5_ap_ok", ap0 >= cfg.Ms5ApMin ? 1 : 0, "ST-MS5A: AP >= ms5_ap_min");
+        FlagManager.Instance.SetFlag("ms5_ce_ok", ce0 >= cfg.GateD4CeHigh ? 1 : 0, "ST-MS5A: CE >= gate_d4_ce_high");
+
+        int recMode = Ms5Rules.ComputeRecoveryMode(
+            cadanganDua: FlagManager.Instance.HasFlag("ms4_cadangan_dua", 1),
+            catatanPerubahan: FlagManager.Instance.HasFlag("ms4_catatan_perubahan", 1));
+        FlagManager.Instance.SetFlag("ms5_pulih_cepat", recMode == 2 ? 1 : 0, "ST-MS5A: Pemulihan cepat (cadangan dua tempat)");
+        FlagManager.Instance.SetFlag("ms5_pulih_lambat", recMode == 1 ? 1 : 0, "ST-MS5A: Pemulihan lambat (catatan perubahan)");
+        FlagManager.Instance.SetFlag("ms5_pulih_gagal", recMode == 0 ? 1 : 0, "ST-MS5A: Pemulihan gagal (satu cadangan tanpa catatan)");
+
+        bool slideOk = Ms5Rules.IsSlideComplete(
+            ms3NamaLengkap: FlagManager.Instance.HasFlag("ms3_nama_lengkap", 1),
+            ms3NamaSamar: FlagManager.Instance.HasFlag("ms3_nama_samar", 1),
+            ms4NamaDiperbaiki: FlagManager.Instance.HasFlag("ms4_nama_diperbaiki", 1),
+            ms3EaTakDitulis: FlagManager.Instance.HasFlag("ms3_ea_tak_ditulis", 1));
+        FlagManager.Instance.SetFlag("ms5_slide_lengkap", slideOk ? 1 : 0, "ST-MS5A: Kelengkapan slide Bantuan");
+
+        bool ea1 = FlagManager.Instance.HasFlag("ea1_done", 1);
+        bool ea3 = FlagManager.Instance.HasFlag("ea3_done", 1);
+        bool ym1 = FlagManager.Instance.HasFlag("ym1_done", 1);
+        bool ym3 = FlagManager.Instance.HasFlag("ym3_done", 1);
+        bool lh1 = FlagManager.Instance.HasFlag("lh1_done", 1);
+        bool lh2 = FlagManager.Instance.HasFlag("lh2_done", 1);
+        FlagManager.Instance.SetFlag("ms5_ada_ea1", ea1 ? 1 : 0, "ST-MS5A: Snapshot ea1_done");
+        FlagManager.Instance.SetFlag("ms5_ada_ea3", ea3 ? 1 : 0, "ST-MS5A: Snapshot ea3_done");
+        FlagManager.Instance.SetFlag("ms5_ada_ym1", ym1 ? 1 : 0, "ST-MS5A: Snapshot ym1_done");
+        FlagManager.Instance.SetFlag("ms5_ada_ym3", ym3 ? 1 : 0, "ST-MS5A: Snapshot ym3_done");
+        FlagManager.Instance.SetFlag("ms5_ada_lh1", lh1 ? 1 : 0, "ST-MS5A: Snapshot lh1_done");
+        FlagManager.Instance.SetFlag("ms5_ada_lh2", lh2 ? 1 : 0, "ST-MS5A: Snapshot lh2_done");
+        FlagManager.Instance.SetFlag("ms5_ada_pesan", (ea1 || ea3 || ym1 || ym3 || lh1 || lh2) ? 1 : 0, "ST-MS5A: Ada minimal satu pesan penyemangat di Adegan 1");
+    }
+
+    private static void ExecuteMs5JanjiTertulis()
+    {
+        if (FlagManager.Instance == null) return;
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : Ms5Rules.PRESENTATION_DAY;
+        FlagManager.Instance.SetFlag("ms5_janji_tertulis", 1, "ST-MS5A: Pilihan 3D berjanji menjawab tertulis sebelum Rabu malam");
+        FlagManager.Instance.SetFlag("ms5_promise_active", 1, "ST-MS5A: Janji tertulis aktif hingga H59");
+        if (PromiseManager.Instance != null)
+        {
+            PromiseManager.Instance.CreatePromise(Ms5Rules.XIANG_BAI_NPC_ID, curDay);
+            PromiseManager.Instance.SetActivePromiseDeadline(Ms5Rules.XIANG_BAI_NPC_ID, Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY);
+        }
+    }
+
+    private static void ExecuteMs5Hasil()
+    {
+        if (FlagManager.Instance == null) return;
+
+        bool exposed = Ms5Rules.IsSourceThreeExposed(
+            ms4TautanDiam: FlagManager.Instance.HasFlag("ms4_tautan_diam", 1),
+            ms4JanjiDitepati: FlagManager.Instance.HasFlag("ms4_janji_ditepati", 1),
+            ms5TautanDibereskan: FlagManager.Instance.HasFlag("ms5_tautan_dibereskan", 1));
+        FlagManager.Instance.SetFlag("ms5_tautan_terbuka", exposed ? 1 : 0, "ST-MS5A: Sumber ketiga terbuka ke laporan palsu");
+
+        bool atOk = FlagManager.Instance.HasFlag("ms5_at_ok", 1);
+        bool apOk = FlagManager.Instance.HasFlag("ms5_ap_ok", 1);
+        bool ceOk = FlagManager.Instance.HasFlag("ms5_ce_ok", 1);
+        bool grafOk = FlagManager.Instance.HasFlag("ms4_on_track", 1);
+
+        bool jujurOk = FlagManager.Instance.HasFlag("ms5_jujur", 1) || FlagManager.Instance.HasFlag("ms5_janji_tertulis", 1);
+        bool mianziOk = FlagManager.Instance.HasFlag("ms5_mianzi_terima", 1) || FlagManager.Instance.HasFlag("ms5_mianzi_tanya", 1);
+        bool gangguanOk = FlagManager.Instance.HasFlag("ms5_tenang", 1) ||
+            (FlagManager.Instance.HasFlag("ms5_langsung", 1) && FlagManager.Instance.HasFlag("ms5_pulih_cepat", 1));
+
+        bool hasCap = FlagManager.Instance.HasFlag("ms5_bluff", 1) || exposed || FlagManager.Instance.HasFlag("ms5_mianzi_bantah", 1);
+        bool isTunda = FlagManager.Instance.HasFlag("ms4_rencana_tunda", 1);
+
+        int tier = Ms5Rules.ComputeResultTier(atOk, apOk, ceOk, grafOk, jujurOk, mianziOk, gangguanOk, hasCap, isTunda, out _);
+
+        FlagManager.Instance.SetFlag("ms5_hasil_baik", tier == 2 ? 1 : 0, "ST-MS5A: Hasil presentasi akhir Baik");
+        FlagManager.Instance.SetFlag("ms5_hasil_cukup", tier == 1 ? 1 : 0, "ST-MS5A: Hasil presentasi akhir Cukup");
+        FlagManager.Instance.SetFlag("ms5_hasil_buruk", tier == 0 ? 1 : 0, "ST-MS5A: Hasil presentasi akhir Buruk");
+
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.UpdateHUD();
         }
     }
 

@@ -357,7 +357,10 @@ namespace Tokimemo.Simulation
         Ms3Jalur,
         Ms4Init,
         Ms4Hitung,
-        Ms4Rencana
+        Ms4Rencana,
+        Ms5Init,
+        Ms5JanjiTertulis,
+        Ms5Hasil
     }
 
     /// <summary>
@@ -459,6 +462,21 @@ namespace Tokimemo.Simulation
             if (string.Equals(effectiveToken, "MS4_HITUNG", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.Ms4Hitung;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS5_INIT", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms5Init;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS5_JANJI_TERTULIS", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms5JanjiTertulis;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS5_HASIL", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms5Hasil;
                 return action;
             }
 

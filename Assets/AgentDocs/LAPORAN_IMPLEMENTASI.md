@@ -824,6 +824,37 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 - **Suite Uji EditMode Penuh (23 fixture, termasuk `Fase7qStMs4PemeriksaanIiBvaTests` 7 tes / `T1–T30` + pengaman janji + simulasi 60 hari 4 arketipe):** **199 / 199 PASSED (`40,1` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
 - **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 27. Fase 7r: Implementasi Main Story `ST-MS5A: Presentasi Akhir` (`1522`)
+
+### 27.1 Audit Telemetri H58 & Keputusan Dio yang Dikunci (9 Des 2026, `S1–S12` & `K20`)
+- **S1:** Epilog & penentuan ending dipindahkan ke **`ST-MS5B`** (`1523`, H60, node `17400–17599`) setelah UAS selesai; `ST-MS5A` (`1522`, H58 Pagi, node `17200–17399`) fokus pada Presentasi Akhir dan menyerahkan seluruh flag hasil (`ms5_hasil_*`, `ms5_nama_*`, `ms5_janji_*`, `ms5a_selesai`).
+- **S2 (`ms5_at_min` / `ms5_ap_min`):** Terverifikasi lewat telemetri H58 aktual (`Balanced`: `100/100`, `PureAcademic`: `98/100`, `Penyendiri`: `100/100`, `PureSocial`: `13/62`), ambang **`70 / 70`** dipertahankan.
+- **S3 (Rencana Tunda):** Aturan penuh (`graf_ok = 0` + turun 1 tingkat di akhir `MS5_HASIL`) dipertahankan agar kontrak keras MS4 menurunkan `Balanced + Tunda` dari `baik` ke `cukup`.
+- **S7 (Pencadangan Slot H58 Pagi):** Event `1` (*Ledakan Rumor Kampus*, prio `90`) diberi pengecualian `!(DAY == 58 && BLOCK:Pagi)` di `event_engine_v1.sql` sehingga slot H58 Pagi tercadang mutlak bagi `ST-MS5A` (`T36`).
+- **S5, S6, S9, & S4/S8/S10–S12:** Listrik padam seragam (2A tetap `gangguan_ok = 1`); janji tertulis 3D (`MS5_JANJI_TERTULIS`, batas H59, syarat `AK-03` ≥ 1× + pengaman janji NPC `101`); `ms4_cadangan_dua` = flashdisk Yang Mei, `ms4_catatan_perubahan` = catatan perubahan di samping graf dari Haoran; Dr. Shen figuran tanpa NPC ID; Pilihan 5 flag-only untuk MS5B.
+
+### 27.2 Ringkasan Perubahan Kode, Seed, & Pengaman Janji
+- **Konfigurasi & Rumus Murni (`Tokimemo.Simulation`):**
+  - `BalanceConfig.cs` + `balance_config_v1.sql`: menambahkan `ms5_at_min = 70` dan `ms5_ap_min = 70`.
+  - **`Assets/Scripts/Core/Simulation/Ms5Rules.cs`** *(BARU)*: memusatkan `ComputeRecoveryMode`, `IsSlideComplete`, `IsSourceThreeExposed`, dan `ComputeResultTier` agar runtime & simulator 100% identik.
+- **Engine Aksi, Hook Janji Tertulis H59, & HUD:**
+  - `EventEngineModels.cs`, `EventActionRunner.cs`, `SimEventRunner.cs`: menambahkan aksi `MS5_INIT` (bekukan `AT/AP/CE`, hitung `ms5_pulih_*`, `ms5_slide_lengkap`, jembatan flag arc `ms5_ada_*`), `MS5_JANJI_TERTULIS`, `MS5_HASIL`, serta kebijakan pilihan default `1522`.
+  - `SimState.cs`, `ActivityRules.cs`, `PromiseManager.cs`, `ActivityExecutor.cs`, `HeadlessSimulationRunner.cs`: memasang hook pemenuhan janji tertulis lewat `AK-03` di H58–H59 (`+5` GX, `ms5_janji_ditepati = 1`), pengaman janji NPC `101` terhadap aktivitas sosial biasa, dan resolusi kadaluwarsa `END_OF_DAY` H59 (`-10` GX tepat `1×`, `ms5_janji_ingkar = 1`).
+  - `HUDController.cs`: memperluas `ResolveProjectProposalStatusLabel` & `UpdateProjectTaskCard` menampilkan `"Presentasi Akhir: Baik / Cukup / Perlu Revisi"`.
+- **Database & Seed:**
+  - Cadangan DB: `DbBackups/game_database.backup_20261209_st_ms5a.db`.
+  - Seed baru: **`Assets/Scripts/Editor/Seeds/st_ms5_presentasi_akhir_v1.sql`** (`150` node `17200–17399`, `16` opsi `17201–17243`, Event `1522`, 100% nama fiksi, `0` `[TODO-NARASI]`).
+  - Terdaftar di kedua menu migrasi `DatabaseMigrationEditor.cs` + `event_engine_v1.sql` pengecualian H58 Pagi Event `1`.
+
+### 27.3 Hasil Verifikasi Fase 7r
+- **Integritas SQLite (pasca migrasi 2×):** `PRAGMA integrity_check = ok`, 150 node & 16 opsi `17200–17399`, `0` tautan putus, Event `1` & `1522` dan 2 kunci `ms5_*_min` aktif.
+- **Kompilasi Unity (`recompile_status`):** `completed`, `failed: false`, `0` error.
+- **Suite Uji EditMode Penuh (24 fixture, termasuk `Fase7rStMs5PresentasiAkhirBvaTests` 5 tes / `T1–T36` + HUD + simulasi 60 hari 4 arketipe):** **204 / 204 PASSED (`44,44` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
+- **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 
 

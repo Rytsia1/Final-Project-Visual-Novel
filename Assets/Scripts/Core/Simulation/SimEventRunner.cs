@@ -622,6 +622,15 @@ namespace Tokimemo.Simulation
                     if (pick != null) return pick;
                 }
             }
+            // ST-MS5A (1522): Pilihan 1A (cek tautan), 2A (tenang), 3B (jujur, 0 GX), 4B (terima), 5A (lisan)
+            if (eventId == 1522)
+            {
+                if (nodeId == 17210) { var pick = FindFirstId(visible, 17201); if (pick != null) return pick; }
+                if (nodeId == 17285) { var pick = FindFirstId(visible, 17211); if (pick != null) return pick; }
+                if (nodeId == 17325) { var pick = FindFirstId(visible, 17222); if (pick != null) return pick; }
+                if (nodeId == 17345) { var pick = FindFirstId(visible, 17232); if (pick != null) return pick; }
+                if (nodeId == 17365) { var pick = FindFirstId(visible, 17241); if (pick != null) return pick; }
+            }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
 
@@ -1408,6 +1417,136 @@ namespace Tokimemo.Simulation
                     }
                     break;
                 }
+
+                case EventActionType.Ms5Init:
+                {
+                    int at0 = s.at;
+                    int ap0 = s.ap;
+                    int ce0 = s.ce;
+                    rt.flags["ms5_at0"] = at0;
+                    rt.flags["ms5_ap0"] = ap0;
+                    rt.flags["ms5_ce0"] = ce0;
+                    rt.flags["ms5_at_ok"] = at0 >= cfg.Ms5AtMin ? 1 : 0;
+                    rt.flags["ms5_ap_ok"] = ap0 >= cfg.Ms5ApMin ? 1 : 0;
+                    rt.flags["ms5_ce_ok"] = ce0 >= cfg.GateD4CeHigh ? 1 : 0;
+
+                    int recMode = Ms5Rules.ComputeRecoveryMode(
+                        cadanganDua: rt.flags.TryGetValue("ms4_cadangan_dua", out int fC2) && fC2 >= 1,
+                        catatanPerubahan: rt.flags.TryGetValue("ms4_catatan_perubahan", out int fCp) && fCp >= 1);
+                    rt.flags["ms5_pulih_cepat"] = recMode == 2 ? 1 : 0;
+                    rt.flags["ms5_pulih_lambat"] = recMode == 1 ? 1 : 0;
+                    rt.flags["ms5_pulih_gagal"] = recMode == 0 ? 1 : 0;
+
+                    bool slideOk = Ms5Rules.IsSlideComplete(
+                        ms3NamaLengkap: rt.flags.TryGetValue("ms3_nama_lengkap", out int fNl) && fNl >= 1,
+                        ms3NamaSamar: rt.flags.TryGetValue("ms3_nama_samar", out int fNs) && fNs >= 1,
+                        ms4NamaDiperbaiki: rt.flags.TryGetValue("ms4_nama_diperbaiki", out int fNd) && fNd >= 1,
+                        ms3EaTakDitulis: rt.flags.TryGetValue("ms3_ea_tak_ditulis", out int fEt) && fEt >= 1);
+                    rt.flags["ms5_slide_lengkap"] = slideOk ? 1 : 0;
+
+                    bool ea1 = rt.flags.TryGetValue("ea1_done", out int fE1) && fE1 >= 1;
+                    bool ea3 = rt.flags.TryGetValue("ea3_done", out int fE3) && fE3 >= 1;
+                    bool ym1 = rt.flags.TryGetValue("ym1_done", out int fY1) && fY1 >= 1;
+                    bool ym3 = rt.flags.TryGetValue("ym3_done", out int fY3) && fY3 >= 1;
+                    bool lh1 = rt.flags.TryGetValue("lh1_done", out int fL1) && fL1 >= 1;
+                    bool lh2 = rt.flags.TryGetValue("lh2_done", out int fL2) && fL2 >= 1;
+                    rt.flags["ms5_ada_ea1"] = ea1 ? 1 : 0;
+                    rt.flags["ms5_ada_ea3"] = ea3 ? 1 : 0;
+                    rt.flags["ms5_ada_ym1"] = ym1 ? 1 : 0;
+                    rt.flags["ms5_ada_ym3"] = ym3 ? 1 : 0;
+                    rt.flags["ms5_ada_lh1"] = lh1 ? 1 : 0;
+                    rt.flags["ms5_ada_lh2"] = lh2 ? 1 : 0;
+                    rt.flags["ms5_ada_pesan"] = (ea1 || ea3 || ym1 || ym3 || lh1 || lh2) ? 1 : 0;
+                    break;
+                }
+
+                case EventActionType.Ms5JanjiTertulis:
+                {
+                    rt.flags["ms5_janji_tertulis"] = 1;
+                    rt.flags["ms5_promise_active"] = 1;
+                    s.ms5WrittenPromiseActive = true;
+                    AddOrRenewPromise(s, Ms5Rules.XIANG_BAI_NPC_ID, cfg);
+                    foreach (var p in s.promises)
+                    {
+                        if (p.status == 0 && p.npcId == Ms5Rules.XIANG_BAI_NPC_ID)
+                            p.deadlineDay = Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY;
+                    }
+                    break;
+                }
+
+                case EventActionType.Ms5Hasil:
+                {
+                    bool HasF(string k) => rt.flags.TryGetValue(k, out int v) && v >= 1;
+                    bool exposed = Ms5Rules.IsSourceThreeExposed(
+                        ms4TautanDiam: HasF("ms4_tautan_diam"),
+                        ms4JanjiDitepati: HasF("ms4_janji_ditepati"),
+                        ms5TautanDibereskan: HasF("ms5_tautan_dibereskan"));
+                    rt.flags["ms5_tautan_terbuka"] = exposed ? 1 : 0;
+
+                    bool jujurOk = HasF("ms5_jujur") || HasF("ms5_janji_tertulis");
+                    bool mianziOk = HasF("ms5_mianzi_terima") || HasF("ms5_mianzi_tanya");
+                    bool gangguanOk = HasF("ms5_tenang") || (HasF("ms5_langsung") && HasF("ms5_pulih_cepat"));
+                    bool hasCap = HasF("ms5_bluff") || exposed || HasF("ms5_mianzi_bantah");
+
+                    int tier = Ms5Rules.ComputeResultTier(
+                        atOk: HasF("ms5_at_ok"),
+                        apOk: HasF("ms5_ap_ok"),
+                        ceOk: HasF("ms5_ce_ok"),
+                        grafOk: HasF("ms4_on_track"),
+                        jujurOk: jujurOk,
+                        mianziOk: mianziOk,
+                        gangguanOk: gangguanOk,
+                        hasCapPenalty: hasCap,
+                        isRencanaTunda: HasF("ms4_rencana_tunda"),
+                        out _);
+
+                    rt.flags["ms5_hasil_baik"] = tier == 2 ? 1 : 0;
+                    rt.flags["ms5_hasil_cukup"] = tier == 1 ? 1 : 0;
+                    rt.flags["ms5_hasil_buruk"] = tier == 0 ? 1 : 0;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Hook pemenuhan janji tertulis ST-MS5A (Pilihan 3D, Lampiran B.5) lewat AK-03 sebelum akhir H59.
+        /// </summary>
+        public static bool TryFulfillMs5WrittenPromise(SimEventRuntime rt, string activityCode)
+        {
+            if (rt == null || rt.state == null) return false;
+            if (!string.Equals(activityCode, "AK-03", StringComparison.OrdinalIgnoreCase)) return false;
+            if (rt.state.day < Ms5Rules.PRESENTATION_DAY || rt.state.day > Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY) return false;
+            if (!rt.flags.TryGetValue("ms5_promise_active", out int active) || active < 1) return false;
+            if (rt.flags.TryGetValue("ms5_janji_ditepati", out int kept) && kept >= 1) return false;
+            if (rt.flags.TryGetValue("ms5_janji_ingkar", out int broken) && broken >= 1) return false;
+
+            rt.flags["ms5_promise_active"] = 0;
+            rt.flags["ms5_janji_ditepati"] = 1;
+            rt.state.ms5WrittenPromiseActive = false;
+            ActivityRules.FulfillPromisesForNpc(rt.state, Ms5Rules.XIANG_BAI_NPC_ID, rt.cfg, allowMs4ProjectFulfill: true);
+            return true;
+        }
+
+        /// <summary>
+        /// Menyelaraskan flag ms5_janji_ingkar saat janji tertulis NPC 101 kadaluwarsa di END_OF_DAY H59.
+        /// </summary>
+        public static void ResolveMs5ExpiredPromise(SimEventRuntime rt, int evaluatedDay, List<int> brokenPromiseNpcIds)
+        {
+            if (rt == null || rt.state == null) return;
+            if (evaluatedDay < Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY) return;
+            if (!rt.flags.TryGetValue("ms5_promise_active", out int active) || active < 1) return;
+            if (rt.flags.TryGetValue("ms5_janji_ditepati", out int kept) && kept >= 1) return;
+
+            bool broken101 = brokenPromiseNpcIds != null && brokenPromiseNpcIds.Contains(Ms5Rules.XIANG_BAI_NPC_ID);
+            if (!broken101)
+            {
+                broken101 = rt.state.promises.Exists(p => p.npcId == Ms5Rules.XIANG_BAI_NPC_ID && p.status == 2);
+            }
+            if (broken101)
+            {
+                rt.flags["ms5_promise_active"] = 0;
+                rt.flags["ms5_janji_ingkar"] = 1;
+                rt.state.ms5WrittenPromiseActive = false;
             }
         }
 

@@ -78,6 +78,7 @@ namespace Tokimemo.Simulation
         public int cardDueDay = 0;
         public bool cardCollected = false;
         public bool ms4ProjectPromiseActive = false;
+        public bool ms5WrittenPromiseActive = false;
         public bool forcedUr01Pending = false;
         public string forcedActivityCode = null;
         public int forcedNextBlockNpcId = 0;
