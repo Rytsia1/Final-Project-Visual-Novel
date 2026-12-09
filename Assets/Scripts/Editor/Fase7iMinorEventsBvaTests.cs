@@ -366,10 +366,10 @@ public class Fase7iMinorEventsBvaTests
         Assert.AreEqual(phBefore, rt10.state.ph, "T10: 1477 tidak mengubah PH.");
         Assert.IsTrue((rt10.state.GetStatuses(_cfg) & StatusFlag.Sick) != 0, "T10: Status Sakit tidak berubah.");
 
-        // T11: 1478 dengan & tanpa APP:BAIDUMAP
-        var rt11No = NewRuntime(day: 35, block: SimTimeBlock.Siang);
+        // T11: 1478 (dipindah ke H40 Siang per keputusan S2 ST-MS3) dengan & tanpa APP:BAIDUMAP
+        var rt11No = NewRuntime(day: 40, block: SimTimeBlock.Siang);
         Assert.AreEqual(16123, RouteNext(16121, rt11No), "T11: tanpa BAIDUMAP ke pilihan.");
-        var rt11Yes = NewRuntime(day: 35, block: SimTimeBlock.Siang);
+        var rt11Yes = NewRuntime(day: 40, block: SimTimeBlock.Siang);
         rt11Yes.state.appsLearned.Add("Baidu Maps");
         Assert.AreEqual(16122, RouteNext(16121, rt11Yes), "T11: dengan BAIDUMAP ke node peta baidu.");
         SimEventRunner.TryTrigger(rt11Yes, EventTriggerPoint.BLOCK_START);

@@ -32,30 +32,30 @@ Balanced,30,Selasa,90,82,21,72,58,61,1,99.00,6,0,0,"Normal","Periode UTS (MH Aka
 Balanced,31,Rabu,100,92,21,72,61,61,1,99.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> SO-04 -> PU-01",96,100,100,100
 Balanced,32,Kamis,78,83,21,72,63,63,1,99.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1411 -> AK-02 -> SO-05",96,100,100,100
 Balanced,33,Jumat,93,100,22,77,65,63,1,99.00,6,0,0,"Normal","Normal","SO-02 -> EVT-1470 -> AK-01 -> SO-01 -> PU-01",96,100,100,100
-Balanced,34,Sabtu,100,100,22,83,65,63,1,100.00,0,0,0,"Normal","Normal","SO-02 -> SO-07 -> PU-01",100,100,100,100
-Balanced,35,Minggu,100,100,24,84,65,63,1,100.00,5,0,0,"Normal","Normal","SO-02 -> PU-03 -> EVT-1478 -> AK-04 -> PU-01",100,100,100,100
-Balanced,36,Senin,100,100,24,84,67,69,1,100.00,10,0,0,"Normal","Normal","SO-02 -> AK-01 -> AK-03 -> PU-01",100,100,100,100
-Balanced,37,Selasa,78,71,26,84,69,71,1,100.00,9,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> AK-04",100,100,100,100
-Balanced,38,Rabu,93,81,26,84,72,71,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1471 -> EVT-1492 -> SO-04 -> PU-01",100,100,100,100
-Balanced,39,Kamis,71,72,26,85,74,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1411 -> EVT-1493 -> AK-02 -> SO-05",100,100,100,100
-Balanced,40,Jumat,86,97,27,90,76,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> SO-01 -> PU-01",100,100,100,100
-Balanced,41,Sabtu,96,100,27,95,76,73,1,100.00,4,0,0,"Normal","Normal","SO-02 -> SO-07 -> EVT-1495 -> PU-01",100,100,100,100
-Balanced,42,Minggu,100,100,27,96,76,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> PU-03 -> EVT-1512",100,100,100,100
-Balanced,43,Senin,100,100,27,96,78,79,1,100.00,10,0,0,"Normal","Normal","SO-02 -> AK-01 -> AK-03 -> PU-01",100,100,100,100
-Balanced,44,Selasa,78,71,29,96,80,81,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> EVT-1472 -> AK-04",100,100,100,100
-Balanced,45,Rabu,88,86,29,98,86,85,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-7 -> SO-04 -> PU-01",100,100,100,100
-Balanced,46,Kamis,66,77,29,99,88,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> EVT-1476 -> AK-01 -> EVT-1411 -> AK-02 -> SO-05",100,100,100,100
-Balanced,47,Jumat,81,100,30,100,90,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1480 -> SO-01 -> PU-01",100,100,100,100
-Balanced,48,Sabtu,91,100,30,100,90,87,1,100.00,4,0,0,"Normal","Normal","SO-02 -> SO-07 -> PU-01",100,100,100,100
-Balanced,49,Minggu,100,100,32,100,90,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> EVT-1473 -> PU-03 -> AK-04 -> PU-01",100,100,100,100
-Balanced,50,Senin,100,100,32,100,92,93,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> EVT-1421 -> AK-01 -> AK-03 -> PU-01",100,100,100,100
-Balanced,51,Selasa,69,71,34,100,94,97,1,100.00,9,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> AK-04",100,100,100,100
-Balanced,52,Rabu,79,81,34,100,97,97,1,100.00,6,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> SO-04 -> PU-01",100,100,100,100
-Balanced,53,Kamis,48,72,34,100,99,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1474 -> EVT-1411 -> AK-02 -> SO-05",100,100,100,100
-Balanced,54,Jumat,58,90,35,100,100,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> EVT-1422 -> AK-01 -> SO-01 -> PU-01",100,100,100,100
-Balanced,55,Sabtu,63,100,35,100,100,100,1,100.00,4,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> SO-07 -> EVT-1482 -> PU-01",100,100,100,100
-Balanced,56,Minggu,100,100,37,100,100,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> PU-03 -> AK-04 -> EVT-1477 -> PU-01",100,100,100,100
-Balanced,57,Senin,100,91,37,100,100,100,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-03 -> EVT-1475 -> PU-01",100,100,100,100
-Balanced,58,Selasa,98,82,37,100,100,100,1,100.00,9,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> PU-01",100,100,100,100
-Balanced,59,Rabu,100,85,37,100,100,100,1,100.00,6,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> EVT-1483 -> SO-04 -> PU-01",100,100,100,100
-Balanced,60,Kamis,69,62,37,100,100,100,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-02 -> SO-05",100,100,100,100
+Balanced,34,Sabtu,100,100,22,83,65,63,1,100.00,0,0,0,"Normal","Normal","SO-02 -> SO-07 -> EVT-1502 -> PU-01",100,100,100,100
+Balanced,35,Minggu,100,100,22,84,65,63,1,100.00,5,0,0,"Normal","Normal","SO-02 -> EVT-1520 -> PU-01",100,100,100,100
+Balanced,36,Senin,100,100,22,84,67,69,1,100.00,10,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1521 -> AK-03 -> PU-01",100,100,100,100
+Balanced,37,Selasa,78,71,24,84,69,71,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> AK-04",100,100,100,100
+Balanced,38,Rabu,93,81,24,84,72,71,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1471 -> EVT-1492 -> SO-04 -> PU-01",100,100,100,100
+Balanced,39,Kamis,71,72,24,85,74,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1411 -> EVT-1493 -> AK-02 -> SO-05",100,100,100,100
+Balanced,40,Jumat,86,97,25,90,76,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1478 -> SO-01 -> PU-01",100,100,100,100
+Balanced,41,Sabtu,96,100,25,95,76,73,1,100.00,4,0,0,"Normal","Normal","SO-02 -> SO-07 -> EVT-1495 -> PU-01",100,100,100,100
+Balanced,42,Minggu,100,100,25,96,76,73,1,100.00,5,0,0,"Normal","Normal","SO-02 -> PU-03 -> EVT-1512",100,100,100,100
+Balanced,43,Senin,100,100,25,96,78,79,1,100.00,10,0,0,"Normal","Normal","SO-02 -> AK-01 -> AK-03 -> PU-01",100,100,100,100
+Balanced,44,Selasa,78,71,27,96,80,81,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> EVT-1472 -> AK-04",100,100,100,100
+Balanced,45,Rabu,88,86,27,98,86,85,1,100.00,6,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-7 -> SO-04 -> PU-01",100,100,100,100
+Balanced,46,Kamis,66,77,27,99,88,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> EVT-1476 -> AK-01 -> EVT-1411 -> AK-02 -> SO-05",100,100,100,100
+Balanced,47,Jumat,81,100,28,100,90,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1480 -> SO-01 -> PU-01",100,100,100,100
+Balanced,48,Sabtu,91,100,28,100,90,87,1,100.00,4,0,0,"Normal","Normal","SO-02 -> SO-07 -> PU-01",100,100,100,100
+Balanced,49,Minggu,100,100,30,100,90,87,1,100.00,5,0,0,"Normal","Normal","SO-02 -> EVT-1473 -> PU-03 -> AK-04 -> PU-01",100,100,100,100
+Balanced,50,Senin,100,100,30,100,92,93,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> EVT-1421 -> AK-01 -> AK-03 -> PU-01",100,100,100,100
+Balanced,51,Selasa,69,71,32,100,94,97,1,100.00,9,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> AK-04",100,100,100,100
+Balanced,52,Rabu,79,81,32,100,97,97,1,100.00,6,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> SO-04 -> PU-01",100,100,100,100
+Balanced,53,Kamis,48,72,32,100,99,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1474 -> EVT-1411 -> AK-02 -> SO-05",100,100,100,100
+Balanced,54,Jumat,58,90,33,100,100,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> EVT-1422 -> AK-01 -> SO-01 -> PU-01",100,100,100,100
+Balanced,55,Sabtu,63,100,33,100,100,100,1,100.00,4,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> SO-07 -> EVT-1482 -> PU-01",100,100,100,100
+Balanced,56,Minggu,100,100,35,100,100,100,1,100.00,5,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> PU-03 -> AK-04 -> EVT-1477 -> PU-01",100,100,100,100
+Balanced,57,Senin,100,91,35,100,100,100,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-03 -> EVT-1475 -> PU-01",100,100,100,100
+Balanced,58,Selasa,98,82,35,100,100,100,1,100.00,9,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> EVT-1410 -> EVT-1412 -> AK-02 -> PU-01",100,100,100,100
+Balanced,59,Rabu,100,85,35,100,100,100,1,100.00,6,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> EVT-1483 -> SO-04 -> PU-01",100,100,100,100
+Balanced,60,Kamis,69,62,35,100,100,100,1,100.00,10,0,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-02 -> SO-05",100,100,100,100

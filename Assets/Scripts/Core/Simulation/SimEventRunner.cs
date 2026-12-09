@@ -270,19 +270,20 @@ namespace Tokimemo.Simulation
             return true;
         }
 
-        public static List<SimEventLogRecord> TryTrigger(SimEventRuntime rt, EventTriggerPoint tp, string param = null)
+        public static List<SimEventLogRecord> TryTrigger(SimEventRuntime rt, EventTriggerPoint tp, string param = null, bool mainStoryOnly = false)
         {
             var fired = new List<SimEventLogRecord>();
             if (rt == null || rt.dataset == null) return fired;
 
             var checks = new[] { (tp, param) };
-            return TryTriggerMulti(rt, checks, tp);
+            return TryTriggerMulti(rt, checks, tp, mainStoryOnly);
         }
 
         public static List<SimEventLogRecord> TryTriggerMulti(
             SimEventRuntime rt,
             IList<(EventTriggerPoint tp, string param)> checks,
-            EventTriggerPoint primaryTp)
+            EventTriggerPoint primaryTp,
+            bool mainStoryOnly = false)
         {
             var fired = new List<SimEventLogRecord>();
             if (rt == null || rt.dataset == null) return fired;
@@ -341,6 +342,7 @@ namespace Tokimemo.Simulation
                     foreach (var e in rt.dataset.events)
                     {
                         if (!e.isEnabled || (e.chainAfter.HasValue && e.chainAfter.Value > 0)) continue;
+                        if (mainStoryOnly && !EventHistorySnapshot.IsMainStoryEvent(e.eventId)) continue;
                         if (!MatchesAnyCheck(e, checks, out matchedTp)) continue;
                         if (!CheckCandidateEligibility(e, matchedTp, rt, out chosenMode)) continue;
                         chosen = e;
@@ -455,10 +457,10 @@ namespace Tokimemo.Simulation
         private static bool CheckCandidateEligibility(SimEventDef cand, EventTriggerPoint candTp, SimEventRuntime rt, out EventLogMode modeToPlay)
         {
             modeToPlay = EventLogMode.FULL;
-            // Maksimal 1 story event per hari: jika main story (1500-1509) sudah tayang FULL hari ini,
-            // event arc karakter (1510-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
-            if (cand.eventId >= 1510 && cand.eventId <= 1549 && cand.priority >= 60 &&
-                rt.history.HasPlayedEventInRangeOnDay(1500, 1509, rt.state.day))
+            // Maksimal 1 story event per hari: jika main story (1500-1509 / 1520-1529) sudah tayang FULL hari ini,
+            // event arc karakter (1510-1519 / 1530-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
+            if (EventHistorySnapshot.IsCharacterArcEvent(cand.eventId) && cand.priority >= 60 &&
+                rt.history.HasPlayedMainStoryOnDay(rt.state.day))
             {
                 return false;
             }
@@ -585,6 +587,23 @@ namespace Tokimemo.Simulation
                 if (nodeId == 16846) { var pick = FindFirstId(visible, 16814, 16812); if (pick != null) return pick; }
                 if (nodeId == 16873) { var pick = FindFirstId(visible, 16821); if (pick != null) return pick; }
                 if (nodeId == 16877) { var pick = FindFirstId(visible, 16831); if (pick != null) return pick; }
+            }
+            // ST-MS3 (1502/1520/1521, Lampiran E S14): 1B (jujur), 2A, 3B, 4=penolong pertama tersedia, 5A, 6A
+            if (eventId == 1502)
+            {
+                if (nodeId == 16920) { var pick = FindFirstId(visible, 16902); if (pick != null) return pick; }
+                if (nodeId == 16941) { var pick = FindFirstId(visible, 16911); if (pick != null) return pick; }
+            }
+            if (eventId == 1520)
+            {
+                if (nodeId == 16961) { var pick = FindFirstId(visible, 16922); if (pick != null) return pick; }
+                if (nodeId == 16964) { var pick = FindFirstId(visible, 16931, 16932, 16933); if (pick != null) return pick; }
+                if (nodeId == 16975) { var pick = FindFirstId(visible, 16934, 16935, 16936); if (pick != null) return pick; }
+            }
+            if (eventId == 1521)
+            {
+                if (nodeId == 17026) { var pick = FindFirstId(visible, 17001); if (pick != null) return pick; }
+                if (nodeId == 17034) { var pick = FindFirstId(visible, 17011); if (pick != null) return pick; }
             }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
@@ -1286,6 +1305,25 @@ namespace Tokimemo.Simulation
                 case EventActionType.ConsumeSlotOnComplete:
                     rt.pendingConsumeSlotOnComplete = true;
                     break;
+
+                case EventActionType.Ms3Jalur:
+                {
+                    bool ea1 = rt.flags.TryGetValue("ea1_done", out int fEa1) && fEa1 >= 1;
+                    bool ea2 = rt.flags.TryGetValue("ea2_done", out int fEa2) && fEa2 >= 1;
+                    bool ym1 = rt.flags.TryGetValue("ym1_done", out int fYm1) && fYm1 >= 1;
+                    bool lh1 = rt.flags.TryGetValue("lh1_done", out int fLh1) && fLh1 >= 1;
+                    bool xb1 = rt.flags.TryGetValue("xb1_done", out int fXb1) && fXb1 >= 1;
+
+                    int n = (ea1 ? 1 : 0) + (ea2 ? 1 : 0) + (ym1 ? 1 : 0) + (lh1 ? 1 : 0) + (xb1 ? 1 : 0);
+                    rt.flags["ms3_n_beat"] = n;
+                    rt.flags["ms3_ada_ea"] = (ea1 || ea2) ? 1 : 0;
+                    rt.flags["ms3_ada_ym"] = ym1 ? 1 : 0;
+                    rt.flags["ms3_ada_lh"] = lh1 ? 1 : 0;
+                    rt.flags["ms3_ada_xb"] = xb1 ? 1 : 0;
+                    rt.flags["ms3_jalur_dibantu"] = n >= 2 ? 1 : 0;
+                    rt.flags["ms3_jalur_solo"] = n < 2 ? 1 : 0;
+                    break;
+                }
             }
         }
 

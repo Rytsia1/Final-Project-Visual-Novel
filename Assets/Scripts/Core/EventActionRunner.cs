@@ -319,10 +319,33 @@ public static class EventActionRunner
                 return true;
             }
 
+            case EventActionType.Ms3Jalur:
+                ExecuteMs3Jalur();
+                return true;
+
             default:
                 Debug.LogWarning($"<color=orange>[EventActionRunner]</color> Aksi tidak dikenal: '{action.rawToken}'");
                 return false;
         }
+    }
+
+    private static void ExecuteMs3Jalur()
+    {
+        if (FlagManager.Instance == null) return;
+        bool ea1 = FlagManager.Instance.HasFlag("ea1_done", 1);
+        bool ea2 = FlagManager.Instance.HasFlag("ea2_done", 1);
+        bool ym1 = FlagManager.Instance.HasFlag("ym1_done", 1);
+        bool lh1 = FlagManager.Instance.HasFlag("lh1_done", 1);
+        bool xb1 = FlagManager.Instance.HasFlag("xb1_done", 1);
+
+        int n = (ea1 ? 1 : 0) + (ea2 ? 1 : 0) + (ym1 ? 1 : 0) + (lh1 ? 1 : 0) + (xb1 ? 1 : 0);
+        FlagManager.Instance.SetFlag("ms3_n_beat", n, "Jumlah beat arc selesai sebelum ST-MS3");
+        FlagManager.Instance.SetFlag("ms3_ada_ea", (ea1 || ea2) ? 1 : 0, "ST-MS3: Edelweiss tersedia");
+        FlagManager.Instance.SetFlag("ms3_ada_ym", ym1 ? 1 : 0, "ST-MS3: Yang Mei tersedia");
+        FlagManager.Instance.SetFlag("ms3_ada_lh", lh1 ? 1 : 0, "ST-MS3: Li Haoran tersedia");
+        FlagManager.Instance.SetFlag("ms3_ada_xb", xb1 ? 1 : 0, "ST-MS3: Xiang Bai tersedia");
+        FlagManager.Instance.SetFlag("ms3_jalur_dibantu", n >= 2 ? 1 : 0, "ST-MS3: Jalur dibantu (n >= 2)");
+        FlagManager.Instance.SetFlag("ms3_jalur_solo", n < 2 ? 1 : 0, "ST-MS3: Jalur solo (n <= 1)");
     }
 
     private static void ApplySingleStatDelta(string statCode, int delta)

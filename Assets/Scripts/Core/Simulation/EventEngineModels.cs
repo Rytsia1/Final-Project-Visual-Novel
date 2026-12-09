@@ -104,6 +104,21 @@ namespace Tokimemo.Simulation
             }
             return false;
         }
+
+        public bool HasPlayedMainStoryOnDay(int day)
+        {
+            return HasPlayedEventInRangeOnDay(1500, 1509, day) || HasPlayedEventInRangeOnDay(1520, 1529, day);
+        }
+
+        public static bool IsMainStoryEvent(int eventId)
+        {
+            return (eventId >= 1500 && eventId <= 1509) || (eventId >= 1520 && eventId <= 1529);
+        }
+
+        public static bool IsCharacterArcEvent(int eventId)
+        {
+            return (eventId >= 1510 && eventId <= 1519) || (eventId >= 1530 && eventId <= 1549);
+        }
     }
 
     /// <summary>
@@ -338,7 +353,8 @@ namespace Tokimemo.Simulation
         OpenWeChatComposer,
         InitNpc,
         DeferDialogueNextBlock,
-        ConsumeSlotOnComplete
+        ConsumeSlotOnComplete,
+        Ms3Jalur
     }
 
     /// <summary>
@@ -400,6 +416,11 @@ namespace Tokimemo.Simulation
             if (string.Equals(effectiveToken, "PREP_D4", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.PrepD4;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS3_JALUR", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms3Jalur;
                 return action;
             }
             if (string.Equals(effectiveToken, "BG_PROLOGUE", StringComparison.OrdinalIgnoreCase))

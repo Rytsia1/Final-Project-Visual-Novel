@@ -235,7 +235,7 @@ namespace Tokimemo.Simulation
             configMissing = false;
             if (string.IsNullOrEmpty(token)) return true;
 
-            if (token.StartsWith("FLAG:", StringComparison.OrdinalIgnoreCase))
+            if (token.StartsWith("FLAG:", StringComparison.OrdinalIgnoreCase) && !ContainsComparisonOperator(token))
             {
                 string flagName = token.Substring(5).Trim();
                 return ctx.HasFlag(flagName, 1);
@@ -342,9 +342,27 @@ namespace Tokimemo.Simulation
             return TryResolveNumericLhs(rhsStr, ctx, out value);
         }
 
+        private static bool ContainsComparisonOperator(string token)
+        {
+            for (int i = 0; i < ComparisonOperators.Length; i++)
+            {
+                if (token.IndexOf(ComparisonOperators[i], StringComparison.Ordinal) > 0)
+                    return true;
+            }
+            return false;
+        }
+
         private static bool TryResolveNumericLhs(string lhs, SimConditionData ctx, out int value)
         {
             value = 0;
+            if (lhs.StartsWith("FLAG:", StringComparison.OrdinalIgnoreCase))
+            {
+                string flagName = lhs.Substring(5).Trim();
+                if (string.IsNullOrEmpty(flagName)) return false;
+                ctx.flags.TryGetValue(flagName, out value);
+                return true;
+            }
+
             if (lhs.StartsWith("DS:", StringComparison.OrdinalIgnoreCase))
             {
                 string idStr = lhs.Substring(3).Trim();

@@ -726,6 +726,13 @@ public class GameManager : MonoBehaviour
     // Evaluasi Akhir Hari (Malam -> Tidur -> Pagi Hari Berikutnya)
     public void EvaluasiAkhirHari(bool sleptEarly = true)
     {
+        // Bila PU-01 / Burnout mengakhiri hari sebelum Siang/Malam, picu Main Story wajib di blok tersisa terlebih dulu
+        if (sleptEarly && currentTimeBlock != TimeBlock.Malam && EventManager.Instance != null &&
+            EventManager.Instance.TryTriggerSkippedMainStoryBeforeSleep(() => EvaluasiAkhirHari(sleptEarly)))
+        {
+            return;
+        }
+
         // Titik cek END_OF_DAY (07_EVENT.md bagian 2): sebelum ProsesAkhirHari dan pemulihan tidur
         if (EventManager.Instance != null &&
             EventManager.Instance.TryTriggerEligibleEvent(

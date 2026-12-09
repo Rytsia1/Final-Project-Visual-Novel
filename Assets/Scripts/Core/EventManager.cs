@@ -208,11 +208,63 @@ public class EventManager : MonoBehaviour
         return TryTriggerInternal(checks, EventTriggerPoint.AFTER_ACTIVITY, activityParam, onFinished);
     }
 
+    /// <summary>
+    /// Jika pemain tidur lebih awal (PU-01 / Burnout) sebelum blok Siang atau Malam sempat jalan,
+    /// cek apakah ada Main Story wajib pada blok tersisa hari ini (mis. ST-MS3A H34 Malam / ST-MS3C H36 Siang)
+    /// agar Burnout hanya menghapus slot aktivitas, bukan memotong alur Main Story.
+    /// </summary>
+    public bool TryTriggerSkippedMainStoryBeforeSleep(Action onFinished)
+    {
+        if (GameManager.Instance == null || DatabaseManager.Instance == null || _activeEvent != null)
+            return false;
+
+        TimeBlock currentBlock = GameManager.Instance.currentTimeBlock;
+        if (currentBlock == TimeBlock.Malam)
+            return false;
+
+        var blocksToCheck = new List<TimeBlock>();
+        if (currentBlock == TimeBlock.Pagi)
+            blocksToCheck.Add(TimeBlock.Siang);
+        blocksToCheck.Add(TimeBlock.Malam);
+
+        Action<int> runAtIndex = null;
+        runAtIndex = idx =>
+        {
+            if (idx >= blocksToCheck.Count)
+            {
+                onFinished?.Invoke();
+                return;
+            }
+            GameManager.Instance.currentTimeBlock = blocksToCheck[idx];
+            var checks = new List<(EventTriggerPoint tp, string param)> { (EventTriggerPoint.BLOCK_START, null) };
+            bool started = TryTriggerInternal(checks, EventTriggerPoint.BLOCK_START, null, () => runAtIndex(idx + 1), mainStoryOnly: true);
+            if (!started)
+            {
+                runAtIndex(idx + 1);
+            }
+        };
+
+        for (int i = 0; i < blocksToCheck.Count; i++)
+        {
+            GameManager.Instance.currentTimeBlock = blocksToCheck[i];
+            var checks = new List<(EventTriggerPoint tp, string param)> { (EventTriggerPoint.BLOCK_START, null) };
+            int nextIdx = i + 1;
+            if (TryTriggerInternal(checks, EventTriggerPoint.BLOCK_START, null, () => runAtIndex(nextIdx), mainStoryOnly: true))
+            {
+                return true;
+            }
+        }
+
+        GameManager.Instance.currentTimeBlock = currentBlock;
+        return false;
+    }
+
     private bool TryTriggerInternal(
         IList<(EventTriggerPoint tp, string param)> triggerChecks,
         EventTriggerPoint primaryTriggerPoint,
         string primaryTriggerParam,
-        Action onSequenceFinished)
+        Action onSequenceFinished,
+        bool mainStoryOnly = false)
     {
         if (DatabaseManager.Instance == null) return false;
         if (_activeEvent != null) return false;
@@ -253,11 +305,12 @@ public class EventManager : MonoBehaviour
                     }
                 }
                 if (!matchedTrigger) continue;
+                if (mainStoryOnly && !EventHistorySnapshot.IsMainStoryEvent(candidate.eventId)) continue;
 
-                // Maksimal 1 story event per hari: jika main story (1500-1509) sudah tayang FULL hari ini,
-                // event arc karakter (1510-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
-                if (candidate.eventId >= 1510 && candidate.eventId <= 1549 && candidate.priority >= 60 &&
-                    history.HasPlayedEventInRangeOnDay(1500, 1509, currentDay))
+                // Maksimal 1 story event per hari: jika main story (1500-1509 / 1520-1529) sudah tayang FULL hari ini,
+                // event arc karakter (1510-1519 / 1530-1549, prioritas >= 60) mundur ke hari cadangan berikutnya.
+                if (EventHistorySnapshot.IsCharacterArcEvent(candidate.eventId) && candidate.priority >= 60 &&
+                    history.HasPlayedMainStoryOnDay(currentDay))
                 {
                     continue;
                 }

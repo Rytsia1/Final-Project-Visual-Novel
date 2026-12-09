@@ -766,6 +766,37 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
    - `ST-XB2` (H50–53): pada H50 `CasualBalanced = 66` dan `PureSocial = 67`. Disarankan gate **`50–60`**.
 5. **Verifikasi Suite EditMode Penuh:** **180 / 180 PASSED (`44,37` detik), 0 Failed, 0 Skipped** di seluruh 21 fixture (`ArcGateAndEndingE1ReachabilityTests` **2/2**, `BalancingTargetVerificationTests` **2/2**, `Fase7oStEa3EdelweissBvaTests` **4/4**, dsb.).
 
+---
+
+## 25. Fase 7p: Implementasi Main Story `ST-MS3: Krisis Tengah` (`1502`, `1520`, `1521`)
+
+### 25.1 Keputusan Dio yang Dikunci (9 Des 2026, Lampiran E & K18)
+- **S1 / S13:** Memakai 3 ID event terpisah — **`1502`** (Bab A, H34 Malam), **`1520`** (Bab B, H35 Pagi), dan **`1521`** (Bab C, H36 Siang), prioritas `88`, `ONCE`, tanpa `blocked_by_status` (tetap berjalan saat Burnout), dengan rentang node/opsi **`16900–17099`**.
+- **S2:** Event minor **`1478`** (*Peta Dituyun*) dipindah dari H35 Siang ke **H40 Siang (Jumat)** (`ev147x_minor_hari31_60_v1.sql` & node `16120`: `"Minggu siang."` → `"Jumat siang."`, flag `mn35_*` dipertahankan), sehingga Bab B (`1520`) mempertahankan `ADVANCE_TO:Malam`.
+- **S3 / S4:** Menambahkan 3 kunci config non-survei (`ms3_mh_solo = -15`, `ms3_mh_dibantu = -5`, `ms3_mh_bantu = 6`) di `BalanceConfig.cs` + `balance_config_v1.sql` dan aksi baru **`MS3_JALUR`** di `EventEngineModels.cs`, `EventActionRunner.cs`, dan `SimEventRunner.cs`.
+- **S5:** `ms3_samarkan` (Pilihan 5B) **tidak memberi penalti Guanxi** ke Xiang Bai (`101`); hanya membatasi hasil setinggi `sebagian` (Tabel B.4), mengarahkan Adegan 7 ke `"去吃饭。"`, dan menyiapkan callback ST-MS4/XB2/MS5.
+- **S6 / S8:** Resolusi janji penolong di akhir Bab C memakai `@promise_kept_gx` (`+5`) / `@promise_broken_gx` (`-10`) dan flag `ms3_janji_{ea,ym,lh}_{ditepati,ingkar}`. Jebakan kèqi Edelweiss di Pilihan 6b = 2 (`ms3_ea_tak_ditulis`) **dihitung ingkar janji** (`-10` GX ke `104`).
+
+### 25.2 Ringkasan Perubahan Kode, Seed, & Pengaman Engine
+- **Engine & Simulator:**
+  - `BalanceConfig.cs`: menambahkan properti & seed default `Ms3MhSolo`, `Ms3MhDibantu`, `Ms3MhBantu`.
+  - `SimConditionEvaluator.cs`: menambahkan dukungan perbandingan numerik untuk `FLAG:<nama> <op> <nilai>` (mis. `FLAG:ms3_n_beat == 1`, `FLAG:ms3_n_bantu >= 2`, `FLAG:ms3_n_bantu == 0`) sambil mempertahankan perilaku boolean untuk atom `FLAG:<nama>` tanpa operator.
+  - `EventEngineModels.cs`, `EventManager.cs`, `SimEventRunner.cs`: memperluas klasifikasi Main Story (`1500–1509` dan `1520–1529`) vs Character Arc (`1510–1519` dan `1530–1549`) via `EventHistorySnapshot.IsMainStoryEvent` / `IsCharacterArcEvent` / `HasPlayedMainStoryOnDay`; menambahkan `EventActionType.Ms3Jalur` + kebijakan pilihan default S14 (`1502/1520/1521`).
+  - `EventActionRunner.cs`: implementasi `ExecuteMs3Jalur()` membaca `{ea1_done, ea2_done, ym1_done, lh1_done, xb1_done}` dan menyetel `ms3_n_beat`, `ms3_ada_*`, `ms3_jalur_dibantu` (`n >= 2`), `ms3_jalur_solo` (`n <= 1`).
+  - **Pengaman Main Story Saat Burnout Tidur Awal (`GameManager.cs`, `EventManager.cs`, `HeadlessSimulationRunner.cs`):** Saat uji simulasi 60 hari ditemukan bahwa `PureAcademic` mengalami Burnout di H34 Pagi sehingga `PU-01` (`endsDay = true`) melewati blok Malam (`1502`). Ditambahkan `EventManager.TryTriggerSkippedMainStoryBeforeSleep` + filter `mainStoryOnly` pada `SimEventRunner.TryTrigger` agar tidur dini `PU-01` tetap memicu Main Story wajib pada blok tersisa hari tersebut sebelum `END_OF_DAY` (memenuhi aturan naskah: *"Burnout menghapus slot aktivitas, bukan event cerita"*).
+  - `HUDController.cs`: memperluas `ResolveProjectProposalStatusLabel` & `UpdateProjectTaskCard` menampilkan `"Tenggat: Senin 12.30"` selama MS3 berlangsung dan `"Draf 2: Pulih / Sebagian / Goyah"` setelah `ms3_selesai`.
+- **Database & Seed:**
+  - Cadangan DB sebelum migrasi: `DbBackups/game_database.backup_20261209_st_ms3.db`.
+  - Seed baru: **`Assets/Scripts/Editor/Seeds/st_ms3_krisis_tengah_v1.sql`** (177 node `16900–17084`, 21 opsi `16901–17015`, 3 event `1502/1520/1521`, 100% nama fiksi `Lanwan`/`Tongxin`/`Zhixuetong`/`Souyun`, 0 `[TODO-NARASI]`). Node `16923`/`17060` membaca jembatan flag `ms3_ada_xb`/`ms3_ada_ym` dari `MS3_JALUR` sehingga invarian graf flag `EventScheduleTests.T6` tetap 100% ketat tanpa flag yatim.
+  - Registrasi di `DatabaseMigrationEditor.cs` (kedua menu migrasi) dan migrasi 2× berturut-turut ke `Assets/StreamingAssets/game_database.db` & `persistentDataPath/game_database.db`.
+
+### 25.3 Hasil Verifikasi Fase 7p
+- **Integritas SQLite (pasca migrasi 2×):** `PRAGMA integrity_check = ok`, 177 node & 21 opsi `16900–17099` dengan `0` tautan putus, Event `1478` terverifikasi di H40 Siang (`"Jumat siang."`), 3 kunci `ms3_mh_*` aktif.
+- **Kompilasi Unity (`recompile_status`):** `completed`, `failed: false`, `0` error.
+- **Suite Uji EditMode Penuh (22 fixture, termasuk `Fase7pStMs3KrisisTengahBvaTests` 12 tes / `T1–T18` + HUD + simulasi 60 hari 4 arketipe):** **192 / 192 PASSED (`37,33` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
+- **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 
 

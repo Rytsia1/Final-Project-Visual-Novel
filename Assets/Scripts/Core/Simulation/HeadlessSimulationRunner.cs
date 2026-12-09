@@ -861,6 +861,29 @@ namespace Tokimemo.Simulation
                     }
                 }
 
+                // Jika PU-01 (tidur dini / Burnout) mengakhiri hari sebelum blok Siang/Malam sempat jalan,
+                // pastikan Main Story wajib pada blok tersisa (mis. ST-MS3A H34 Malam / ST-MS3C H36 Siang) tetap terpicu
+                // sesuai aturan: "Burnout menghapus slot aktivitas, bukan event cerita."
+                if (rt != null && sleptEarlyToday)
+                {
+                    SimTimeBlock endedAt = state.timeBlock;
+                    if (endedAt == SimTimeBlock.Pagi)
+                    {
+                        state.timeBlock = SimTimeBlock.Siang;
+                        var msSiang = SimEventRunner.TryTrigger(rt, EventTriggerPoint.BLOCK_START, null, mainStoryOnly: true);
+                        for (int fi = 0; fi < msSiang.Count; fi++)
+                            if (msSiang[fi].mode == EventLogMode.FULL) actionsToday.Add($"EVT-{msSiang[fi].eventId}");
+                    }
+                    if (endedAt != SimTimeBlock.Malam)
+                    {
+                        state.timeBlock = SimTimeBlock.Malam;
+                        var msMalam = SimEventRunner.TryTrigger(rt, EventTriggerPoint.BLOCK_START, null, mainStoryOnly: true);
+                        for (int fi = 0; fi < msMalam.Count; fi++)
+                            if (msMalam[fi].mode == EventLogMode.FULL) actionsToday.Add($"EVT-{msMalam[fi].eventId}");
+                    }
+                    state.timeBlock = endedAt;
+                }
+
                 // Evaluasi event END_OF_DAY (mis. EV-02f/EV-02g/EV-02h) sebelum rotasi hari
                 if (rt != null)
                 {

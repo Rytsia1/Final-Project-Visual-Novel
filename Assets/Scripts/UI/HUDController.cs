@@ -379,6 +379,18 @@ public class HUDController : MonoBehaviour
 
     public static string ResolveProjectProposalStatusLabel(bool hasilBaik, bool hasilCukup, bool hasilBuruk)
     {
+        return ResolveProjectProposalStatusLabel(hasilBaik, hasilCukup, hasilBuruk, false, false, false, false, false);
+    }
+
+    public static string ResolveProjectProposalStatusLabel(
+        bool hasilBaik, bool hasilCukup, bool hasilBuruk,
+        bool ms3aSelesai, bool ms3Selesai,
+        bool ms3Pulih, bool ms3Sebagian, bool ms3Goyah)
+    {
+        if (ms3Pulih) return "Draf 2: Pulih";
+        if (ms3Sebagian) return "Draf 2: Sebagian";
+        if (ms3Goyah) return "Draf 2: Goyah";
+        if (ms3aSelesai && !ms3Selesai) return "Tenggat: Senin 12.30";
         if (hasilBaik) return "Proposal: Baik";
         if (hasilCukup) return "Proposal: Cukup";
         if (hasilBuruk) return "Proposal: Perlu Revisi";
@@ -414,7 +426,12 @@ public class HUDController : MonoBehaviour
             ? ResolveProjectProposalStatusLabel(
                 FlagManager.Instance.GetFlag("ms2_hasil_baik", 0) >= 1,
                 FlagManager.Instance.GetFlag("ms2_hasil_cukup", 0) >= 1,
-                FlagManager.Instance.GetFlag("ms2_hasil_buruk", 0) >= 1)
+                FlagManager.Instance.GetFlag("ms2_hasil_buruk", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms3a_selesai", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms3_selesai", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms3_hasil_pulih", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms3_hasil_sebagian", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms3_hasil_goyah", 0) >= 1)
             : null;
 
         if (panelProjectTaskCard != null && FormatProjectTaskDisplay(true, proposalStatus, out string header, out string title))

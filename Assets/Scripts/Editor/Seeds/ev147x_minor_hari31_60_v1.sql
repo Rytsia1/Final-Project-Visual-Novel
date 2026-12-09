@@ -89,8 +89,8 @@ INSERT INTO tbl_dialogue_nodes (
 (16109, 16109, 'EV1477_A1', '', 'Aku menuang air panas dari dispenser dan menyelimuti kakiku. Rasanya cukup.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16110, 16110, 'EV1477_B1', 'Edelweiss (Tongxin)', 'Tidur pakai kaus kaki, taruh botol air panas di kaki. Percaya deh!', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 0, 104, 0, 0, 10, '', 0, ''),
 
--- ==================== 1478 HARI 35 SIANG: PETA BAIDU (16120-16134) ====================
-(16120, 16120, 'EV1478_01', '', 'Minggu siang. Aku sedang menuju sebuah toko buku yang kuingat dari brosur, tapi sudah lima belas menit aku berdiri di halte yang sama. Peta di ponselku tidak mencatat jalan apa pun.', '', 16121, 0, 0, 0, 0, 10, '', 0, ''),
+-- ==================== 1478 HARI 40 SIANG: PETA DITUYUN (16120-16134, pindah dari H35 sesuai MS3 S2) ====================
+(16120, 16120, 'EV1478_01', '', 'Jumat siang. Aku sedang menuju sebuah toko buku yang kuingat dari brosur, tapi sudah lima belas menit aku berdiri di halte yang sama. Peta di ponselku tidak mencatat jalan apa pun.', '', 16121, 0, 0, 0, 0, 10, '', 0, ''),
 (16121, 16121, 'EV1478_R1', '', '', '', 16122, 0, 0, 0, 0, 10, 'APP:BAIDUMAP', 16123, ''),
 (16122, 16122, 'EV1478_BAIDU', '', 'Aku membuka Peta Dituyun. Garis biru muncul di antara jalan-jalan kecil, dan bus nomor 11 akan tiba dalam tiga menit.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16123, 16123, 'EV1478_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
@@ -262,10 +262,10 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 56', '', '', 1),
 
-(1478, 'Minor: Peta Dituyun', NULL, 35, 35, 'Siang', 'Any',
+(1478, 'Minor: Peta Dituyun', NULL, 40, 40, 'Siang', 'Any',
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 48, 16120, 0, 0,
  0, 0,
- 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 35', '',
+ 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 40', '',
  'IF:APP:BAIDUMAP => SET_FLAG:mn35_peta_baidu=1', 1),
 
 (1479, 'Minor: Pesan Antar', NULL, 41, 41, 'Siang', 'Any',

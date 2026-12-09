@@ -137,4 +137,7 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('ms2_ap_min', 36, 'ST-MS2 (bukan survei, is_survey_derived = 0)', 'Ambang AP proposal ST-MS2 (start_ap + 4x AK-02 Sel/Kam tanpa AK-05)'),
 ('ea1_min_gx', 30, 'ST-EA1 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Edelweiss untuk ST-EA1'),
 ('ea2_min_gx', 45, 'ST-EA2 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Edelweiss untuk ST-EA2'),
-('ea3_min_gx', 60, 'ST-EA3 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Edelweiss untuk ST-EA3');
+('ea3_min_gx', 60, 'ST-EA3 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Edelweiss untuk ST-EA3'),
+('ms3_mh_solo', -15, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Penalti MH akhir Bab A MS3 pada jalur solo'),
+('ms3_mh_dibantu', -5, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Penalti MH akhir Bab A MS3 pada jalur dibantu'),
+('ms3_mh_bantu', 6, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Pemulihan MH per penolong di Bab B MS3 (maks 2)');
