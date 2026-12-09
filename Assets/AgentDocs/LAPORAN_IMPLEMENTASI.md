@@ -796,6 +796,35 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 - **Suite Uji EditMode Penuh (22 fixture, termasuk `Fase7pStMs3KrisisTengahBvaTests` 12 tes / `T1–T18` + HUD + simulasi 60 hari 4 arketipe):** **192 / 192 PASSED (`37,33` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
 - **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
+
+## 26. Fase 7q: Implementasi Main Story `ST-MS4: Pemeriksaan II` (`1503`)
+
+### 26.1 Audit Ketercapaian Slot H45–H53 & Keputusan Dio yang Dikunci (9 Des 2026, `S1–S9` & `K19`)
+- **Audit Slot Kualifikasi H45–H53 (`S4`):** Dari `tbl_calendar_days`, `tbl_weather_calendar`, `tbl_events`, dan `ActivityRules`, rentang H45 (Rabu) – H53 (Kamis) menyediakan **16–17 blok kualifikasi** (`AK-02` tak terkunci, `AK-03` pilih AP, `AK-05`), termasuk **5–8 blok tanpa begadang malam sama sekali** (`PureAcademic` di CSV telemetri aktual mengeksekusi **7 blok** di H45–H53 meski mengalami Burnout). Karena jauh di atas ambang `ms4_slot_penuh + 3 = 6`, **`ms4_slot_penuh = 3`** (`ms4_ta = 2..5`) dan **`ms4_slot_inti = 1`** (`ms4_ti = 1..3`) dipertahankan; Event `7` (*Open House* H45 Siang) dibiarkan tanpa `CONSUME_SLOT` agar tidak menggeser balancing lama.
+- **Rencana Tunda (`S7`) & Kontrak Keras ke ST-MS5:** Pilihan `5C` (*Menunda*) tetap `0` penalti Guanxi di MS4 (`ms4_rencana_tunda = 1`, `ms4_telat = 1`, tanpa janji `tbl_promises`), dengan biaya keras dicatat untuk **ST-MS5** (tanpa demo hidup + hasil presentasi turun satu tingkat). Di simulator 60 hari, Pilihan 5 mengikuti arketipe (`PureAcademic` → `5A`, `Balanced`/`Penyendiri` → `5B`, `PureSocial` → `5C`).
+- **`S1, S2, S3, S5, S6, S8, S9`:** Dikunci sesuai saran penyusun; jembatan `MS4_INIT` (`lh2_done → ms4_ada_lh2`, `xb1_done → ms4_ada_xb1`) menjaga `EventScheduleTests.T6` tetap 100% ketat tanpa flag yatim.
+
+### 26.2 Ringkasan Perubahan Kode, Seed, & Pengaman Janji
+- **Konfigurasi & Rumus Murni (`Tokimemo.Simulation`):**
+  - `BalanceConfig.cs` + `balance_config_v1.sql`: menambahkan `ms4_slot_penuh = 3` dan `ms4_slot_inti = 1`.
+  - **`Assets/Scripts/Core/Simulation/Ms4Rules.cs`** *(BARU)*: memusatkan `ComputeTargets(...)` (Lampiran B.3) dan `IsQualifyingActivity(...)` (Lampiran B.4) agar runtime dan simulator 100% identik.
+- **Engine Aksi, Hook Blok Kualifikasi, & Pengaman Janji NPC `101`:**
+  - `EventEngineModels.cs`, `EventActionRunner.cs`, `SimEventRunner.cs`: menambahkan aksi `MS4_INIT`, `MS4_HITUNG`, dan `MS4_RENCANA:<penuh|inti|tunda>` (idempoten, tanpa menambah kolom skema DB baru) serta kebijakan pilihan default `1503`.
+  - `ActivityExecutor.cs`, `PromiseManager.cs`, `SimState.cs`, `ActivityRules.cs`, `HeadlessSimulationRunner.cs`: memasang hook penghitung `ms4_tb` pada aktivitas kualifikasi H45–H53, pelunasan janji `+5` GX (`ms4_janji_ditepati`, `ms4_on_track`, `ms4_demo_siap` untuk rencana penuh), pengaman `allowMs4ProjectFulfill` agar aktivitas sosial biasa ke NPC `101` tidak melunasi janji MS4 sebelum `ms4_tb >= ms4_tp`, serta resolusi kadaluwarsa `END_OF_DAY` H53 (`-10` GX tepat `1×`, `ms4_janji_ingkar`, `ms4_telat`).
+  - `HUDController.cs`: memperluas `ResolveProjectProposalStatusLabel` & `UpdateProjectTaskCard` untuk `"Blok kerja {tb}/{tp} · Tenggat Kamis (H53)"`, `"Pemeriksaan II: siap"`, dan `"Pemeriksaan II: terlambat"`.
+- **Database & Seed:**
+  - Cadangan DB: `DbBackups/game_database.backup_20261209_st_ms4.db`.
+  - Seed baru: **`Assets/Scripts/Editor/Seeds/st_ms4_pemeriksaan_ii_v1.sql`** (`93` node `17100–17198`, `12` opsi `17101–17133`, Event `1503`, 100% nama fiksi, `0` `[TODO-NARASI]`).
+  - Terdaftar di kedua menu migrasi `DatabaseMigrationEditor.cs` dan diverifikasi 2× idempoten.
+
+### 26.3 Hasil Verifikasi Fase 7q
+- **Integritas SQLite (pasca migrasi 2×):** `PRAGMA integrity_check = ok`, 93 node & 12 opsi `17100–17199`, `0` tautan putus, Event `1503` & 2 kunci `ms4_slot_*` aktif.
+- **Kompilasi Unity (`recompile_status`):** `completed`, `failed: false`, `0` error.
+- **Suite Uji EditMode Penuh (23 fixture, termasuk `Fase7qStMs4PemeriksaanIiBvaTests` 7 tes / `T1–T30` + pengaman janji + simulasi 60 hari 4 arketipe):** **199 / 199 PASSED (`40,1` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
+- **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
+
+
 
 
 

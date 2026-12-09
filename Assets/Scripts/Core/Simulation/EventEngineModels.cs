@@ -354,7 +354,10 @@ namespace Tokimemo.Simulation
         InitNpc,
         DeferDialogueNextBlock,
         ConsumeSlotOnComplete,
-        Ms3Jalur
+        Ms3Jalur,
+        Ms4Init,
+        Ms4Hitung,
+        Ms4Rencana
     }
 
     /// <summary>
@@ -446,6 +449,16 @@ namespace Tokimemo.Simulation
             if (string.Equals(effectiveToken, "CONSUME_SLOT_ON_COMPLETE", StringComparison.OrdinalIgnoreCase))
             {
                 action.type = EventActionType.ConsumeSlotOnComplete;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS4_INIT", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms4Init;
+                return action;
+            }
+            if (string.Equals(effectiveToken, "MS4_HITUNG", StringComparison.OrdinalIgnoreCase))
+            {
+                action.type = EventActionType.Ms4Hitung;
                 return action;
             }
 
@@ -657,6 +670,13 @@ namespace Tokimemo.Simulation
                     action.type = EventActionType.ResetDs;
                     action.arg1 = rest;
                     int.TryParse(rest, out action.targetNpcId);
+                    break;
+                }
+
+                case "MS4_RENCANA":
+                {
+                    action.type = EventActionType.Ms4Rencana;
+                    action.arg1 = rest.Trim().ToLowerInvariant();
                     break;
                 }
 

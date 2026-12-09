@@ -387,6 +387,22 @@ public class HUDController : MonoBehaviour
         bool ms3aSelesai, bool ms3Selesai,
         bool ms3Pulih, bool ms3Sebagian, bool ms3Goyah)
     {
+        return ResolveProjectProposalStatusLabel(
+            hasilBaik, hasilCukup, hasilBuruk,
+            ms3aSelesai, ms3Selesai, ms3Pulih, ms3Sebagian, ms3Goyah,
+            false, false, false, false, 0, 0);
+    }
+
+    public static string ResolveProjectProposalStatusLabel(
+        bool hasilBaik, bool hasilCukup, bool hasilBuruk,
+        bool ms3aSelesai, bool ms3Selesai,
+        bool ms3Pulih, bool ms3Sebagian, bool ms3Goyah,
+        bool ms4PromiseActive, bool ms4JanjiDitepati, bool ms4JanjiIngkar, bool ms4RencanaTunda,
+        int ms4Tb, int ms4Tp)
+    {
+        if (ms4JanjiDitepati) return "Pemeriksaan II: siap";
+        if (ms4JanjiIngkar || ms4RencanaTunda) return "Pemeriksaan II: terlambat";
+        if (ms4PromiseActive && ms4Tp > 0) return $"Blok kerja {ms4Tb}/{ms4Tp} · Tenggat Kamis (H53)";
         if (ms3Pulih) return "Draf 2: Pulih";
         if (ms3Sebagian) return "Draf 2: Sebagian";
         if (ms3Goyah) return "Draf 2: Goyah";
@@ -431,7 +447,13 @@ public class HUDController : MonoBehaviour
                 FlagManager.Instance.GetFlag("ms3_selesai", 0) >= 1,
                 FlagManager.Instance.GetFlag("ms3_hasil_pulih", 0) >= 1,
                 FlagManager.Instance.GetFlag("ms3_hasil_sebagian", 0) >= 1,
-                FlagManager.Instance.GetFlag("ms3_hasil_goyah", 0) >= 1)
+                FlagManager.Instance.GetFlag("ms3_hasil_goyah", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms4_janji_ditepati", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms4_janji_ingkar", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms4_rencana_tunda", 0) >= 1,
+                FlagManager.Instance.GetFlag("ms4_tb", 0),
+                FlagManager.Instance.GetFlag("ms4_tp", 0))
             : null;
 
         if (panelProjectTaskCard != null && FormatProjectTaskDisplay(true, proposalStatus, out string header, out string title))

@@ -77,6 +77,7 @@ namespace Tokimemo.Simulation
         public int ur01LastLatePenaltyDay = 0;
         public int cardDueDay = 0;
         public bool cardCollected = false;
+        public bool ms4ProjectPromiseActive = false;
         public bool forcedUr01Pending = false;
         public string forcedActivityCode = null;
         public int forcedNextBlockNpcId = 0;

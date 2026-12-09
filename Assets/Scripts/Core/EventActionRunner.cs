@@ -323,9 +323,96 @@ public static class EventActionRunner
                 ExecuteMs3Jalur();
                 return true;
 
+            case EventActionType.Ms4Init:
+                ExecuteMs4Init();
+                return true;
+
+            case EventActionType.Ms4Hitung:
+                ExecuteMs4Hitung();
+                return true;
+
+            case EventActionType.Ms4Rencana:
+                ExecuteMs4Rencana(action.arg1);
+                return true;
+
             default:
                 Debug.LogWarning($"<color=orange>[EventActionRunner]</color> Aksi tidak dikenal: '{action.rawToken}'");
                 return false;
+        }
+    }
+
+    private static void ExecuteMs4Init()
+    {
+        if (FlagManager.Instance == null) return;
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 45;
+        bool adaLh2 = FlagManager.Instance.HasFlag("lh2_done", 1);
+        bool adaXb1 = FlagManager.Instance.HasFlag("xb1_done", 1);
+        FlagManager.Instance.SetFlag("ms4_ada_lh2", adaLh2 ? 1 : 0, "ST-MS4: Snapshot lh2_done saat mulai");
+        FlagManager.Instance.SetFlag("ms4_ada_xb1", adaXb1 ? 1 : 0, "ST-MS4: Snapshot xb1_done saat mulai");
+        FlagManager.Instance.SetFlag("ms4_start_day", curDay, "ST-MS4: Hari mulai event 1503");
+    }
+
+    private static void ExecuteMs4Hitung()
+    {
+        if (FlagManager.Instance == null) return;
+        BalanceConfig cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : BalanceConfig.CreateDefaults();
+
+        Ms4Rules.ComputeTargets(
+            cfg,
+            ms2HasilBuruk: FlagManager.Instance.HasFlag("ms2_hasil_buruk", 1),
+            ms3HasilGoyah: FlagManager.Instance.HasFlag("ms3_hasil_goyah", 1),
+            ms4TautanDiam: FlagManager.Instance.HasFlag("ms4_tautan_diam", 1),
+            ms4KlaimBerlebih: FlagManager.Instance.HasFlag("ms4_klaim_berlebih", 1),
+            ms4KlaimTerbukti: FlagManager.Instance.HasFlag("ms4_klaim_terbukti", 1),
+            ms4Konsultasi: FlagManager.Instance.HasFlag("ms4_konsultasi", 1),
+            ms4HaoranCatatan: FlagManager.Instance.HasFlag("ms4_haoran_catatan", 1),
+            out int ta, out int ti, out int rPosRaw);
+
+        FlagManager.Instance.SetFlag("ms4_ta", ta, "ST-MS4: Target blok Rencana Lengkap (dibekukan)");
+        FlagManager.Instance.SetFlag("ms4_ti", ti, "ST-MS4: Target blok Rencana Inti (dibekukan)");
+        FlagManager.Instance.SetFlag("ms4_rpos_ge3", rPosRaw >= 3 ? 1 : 0, "ST-MS4: Alasan penambah >= 3 (dibatasi 2)");
+    }
+
+    private static void ExecuteMs4Rencana(string mode)
+    {
+        if (FlagManager.Instance == null) return;
+        int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 45;
+        string m = string.IsNullOrWhiteSpace(mode) ? "tunda" : mode.Trim().ToLowerInvariant();
+
+        if (m == "penuh" || m == "inti")
+        {
+            bool isPenuh = m == "penuh";
+            int tp = isPenuh
+                ? FlagManager.Instance.GetFlag("ms4_ta", 3)
+                : FlagManager.Instance.GetFlag("ms4_ti", 1);
+
+            FlagManager.Instance.SetFlag("ms4_rencana_penuh", isPenuh ? 1 : 0, "ST-MS4: Pilihan Rencana Lengkap");
+            FlagManager.Instance.SetFlag("ms4_rencana_inti", isPenuh ? 0 : 1, "ST-MS4: Pilihan Rencana Inti");
+            FlagManager.Instance.SetFlag("ms4_rencana_tunda", 0, "ST-MS4: Bukan Rencana Tunda");
+            FlagManager.Instance.SetFlag("ms4_tp", tp, "ST-MS4: Target blok kerja terpilih");
+            FlagManager.Instance.SetFlag("ms4_tb", 0, "ST-MS4: Penghitung blok kerja berjalan");
+            FlagManager.Instance.SetFlag("ms4_promise_active", 1, "ST-MS4: Janji blok kerja ke Xiang Bai aktif");
+
+            if (PromiseManager.Instance != null)
+            {
+                PromiseManager.Instance.CreatePromise(Ms4Rules.XIANG_BAI_NPC_ID, curDay);
+                PromiseManager.Instance.SetActivePromiseDeadline(Ms4Rules.XIANG_BAI_NPC_ID, Ms4Rules.DEADLINE_DAY);
+            }
+        }
+        else
+        {
+            FlagManager.Instance.SetFlag("ms4_rencana_penuh", 0, "ST-MS4: Bukan Rencana Lengkap");
+            FlagManager.Instance.SetFlag("ms4_rencana_inti", 0, "ST-MS4: Bukan Rencana Inti");
+            FlagManager.Instance.SetFlag("ms4_rencana_tunda", 1, "ST-MS4: Pilihan Rencana Tunda");
+            FlagManager.Instance.SetFlag("ms4_tp", 0, "ST-MS4: Tanpa target blok kerja");
+            FlagManager.Instance.SetFlag("ms4_tb", 0, "ST-MS4: Tanpa penghitung blok kerja");
+            FlagManager.Instance.SetFlag("ms4_promise_active", 0, "ST-MS4: Tanpa janji tbl_promises");
+            FlagManager.Instance.SetFlag("ms4_telat", 1, "ST-MS4: Rencana Tunda langsung menandai terlambat untuk MS5");
+        }
+
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.UpdateHUD();
         }
     }
 

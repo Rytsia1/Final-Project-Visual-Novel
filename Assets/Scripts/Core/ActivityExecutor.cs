@@ -259,6 +259,7 @@ public class ActivityExecutor : MonoBehaviour
 
         SimState state = BuildRuntimeState();
         BalanceConfig cfg = ActivityCatalog.Instance.Config;
+        string lockedRuleBeforeExec = ActivityRules.GetActiveLockedSlotRule(state, cfg);
         ActivityOutcome outcome = ActivityRules.Resolve(def, state, cfg, choice);
 
         if (!outcome.valid)
@@ -420,6 +421,39 @@ public class ActivityExecutor : MonoBehaviour
                 if (PromiseManager.Instance != null)
                 {
                     PromiseManager.Instance.FulfillPromisesForNpc(101, curDay);
+                }
+            }
+            if (FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1 &&
+                FlagManager.Instance.GetFlag("ms4_janji_ditepati", 0) == 0 &&
+                FlagManager.Instance.GetFlag("ms4_janji_ingkar", 0) == 0)
+            {
+                int ms4StartDay = FlagManager.Instance.GetFlag("ms4_start_day", 45);
+                if (curDay >= ms4StartDay && curDay <= Ms4Rules.DEADLINE_DAY &&
+                    Ms4Rules.IsQualifyingActivity(codeUpper, lockedRuleBeforeExec, choice.choosePractical))
+                {
+                    int tb = FlagManager.Instance.GetFlag("ms4_tb", 0) + 1;
+                    int tp = FlagManager.Instance.GetFlag("ms4_tp", 0);
+                    FlagManager.Instance.SetFlag("ms4_tb", tb, "ST-MS4: Tambah blok kerja kualifikasi");
+
+                    if (tp > 0 && tb >= tp)
+                    {
+                        FlagManager.Instance.SetFlag("ms4_janji_ditepati", 1, "ST-MS4: Target blok kerja tercapai sebelum akhir H53");
+                        FlagManager.Instance.SetFlag("ms4_on_track", 1, "ST-MS4: Proyek tepat waktu menuju MS5");
+                        FlagManager.Instance.SetFlag("ms4_promise_active", 0, "ST-MS4: Janji blok kerja selesai ditepati");
+                        if (FlagManager.Instance.GetFlag("ms4_rencana_penuh", 0) >= 1)
+                        {
+                            FlagManager.Instance.SetFlag("ms4_demo_siap", 1, "ST-MS4: Demo hidup siap untuk MS5");
+                        }
+                        if (PromiseManager.Instance != null)
+                        {
+                            PromiseManager.Instance.FulfillPromisesForNpc(Ms4Rules.XIANG_BAI_NPC_ID, curDay, allowMs4ProjectFulfill: true);
+                        }
+                    }
+
+                    if (HUDController.Instance != null)
+                    {
+                        HUDController.Instance.UpdateHUD();
+                    }
                 }
             }
             if (codeUpper == "AK-06" && FlagManager.Instance.HasFlag("missed_lab_report", 1))

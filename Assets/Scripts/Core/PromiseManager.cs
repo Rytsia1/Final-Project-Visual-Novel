@@ -126,8 +126,14 @@ public class PromiseManager : MonoBehaviour
     /// <summary>
     /// Menepati janji aktif untuk NPC tertentu saat aktivitas sosial slot dieksekusi sebelum tenggat.
     /// </summary>
-    public int FulfillPromisesForNpc(int npcId, int currentDay)
+    public int FulfillPromisesForNpc(int npcId, int currentDay, bool allowMs4ProjectFulfill = false)
     {
+        if (npcId == Ms4Rules.XIANG_BAI_NPC_ID && !allowMs4ProjectFulfill &&
+            FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1)
+        {
+            return 0;
+        }
+
         BalanceConfig cfg = ActivityCatalog.Instance.Config;
         int fulfilled = 0;
 
@@ -181,6 +187,15 @@ public class PromiseManager : MonoBehaviour
                 {
                     FlagManager.Instance.SetFlag("ms2_janji_sumber", 0, "Janji sumber pengganti ST-MS2 melewati tenggat");
                     FlagManager.Instance.SetFlag("ms2_janji_ingkar", 1, "Janji sumber pengganti ST-MS2 diingkari pada akhir H17");
+                }
+                if (p.npcId == Ms4Rules.XIANG_BAI_NPC_ID && currentDay >= Ms4Rules.DEADLINE_DAY &&
+                    FlagManager.Instance != null && FlagManager.Instance.GetFlag("ms4_promise_active", 0) >= 1 &&
+                    FlagManager.Instance.GetFlag("ms4_janji_ditepati", 0) == 0)
+                {
+                    FlagManager.Instance.SetFlag("ms4_promise_active", 0, "Janji blok kerja ST-MS4 melewati tenggat H53");
+                    FlagManager.Instance.SetFlag("ms4_janji_ingkar", 1, "Janji blok kerja ST-MS4 diingkari pada akhir H53");
+                    FlagManager.Instance.SetFlag("ms4_telat", 1, "ST-MS4 berakhir terlambat karena janji tidak tercapai di H53");
+                    if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
                 }
                 Debug.LogWarning($"<color=orange>[PromiseManager]</color> Janji ke NPC {p.npcId} diingkari (lewat Hari {p.deadlineDay}). Penalti Guanxi {cfg.PromiseBrokenGx}.");
                 if (TelemetryLogger.Instance != null)

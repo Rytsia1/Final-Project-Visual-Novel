@@ -264,6 +264,7 @@ namespace Tokimemo.Simulation
                 {
                     if (!catalog.TryGetValue(code, out var def)) return false;
                     StatusFlag preActStatuses = state.GetStatuses(cfg);
+                    string lockedRuleBeforeExec = ActivityRules.GetActiveLockedSlotRule(state, cfg);
                     var outc = ActivityRules.Resolve(def, state, cfg, ch);
                     if (!outc.valid) return false;
 
@@ -271,6 +272,11 @@ namespace Tokimemo.Simulation
                     ActivityRules.ApplyOutcome(state, outc, cfg);
                     actionsToday.Add(outc.succeeded ? code : $"{code}(FAIL)");
                     actionsExecutedToday++;
+
+                    if (rt != null)
+                    {
+                        SimEventRunner.TryRecordMs4QualifyingBlock(rt, code, lockedRuleBeforeExec, ch != null && ch.choosePractical);
+                    }
 
                     if (!prevBurnout && state.isBurnedOut)
                     {
@@ -635,7 +641,7 @@ namespace Tokimemo.Simulation
                                     break;
 
                                 case SurveyArchetype.PureAcademic:
-                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ms4ProjectPromiseActive || state.ap < state.at });
                                     break;
 
                                 case SurveyArchetype.PureSocial:
@@ -669,7 +675,7 @@ namespace Tokimemo.Simulation
                                     }
                                     else
                                     {
-                                        DoAct("AK-03", new ActivityChoice { choosePractical = state.ap <= state.at + 2 });
+                                        DoAct("AK-03", new ActivityChoice { choosePractical = state.ms4ProjectPromiseActive || state.ap <= state.at + 2 });
                                     }
                                     freeWorkdaySlotCounter++;
                                     break;
@@ -693,7 +699,7 @@ namespace Tokimemo.Simulation
                                     else DoAct("AK-04");
                                     break;
                                 case SurveyArchetype.PureAcademic:
-                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    DoAct("AK-03", new ActivityChoice { choosePractical = state.ms4ProjectPromiseActive || state.ap < state.at });
                                     break;
                                 case SurveyArchetype.PureSocial:
                                     int target = PickSocialTarget(state);
@@ -923,6 +929,10 @@ namespace Tokimemo.Simulation
                 // Jalankan evaluasi akhir hari (sebelum day++ di dalam AdvanceEndOfDay)
                 StatusFlag preEodStatuses = state.GetStatuses(cfg);
                 var eod = ActivityRules.AdvanceEndOfDay(state, sleptEarlyToday, cfg);
+                if (rt != null)
+                {
+                    SimEventRunner.ResolveMs4ExpiredPromise(rt, day, eod.brokenPromiseNpcIds);
+                }
                 if (!hadBurnoutToday && eod.recoveredFromBurnout)
                 {
                     report.burnoutCount++;
@@ -1052,7 +1062,7 @@ namespace Tokimemo.Simulation
             int mod = slotCounter % 3;
             slotCounter++;
 
-            bool choosePrac = state.ap < state.at;
+            bool choosePrac = state.ms4ProjectPromiseActive || state.ap < state.at;
 
             if (isFocus)
             {

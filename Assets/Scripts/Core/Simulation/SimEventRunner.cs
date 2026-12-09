@@ -605,6 +605,23 @@ namespace Tokimemo.Simulation
                 if (nodeId == 17026) { var pick = FindFirstId(visible, 17001); if (pick != null) return pick; }
                 if (nodeId == 17034) { var pick = FindFirstId(visible, 17011); if (pick != null) return pick; }
             }
+            // ST-MS4 (1503, keputusan Dio S7): Pilihan 1=A (17101), 2=A (17105), 3=C (17113), 4=A (17121);
+            // Pilihan 5 (17185): PureAcademic -> A Lengkap (17131), Balanced/Penyendiri -> B Inti (17132), PureSocial -> C Tunda (17133)
+            if (eventId == 1503)
+            {
+                if (nodeId == 17104) { var pick = FindFirstId(visible, 17101); if (pick != null) return pick; }
+                if (nodeId == 17112) { var pick = FindFirstId(visible, 17105); if (pick != null) return pick; }
+                if (nodeId == 17125) { var pick = FindFirstId(visible, 17113); if (pick != null) return pick; }
+                if (nodeId == 17165) { var pick = FindFirstId(visible, 17121); if (pick != null) return pick; }
+                if (nodeId == 17185)
+                {
+                    SurveyArchetype ms4Arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
+                    int wantOpt = ms4Arch == SurveyArchetype.PureAcademic ? 17131
+                        : (ms4Arch == SurveyArchetype.PureSocial ? 17133 : 17132);
+                    var pick = FindFirstId(visible, wantOpt);
+                    if (pick != null) return pick;
+                }
+            }
 
             SurveyArchetype arch = rt.policy != null ? rt.policy.archetype : SurveyArchetype.Balanced;
 
@@ -1324,6 +1341,136 @@ namespace Tokimemo.Simulation
                     rt.flags["ms3_jalur_solo"] = n < 2 ? 1 : 0;
                     break;
                 }
+
+                case EventActionType.Ms4Init:
+                {
+                    bool adaLh2 = rt.flags.TryGetValue("lh2_done", out int fLh2) && fLh2 >= 1;
+                    bool adaXb1 = rt.flags.TryGetValue("xb1_done", out int fXb1) && fXb1 >= 1;
+                    rt.flags["ms4_ada_lh2"] = adaLh2 ? 1 : 0;
+                    rt.flags["ms4_ada_xb1"] = adaXb1 ? 1 : 0;
+                    rt.flags["ms4_start_day"] = s.day;
+                    break;
+                }
+
+                case EventActionType.Ms4Hitung:
+                {
+                    Ms4Rules.ComputeTargets(
+                        cfg,
+                        ms2HasilBuruk: rt.flags.TryGetValue("ms2_hasil_buruk", out int fM2) && fM2 >= 1,
+                        ms3HasilGoyah: rt.flags.TryGetValue("ms3_hasil_goyah", out int fM3) && fM3 >= 1,
+                        ms4TautanDiam: rt.flags.TryGetValue("ms4_tautan_diam", out int fTd) && fTd >= 1,
+                        ms4KlaimBerlebih: rt.flags.TryGetValue("ms4_klaim_berlebih", out int fKb) && fKb >= 1,
+                        ms4KlaimTerbukti: rt.flags.TryGetValue("ms4_klaim_terbukti", out int fKt) && fKt >= 1,
+                        ms4Konsultasi: rt.flags.TryGetValue("ms4_konsultasi", out int fKs) && fKs >= 1,
+                        ms4HaoranCatatan: rt.flags.TryGetValue("ms4_haoran_catatan", out int fHc) && fHc >= 1,
+                        out int ta, out int ti, out int rPosRaw);
+
+                    rt.flags["ms4_ta"] = ta;
+                    rt.flags["ms4_ti"] = ti;
+                    rt.flags["ms4_rpos_ge3"] = rPosRaw >= 3 ? 1 : 0;
+                    break;
+                }
+
+                case EventActionType.Ms4Rencana:
+                {
+                    string mode = string.IsNullOrWhiteSpace(a.arg1) ? "tunda" : a.arg1.Trim().ToLowerInvariant();
+                    if (mode == "penuh" || mode == "inti")
+                    {
+                        bool isPenuh = mode == "penuh";
+                        int tp = isPenuh
+                            ? (rt.flags.TryGetValue("ms4_ta", out int vTa) ? vTa : cfg.Ms4SlotPenuh)
+                            : (rt.flags.TryGetValue("ms4_ti", out int vTi) ? vTi : cfg.Ms4SlotInti);
+                        rt.flags["ms4_rencana_penuh"] = isPenuh ? 1 : 0;
+                        rt.flags["ms4_rencana_inti"] = isPenuh ? 0 : 1;
+                        rt.flags["ms4_rencana_tunda"] = 0;
+                        rt.flags["ms4_tp"] = tp;
+                        rt.flags["ms4_tb"] = 0;
+                        rt.flags["ms4_promise_active"] = 1;
+                        s.ms4ProjectPromiseActive = true;
+
+                        AddOrRenewPromise(s, Ms4Rules.XIANG_BAI_NPC_ID, cfg);
+                        foreach (var p in s.promises)
+                        {
+                            if (p.status == 0 && p.npcId == Ms4Rules.XIANG_BAI_NPC_ID)
+                                p.deadlineDay = Ms4Rules.DEADLINE_DAY;
+                        }
+                    }
+                    else
+                    {
+                        rt.flags["ms4_rencana_penuh"] = 0;
+                        rt.flags["ms4_rencana_inti"] = 0;
+                        rt.flags["ms4_rencana_tunda"] = 1;
+                        rt.flags["ms4_tp"] = 0;
+                        rt.flags["ms4_tb"] = 0;
+                        rt.flags["ms4_promise_active"] = 0;
+                        rt.flags["ms4_telat"] = 1;
+                        s.ms4ProjectPromiseActive = false;
+                    }
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Hook hitung blok kualifikasi ST-MS4 (Lampiran B.4) untuk simulator & tes BVA.
+        /// Mengembalikan true bila blok menambah ms4_tb.
+        /// </summary>
+        public static bool TryRecordMs4QualifyingBlock(
+            SimEventRuntime rt,
+            string activityCode,
+            string activeLockedSlotRule,
+            bool choosePractical)
+        {
+            if (rt == null || rt.state == null) return false;
+            if (!rt.flags.TryGetValue("ms4_promise_active", out int active) || active < 1) return false;
+            if (rt.flags.TryGetValue("ms4_janji_ditepati", out int kept) && kept >= 1) return false;
+            if (rt.flags.TryGetValue("ms4_janji_ingkar", out int broken) && broken >= 1) return false;
+
+            int startDay = rt.flags.TryGetValue("ms4_start_day", out int sd) ? sd : 45;
+            if (rt.state.day < startDay || rt.state.day > Ms4Rules.DEADLINE_DAY) return false;
+            if (!Ms4Rules.IsQualifyingActivity(activityCode, activeLockedSlotRule, choosePractical)) return false;
+
+            int tb = (rt.flags.TryGetValue("ms4_tb", out int curTb) ? curTb : 0) + 1;
+            int tp = rt.flags.TryGetValue("ms4_tp", out int curTp) ? curTp : 0;
+            rt.flags["ms4_tb"] = tb;
+
+            if (tp > 0 && tb >= tp)
+            {
+                rt.flags["ms4_janji_ditepati"] = 1;
+                rt.flags["ms4_on_track"] = 1;
+                rt.flags["ms4_promise_active"] = 0;
+                rt.state.ms4ProjectPromiseActive = false;
+                if (rt.flags.TryGetValue("ms4_rencana_penuh", out int isPenuh) && isPenuh >= 1)
+                {
+                    rt.flags["ms4_demo_siap"] = 1;
+                }
+                ActivityRules.FulfillPromisesForNpc(rt.state, Ms4Rules.XIANG_BAI_NPC_ID, rt.cfg, allowMs4ProjectFulfill: true);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Menyelaraskan flag ms4_janji_ingkar & ms4_telat saat janji NPC 101 kadaluwarsa di END_OF_DAY H53
+        /// (penalti -10 GX sudah diterapkan tepat 1x oleh ActivityRules.AdvanceEndOfDay).
+        /// </summary>
+        public static void ResolveMs4ExpiredPromise(SimEventRuntime rt, int evaluatedDay, List<int> brokenPromiseNpcIds)
+        {
+            if (rt == null || rt.state == null) return;
+            if (evaluatedDay < Ms4Rules.DEADLINE_DAY) return;
+            if (!rt.flags.TryGetValue("ms4_promise_active", out int active) || active < 1) return;
+            if (rt.flags.TryGetValue("ms4_janji_ditepati", out int kept) && kept >= 1) return;
+
+            bool broken101 = brokenPromiseNpcIds != null && brokenPromiseNpcIds.Contains(Ms4Rules.XIANG_BAI_NPC_ID);
+            if (!broken101)
+            {
+                broken101 = rt.state.promises.Exists(p => p.npcId == Ms4Rules.XIANG_BAI_NPC_ID && p.status == 2);
+            }
+            if (broken101)
+            {
+                rt.flags["ms4_promise_active"] = 0;
+                rt.flags["ms4_janji_ingkar"] = 1;
+                rt.flags["ms4_telat"] = 1;
+                rt.state.ms4ProjectPromiseActive = false;
             }
         }
 

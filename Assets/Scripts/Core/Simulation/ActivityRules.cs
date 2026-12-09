@@ -834,8 +834,12 @@ namespace Tokimemo.Simulation
             }
         }
 
-        public static int FulfillPromisesForNpc(SimState state, int npcId, BalanceConfig cfg)
+        public static int FulfillPromisesForNpc(SimState state, int npcId, BalanceConfig cfg, bool allowMs4ProjectFulfill = false)
         {
+            if (npcId == Ms4Rules.XIANG_BAI_NPC_ID && !allowMs4ProjectFulfill && state.ms4ProjectPromiseActive)
+            {
+                return 0;
+            }
             int keptCount = 0;
             foreach (var p in state.promises)
             {
