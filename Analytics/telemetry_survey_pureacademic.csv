@@ -1,61 +1,61 @@
-﻿Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions
-PureAcademic,1,Senin,88,21,7,10,22,26,0,13.75,3,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","EVT-1120 -> EVT-1110 -> AK-01 -> EVT-1121 -> AK-03 -> AK-04"
-PureAcademic,2,Selasa,93,70,7,5,21,27,0,13.75,6,0,1,"Burnout|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> EVT-1202 -> AK-02 -> EVT-3 -> EVT-1122 -> PU-01"
-PureAcademic,3,Rabu,81,21,9,7,29,27,0,13.75,9,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-1124 -> AK-04"
-PureAcademic,4,Kamis,81,45,9,2,28,28,0,13.75,17,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-02 -> PU-01"
-PureAcademic,5,Jumat,86,45,10,0,28,31,0,14.00,22,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-104 -> AK-04 -> EVT-1125 -> EVT-1126"
-PureAcademic,6,Sabtu,86,45,11,0,32,37,0,14.00,30,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-05 -> AK-03 -> AK-04"
-PureAcademic,7,Minggu,91,45,12,0,34,37,0,13.25,38,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","EVT-1440 -> EVT-107 -> AK-03 -> AK-04 -> EVT-1127"
-PureAcademic,8,Senin,79,6,14,0,37,37,0,12.00,46,0,0,"Menarik Diri|Homesick|Brain Fog","Normal","EVT-1112 -> UR-01 -> AK-03 -> AK-04"
-PureAcademic,9,Selasa,94,45,14,0,36,37,0,12.00,54,1,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1500 -> AK-01 -> EVT-1130 -> PU-01"
-PureAcademic,10,Rabu,82,11,15,0,38,40,0,12.00,62,1,0,"Homesick|Brain Fog","Normal","AK-01 -> EVT-1490 -> AK-03 -> EVT-1401 -> AK-04 -> EVT-1201"
-PureAcademic,11,Kamis,82,45,15,0,37,41,0,12.00,70,1,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-01 -> AK-02 -> PU-01"
-PureAcademic,12,Jumat,65,11,16,0,43,47,0,12.00,78,1,0,"Homesick|Brain Fog","Normal","EVT-1430 -> AK-05 -> EVT-1431 -> AK-03 -> EVT-1432 -> AK-04"
-PureAcademic,13,Sabtu,69,45,16,0,45,50,0,11.00,86,2,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-05 -> AK-03 -> PU-01"
-PureAcademic,14,Minggu,51,10,17,0,51,56,0,10.00,95,2,0,"Homesick|Brain Fog","Normal","AK-05 -> EVT-1491 -> AK-03 -> AK-04"
-PureAcademic,15,Senin,61,45,18,0,50,56,0,1.25,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-01 -> EVT-6 -> PU-01"
-PureAcademic,16,Selasa,38,10,19,0,52,57,0,1.00,100,3,0,"Homesick|Brain Fog","Normal","EVT-1 -> EVT-1501 -> AK-01 -> EVT-1462 -> AK-02 -> EVT-1515 -> AK-04"
-PureAcademic,17,Rabu,52,45,19,0,51,57,0,0.75,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> PU-01"
-PureAcademic,18,Kamis,39,15,20,0,54,63,0,0.50,100,3,0,"Homesick|Brain Fog","Normal","EVT-1450 -> EVT-1 -> AK-05 -> EVT-1451 -> AK-04"
-PureAcademic,19,Jumat,43,45,20,0,56,66,0,0.25,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> PU-01"
-PureAcademic,20,Sabtu,25,10,21,0,62,72,0,0.00,100,3,0,"Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1453 -> AK-03 -> AK-04"
-PureAcademic,21,Minggu,34,45,21,0,61,75,0,0.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1203 -> PU-01"
-PureAcademic,22,Senin,16,10,22,0,67,81,0,0.00,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1454 -> AK-03 -> AK-04"
-PureAcademic,23,Selasa,25,45,22,0,66,84,0,0.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01"
-PureAcademic,24,Rabu,59,64,23,0,70,90,0,0.00,100,3,1,"Burnout|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> EVT-1455 -> AK-04 -> EVT-2"
-PureAcademic,25,Kamis,36,17,24,0,72,92,0,0.00,100,3,0,"Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> EVT-1420 -> AK-01 -> AK-02 -> AK-04"
-PureAcademic,26,Jumat,45,45,24,0,74,92,0,0.00,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> AK-01 -> EVT-1494 -> AK-03 -> PU-01"
-PureAcademic,27,Sabtu,49,45,25,0,77,92,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1441 -> EVT-1 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,28,Minggu,48,45,26,0,81,98,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> EVT-1465 -> AK-05 -> AK-03 -> AK-04"
-PureAcademic,29,Senin,52,45,27,0,84,98,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> AK-01 -> AK-03 -> EVT-1466 -> AK-04"
-PureAcademic,30,Selasa,31,45,28,0,75,90,0,6.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1001 -> EVT-1 -> AK-01 -> AK-02 -> AK-04"
-PureAcademic,31,Rabu,18,30,31,0,77,90,0,4.50,100,3,0,"Sakit|Brain Fog","Normal","EVT-1114 -> EVT-1 -> AK-01 -> UR-06 -> AK-04"
-PureAcademic,32,Kamis,25,49,31,0,76,92,0,4.25,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-02 -> PU-01"
-PureAcademic,33,Jumat,12,14,32,0,81,92,0,4.00,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> EVT-1470 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,34,Sabtu,25,45,32,0,80,95,0,3.75,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01"
-PureAcademic,35,Minggu,25,54,33,0,84,100,0,3.50,100,3,1,"Burnout|Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1478 -> AK-03 -> AK-04"
-PureAcademic,36,Senin,12,19,34,0,92,100,0,3.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,37,Selasa,26,45,35,0,90,100,0,3.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> EVT-1492 -> EVT-1493 -> AK-02 -> AK-04"
-PureAcademic,38,Rabu,13,10,36,0,95,100,0,2.75,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-1471 -> AK-03 -> AK-04"
-PureAcademic,39,Kamis,32,45,36,0,93,100,0,2.50,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> AK-02 -> PU-01"
-PureAcademic,40,Jumat,19,10,37,0,98,100,0,2.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,41,Sabtu,28,45,37,0,97,100,0,2.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01"
-PureAcademic,42,Minggu,10,10,38,0,100,100,0,1.75,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> EVT-1495 -> AK-04"
-PureAcademic,43,Senin,39,45,38,0,98,100,0,1.50,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> AK-03 -> PU-01"
-PureAcademic,44,Selasa,16,10,39,0,100,100,0,1.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-02 -> EVT-1472 -> AK-04"
-PureAcademic,45,Rabu,25,49,39,0,98,100,0,3.25,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-7 -> PU-01"
-PureAcademic,46,Kamis,25,68,39,0,98,100,0,2.75,100,3,1,"Burnout|Sakit|Brain Fog","Normal","EVT-1 -> EVT-1476 -> AK-01 -> AK-02 -> PU-01"
-PureAcademic,47,Jumat,12,33,41,0,100,100,0,2.25,100,3,0,"Sakit|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-1480 -> AK-03 -> AK-04"
-PureAcademic,48,Sabtu,25,62,41,0,98,100,0,1.75,100,3,1,"Burnout|Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01"
-PureAcademic,49,Minggu,25,71,43,0,98,100,0,1.25,100,3,1,"Burnout|Sakit|Brain Fog","Normal","EVT-1 -> EVT-1473 -> AK-05 -> AK-03 -> AK-04"
-PureAcademic,50,Senin,25,80,45,0,98,100,0,1.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> EVT-1421 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,51,Selasa,25,99,45,0,98,100,0,0.75,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> EVT-1481 -> AK-02 -> PU-01"
-PureAcademic,52,Rabu,25,100,47,0,98,100,0,0.50,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,53,Kamis,25,100,47,0,98,100,0,0.25,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> EVT-1474 -> AK-02 -> PU-01"
-PureAcademic,54,Jumat,25,88,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> EVT-1422 -> AK-01 -> AK-03 -> AK-04"
-PureAcademic,55,Sabtu,25,93,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-05 -> EVT-1482 -> AK-03 -> PU-01"
-PureAcademic,56,Minggu,25,98,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-05 -> AK-03 -> PU-01"
-PureAcademic,57,Senin,25,86,51,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-03 -> EVT-1475 -> AK-04"
-PureAcademic,58,Selasa,25,91,51,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-02 -> PU-01"
-PureAcademic,59,Rabu,25,79,53,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> EVT-1483 -> AK-03 -> AK-04"
-PureAcademic,60,Kamis,25,84,53,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-02 -> PU-01"
+﻿Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104
+PureAcademic,1,Senin,88,21,7,10,22,26,0,13.75,3,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","EVT-1120 -> EVT-1110 -> AK-01 -> EVT-1121 -> AK-03 -> AK-04",15,0,0,20
+PureAcademic,2,Selasa,93,70,7,5,21,27,0,13.75,6,0,1,"Burnout|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> EVT-1202 -> AK-02 -> EVT-3 -> EVT-1122 -> PU-01",15,0,0,20
+PureAcademic,3,Rabu,81,21,9,7,29,27,0,13.75,9,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-1124 -> AK-04",15,0,0,20
+PureAcademic,4,Kamis,81,45,9,2,28,28,0,13.75,17,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-02 -> PU-01",15,0,0,20
+PureAcademic,5,Jumat,86,45,10,0,28,31,0,14.00,22,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-104 -> AK-04 -> EVT-1125 -> EVT-1126",15,0,9,22
+PureAcademic,6,Sabtu,86,45,11,0,32,37,0,14.00,30,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-05 -> AK-03 -> AK-04",15,0,9,22
+PureAcademic,7,Minggu,91,45,12,0,34,37,0,13.25,38,0,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","EVT-1440 -> EVT-107 -> AK-03 -> AK-04 -> EVT-1127",12,0,9,22
+PureAcademic,8,Senin,79,6,14,0,37,37,0,12.00,46,0,0,"Menarik Diri|Homesick|Brain Fog","Normal","EVT-1112 -> UR-01 -> AK-03 -> AK-04",7,0,9,22
+PureAcademic,9,Selasa,94,45,14,0,36,37,0,12.00,54,1,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1500 -> AK-01 -> EVT-1130 -> PU-01",7,10,9,22
+PureAcademic,10,Rabu,82,11,15,0,38,40,0,12.00,62,1,0,"Homesick|Brain Fog","Normal","AK-01 -> EVT-1490 -> AK-03 -> EVT-1401 -> AK-04 -> EVT-1201",7,10,9,22
+PureAcademic,11,Kamis,82,45,15,0,37,41,0,12.00,70,1,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-01 -> AK-02 -> PU-01",7,10,9,22
+PureAcademic,12,Jumat,65,11,16,0,43,47,0,12.00,78,1,0,"Homesick|Brain Fog","Normal","EVT-1430 -> AK-05 -> EVT-1431 -> AK-03 -> EVT-1432 -> AK-04",7,10,9,22
+PureAcademic,13,Sabtu,69,45,16,0,45,50,0,11.00,86,2,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-05 -> AK-03 -> PU-01",6,9,8,21
+PureAcademic,14,Minggu,51,10,17,0,51,56,0,10.00,95,2,0,"Homesick|Brain Fog","Normal","AK-05 -> EVT-1491 -> AK-03 -> AK-04",5,8,7,20
+PureAcademic,15,Senin,61,45,18,0,50,56,0,1.25,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","AK-01 -> EVT-6 -> PU-01",0,0,0,5
+PureAcademic,16,Selasa,38,10,19,0,52,57,0,1.00,100,3,0,"Homesick|Brain Fog","Normal","EVT-1 -> EVT-1501 -> AK-01 -> EVT-1462 -> AK-02 -> EVT-1515 -> AK-04",0,0,0,4
+PureAcademic,17,Rabu,52,45,19,0,51,57,0,0.75,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> PU-01",0,0,0,3
+PureAcademic,18,Kamis,39,15,20,0,54,63,0,0.50,100,3,0,"Homesick|Brain Fog","Normal","EVT-1450 -> EVT-1 -> AK-05 -> EVT-1451 -> AK-04",0,0,0,2
+PureAcademic,19,Jumat,43,45,20,0,56,66,0,0.25,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> PU-01",0,0,0,1
+PureAcademic,20,Sabtu,25,10,21,0,62,72,0,0.00,100,3,0,"Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1453 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,21,Minggu,34,45,21,0,61,75,0,0.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1203 -> PU-01",0,0,0,0
+PureAcademic,22,Senin,16,10,22,0,67,81,0,0.00,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1454 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,23,Selasa,25,45,22,0,66,84,0,0.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01",0,0,0,0
+PureAcademic,24,Rabu,59,64,23,0,70,90,0,0.00,100,3,1,"Burnout|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> EVT-1455 -> AK-04 -> EVT-2",0,0,0,0
+PureAcademic,25,Kamis,36,17,24,0,72,92,0,0.00,100,3,0,"Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> EVT-1420 -> AK-01 -> AK-02 -> AK-04",0,0,0,0
+PureAcademic,26,Jumat,45,45,24,0,74,92,0,0.00,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> AK-01 -> EVT-1494 -> AK-03 -> PU-01",0,0,0,0
+PureAcademic,27,Sabtu,49,45,25,0,77,92,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1441 -> EVT-1 -> AK-01 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,28,Minggu,48,45,26,0,81,98,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> EVT-1465 -> AK-05 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,29,Senin,52,45,27,0,84,98,0,0.00,100,3,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1 -> AK-01 -> AK-03 -> EVT-1466 -> AK-04",0,0,0,0
+PureAcademic,30,Selasa,31,45,28,0,75,90,0,6.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1001 -> EVT-1 -> AK-01 -> AK-02 -> AK-04",24,0,0,0
+PureAcademic,31,Rabu,18,30,31,0,77,90,0,4.50,100,3,0,"Sakit|Brain Fog","Normal","EVT-1114 -> EVT-1 -> AK-01 -> UR-06 -> AK-04",18,0,0,0
+PureAcademic,32,Kamis,25,49,31,0,76,92,0,4.25,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-02 -> PU-01",17,0,0,0
+PureAcademic,33,Jumat,12,14,32,0,81,92,0,4.00,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> EVT-1470 -> AK-01 -> AK-03 -> AK-04",16,0,0,0
+PureAcademic,34,Sabtu,25,45,32,0,80,95,0,3.75,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01",15,0,0,0
+PureAcademic,35,Minggu,25,54,33,0,84,100,0,3.50,100,3,1,"Burnout|Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> EVT-1478 -> AK-03 -> AK-04",14,0,0,0
+PureAcademic,36,Senin,12,19,34,0,92,100,0,3.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-03 -> AK-04",13,0,0,0
+PureAcademic,37,Selasa,26,45,35,0,90,100,0,3.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> EVT-1492 -> EVT-1493 -> AK-02 -> AK-04",12,0,0,0
+PureAcademic,38,Rabu,13,10,36,0,95,100,0,2.75,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-1471 -> AK-03 -> AK-04",11,0,0,0
+PureAcademic,39,Kamis,32,45,36,0,93,100,0,2.50,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> AK-02 -> PU-01",10,0,0,0
+PureAcademic,40,Jumat,19,10,37,0,98,100,0,2.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-03 -> AK-04",9,0,0,0
+PureAcademic,41,Sabtu,28,45,37,0,97,100,0,2.00,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01",8,0,0,0
+PureAcademic,42,Minggu,10,10,38,0,100,100,0,1.75,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> AK-03 -> EVT-1495 -> AK-04",7,0,0,0
+PureAcademic,43,Senin,39,45,38,0,98,100,0,1.50,100,3,1,"Burnout|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> IZ-01 -> AK-03 -> PU-01",6,0,0,0
+PureAcademic,44,Selasa,16,10,39,0,100,100,0,1.25,100,3,0,"Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> AK-02 -> EVT-1472 -> AK-04",5,0,0,0
+PureAcademic,45,Rabu,25,49,39,0,98,100,0,3.25,100,3,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-7 -> PU-01",4,9,0,0
+PureAcademic,46,Kamis,25,68,39,0,98,100,0,2.75,100,3,1,"Burnout|Sakit|Brain Fog","Normal","EVT-1 -> EVT-1476 -> AK-01 -> AK-02 -> PU-01",3,8,0,0
+PureAcademic,47,Jumat,12,33,41,0,100,100,0,2.25,100,3,0,"Sakit|Brain Fog","Normal","EVT-1 -> AK-01 -> EVT-1480 -> AK-03 -> AK-04",2,7,0,0
+PureAcademic,48,Sabtu,25,62,41,0,98,100,0,1.75,100,3,1,"Burnout|Sakit|Homesick|Brain Fog","Normal","EVT-1 -> AK-05 -> PU-01",1,6,0,0
+PureAcademic,49,Minggu,25,71,43,0,98,100,0,1.25,100,3,1,"Burnout|Sakit|Brain Fog","Normal","EVT-1 -> EVT-1473 -> AK-05 -> AK-03 -> AK-04",0,5,0,0
+PureAcademic,50,Senin,25,80,45,0,98,100,0,1.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> EVT-1421 -> AK-01 -> AK-03 -> AK-04",0,4,0,0
+PureAcademic,51,Selasa,25,99,45,0,98,100,0,0.75,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> EVT-1481 -> AK-02 -> PU-01",0,3,0,0
+PureAcademic,52,Rabu,25,100,47,0,98,100,0,0.50,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> AK-03 -> AK-04",0,2,0,0
+PureAcademic,53,Kamis,25,100,47,0,98,100,0,0.25,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","EVT-1 -> AK-01 -> EVT-1474 -> AK-02 -> PU-01",0,1,0,0
+PureAcademic,54,Jumat,25,88,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> EVT-1422 -> AK-01 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,55,Sabtu,25,93,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-05 -> EVT-1482 -> AK-03 -> PU-01",0,0,0,0
+PureAcademic,56,Minggu,25,98,49,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-05 -> AK-03 -> PU-01",0,0,0,0
+PureAcademic,57,Senin,25,86,51,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-03 -> EVT-1475 -> AK-04",0,0,0,0
+PureAcademic,58,Selasa,25,91,51,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-02 -> PU-01",0,0,0,0
+PureAcademic,59,Rabu,25,79,53,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> EVT-1483 -> AK-03 -> AK-04",0,0,0,0
+PureAcademic,60,Kamis,25,84,53,0,98,100,0,0.00,100,3,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-02 -> PU-01",0,0,0,0

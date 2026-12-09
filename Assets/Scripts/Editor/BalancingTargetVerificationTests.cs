@@ -141,12 +141,15 @@ public class BalancingTargetVerificationTests
             string csvPath = Path.Combine(analyticsDir, $"telemetry_survey_{arc.ToString().ToLowerInvariant()}.csv");
             HeadlessSimulationRunner.ExportReportToCsv(r, csvPath);
 
+            var snap41 = r.GetSnapshotForDay(41);
+            int h41Gx104 = snap41.HasValue ? snap41.Value.gx104 : 0;
             sb.AppendLine(
                 $"[{arc}] Burnout={r.burnoutCount} (MH:{r.burnoutFromMhCount},PH:{r.burnoutFromPhCount}) | " +
                 $"BrainFog={r.brainFogDays}d (win:{r.brainFogInArrivalOrExamDays}d) | Sakit={r.sickCount} | " +
                 $"UTS={(r.utsPassed ? "LULUS" : "GAGAL")} (AT:{r.utsDay30At}/{r.utsPassTheoryThreshold}, AP:{r.utsDay30Ap}/{r.utsPassPracticeThreshold}) | " +
                 $"H60 LP={r.day60Lp} ({r.day60HskTier}) | AT={r.day60At}, AP={r.day60Ap} | " +
-                $"AvgGX={r.day60AvgGuanxi:F1} | LN>=75={r.day60NpcsLonelinessGe75} | MaxRumor={r.maxGlobalRumorLevel} | " +
+                $"AvgGX={r.day60AvgGuanxi:F1} | H41_GX104={h41Gx104} | E1:G={r.day60NpcCountGxGe50}/4(P={r.day60PeerCountGxGe50}/3) | " +
+                $"LN>=75={r.day60NpcsLonelinessGe75} | MaxRumor={r.maxGlobalRumorLevel} | " +
                 $"UR01<=H7={r.ur01SucceededBeforeDay7} | Softlock={r.maxConsecutiveSoftlockDays}");
         }
 

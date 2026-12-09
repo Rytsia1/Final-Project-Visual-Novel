@@ -81,11 +81,18 @@ public class BalancingSimulator : MonoBehaviour
         string csvPath = Path.Combine(analyticsDir, $"telemetry_survey_{mapped.ToString().ToLowerInvariant()}.csv");
         HeadlessSimulationRunner.ExportReportToCsv(report, csvPath);
 
+        var snap41 = report.GetSnapshotForDay(41);
+        int h41Gx104 = snap41.HasValue ? snap41.Value.gx104 : 0;
+        bool ea1Done = report.finalFlags.TryGetValue("ea1_done", out int fEa1) && fEa1 >= 1;
+        bool ea2Done = report.finalFlags.TryGetValue("ea2_done", out int fEa2) && fEa2 >= 1;
+        bool ea3Done = report.finalFlags.TryGetValue("ea3_done", out int fEa3) && fEa3 >= 1;
+
         Debug.Log(
             $"<color=green>=== SIMULASI {mapped} SELESAI ===</color>\n" +
             $"Burnout: {report.burnoutCount} (MH:{report.burnoutFromMhCount}, PH:{report.burnoutFromPhCount}) | BrainFog: {report.brainFogDays} hari | Sakit: {report.sickCount}\n" +
             $"UTS H30: {(report.utsPassed ? "LULUS" : "GAGAL")} (AT {report.utsDay30At}/{report.utsPassTheoryThreshold}, AP {report.utsDay30Ap}/{report.utsPassPracticeThreshold})\n" +
             $"H60: LP {report.day60Lp} ({report.day60HskTier}) | AvgGX {report.day60AvgGuanxi:F1} | LN>=75: {report.day60NpcsLonelinessGe75} NPC | MaxRumor: {report.maxGlobalRumorLevel} | UR-01<=H7: {report.ur01SucceededBeforeDay7}\n" +
+            $"Arc EA & Ending E1: H41 GX104={h41Gx104} (EA1:{ea1Done}, EA2:{ea2Done}, EA3:{ea3Done}) | E1 (G>=2, GX>=50): {(report.meetsEndingE1 ? "LOLOS" : "BELUM")} (All:{report.day60NpcCountGxGe50}/4, Peer:{report.day60PeerCountGxGe50}/3)\n" +
             $"CSV: {csvPath}");
 
         isSimulating = false;

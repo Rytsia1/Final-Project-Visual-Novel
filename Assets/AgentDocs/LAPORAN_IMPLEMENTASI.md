@@ -720,6 +720,53 @@ Seluruh spesifikasi `Assets/AgentDocs/events/st_ea2_kabar_dari_rumah.md` telah d
   - `Build/Windows/UnderTheSameSky_Data/Plugins/x86_64/SQLite.Interop.dll` (`2.005.688` byte)
   - `Build/Windows/UnderTheSameSky_Data/Managed/System.Data.SQLite.dll` (`446.136` byte)
 
+---
+
+## 24. Audit Ketercapaian Gate EA3 (`GX >= 60` H41), Ending E1 (`G >= 2`, `GX >= 50`), & Patokan Gate Beat Arc Mendatang
+
+### 24.1 Perluasan Simulator & Tes Diagnostik (Non-Invasif)
+- **`Assets/Scripts/Core/Simulation/HeadlessSimulationRunner.cs`:**
+  - `SimDailySnapshot` & `ExportReportToCsv` (`Analytics/telemetry_survey_*.csv`) diperluas dengan 4 kolom per-NPC di ujung kanan (`GX101,GX102,GX103,GX104`, menjaga urutan kolom 1–17 tetap kompatibel).
+  - `SimRunReport` dilengkapi metrik Ending E1 (`day60NpcCountGxGe50`, `day60PeerCountGxGe50`, `meetsEndingE1`, `meetsEndingE1PeersOnly`) dan helper `GetSnapshotForDay(int day)`.
+  - Menambahkan `SimDiagnosticProfile` opsional (`CasualBalanced`: `SO-02` 2×/minggu + `SO-07` 2 minggu sekali; `FocusOneNpc(npcId)`: fokus akademik + merawat 1 NPC target tanpa `SO-07`) tanpa mengubah enum `SurveyArchetype` (4 nilai baku tetap utuh) dan tanpa mengubah angka config/aktivitas.
+- **`Assets/Scripts/Debug/BalancingSimulator.cs`, `Assets/Scripts/Editor/AutomatedBalancingSimulator.cs`, & `Assets/Scripts/Editor/BalancingTargetVerificationTests.cs`:** Menampilkan status Gate EA3 (`H41 GX104`, `EA1/EA2/EA3`) dan Ending E1 (`G/4`, peer `G/3`) di log runtime, panel EditorWindow, serta `Analytics/balancing_60d_summary.txt`.
+- **`Assets/Scripts/Editor/ArcGateAndEndingE1ReachabilityTests.cs`:** Menjalankan audit 7 profil penuh (4 arketipe baku + `CasualBalanced`, `FocusNpc_104_Edelweiss`, `FocusNpc_102_Haoran`) dan mengekspor laporan ke **`Analytics/arc_gate_and_e1_audit.txt`**.
+
+### 24.2 Hasil Audit 7 Profil (`Analytics/arc_gate_and_e1_audit.txt`)
+Config aktif: `ea1_min_gx = 30`, `ea2_min_gx = 45`, `ea3_min_gx = 60`.
+
+| Profil | GX104 H13/H24/H41/H60 | EA1 / EA2 / EA3 | E1 All (`>=50`) | E1 Peer (`>=50`) | UTS | Burnout | Softlock |
+|---|---|---|---|---|---|---|---|
+| `Balanced` | `100 / 100 / 100 / 100` | `OK(14)` / `OK(24)` / `OK(42)` | **YA (4/4)** | **YA (3/3)** | PASS | 0 | 0 |
+| `PureSocial` | `100 / 100 / 100 / 100` | `OK(14)` / `OK(26)` / `OK(42)` | **YA (4/4)** | **YA (3/3)** | FAIL | 33 | 0 |
+| `CasualBalanced` | `89 / 100 / 100 / 100` | `OK(13)` / `OK(24)` / `OK(41)` | **YA (4/4)** | **YA (3/3)** | PASS | 0 | 0 |
+| `FocusNpc_104_Edelweiss` | `100 / 100 / 98 / 99` | `OK(13)` / `OK(24)` / **`MISS`** *(Rumor=3)* | **TIDAK (1/4)** | **TIDAK (1/3)** | PASS | 0 | 0 |
+| `FocusNpc_102_Haoran` | `47 / 79 / 38 / 19` | `OK(13)` / `OK(24)` / `MISS` *(GX=38, Rumor=3)* | **TIDAK (1/4)** | **TIDAK (1/3)** | PASS | 0 | 0 |
+| `PureAcademic` | `21 / 0 / 0 / 0` | `MISS` / `-` / `-` | **TIDAK (0/4)** | **TIDAK (0/3)** | PASS | 41 | 0 |
+| `Penyendiri` | `17 / 15 / 0 / 0` | `MISS` / `-` / `-` | **TIDAK (0/4)** | **TIDAK (0/3)** | PASS | 1 | 0 |
+
+Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu, `SO-07` 2 minggu sekali, `UTS PASS`, `Burnout 0`, `MaxRumor 0`):
+- **H13 (`ST-EA1`):** XB `25`, LH `23`, YM `76`, EA `89`
+- **H24–H25 (`ST-EA2`, `ST-YM1`):** XB `26`, LH `49`, YM `66→71`, EA `100`
+- **H31 (`ST-XB1`, pasca UTS +20):** XB `56`, LH `75`, YM `86`, EA `100`
+- **H41–H43 (`ST-EA3`, `ST-LH2`):** XB `61`, LH `98→100`, YM `100`, EA `100`
+- **H50 (`ST-XB2`):** XB `66`, LH `100`, YM `100`, EA `100`
+- **H60 (`Ending E1`):** XB `66`, LH `100`, YM `100`, EA `100`
+
+### 24.3 Temuan & Rekomendasi Sebelum Menulis Beat Arc Berikutnya
+1. **Gate `ea3_min_gx = 60` aman & tidak perlu diturunkan:** `Balanced`, `PureSocial`, dan `CasualBalanced` semuanya mencapai `GX104 = 100` pada H41–42 dan menuntaskan `ST-EA3`.
+2. **Pembatas sebenarnya untuk pemain satu-rute adalah `RUMOR < 2`:** Pada `FocusNpc_104_Edelweiss`, `GX104` sudah `98` di H41 namun `ST-EA3` tetap gagal (`MISS`) karena mengabaikan `102/103` membuat `MaxLN = 100` dan `globalRumorLevel = 3`. Ini sejalan dengan pesan Q13 Tokimemo (mengabaikan lingkungan kampus memicu rumor), namun perlu disadari saat menyetel `RUMOR < 2` pada beat `LH/YM/XB`.
+3. **Syarat Ending `E1` (`G >= 2` dengan `GX >= 50`) sehat:** Terpisah tegas antara gaya bermain yang merawat komunitas (`Balanced`, `PureSocial`, `CasualBalanced` → `4/4`) vs fokus satu NPC (`1/4`) vs anti-sosial (`0/4`).
+4. **Patokan gate Guanxi untuk beat mendatang (berdasarkan `CasualBalanced` & `PureSocial`):**
+   - `ST-LH1` (~H20–25): aman di **`30–40`** (`CasualBalanced` H24 = `49`).
+   - `ST-LH2` (H43–46): aman di **`50–60`** (`CasualBalanced` H43 = `100`; `FocusNpc_102` H43 = `99`).
+   - `ST-YM1` (H25–29): aman di **`35–45`** (`CasualBalanced` H25 = `71`).
+   - `ST-YM2/3` (H35–55): aman di **`50–65`** (`CasualBalanced` H41 = `100`).
+   - `ST-XB1` (H31–33): **perhatian khusus** — Xiang Bai tidak ikut `SO-01`/`SO-07` peer; pada H31 `CasualBalanced = 56` dan `PureSocial = 47` (akibat penalti gagal UTS `-20`). Disarankan gate **`35–45`** (jangan `>= 60`).
+   - `ST-XB2` (H50–53): pada H50 `CasualBalanced = 66` dan `PureSocial = 67`. Disarankan gate **`50–60`**.
+5. **Verifikasi Suite EditMode Penuh:** **180 / 180 PASSED (`44,37` detik), 0 Failed, 0 Skipped** di seluruh 21 fixture (`ArcGateAndEndingE1ReachabilityTests` **2/2**, `BalancingTargetVerificationTests` **2/2**, `Fase7oStEa3EdelweissBvaTests` **4/4**, dsb.).
+
+
 
 
 

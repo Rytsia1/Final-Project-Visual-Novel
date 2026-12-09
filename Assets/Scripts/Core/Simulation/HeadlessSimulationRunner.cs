@@ -34,11 +34,43 @@ namespace Tokimemo.Simulation
         public string activeStatuses;
         public string calendarModifiers;
         public string actionsSummary;
+        public int gx101;
+        public int gx102;
+        public int gx103;
+        public int gx104;
+    }
+
+    public enum DiagnosticProfileKind
+    {
+        Default = 0,
+        CasualBalanced = 1,
+        FocusOneNpc = 2
+    }
+
+    public sealed class SimDiagnosticProfile
+    {
+        public DiagnosticProfileKind kind = DiagnosticProfileKind.Default;
+        public int focusNpcId = 104;
+        public string label;
+
+        public static SimDiagnosticProfile CasualBalanced() => new SimDiagnosticProfile
+        {
+            kind = DiagnosticProfileKind.CasualBalanced,
+            label = "CasualBalanced"
+        };
+
+        public static SimDiagnosticProfile FocusOneNpc(int npcId, string name = null) => new SimDiagnosticProfile
+        {
+            kind = DiagnosticProfileKind.FocusOneNpc,
+            focusNpcId = npcId,
+            label = string.IsNullOrEmpty(name) ? $"FocusNpc_{npcId}" : $"FocusNpc_{npcId}_{name}"
+        };
     }
 
     public class SimRunReport
     {
         public SurveyArchetype archetype;
+        public string profileLabel;
         public List<SimDailySnapshot> dailyRecords = new List<SimDailySnapshot>();
 
         // Metrik evaluasi 60 hari (05_BALANCING_DAN_VERIFIKASI.md)
@@ -70,8 +102,23 @@ namespace Tokimemo.Simulation
         public int[] finalLoneliness = new int[4];
         public string[] npcNames = new string[4];
 
+        // Metrik Ending E1 (G >= 2 dengan Guanxi >= 50 pada Hari 60)
+        public int day60NpcCountGxGe50;
+        public int day60PeerCountGxGe50;
+        public bool meetsEndingE1;
+        public bool meetsEndingE1PeersOnly;
+
         public List<SimEventLogRecord> eventLog = new List<SimEventLogRecord>();
         public Dictionary<string, int> finalFlags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        public SimDailySnapshot? GetSnapshotForDay(int day)
+        {
+            for (int i = 0; i < dailyRecords.Count; i++)
+            {
+                if (dailyRecords[i].day == day) return dailyRecords[i];
+            }
+            return null;
+        }
     }
 
     /// <summary>
@@ -88,7 +135,8 @@ namespace Tokimemo.Simulation
             Dictionary<string, ActivityDefinition> catalog,
             BalanceConfig cfg,
             int totalDays = 60,
-            SimEventDataset eventDataset = null)
+            SimEventDataset eventDataset = null,
+            SimDiagnosticProfile diagnosticProfile = null)
         {
             if (cfg == null) cfg = BalanceConfig.CreateDefaults();
             if (catalog == null) catalog = ActivityDefinition.CreateDefaultV1Catalog();
@@ -96,6 +144,10 @@ namespace Tokimemo.Simulation
             {
                 eventDataset = DefaultEventDatasetProvider();
             }
+
+            bool isCasual = diagnosticProfile != null && diagnosticProfile.kind == DiagnosticProfileKind.CasualBalanced;
+            bool isFocus = diagnosticProfile != null && diagnosticProfile.kind == DiagnosticProfileKind.FocusOneNpc;
+            int focusNpcId = isFocus ? diagnosticProfile.focusNpcId : 0;
 
             SimState state = SimState.CreateNewGame(cfg);
             SimEventRuntime rt = eventDataset != null
@@ -112,6 +164,9 @@ namespace Tokimemo.Simulation
             var report = new SimRunReport
             {
                 archetype = archetype,
+                profileLabel = (diagnosticProfile != null && !string.IsNullOrEmpty(diagnosticProfile.label))
+                    ? diagnosticProfile.label
+                    : archetype.ToString(),
                 utsPassTheoryThreshold = cfg.PassTheory,
                 utsPassPracticeThreshold = cfg.PassPractice
             };
@@ -330,11 +385,22 @@ namespace Tokimemo.Simulation
                 if ((morningStatuses & StatusFlag.BrainFog) != 0) hadBrainFogToday = true;
                 TrackSickTransition();
 
-                // Aksi cepat harian: SO-02 (Balanced & PureSocial -> 1 NPC per hari; PureAcademic & Penyendiri -> 0)
-                if ((archetype == SurveyArchetype.Balanced || archetype == SurveyArchetype.PureSocial) &&
+                // Aksi cepat harian: SO-02 (Balanced & PureSocial -> 1 NPC per hari; PureAcademic & Penyendiri -> 0;
+                // CasualBalanced & FocusOneNpc -> hanya 2x/minggu: Senin & Kamis)
+                bool allowQuickGreetToday = true;
+                if (isCasual || isFocus)
+                {
+                    int dowQuick = state.DayOfWeekIndex;
+                    allowQuickGreetToday = (dowQuick == 0 || dowQuick == 3);
+                }
+
+                if (allowQuickGreetToday &&
+                    (archetype == SurveyArchetype.Balanced || archetype == SurveyArchetype.PureSocial) &&
                     (morningStatuses & StatusFlag.Burnout) == 0)
                 {
-                    int greetNpc = PickWeChatTarget(state, day, archetype);
+                    int greetNpc = isFocus
+                        ? PickFocusedWeChatTarget(state, focusNpcId)
+                        : PickWeChatTarget(state, day, archetype);
                     if (greetNpc > 0)
                     {
                         var ch = new ActivityChoice
@@ -428,7 +494,21 @@ namespace Tokimemo.Simulation
                         switch (archetype)
                         {
                             case SurveyArchetype.Balanced:
-                                if (isSaturday)
+                                if (isFocus)
+                                {
+                                    // FocusOneNpc tidak memakai SO-07 party semua peer
+                                    DoAct("PU-03");
+                                }
+                                else if (isCasual)
+                                {
+                                    // CasualBalanced: SO-07 hanya 2 minggu sekali (Sabtu minggu ganjil)
+                                    bool isOddWeek = (((day - 1) / 7) % 2) == 0;
+                                    if (isSaturday && isOddWeek)
+                                        DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
+                                    else
+                                        DoAct("PU-03");
+                                }
+                                else if (isSaturday)
                                 {
                                     // Sabtu: SO-07 (2 slot: Pagi + Siang) untuk semua peer yang sudah dikenal
                                     DoAct("SO-07", new ActivityChoice { partyNpcIds = null });
@@ -551,7 +631,7 @@ namespace Tokimemo.Simulation
                             switch (archetype)
                             {
                                 case SurveyArchetype.Balanced:
-                                    ExecuteBalancedFreeWorkdaySiang(state, cfg, day, ref freeWorkdaySlotCounter, DoAct);
+                                    ExecuteBalancedFreeWorkdaySiang(state, cfg, day, ref freeWorkdaySlotCounter, DoAct, diagnosticProfile);
                                     break;
 
                                 case SurveyArchetype.PureAcademic:
@@ -602,7 +682,14 @@ namespace Tokimemo.Simulation
                             switch (archetype)
                             {
                                 case SurveyArchetype.Balanced:
-                                    if (isNationalHoliday) DoAct("PU-03");
+                                    if (isFocus && state.DayOfWeekIndex == 5)
+                                    {
+                                        // FocusOneNpc Sabtu Siang: SO-01 ke target bila dikenal & hadir, selainnya AK-03
+                                        if (CanInteractInPerson(state, focusNpcId) && DoAct("SO-01", new ActivityChoice { targetNpcId = focusNpcId }))
+                                            break;
+                                        DoAct("AK-03", new ActivityChoice { choosePractical = state.ap < state.at });
+                                    }
+                                    else if (isNationalHoliday) DoAct("PU-03");
                                     else DoAct("AK-04");
                                     break;
                                 case SurveyArchetype.PureAcademic:
@@ -721,9 +808,17 @@ namespace Tokimemo.Simulation
                                     }
                                     else if (dow == 3)
                                     {
-                                        int t = PickSocialTarget(state);
-                                        if (!DoAct("SO-05", new ActivityChoice { targetNpcId = t }))
-                                            DoAct("PU-01");
+                                        if (isFocus)
+                                        {
+                                            if (!CanInteractInPerson(state, focusNpcId) || !DoAct("SO-05", new ActivityChoice { targetNpcId = focusNpcId }))
+                                                DoAct("PU-01");
+                                        }
+                                        else
+                                        {
+                                            int t = PickSocialTarget(state);
+                                            if (!DoAct("SO-05", new ActivityChoice { targetNpcId = t }))
+                                                DoAct("PU-01");
+                                        }
                                     }
                                     else
                                     {
@@ -823,9 +918,15 @@ namespace Tokimemo.Simulation
                 if (maxLn > report.peakLoneliness) report.peakLoneliness = maxLn;
                 if (state.globalRumorLevel > report.maxGlobalRumorLevel) report.maxGlobalRumorLevel = state.globalRumorLevel;
 
+                int GetKnownGx(int npcId)
+                {
+                    var rel = state.FindRelation(npcId);
+                    return (rel != null && rel.affectionState >= 0) ? rel.guanxiScore : 0;
+                }
+
                 report.dailyRecords.Add(new SimDailySnapshot
                 {
-                    archetype = archetype.ToString(),
+                    archetype = report.profileLabel,
                     day = day,
                     dayName = DayNames[(day - 1) % 7],
                     ph = state.ph,
@@ -841,7 +942,11 @@ namespace Tokimemo.Simulation
                     isBurnedOut = hadBurnoutToday || eod.recoveredFromBurnout,
                     activeStatuses = StatusEffects.FormatActiveCsv(endStatuses),
                     calendarModifiers = cal.activePeriods,
-                    actionsSummary = string.Join(" -> ", actionsToday)
+                    actionsSummary = string.Join(" -> ", actionsToday),
+                    gx101 = GetKnownGx(101),
+                    gx102 = GetKnownGx(102),
+                    gx103 = GetKnownGx(103),
+                    gx104 = GetKnownGx(104)
                 });
             }
 
@@ -859,6 +964,10 @@ namespace Tokimemo.Simulation
             report.day60Ap = state.ap;
             report.day60AvgGuanxi = state.relations.Count > 0 ? (float)state.relations.Average(r => r.guanxiScore) : 0f;
             report.day60NpcsLonelinessGe75 = state.relations.Count(r => r.lonelinessMeter >= cfg.LnMissInfo);
+            report.day60NpcCountGxGe50 = state.relations.Count(r => r.affectionState >= 0 && r.guanxiScore >= 50);
+            report.day60PeerCountGxGe50 = state.relations.Count(r => r.IsPeer && r.affectionState >= 0 && r.guanxiScore >= 50);
+            report.meetsEndingE1 = report.day60NpcCountGxGe50 >= 2;
+            report.meetsEndingE1PeersOnly = report.day60PeerCountGxGe50 >= 2;
 
             for (int i = 0; i < Math.Min(4, state.relations.Count); i++)
             {
@@ -884,8 +993,12 @@ namespace Tokimemo.Simulation
             BalanceConfig cfg,
             int day,
             ref int slotCounter,
-            Func<string, ActivityChoice, bool> doAct)
+            Func<string, ActivityChoice, bool> doAct,
+            SimDiagnosticProfile diagnosticProfile = null)
         {
+            bool isFocus = diagnosticProfile != null && diagnosticProfile.kind == DiagnosticProfileKind.FocusOneNpc;
+            int focusNpcId = isFocus ? diagnosticProfile.focusNpcId : 0;
+
             // 1. Jika Sakit, prioritaskan berobat klinik UR-04 dengan pendamping
             if ((state.GetStatuses(cfg) & StatusFlag.Sick) != 0)
             {
@@ -912,12 +1025,22 @@ namespace Tokimemo.Simulation
                 if (doAct("UR-06", null)) return;
             }
 
-            // 4. Rotasi bergantian: SO-01 / AK-03 / SO-04 (sesuai 05_BALANCING_DAN_VERIFIKASI.md)
+            // 5. Rotasi slot Siang bebas
             int mod = slotCounter % 3;
             slotCounter++;
 
-            int socialTarget = PickSocialTarget(state);
             bool choosePrac = state.ap < state.at;
+
+            if (isFocus)
+            {
+                // FocusOneNpc: 1x SO-01 ke target NPC + 2x AK-03
+                if (mod == 0 && CanInteractInPerson(state, focusNpcId) && doAct("SO-01", new ActivityChoice { targetNpcId = focusNpcId }))
+                    return;
+                doAct("AK-03", new ActivityChoice { choosePractical = choosePrac });
+                return;
+            }
+
+            int socialTarget = PickSocialTarget(state);
 
             if (mod == 0)
             {
@@ -933,6 +1056,20 @@ namespace Tokimemo.Simulation
                 if (!doAct("SO-04", new ActivityChoice { targetNpcId = socialTarget, choosePractical = choosePrac }))
                     doAct("AK-03", new ActivityChoice { choosePractical = choosePrac });
             }
+        }
+
+        private static bool CanInteractInPerson(SimState state, int npcId)
+        {
+            var rel = state.FindRelation(npcId);
+            return rel != null && rel.affectionState >= 0 && !NpcPresence.IsAway(npcId, state.day);
+        }
+
+        private static int PickFocusedWeChatTarget(SimState state, int focusNpcId)
+        {
+            var rel = state.FindRelation(focusNpcId);
+            if (rel == null || rel.affectionState < 0) return 0;
+            if (state.wechatGreetedNpcIdsToday.Contains(focusNpcId)) return 0;
+            return focusNpcId;
         }
 
         private static void ApplyMidtermEvaluation(
@@ -1069,13 +1206,13 @@ namespace Tokimemo.Simulation
         public static string ExportReportToCsv(SimRunReport report, string outputPath)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions");
+            sb.AppendLine("Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104");
             foreach (var rec in report.dailyRecords)
             {
                 sb.AppendLine(
                     $"{rec.archetype},{rec.day},{rec.dayName},{rec.ph},{rec.mh},{rec.lp},{rec.ce},{rec.at},{rec.ap},{rec.appLiteracy}," +
                     $"{rec.avgGuanxi.ToString("F2", CultureInfo.InvariantCulture)},{rec.maxLoneliness},{rec.globalRumorLevel},{(rec.isBurnedOut ? 1 : 0)}," +
-                    $"\"{rec.activeStatuses}\",\"{rec.calendarModifiers}\",\"{rec.actionsSummary}\"");
+                    $"\"{rec.activeStatuses}\",\"{rec.calendarModifiers}\",\"{rec.actionsSummary}\",{rec.gx101},{rec.gx102},{rec.gx103},{rec.gx104}");
             }
 
             string dir = Path.GetDirectoryName(outputPath);

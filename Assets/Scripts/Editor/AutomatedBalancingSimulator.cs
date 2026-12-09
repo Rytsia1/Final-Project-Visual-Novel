@@ -58,6 +58,15 @@ public class ArchetypeSimulationResult
     // Final NPC details
     public int[] finalGuanxi = new int[4];
     public int[] finalLoneliness = new int[4];
+
+    // Audit Gate EA3 & Ending E1
+    public int day41Gx104;
+    public bool ea1Done;
+    public bool ea2Done;
+    public bool ea3Done;
+    public int day60NpcCountGxGe50;
+    public int day60PeerCountGxGe50;
+    public bool meetsEndingE1;
 }
 
 public class AutomatedBalancingSimulator : EditorWindow
@@ -225,7 +234,7 @@ public class AutomatedBalancingSimulator : EditorWindow
         EditorGUILayout.LabelField("Tabel Perbandingan 4 Arketipe Perilaku Devano (Hari 60)", EditorStyles.boldLabel);
         EditorGUILayout.Space(4);
 
-        DrawTableRow(true, "Arketipe", "UTS (H30)", "UAS (H60)", "Teori/Prac", "Bahasa", "Avg Guanxi", "Max Lonely", "Rumor", "Burnout");
+        DrawTableRow(true, "Arketipe", "UTS (H30)", "UAS (H60)", "Teori/Prac", "Bahasa", "Avg GX", "H41 GX104", "E1 (G>=2)", "Burnout");
 
         foreach (var kvp in simulationResults)
         {
@@ -233,6 +242,7 @@ public class AutomatedBalancingSimulator : EditorWindow
             string utsStr = res.utsPassed ? "LULUS" : "PROBATION";
             string acadStr = $"{res.uasRecord.academicTheoretical} / {res.uasRecord.academicPractical}";
             string burnStr = $"{res.totalBurnoutDays} hari";
+            string e1Str = $"{(res.meetsEndingE1 ? "YA" : "TIDAK")} ({res.day60NpcCountGxGe50}/4, P:{res.day60PeerCountGxGe50}/3)";
 
             DrawTableRow(false,
                 res.archetypeName,
@@ -241,8 +251,8 @@ public class AutomatedBalancingSimulator : EditorWindow
                 acadStr,
                 res.uasRecord.languageProficiency.ToString(),
                 res.uasRecord.averageGuanxi.ToString("F1", CultureInfo.InvariantCulture),
-                res.peakLoneliness.ToString(),
-                res.peakRumorLevel.ToString(),
+                $"{res.day41Gx104} ({(res.ea3Done ? "EA3" : "-")})",
+                e1Str,
                 burnStr
             );
         }
@@ -279,6 +289,9 @@ public class AutomatedBalancingSimulator : EditorWindow
 
         EditorGUILayout.LabelField($"Rata-rata Guanxi Akhir: {result.uasRecord.averageGuanxi:F1} / 100", EditorStyles.miniLabel);
         EditorGUILayout.LabelField($"Puncak Loneliness: {result.peakLoneliness} | Puncak Rumor: Level {result.peakRumorLevel}", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField(
+            $"Gate EA3 (H41 GX104={result.day41Gx104}): EA1={(result.ea1Done ? "OK" : "-")} EA2={(result.ea2Done ? "OK" : "-")} EA3={(result.ea3Done ? "OK" : "-")} | Ending E1 (G>=2): {(result.meetsEndingE1 ? "LOLOS" : "BELUM")} (All:{result.day60NpcCountGxGe50}/4, Peer:{result.day60PeerCountGxGe50}/3)",
+            EditorStyles.miniLabel);
         EditorGUILayout.EndVertical();
 
         EditorGUILayout.EndHorizontal();
@@ -465,6 +478,15 @@ public class AutomatedBalancingSimulator : EditorWindow
             result.finalGuanxi[i] = report.finalGuanxi[i];
             result.finalLoneliness[i] = report.finalLoneliness[i];
         }
+
+        var snap41 = report.GetSnapshotForDay(41);
+        result.day41Gx104 = snap41.HasValue ? snap41.Value.gx104 : 0;
+        result.ea1Done = report.finalFlags.TryGetValue("ea1_done", out int fEa1) && fEa1 >= 1;
+        result.ea2Done = report.finalFlags.TryGetValue("ea2_done", out int fEa2) && fEa2 >= 1;
+        result.ea3Done = report.finalFlags.TryGetValue("ea3_done", out int fEa3) && fEa3 >= 1;
+        result.day60NpcCountGxGe50 = report.day60NpcCountGxGe50;
+        result.day60PeerCountGxGe50 = report.day60PeerCountGxGe50;
+        result.meetsEndingE1 = report.meetsEndingE1;
 
         return result;
     }
