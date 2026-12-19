@@ -39,6 +39,7 @@ namespace Tokimemo.Simulation
         public int? chainAfter;
         public string blockedByStatus;
         public bool isNpcInitiative;
+        public bool countsTowardCap = true; // false = minor event: tidak memakan jatah event_max_per_trigger
         public string conditionExpr = "";
         public string onStartAction = "";
         public string onCompleteAction = "";
@@ -407,7 +408,7 @@ namespace Tokimemo.Simulation
                     rt.completedEvents.Add(chosen.eventId);
                 }
 
-                playedFullHere++;
+                if (chosen.countsTowardCap) playedFullHere++;
                 lastFiredInChain = chosen.eventId;
 
                 ExecuteActions(chosen.onStartAction, rt);

@@ -1,11 +1,11 @@
 profile,run,avg_gx_h31,avg_gx_h60,min_mh,min_ph,burnout_first_day,burnout_count,max_rumor,max_rumor_first_day,rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas
 Balanced,setup_balancing,82.0,88.8,51,48,0,0,0,0,0,0,0,LULUS,35,100,100,100,0,3,END_E1,4,13,0,LULUS
 PureAcademic,setup_balancing,7.3,0.0,5,9,2,41,3,33,14,21,33,LULUS,57,0,98,100,0,0,END_E3,0,1,2,LULUS
-PureSocial,setup_balancing,75.0,80.0,33,11,7,35,1,16,16,0,0,GAGAL,34,73,11,68,0,3,END_E2,3,5,1,GAGAL
+PureSocial,setup_balancing,75.0,80.0,33,9,7,34,1,16,16,0,0,GAGAL,34,78,13,66,0,3,END_E2,3,5,1,GAGAL
 Penyendiri,setup_balancing,9.5,0.0,6,52,25,1,3,38,19,26,38,LULUS,32,12,100,100,0,0,END_E3,0,1,2,LULUS
 Balanced,setup_arcgate,82.0,88.8,51,48,0,0,0,0,0,0,0,LULUS,35,100,100,100,0,3,END_E1,4,13,0,LULUS
 PureAcademic,setup_arcgate,7.3,0.0,5,9,2,41,3,33,14,21,33,LULUS,57,0,98,100,0,0,END_E3,0,1,2,LULUS
-PureSocial,setup_arcgate,75.0,80.0,33,11,7,35,1,16,16,0,0,GAGAL,34,73,11,68,0,3,END_E2,3,5,1,GAGAL
+PureSocial,setup_arcgate,75.0,80.0,33,9,7,34,1,16,16,0,0,GAGAL,34,78,13,66,0,3,END_E2,3,5,1,GAGAL
 Penyendiri,setup_arcgate,9.5,0.0,6,52,25,1,3,38,19,26,38,LULUS,32,12,100,100,0,0,END_E3,0,1,2,LULUS
 CasualBalanced,setup_arcgate,76.3,88.8,51,48,0,0,0,0,0,0,0,LULUS,41,96,100,100,0,3,END_E1,4,16,0,LULUS
 FocusNpc_104_Edelweiss,setup_arcgate,46.5,26.8,23,45,0,0,3,56,37,44,56,LULUS,42,85,100,100,0,3,END_E2,1,6,1,LULUS

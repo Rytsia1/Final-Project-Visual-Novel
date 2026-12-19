@@ -488,7 +488,9 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_save_npc_relations", "interacted_today INTEGER DEFAULT 0" },
         // Aturan sosial revisi 15 Des 2026: kontak tidak langsung hari ini (SO-02 efektif / hadir AK-01)
         { "tbl_npc_relations",      "indirect_contact_today INTEGER DEFAULT 0" },
-        { "tbl_save_npc_relations", "indirect_contact_today INTEGER DEFAULT 0" }
+        { "tbl_save_npc_relations", "indirect_contact_today INTEGER DEFAULT 0" },
+        // Minor event tidak memakan jatah event_max_per_trigger (keputusan 20 Des 2026)
+        { "tbl_events",             "counts_toward_cap INTEGER DEFAULT 1" }
     };
 
     /// <summary>

@@ -80,3 +80,9 @@ INSERT OR REPLACE INTO tbl_epilogues (npc_id, arc_status, source_ending_code, st
 (102, 'TUNTAS', 'END_LI_HAORAN', 8721), (102, 'SEBAGIAN', 'END_LI_HAORAN', 8722), (102, 'TERLEWAT', 'END_LI_HAORAN', 8723),
 (103, 'TUNTAS', 'END_YANG_MEI',  8731), (103, 'SEBAGIAN', 'END_YANG_MEI',  8732), (103, 'TERLEWAT', 'END_YANG_MEI',  8733),
 (104, 'TUNTAS', 'END_EDELWEISS', 8741), (104, 'SEBAGIAN', 'END_EDELWEISS', 8742), (104, 'TERLEWAT', 'END_EDELWEISS', 8743);
+
+-- ---------------------------------------------------------------------------
+-- Keputusan 20 Des 2026: minor event tidak memakan jatah event_max_per_trigger
+-- (kolom counts_toward_cap ditambahkan oleh DatabaseManager.ApplySaveSchemaTo, default 1)
+-- ---------------------------------------------------------------------------
+UPDATE tbl_events SET counts_toward_cap = 0 WHERE event_id BETWEEN 1460 AND 1466 OR event_id BETWEEN 1470 AND 1483;

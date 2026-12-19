@@ -215,6 +215,7 @@ public static class SimEventDatasetLoader
                     chainAfter = ge.chainAfter,
                     blockedByStatus = ge.blockedByStatus,
                     isNpcInitiative = ge.isNpcInitiative,
+                    countsTowardCap = ge.countsTowardCap,
                     conditionExpr = ge.conditionExpr ?? "",
                     onStartAction = ge.onStartAction ?? "",
                     onCompleteAction = ge.onCompleteAction ?? "",

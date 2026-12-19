@@ -1,21 +1,21 @@
 [Licensing::Module] Trying to connect to existing licensing client channel...
 Built from '6000.3/staging' branch; Version is '6000.3.16f1 (a56f230f6470) revision 10841891'; Using compiler version '194234433'; Build Type 'Release'
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Dios" at "2026-12-19T18:26:37.989145Z"
 OS: 'Windows 11  (10.0.26300) CoreSingleLanguage' Language: 'en' Physical Memory: 23800 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Dios" at "2026-12-19T18:45:57.2953292Z"
 Process architecture: x64
-Date: 2026-12-19T18:26:37Z
+Date: 2026-12-19T18:45:57Z
 [Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 20824, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.1.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.19.0+4cc3dda
-  Session Id:              813d6adb21734a37afda7b657c474f67
+  Session Id:              ab77ebf9a58e488eb260707724e459ab
   Correlation Id:          6c574658a27a9be1c8be279affc4567b
-  External correlation Id: 5343528329264562734
+  External correlation Id: 7098292664194785278
   Machine Id:              fdlY6d+t/sKIIoak6xCepLjHybg=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Dios" (connect: 0.00s, validation: 0.00s, handshake: 0.10s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Dios-notifications" at "2026-12-19T18:26:38.0935425Z"
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Dios" (connect: 0.00s, validation: 0.00s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Dios-notifications" at "2026-12-19T18:45:57.3912421Z"
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -75,16 +75,16 @@ D:/Folder dio/Porto/My project (1)
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
     "memorysetup-temp-allocator-size-cloud-worker=32768"
-Player connection [34676]  Target information:
+Player connection [22764]  Target information:
 
-Player connection [34676]  * "[IP] 192.168.100.15 [Port] 55504 [Flags] 2 [Guid] 3259468804 [EditorId] 3259468804 [Version] 1048832 [Id] WindowsEditor(7,Rikorin) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [22764]  * "[IP] 192.168.100.15 [Port] 55504 [Flags] 2 [Guid] 1733922947 [EditorId] 1733922947 [Version] 1048832 [Id] WindowsEditor(7,Rikorin) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [34676] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [34676] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [22764] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [22764] Host joined alternative multi-casting on [225.0.0.222:34997]...
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-28176" after 0.3 seconds.
+[Package Manager] Connected to IPC stream "Upm-28016" after 0.3 seconds.
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 [Physics::Module] Selected backend.
@@ -93,7 +93,7 @@ Library Redirect Path: Library/
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-Refreshing native plugins compatible for Editor in 3.96 ms, found 1 plugins.
+Refreshing native plugins compatible for Editor in 4.10 ms, found 1 plugins.
 Preloading 0 native plugins for Editor in 0.00 ms.
 Initialize engine version: 6000.3.16f1 (a56f230f6470)
 [Subsystems] Discovering subsystems at path F:/Game Engine/Unity Engine/Editor/Data/Resources/UnitySubsystems
@@ -108,7 +108,7 @@ Initialize mono
 Mono path[0] = 'F:/Game Engine/Unity Engine/Editor/Data/Managed'
 Mono path[1] = 'F:/Game Engine/Unity Engine/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'F:/Game Engine/Unity Engine/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56176
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56016
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
 ImportWorker Server TCP listen port: 0
@@ -118,41 +118,41 @@ Registering precompiled unity dll's ...
 Register platform support module: F:/Game Engine/Unity Engine/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
 Register platform support module: F:/Game Engine/Unity Engine/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
 Registered in 0.001749 seconds.
-- Loaded All Assemblies, in  0.485 seconds
+- Loaded All Assemblies, in  0.447 seconds
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  0.521 seconds
-Domain Reload Profiling: 1007ms
-	BeginReloadAssembly (168ms)
+- Finished resetting the current domain, in  0.468 seconds
+Domain Reload Profiling: 915ms
+	BeginReloadAssembly (159ms)
 		ExecutionOrderSort (0ms)
 		DisableScriptedObjects (0ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (19ms)
-	RebuildCommonClasses (43ms)
-	RebuildNativeTypeToScriptingClass (12ms)
-	initialDomainReloadingComplete (51ms)
-	LoadAllAssembliesAndSetupDomain (211ms)
-		LoadAssemblies (149ms)
+		CreateAndSetChildDomain (12ms)
+	RebuildCommonClasses (42ms)
+	RebuildNativeTypeToScriptingClass (11ms)
+	initialDomainReloadingComplete (46ms)
+	LoadAllAssembliesAndSetupDomain (188ms)
+		LoadAssemblies (147ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (206ms)
-			TypeCache.Refresh (203ms)
-				TypeCache.ScanAssembly (185ms)
+		AnalyzeDomain (184ms)
+			TypeCache.Refresh (182ms)
+				TypeCache.ScanAssembly (168ms)
 			BuildScriptInfoCaches (0ms)
 			ResolveRequiredComponents (1ms)
-	FinalizeReload (522ms)
+	FinalizeReload (469ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (460ms)
+		SetupLoadedEditorAssemblies (423ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (68ms)
-			SetLoadedEditorAssemblies (5ms)
-			BeforeProcessingInitializeOnLoad (106ms)
-			ProcessInitializeOnLoadAttributes (170ms)
-			ProcessInitializeOnLoadMethodAttributes (110ms)
+			InitializePlatformSupportModulesInManaged (59ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (95ms)
+			ProcessInitializeOnLoadAttributes (156ms)
+			ProcessInitializeOnLoadMethodAttributes (108ms)
 			AfterProcessingInitializeOnLoad (0ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
@@ -235,7 +235,8 @@ Application.AssetDatabase Initial Refresh Start
     com.unity.shadergraph@17.3.0 (location: D:\Folder dio\Porto\My project (1)\Library\PackageCache\com.unity.shadergraph@138213decc3c)
     com.unity.render-pipelines.universal-config@17.0.3 (location: D:\Folder dio\Porto\My project (1)\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
 [Subsystems] No new subsystems found in resolved package list.
-[Package Manager] Done registering packages in 0.05 seconds
+[Package Manager] Done registering packages in 0.04 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
 Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://localhost:80
 info: Microsoft.Hosting.Lifetime[0]
@@ -251,8 +252,8 @@ info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 42.4206ms
-Refreshing native plugins compatible for Editor in 4.17 ms, found 7 plugins.
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 40.0249ms
+Refreshing native plugins compatible for Editor in 4.14 ms, found 7 plugins.
 Starting: F:\Game Engine\Unity Engine\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: D:/Folder dio/Porto/My project (1)
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
@@ -270,112 +271,186 @@ info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 59.2335ms
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 56.4097ms
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s383ms
-[1290/1699  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-*** Tundra build success (0.33 seconds), 1 items updated, 1699 evaluated
-AssetDatabase: script compilation time: 0.934475s
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 139 defines and 365 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Collections, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with Library\Bee\artifacts\1900b0aE.dag\Unity.Collections.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEditor.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with F:\Game Engine\Unity Engine\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null with F:\Game Engine\Unity Engine\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil.Rocks, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@6bb9aca3ef38\Unity.Burst.CodeGen\Unity.Burst.Cecil.Rocks.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 456.7331ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 137 defines and 391 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 55.4752ms
+ExitCode: 0 Duration: 5s726ms
+[1288/1699  0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[1691/1699  2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[1692/1699  0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Scripts\Editor\VerticalSliceDatabaseSeeder.cs(374,16): warning CS0219: The variable 'spriteEdelweiss' is assigned but its value is never used
+
+Assets\Scripts\Editor\TokimekiIntegrityValidator.cs(331,14): warning CS0219: The variable 'callbackExecuted' is assigned but its value is never used
+[1693/1699  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 139 defines and 365 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1694/1699  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1695/1699  0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 137 defines and 391 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Pipeline.CodeGen.HotReloadInPlaceILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[1696/1699  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[1697/1699  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1698/1699  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (5.68 seconds), 9 items updated, 1699 evaluated
+Assets\Scripts\Editor\VerticalSliceDatabaseSeeder.cs(374,16): warning CS0219: The variable 'spriteEdelweiss' is assigned but its value is never used
+Assets\Scripts\Editor\TokimekiIntegrityValidator.cs(331,14): warning CS0219: The variable 'callbackExecuted' is assigned but its value is never used
+AssetDatabase: script compilation time: 6.281885s
 Begin MonoManager ReloadAssembly
 Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.Symbol file LoadedFromMemory is not a mono symbol file
 Symbol file LoadedFromMemory is not a mono symbol file
-- Loaded All Assemblies, in  1.398 seconds
-Refreshing native plugins compatible for Editor in 3.96 ms, found 7 plugins.
+- Loaded All Assemblies, in  3.063 seconds
+Refreshing native plugins compatible for Editor in 3.99 ms, found 7 plugins.
 Native extension for WindowsStandalone target not found
 Native extension for WebGL target not found
-Refreshing native plugins compatible for Editor in 4.61 ms, found 7 plugins.
-Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.Refreshing native plugins compatible for Editor in 4.10 ms, found 7 plugins.
-Start HTTP server: port:7801
+Refreshing native plugins compatible for Editor in 4.10 ms, found 7 plugins.
+Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.Duplicate assembly 'System.Runtime.CompilerServices.Unsafe.dll' with different versions detected, using 'Packages/com.unity.collections/Unity.Collections.Tests/System.Runtime.CompilerServices.Unsafe/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a' and ignoring 'Packages/com.unity.pipeline/Runtime/Plugins/CodeAnalysis/System.Runtime.CompilerServices.Unsafe.dll, AssemblyName=System.Runtime.CompilerServices.Unsafe, Version=4.0.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'.Refreshing native plugins compatible for Editor in 4.29 ms, found 7 plugins.
+Start HTTP server: port:7800
 [Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
 [Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
 [Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Mono: successfully reloaded assembly
-- Finished resetting the current domain, in  5.820 seconds
-Domain Reload Profiling: 7216ms
-	BeginReloadAssembly (351ms)
+- Finished resetting the current domain, in  5.907 seconds
+Domain Reload Profiling: 8969ms
+	BeginReloadAssembly (329ms)
 		ExecutionOrderSort (0ms)
-		DisableScriptedObjects (59ms)
+		DisableScriptedObjects (35ms)
 		BackupInstance (0ms)
 		ReleaseScriptingObjects (0ms)
-		CreateAndSetChildDomain (145ms)
-	RebuildCommonClasses (35ms)
+		CreateAndSetChildDomain (150ms)
+	RebuildCommonClasses (34ms)
 	RebuildNativeTypeToScriptingClass (11ms)
-	initialDomainReloadingComplete (55ms)
-	LoadAllAssembliesAndSetupDomain (943ms)
-		LoadAssemblies (494ms)
+	initialDomainReloadingComplete (53ms)
+	LoadAllAssembliesAndSetupDomain (2634ms)
+		LoadAssemblies (2150ms)
 		RebuildTransferFunctionScriptingTraits (0ms)
-		AnalyzeDomain (563ms)
-			TypeCache.Refresh (450ms)
-				TypeCache.ScanAssembly (426ms)
-			BuildScriptInfoCaches (97ms)
+		AnalyzeDomain (585ms)
+			TypeCache.Refresh (468ms)
+				TypeCache.ScanAssembly (445ms)
+			BuildScriptInfoCaches (100ms)
 			ResolveRequiredComponents (11ms)
-	FinalizeReload (5820ms)
+	FinalizeReload (5907ms)
 		ReleaseScriptCaches (0ms)
 		RebuildScriptCaches (0ms)
-		SetupLoadedEditorAssemblies (5596ms)
+		SetupLoadedEditorAssemblies (5726ms)
 			LogAssemblyErrors (0ms)
-			InitializePlatformSupportModulesInManaged (24ms)
+			InitializePlatformSupportModulesInManaged (25ms)
 			SetLoadedEditorAssemblies (4ms)
-			BeforeProcessingInitializeOnLoad (228ms)
-			ProcessInitializeOnLoadAttributes (4951ms)
-			ProcessInitializeOnLoadMethodAttributes (386ms)
+			BeforeProcessingInitializeOnLoad (236ms)
+			ProcessInitializeOnLoadAttributes (5040ms)
+			ProcessInitializeOnLoadMethodAttributes (418ms)
 			AfterProcessingInitializeOnLoad (2ms)
 			EditorAssembliesLoaded (0ms)
 		ExecutionOrderSort2 (0ms)
-		AwakeInstancesAfterBackupRestoration (22ms)
-Start importing Assets/StreamingAssets/game_database.db using Guid(e2295fd7954d4e1498c1f4e26c63b990) (DefaultImporter) -> (artifact id: 'c480b738bc7a2596da03e9c17faa347c') in 0.0710076 seconds
-Start importing Assets/Scripts/Editor/Seeds/aturan_sosial_15des_v1.sql using Guid(22e7ab7690eca9b43aa7ff81df216d28) (DefaultImporter) -> (artifact id: '43b3ffd85ef0e62c2aff6c57ceade58d') in 0.0082672 seconds
-Refreshing native plugins compatible for Editor in 3.86 ms, found 7 plugins.
-Preloading 1 native plugins for Editor in 0.07 ms.
-Asset Pipeline Refresh (id=c52bf4e8842d509408f2f735ba448520): Total: 9.675 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+		AwakeInstancesAfterBackupRestoration (21ms)
+Start importing Assets/Scripts/Editor/Seeds/aturan_sosial_15des_v1.sql using Guid(22e7ab7690eca9b43aa7ff81df216d28) (DefaultImporter) -> (artifact id: '1dcd694c3839acd55745b3966683d27d') in 0.0477782 seconds
+Refreshing native plugins compatible for Editor in 4.18 ms, found 7 plugins.
+Preloading 1 native plugins for Editor in 0.06 ms.
+Asset Pipeline Refresh (id=9080e44a664ef224db9f0dd212b72f33): Total: 16.816 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	Summary:
-		Imports: total=2 (actual=2, local cache=0, cache server=0)
-		Asset DB Process Time: managed=12 ms, native=6754 ms
-		Asset DB Callback time: managed=415 ms, native=63 ms
-		Scripting: domain reloads=1, domain reload time=1398 ms, compile time=940 ms, other=88 ms
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=7 ms, native=6790 ms
+		Asset DB Callback time: managed=522 ms, native=58 ms
+		Scripting: domain reloads=1, domain reload time=3063 ms, compile time=6283 ms, other=89 ms
 		Project Asset Count: scripts=2410, non-scripts=6520
-		Asset File Changes: new=0, changed=2, moved=0, deleted=0
+		Asset File Changes: new=0, changed=6, moved=0, deleted=0
 		Scan Filter Count: 0
 	InvokeCustomDependenciesCallbacks: 0.001ms
-	InvokePackagesCallback: 56.700ms
-	ApplyChangesToAssetFolders: 0.772ms
-	Scan: 290.428ms
-	OnSourceAssetsModified: 1.223ms
-	CategorizeAssetsWithTransientArtifact: 92.337ms
-	ProcessAssetsWithTransientArtifactChanges: 125.734ms
-	CategorizeAssets: 103.790ms
-	ImportOutOfDateAssets: 5930.010ms (4899.355ms without children)
-		ImportManagerImport: 87.739ms (7.156ms without children)
-			ImportInProcess: 80.550ms
-			UpdateCategorizedAssets: 0.032ms
-		CompileScripts: 940.366ms
-		ReloadNativeAssets: 0.038ms
-		UnloadImportedAssets: 0.721ms
+	InvokePackagesCallback: 48.903ms
+	ApplyChangesToAssetFolders: 0.828ms
+	Scan: 255.690ms
+	OnSourceAssetsModified: 1.109ms
+	CategorizeAssetsWithTransientArtifact: 96.209ms
+	ProcessAssetsWithTransientArtifactChanges: 139.080ms
+	CategorizeAssets: 105.338ms
+	ImportOutOfDateAssets: 5978.405ms (-359.955ms without children)
+		ImportManagerImport: 51.416ms (1.746ms without children)
+			ImportInProcess: 49.641ms
+			UpdateCategorizedAssets: 0.029ms
+		CompileScripts: 6283.450ms
+		ReloadNativeAssets: 0.041ms
+		UnloadImportedAssets: 0.796ms
 		ReloadImportedAssets: 0.000ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.051ms
-		InitializingProgressBar: 0.007ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.701ms
+		InitializingProgressBar: 0.008ms
 		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
-		OnDemandSchedulerStart: 0.732ms
-	PostProcessAllAssets: 415.451ms
-	Hotreload: 8.307ms
+		OnDemandSchedulerStart: 0.946ms
+	PostProcessAllAssets: 524.974ms
+	Hotreload: 8.746ms
 	GatherAllCurrentPrimaryArtifactRevisions: 0.003ms
-	UnloadStreamsBegin: 5.295ms
-	PersistCurrentRevisions: 0.297ms
+	UnloadStreamsBegin: 4.853ms
+	PersistCurrentRevisions: 0.314ms
 	UnloadStreamsEnd: 0.002ms
-	GenerateScriptTypeHashes: 4.662ms
-	Untracked: 2644.991ms
+	GenerateScriptTypeHashes: 3.516ms
+	Untracked: 9651.953ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 7.155ms
+Scanning for USB devices : 7.692ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Under the Same Sky
 Unloading 62 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 11248 unused Assets / (6.2 MB). Loaded Objects now: 12131.
-Memory consumption went from 293.4 MB to 287.1 MB.
-Total: 27.355600 ms (FindLiveObjects: 1.208500 ms CreateObjectMapping: 1.324500 ms MarkObjects: 20.185700 ms  DeleteObjects: 4.635500 ms)
+Memory consumption went from 280.6 MB to 274.4 MB.
+Total: 28.014800 ms (FindLiveObjects: 1.310800 ms CreateObjectMapping: 1.459100 ms MarkObjects: 20.562000 ms  DeleteObjects: 4.681200 ms)
 
 <color=green>[Migrasi Aturan Sosial 15 Des]</color> Berhasil diterapkan ke: D:/Folder dio/Porto/My project (1)/Assets/StreamingAssets\game_database.db
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
@@ -443,10 +518,10 @@ DatabaseMigrationEditor:ApplySocialRules15DesMigration () (at Assets/Scripts/Edi
 Batchmode quit successfully invoked - shutting down!
 Pipeline Server stopped
 Curl error 42: Callback aborted
-Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: '3786dfaa7e93f0039d9e967689c2621e') in 0.0024994 seconds
-Refreshing native plugins compatible for Editor in 7.55 ms, found 7 plugins.
-Preloading 1 native plugins for Editor in 0.09 ms.
-Asset Pipeline Refresh (id=3a4b49e6a0127664a9572b6ab3d4a54f): Total: 0.140 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/EditorBuildSettings.asset using Guid(0000000000000000b000000000000000) (LibraryAssetImporter) -> (artifact id: '3786dfaa7e93f0039d9e967689c2621e') in 0.014658 seconds
+Refreshing native plugins compatible for Editor in 4.57 ms, found 7 plugins.
+Preloading 1 native plugins for Editor in 0.07 ms.
+Asset Pipeline Refresh (id=7c928e6a5046ed44f8ac4ca64e161d82): Total: 0.172 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.
@@ -456,14 +531,14 @@ Input System module state changed to: Shutdown.
 [Licensing::IpcConnector] LicenseClient-Dios channel disconnected successfully.
 AcceleratorClientConnectionCallback - disconnected - :0
 Cleanup mono
-abort_threads: Failed aborting id: 0000000000008684, mono_thread_manage will ignore it
+abort_threads: Failed aborting id: 000000000000649C, mono_thread_manage will ignore it
 
-abort_threads: Failed aborting id: 0000000000008BDC, mono_thread_manage will ignore it
+abort_threads: Failed aborting id: 00000000000033FC, mono_thread_manage will ignore it
 
-abort_threads: Failed aborting id: 0000000000008684, mono_thread_manage will ignore it
+abort_threads: Failed aborting id: 000000000000649C, mono_thread_manage will ignore it
 
-abort_threads: Failed aborting id: 0000000000008BDC, mono_thread_manage will ignore it
+abort_threads: Failed aborting id: 00000000000033FC, mono_thread_manage will ignore it
 
-debugger-agent: Unable to listen on 3344
+debugger-agent: Unable to listen on 3352
 Exiting batchmode successfully now!
 Exiting without the bug reporter. Application will terminate with return code 0

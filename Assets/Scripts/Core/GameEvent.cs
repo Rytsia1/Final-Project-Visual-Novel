@@ -43,6 +43,7 @@ public class GameEvent
     public int? chainAfter = null;
     public string blockedByStatus = null;
     public bool isNpcInitiative = false;
+    public bool countsTowardCap = true; // false = minor event: tidak memakan jatah event_max_per_trigger
     public string conditionExpr = "";
     public string onStartAction = "";
     public string onCompleteAction = "";
@@ -133,6 +134,7 @@ public class GameEvent
             ? row["blocked_by_status"].ToString().Trim()
             : null;
         evt.isNpcInitiative = row.Table.Columns.Contains("is_npc_initiative") && row["is_npc_initiative"] != DBNull.Value && Convert.ToInt32(row["is_npc_initiative"]) == 1;
+        evt.countsTowardCap = !(row.Table.Columns.Contains("counts_toward_cap") && row["counts_toward_cap"] != DBNull.Value && Convert.ToInt32(row["counts_toward_cap"]) == 0);
         evt.conditionExpr = row.Table.Columns.Contains("condition_expr") && row["condition_expr"] != DBNull.Value
             ? row["condition_expr"].ToString().Trim()
             : "";

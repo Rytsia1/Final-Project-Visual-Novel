@@ -5,33 +5,32 @@ Hasil mentah: `test_results_editmode.xml`, log: `test_log.txt`.
 
 | Total | Lolos | Gagal | Durasi |
 |---|---|---|---|
-| 237 | 235 | 2 | 27,4 dtk |
+| 237 | 237 | 0 | lihat `test_results_editmode.xml` |
 
 Tes BVA baru `AturanSosial15DesBvaTests`: 33/33 lolos (termasuk skenario regresi 60 hari, hasilnya di `regresi_skenario_60hari.txt`).
 
-## Tes yang gagal (dibiarkan gagal; perlu keputusan)
+## Kegagalan Fase 7i/7j: diselesaikan (keputusan 20 Des 2026: "Minor tak makan jatah")
 
-Kedua kegagalan punya penyebab yang sama dan **bukan** kesalahan hitung aturan sosial. Tesnya tidak diubah karena kegagalan ini memperlihatkan perilaku nyata, bukan aturan lama yang sudah diganti.
+Run pertama gagal di dua tes:
+- `Fase7iMinorEventsBvaTests…T17`;
+- `Fase7jPintuArcBvaTests…Case14`.
 
-1. `Fase7iMinorEventsBvaTests.Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass`.
-   T17 [PureSocial]: AT H60 dengan minor event = 11, tanpa minor event = 13.
-2. `Fase7jPintuArcBvaTests.Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14`.
-   [PureSocial]: AT H60 dengan event pintu = 11, tanpa = 13.
+Keduanya karena drift AT PureSocial (11 vs 13).
 
-**Penyebab** (dilacak hari demi hari dengan skrip diagnosa sementara, yang sudah dihapus):
+Penyebabnya, pada H17 Siang ada tiga event yang memenuhi syarat sekaligus:
+- minor 1463 "Besok Libur" (prioritas 62);
+- pintu 1491 (50);
+- EVT-8 "Belajar Bersama Li Haoran" (40, GX Haoran ≥ 40).
 
-- Pada H17 Siang ada tiga event BLOCK_START yang memenuhi syarat sekaligus:
-  - minor 1463 "Besok Libur" (prioritas 62);
-  - pintu 1491 "Ruang Latihan" (50);
-  - EVT-8 "Belajar Bersama Li Haoran" (40, syarat GX Haoran ≥ 40, ONCE).
-- `event_max_per_trigger = 2`, jadi salah satu tergeser. Bila 1463 dan 1491 ada, EVT-8 tidak jalan hari itu. Bila salah satunya dibuang, EVT-8 jalan.
-- EVT-8 mengubah PH/AT/AP dan alur hari berikutnya.
-- Dengan aturan baru, Guanxi Haoran mencapai 40 tepat di H17. Di versi 9 Des, hari itu tidak bertabrakan dengan event lain. Invarian "minor event/pintu tidak mengubah stat" selama ini lolos karena kebetulan jadwal, bukan karena dijamin.
+Dengan `event_max_per_trigger = 2`, EVT-8 tergeser. Dengan aturan baru, GX Haoran baru mencapai 40 tepat di H17.
 
-**Pilihan:**
-- (a) Minor event dan event pintu tidak memakan jatah `event_max_per_trigger`.
-- (b) Event ber-stat (seperti EVT-8) diberi prioritas di atas minor/pintu.
-- (c) Invarian tes dilonggarkan menjadi "tanpa softlock dan tanpa event ganda".
+**Perbaikan:**
+- Kolom baru `tbl_events.counts_toward_cap` (default 1). Seed mengisi 0 untuk 21 minor event (1460–1466, 1470–1483).
+- Simulator (`SimEventRunner`): minor event tetap tunduk pada pengecekan jatah (masih bisa ditunda bila blok sudah penuh, T16 tetap lolos), tetapi tidak menambah hitungan slot.
+- Runtime (`EventManager`): setelah minor event selesai tanpa rantai, titik cek yang sama dievaluasi ulang untuk event berikutnya.
+- Event pintu (1490–1495) tetap memakan jatah.
+
+**Hasil:** tes tidak diubah dan sekarang lolos. AT/AP H60 PureSocial kembali 13/66, sama dengan 9 Des.
 
 ## Tes lama yang diperbarui (gagal karena aturannya memang berubah)
 

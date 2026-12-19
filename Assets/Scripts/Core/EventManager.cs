@@ -47,6 +47,8 @@ public class EventManager : MonoBehaviour
     private EventTriggerPoint _currentTriggerPoint = EventTriggerPoint.BLOCK_START;
     private string _currentTriggerParam = null;
     private int _eventsPlayedInCurrentTrigger = 0;
+    private IList<(EventTriggerPoint tp, string param)> _currentTriggerChecks;
+    private bool _currentMainStoryOnly;
     private Action _pendingSequenceCallback = null;
     private bool _pendingConsumeSlotOnComplete = false;
 
@@ -372,7 +374,9 @@ public class EventManager : MonoBehaviour
 
             _currentTriggerPoint = primaryTriggerPoint;
             _currentTriggerParam = primaryTriggerParam;
-            _eventsPlayedInCurrentTrigger = 1;
+            _currentTriggerChecks = triggerChecks;
+            _currentMainStoryOnly = mainStoryOnly;
+            _eventsPlayedInCurrentTrigger = top.evt.countsTowardCap ? 1 : 0;
             _pendingSequenceCallback = onSequenceFinished;
 
             ExecuteEvent(top.evt, top.matchedTp);
@@ -746,6 +750,13 @@ public class EventManager : MonoBehaviour
             return;
         }
 
+        // Minor event tidak memakan jatah: evaluasi ulang titik cek yang sama untuk event berikutnya (sama dengan SimEventRunner)
+        if (!e.countsTowardCap && _currentTriggerChecks != null &&
+            TryTriggerInternal(_currentTriggerChecks, _currentTriggerPoint, _currentTriggerParam, _pendingSequenceCallback, _currentMainStoryOnly))
+        {
+            return;
+        }
+
         // Rangkaian pada titik cek ini selesai
         EventTriggerPoint finishedTp = _currentTriggerPoint;
         Action callback = _pendingSequenceCallback;
@@ -855,7 +866,7 @@ public class EventManager : MonoBehaviour
             return false;
         }
 
-        _eventsPlayedInCurrentTrigger++;
+        if (next.evt.countsTowardCap) _eventsPlayedInCurrentTrigger++;
         ExecuteEvent(next.evt, next.tp);
         return true;
     }
