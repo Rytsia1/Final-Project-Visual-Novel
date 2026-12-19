@@ -1,0 +1,521 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using NUnit.Framework;
+using Tokimemo.Simulation;
+using UnityEngine;
+
+/// <summary>
+/// BVA aturan sosial Bab 3 revisi 15 Des 2026 (Persamaan 3.2, 3.3, Tabel 3.5-3.7, Tabel 3.11)
+/// dan skenario regresi 60 hari (hasil ditulis ke Analytics/2026-12-revisi-sosial/regresi_skenario_60hari.txt).
+/// Semua tes memakai SimState + ActivityRules/SocialRules, jalur yang sama dengan runtime (SocialManager mendelegasikan ke SocialRules).
+/// </summary>
+[TestFixture]
+public class AturanSosial15DesBvaTests
+{
+    private BalanceConfig _cfg;
+    private Dictionary<string, ActivityDefinition> _catalog;
+
+    private const int XB = 101, LH = 102, YM = 103, EA = 104;
+    private const int WednesdayDay = 31; // (31 - 1) % 7 == 2 -> Rabu; Siang Rabu tanpa slot terkunci
+
+    [SetUp]
+    public void SetUp()
+    {
+        _cfg = BalanceConfig.CreateDefaults(suppressWarnings: true);
+        _catalog = ActivityDefinition.CreateDefaultV1Catalog();
+        NpcPresence.ResetToDefault();
+    }
+
+    // ------------------------------------------------------------------
+    // Helper
+    // ------------------------------------------------------------------
+
+    private SimState NewAllKnownState(int day)
+    {
+        var s = SimState.CreateNewGame(_cfg);
+        foreach (var r in s.relations) if (r.affectionState < 0) r.affectionState = 0;
+        s.day = day;
+        s.timeBlock = SimTimeBlock.Siang;
+        return s;
+    }
+
+    private ActivityOutcome Do(SimState s, string code, ActivityChoice ch = null)
+    {
+        var outc = ActivityRules.Resolve(_catalog[code], s, _cfg, ch);
+        if (outc.valid) ActivityRules.ApplyOutcome(s, outc, _cfg);
+        return outc;
+    }
+
+    private ActivityOutcome So02(SimState s, int npcId) =>
+        Do(s, "SO-02", new ActivityChoice { targetNpcId = npcId, weChatChoices = WeChatMessageChoices.PoliteDefault });
+
+    private static int FirstWorkdayFrom(int day)
+    {
+        while (!CalendarDays.IsWorkday(day)) day++;
+        return day;
+    }
+
+    private SocialEndOfDayResult Eod(SimState s) =>
+        SocialRules.ProcessEndOfDay(s.relations, s.day, s.rumorLevel3ExplodedOnce, _cfg);
+
+    // ------------------------------------------------------------------
+    // 1. SO-02: DS 2 / 3 / 4
+    // ------------------------------------------------------------------
+
+    [TestCase(2, false)]
+    [TestCase(3, true)]
+    [TestCase(4, true)]
+    public void So02_DsBoundary_EffectiveAndDsReset(int ds, bool expectEffective)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var ea = s.FindRelation(EA);
+        ea.guanxiScore = 10;
+        ea.lonelinessMeter = 40;
+        ea.daysSinceLastInteract = ds;
+
+        var outc = So02(s, EA);
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.AreEqual(!expectEffective, outc.so02Ineffective);
+        Assert.AreEqual(expectEffective ? 15 : 10, ea.guanxiScore, "GX +5 hanya bila efektif");
+        Assert.AreEqual(expectEffective ? 0 : ds, ea.daysSinceLastInteract, "DS direset hanya bila efektif");
+        Assert.IsFalse(ea.interactedToday, "SO-02 bukan tatap muka");
+        if (!expectEffective) StringAssert.Contains(SocialRules.So02IneffectiveNote, outc.summaryNote);
+
+        Eod(s);
+        Assert.AreEqual(expectEffective ? 35 : 45, ea.lonelinessMeter, "Efektif: LN -5; tidak efektif: NPC hadir tanpa kontak LN +5");
+        Assert.AreEqual(expectEffective ? 0 : ds + 1, ea.daysSinceLastInteract);
+    }
+
+    // ------------------------------------------------------------------
+    // 2. Batas Guanxi SO-02: 24 / 25 / 26
+    // ------------------------------------------------------------------
+
+    [TestCase(24, 25)]
+    [TestCase(25, 25)]
+    [TestCase(26, 26)]
+    public void So02_GuanxiCap_NeverAbove25_NeverLowered(int gxBefore, int gxAfter)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var lh = s.FindRelation(LH);
+        lh.guanxiScore = gxBefore;
+        lh.daysSinceLastInteract = 3;
+
+        var outc = So02(s, LH);
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.IsFalse(outc.so02Ineffective);
+        Assert.AreEqual(gxAfter, lh.guanxiScore);
+        Assert.AreEqual(0, lh.daysSinceLastInteract, "Tetap efektif (DS reset) walau GX sudah di batas");
+    }
+
+    [Test]
+    public void So02_ToXiangBai_EtiquettePenaltyAppliesEvenWhenIneffective()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var xb = s.FindRelation(XB);
+        xb.guanxiScore = 20;
+        xb.daysSinceLastInteract = 0; // tidak efektif
+        int ceBefore = s.ce;
+
+        var rude = new WeChatMessageChoices { useCasualNi = true };
+        var outc = Do(s, "SO-02", new ActivityChoice { targetNpcId = XB, weChatChoices = rude });
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.IsTrue(outc.so02Ineffective);
+        Assert.AreEqual(20 + _cfg.WeChatNiPenalty, xb.guanxiScore, "Modifier D tetap berlaku pada pesan tidak efektif");
+        Assert.AreEqual(ceBefore, s.ce, "Tidak ada bonus CE saat tidak efektif");
+
+        // Pesan sopan & efektif ke Xiang Bai: GX +5 (dibatasi 25) dan CE +wechat_pass_ce_greet
+        var s2 = NewAllKnownState(WednesdayDay);
+        var xb2 = s2.FindRelation(XB);
+        xb2.guanxiScore = 20;
+        xb2.daysSinceLastInteract = 3;
+        int ce2 = s2.ce;
+        So02(s2, XB);
+        Assert.AreEqual(25, xb2.guanxiScore);
+        Assert.AreEqual(ce2 + _cfg.WeChatPassCeGreet, s2.ce);
+    }
+
+    [Test]
+    public void So02AndLecture_DoNotCountAsSocialForNoSocialMhPenalty()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.FindRelation(EA).daysSinceLastInteract = 5;
+        So02(s, EA);
+        var eod = ActivityRules.AdvanceEndOfDay(s, true, _cfg);
+        Assert.IsTrue(eod.hadNoSocialToday, "SO-02 efektif tidak menghapus penalti hari tanpa sosial");
+
+        int wd = FirstWorkdayFrom(29);
+        var s2 = NewAllKnownState(wd);
+        s2.timeBlock = SimTimeBlock.Pagi;
+        Assert.IsTrue(Do(s2, "AK-01").valid);
+        var eod2 = ActivityRules.AdvanceEndOfDay(s2, true, _cfg);
+        Assert.IsTrue(eod2.hadNoSocialToday, "AK-01 tidak menghapus penalti hari tanpa sosial");
+    }
+
+    // ------------------------------------------------------------------
+    // 3. NPC AWAY: LN tetap, DS tetap naik
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void Away_LonelinessFrozen_DaysSinceStillIncreases()
+    {
+        var s = NewAllKnownState(20); // Yang Mei AWAY Hari 18-24
+        Assert.IsTrue(NpcPresence.IsAway(YM, 20));
+        var ym = s.FindRelation(YM);
+        ym.lonelinessMeter = 40;
+        ym.daysSinceLastInteract = 5;
+
+        Eod(s);
+        Assert.AreEqual(40, ym.lonelinessMeter);
+        Assert.AreEqual(6, ym.daysSinceLastInteract);
+    }
+
+    // ------------------------------------------------------------------
+    // 4. AK-01: LN Xiang Bai turun tanpa reset DS; hari sakit / bolos tidak dihitung
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void Lecture_ReducesXiangBaiLoneliness_WithoutDsReset()
+    {
+        int wd = FirstWorkdayFrom(29);
+        var s = NewAllKnownState(wd);
+        s.timeBlock = SimTimeBlock.Pagi;
+        var xb = s.FindRelation(XB);
+        xb.lonelinessMeter = 30;
+        xb.daysSinceLastInteract = 4;
+
+        var outc = Do(s, "AK-01");
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.AreEqual(IndirectContact.Lecture, xb.indirectContactToday);
+        Assert.IsFalse(xb.interactedToday);
+
+        Eod(s);
+        Assert.AreEqual(25, xb.lonelinessMeter);
+        Assert.AreEqual(5, xb.daysSinceLastInteract, "AK-01 tidak mereset DS");
+    }
+
+    [Test]
+    public void Lecture_SickOrTruantDay_NotCounted()
+    {
+        int wd = FirstWorkdayFrom(29);
+        var s = NewAllKnownState(wd);
+        s.timeBlock = SimTimeBlock.Pagi;
+        s.ph = _cfg.SickPhBelow - 5; // Sakit
+        var xb = s.FindRelation(XB);
+        xb.lonelinessMeter = 30;
+        xb.daysSinceLastInteract = 4;
+
+        Assert.IsFalse(ActivityRules.Check(_catalog["AK-01"], s, _cfg).isAvailable, "Saat sakit AK-01 diganti pilihan izin");
+        var bolos = Do(s, "IZ-03");
+        Assert.IsTrue(bolos.valid, bolos.blockReason);
+        Assert.AreEqual(IndirectContact.None, xb.indirectContactToday);
+        Assert.AreEqual(_cfg.BolosRumor, xb.rumorContribution, "IZ-03 menambah RC +bolos_rumor");
+
+        Eod(s);
+        Assert.AreEqual(35, xb.lonelinessMeter, "Bolos: Xiang Bai hadir tanpa kontak -> LN +5");
+        Assert.AreEqual(5, xb.daysSinceLastInteract);
+    }
+
+    // ------------------------------------------------------------------
+    // 5. RC mulai naik saat LN 89 / 90 / 91 (dicek setelah LN diperbarui)
+    // ------------------------------------------------------------------
+
+    [TestCase(89, 0)]
+    [TestCase(90, 5)]
+    [TestCase(91, 5)]
+    public void RumorContribution_StartsAtLn90(int lnAfterUpdate, int expectedRc)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var ea = s.FindRelation(EA);
+        ea.lonelinessMeter = lnAfterUpdate - _cfg.LnDailyChange; // hadir tanpa kontak -> +R
+        Eod(s);
+        Assert.AreEqual(lnAfterUpdate, ea.lonelinessMeter);
+        Assert.AreEqual(expectedRc, ea.rumorContribution);
+    }
+
+    // ------------------------------------------------------------------
+    // 6. Level rumor dari RC tertinggi: 0 / 1 / 39 / 40 / 99 / 100
+    // ------------------------------------------------------------------
+
+    [TestCase(0, 0)]
+    [TestCase(1, 1)]
+    [TestCase(39, 1)]
+    [TestCase(40, 2)]
+    [TestCase(99, 2)]
+    [TestCase(100, 3)]
+    public void RumorLevel_FromMaxRc(int maxRc, int expectedLevel)
+    {
+        Assert.AreEqual(expectedLevel, SocialRules.RumorLevelFromMaxRc(maxRc, false, _cfg));
+
+        // Melalui akhir hari: RC tertinggi yang dihitung, bukan jumlahnya
+        var s = NewAllKnownState(WednesdayDay);
+        foreach (var r in s.relations) r.interactedToday = true; // LN 0, tidak ada RC baru
+        s.FindRelation(LH).rumorContribution = maxRc;
+        s.FindRelation(YM).rumorContribution = Math.Min(maxRc, 30);
+        var res = Eod(s);
+        Assert.AreEqual(expectedLevel, res.newRumorLevel);
+    }
+
+    // ------------------------------------------------------------------
+    // 7. Ledakan hanya sekali; RC kembali ke 100 setelah ledakan -> level tetap 2
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void Explosion_OnlyOnce_ThenLevelCappedAt2()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        foreach (var r in s.relations) { r.guanxiScore = 40; r.interactedToday = true; }
+        s.FindRelation(EA).rumorContribution = 100;
+        s.FindRelation(LH).rumorContribution = 30;
+        int explosionDay = s.day;
+
+        var eod = ActivityRules.AdvanceEndOfDay(s, true, _cfg);
+        Assert.IsTrue(eod.rumorExplosionTriggered);
+        Assert.AreEqual(3, s.globalRumorLevel);
+        Assert.IsTrue(s.rumorLevel3ExplodedOnce);
+        Assert.AreEqual(explosionDay + _cfg.RumorExplodeSocialLockDays, s.socialLockUntilDay);
+        Assert.IsTrue(s.relations.All(r => r.rumorContribution == 0), "Semua RC = 0 setelah ledakan");
+        Assert.IsTrue(s.relations.All(r => r.guanxiScore == 40 + _cfg.RumorExplodeGxPenalty), "Semua Guanxi -15");
+
+        // Efek MH ledakan berasal dari fungsi bersama
+        var probe = NewAllKnownState(WednesdayDay);
+        probe.FindRelation(EA).rumorContribution = 100;
+        Assert.AreEqual(_cfg.RumorExplodeMhPenalty, SocialRules.ProcessEndOfDay(probe.relations, probe.day, false, _cfg).dMh);
+
+        // RC naik lagi ke 100: tidak ada ledakan kedua, level maksimal 2
+        foreach (var r in s.relations) r.interactedToday = true;
+        s.FindRelation(EA).rumorContribution = 100;
+        var eod2 = ActivityRules.AdvanceEndOfDay(s, true, _cfg);
+        Assert.IsFalse(eod2.rumorExplosionTriggered);
+        Assert.AreEqual(2, s.globalRumorLevel);
+        Assert.AreEqual(100, s.FindRelation(EA).rumorContribution, "RC boleh tetap 100 tanpa ledakan kedua");
+    }
+
+    [Test]
+    public void Explosion_LocksSocialActivitiesForThreeDays()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.FindRelation(EA).rumorContribution = 100;
+        int explosionDay = s.day;
+        ActivityRules.AdvanceEndOfDay(s, true, _cfg);
+
+        for (int d = explosionDay + 1; d <= explosionDay + 4; d++)
+        {
+            s.day = d;
+            s.timeBlock = SimTimeBlock.Malam;
+            var so01 = ActivityRules.Check(_catalog["SO-01"], s, _cfg, EA);
+            var so02 = ActivityRules.Check(_catalog["SO-02"], s, _cfg, EA);
+            bool locked = d <= explosionDay + _cfg.RumorExplodeSocialLockDays;
+            Assert.AreEqual(locked, (so01.reason ?? "").Contains("Rumor meledak"), $"SO-01 Hari {d}: {so01.reason}");
+            Assert.AreEqual(locked, (so02.reason ?? "").Contains("Rumor meledak"), $"SO-02 Hari {d}: {so02.reason}");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 8. Telepon malam: RC -20, LN dan DS tidak berubah (aturan; aktivitas belum ada, usulan SO-09)
+    // ------------------------------------------------------------------
+
+    [Test]
+    public void PhoneCall_ReducesRc20_LnAndDsUnchanged()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var lh = s.FindRelation(LH);
+        lh.rumorContribution = 50;
+        lh.lonelinessMeter = 40;
+        lh.daysSinceLastInteract = 2;
+
+        SocialRules.ApplyRelationDelta(lh, new NpcRelationDelta { npcId = LH, rumorReduction = _cfg.RcReducePhone });
+        Assert.AreEqual(30, lh.rumorContribution);
+        Assert.AreEqual(40, lh.lonelinessMeter);
+        Assert.AreEqual(2, lh.daysSinceLastInteract);
+        Assert.IsFalse(lh.interactedToday);
+        Assert.AreEqual(IndirectContact.None, lh.indirectContactToday);
+
+        Assert.AreEqual(0, SocialRules.ReduceRumor(10, _cfg.RcReducePhone), "RC tidak di bawah 0");
+    }
+
+    [Test]
+    public void MealSo01_ReducesRc30_AndIsFaceToFace()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var ym = s.FindRelation(YM);
+        ym.rumorContribution = 45;
+        ym.lonelinessMeter = 70;
+        ym.daysSinceLastInteract = 6;
+
+        var outc = Do(s, "SO-01", new ActivityChoice { targetNpcId = YM });
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.AreEqual(15, ym.rumorContribution);
+        Assert.IsTrue(ym.interactedToday);
+        Eod(s);
+        Assert.AreEqual(0, ym.lonelinessMeter);
+        Assert.AreEqual(0, ym.daysSinceLastInteract);
+    }
+
+    // ------------------------------------------------------------------
+    // 9. Ending Tabel 3.11: batas G (1/2), J (2/3), R (1/2), lulus/gagal UAS
+    // ------------------------------------------------------------------
+
+    [TestCase(2, 3, 1, true, EndingRules.E1, TestName = "Ending_E1_AllBoundariesMet")]
+    [TestCase(1, 3, 1, true, EndingRules.E2, TestName = "Ending_G1_IsE2")]
+    [TestCase(2, 2, 1, true, EndingRules.E2, TestName = "Ending_J2_IsE2")]
+    [TestCase(2, 3, 2, true, EndingRules.E3, TestName = "Ending_R2_IsE3")]
+    [TestCase(2, 3, 1, false, EndingRules.E2, TestName = "Ending_UasFail_IsE2")]
+    [TestCase(0, 5, 0, true, EndingRules.E3, TestName = "Ending_G0_IsE3")]
+    [TestCase(1, 0, 0, false, EndingRules.E2, TestName = "Ending_G1_R0_IsE2")]
+    public void Ending_Table311(int g, int j, int r, bool uas, string expected)
+    {
+        Assert.AreEqual(expected, EndingRules.Select(new EndingInputs { g = g, j = j, r = r, uasPassed = uas }, _cfg));
+    }
+
+    [Test]
+    public void Ending_InputsFromState()
+    {
+        var s = NewAllKnownState(60);
+        s.FindRelation(XB).guanxiScore = 49;
+        s.FindRelation(LH).guanxiScore = 50;
+        s.FindRelation(YM).guanxiScore = 80;
+        s.FindRelation(EA).guanxiScore = 10;
+        Assert.AreEqual(2, EndingRules.CountG(s.relations, _cfg));
+
+        s.promises.Add(new SimPromise { status = 1 });
+        s.promises.Add(new SimPromise { status = 1 });
+        s.promises.Add(new SimPromise { status = 2 });
+        s.promises.Add(new SimPromise { status = 0 });
+        Assert.AreEqual(1, EndingRules.PromiseBalance(s.promises));
+
+        Assert.IsTrue(EndingRules.IsUasPassed(_cfg.PassTheory, _cfg.PassPractice, _cfg));
+        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.PassTheory - 1, _cfg.PassPractice, _cfg));
+        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.PassTheory, _cfg.PassPractice - 1, _cfg));
+
+        var flags = new HashSet<string> { "ea1_done", "ea2_done", "ea3_done", "lh1_done" };
+        Assert.AreEqual(EndingRules.ArcTuntas, EndingRules.ArcStatus(EA, flags.Contains));
+        Assert.AreEqual(EndingRules.ArcSebagian, EndingRules.ArcStatus(LH, flags.Contains));
+        Assert.AreEqual(EndingRules.ArcTerlewat, EndingRules.ArcStatus(YM, flags.Contains));
+    }
+
+    // ------------------------------------------------------------------
+    // 10. Skenario regresi 60 hari (perkiraan buku = model sederhana; hasil asli dilaporkan, bukan dipaksa)
+    // ------------------------------------------------------------------
+
+    private sealed class DayTrace
+    {
+        public int day;
+        public int level;
+        public Dictionary<int, (int gx, int ln, int ds, int rc)> npc = new Dictionary<int, (int, int, int, int)>();
+    }
+
+    private List<DayTrace> RunScenario(SimState s, Action<SimState> pagi, Action<SimState> siang)
+    {
+        var trace = new List<DayTrace>();
+        for (int day = 1; day <= 60; day++)
+        {
+            s.day = day;
+            s.timeBlock = SimTimeBlock.Pagi;
+            pagi?.Invoke(s);
+            s.timeBlock = SimTimeBlock.Siang;
+            siang?.Invoke(s);
+            ActivityRules.AdvanceEndOfDay(s, true, _cfg);
+            var t = new DayTrace { day = day, level = s.globalRumorLevel };
+            foreach (var r in s.relations) t.npc[r.npcId] = (r.guanxiScore, r.lonelinessMeter, r.daysSinceLastInteract, r.rumorContribution);
+            trace.Add(t);
+        }
+        return trace;
+    }
+
+    private static int FirstDay(List<DayTrace> tr, Func<DayTrace, bool> pred)
+    {
+        var t = tr.FirstOrDefault(pred);
+        return t != null ? t.day : 0;
+    }
+
+    private static string H(int day) => day > 0 ? $"H{day}" : "tidak pernah";
+
+    private void AttendLecture(SimState st)
+    {
+        if (st.IsWorkday && !st.isBurnedOut) Do(st, "AK-01");
+    }
+
+    private static void FaceToFace(SimState st, int npcId)
+    {
+        if (NpcPresence.IsAway(npcId, st.day)) return;
+        SocialRules.ApplyRelationDelta(st.FindRelation(npcId), new NpcRelationDelta { npcId = npcId, markInteractedToday = true });
+    }
+
+    [Test]
+    public void Regression_60Day_Scenarios_ReportActuals()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("=== SKENARIO REGRESI 60 HARI — ATURAN SOSIAL REVISI 15 DES 2026 ===");
+        sb.AppendLine("Perkiraan = model sederhana di luar game (prompt revisi). Aktual = SimState + ActivityRules/SocialRules (jalur yang sama dengan runtime).");
+        sb.AppendLine("Driver minimal: tanpa dataset event, tanpa UTS, tanpa aktivitas lain selain yang disebut. AK-01 otomatis tiap Pagi hari kerja bila disebut.");
+        sb.AppendLine();
+
+        // A. Spam SO-02 ke semua NPC setiap hari (+ AK-01 otomatis)
+        var sA = NewAllKnownState(1);
+        var trA = RunScenario(sA, AttendLecture, st => { foreach (int id in new[] { XB, LH, YM, EA }) So02(st, id); });
+        int maxGxA = trA.Max(t => t.npc.Values.Max(v => v.gx));
+        int gateA = _cfg.Ea1MinGx;
+        bool anyGateA = trA.Any(t => t.npc.Values.Any(v => v.gx >= gateA));
+        int lvl1A = FirstDay(trA, t => t.level >= 1);
+        sb.AppendLine("[A] Pemain hanya spam SO-02 ke semua NPC (AK-01 tetap otomatis)");
+        sb.AppendLine($"    Perkiraan: tidak ada gate arc terbuka (Guanxi mentok 25), rumor level 1 sekitar H34.");
+        sb.AppendLine($"    Aktual   : GX tertinggi = {maxGxA}; gate arc terendah (ea1_min_gx = {gateA}) {(anyGateA ? "TERBUKA" : "tidak terbuka")}; " +
+                      $"level 1 = {H(lvl1A)}, level 2 = {H(FirstDay(trA, t => t.level >= 2))}, level 3 = {H(FirstDay(trA, t => t.level >= 3))}.");
+        foreach (int id in new[] { XB, LH, YM, EA })
+            sb.AppendLine($"    NPC {id}: RC>0 pertama {H(FirstDay(trA, t => t.npc[id].rc > 0))}, LN H60 = {trA[59].npc[id].ln}, GX H60 = {trA[59].npc[id].gx}");
+        sb.AppendLine();
+        Assert.LessOrEqual(maxGxA, _cfg.So02GuanxiCap, "SO-02 saja tidak boleh membawa Guanxi melewati so02_guanxi_cap");
+
+        // B. NPC hadir terus tetapi tidak pernah dihubungi (state awal: hanya Xiang Bai & Edelweiss yang dikenal)
+        var sB = SimState.CreateNewGame(_cfg);
+        var trB = RunScenario(sB, null, null);
+        int explB = FirstDay(trB, t => t.level >= 3);
+        sb.AppendLine("[B] NPC hadir terus tetapi tidak pernah dihubungi (Edelweiss; tanpa AK-01)");
+        sb.AppendLine("    Perkiraan: level 1 sekitar H18, level 2 sekitar H25, ledakan sekitar H37.");
+        sb.AppendLine($"    Aktual   : level 1 = {H(FirstDay(trB, t => t.level >= 1))}, level 2 = {H(FirstDay(trB, t => t.level >= 2))}, " +
+                      $"ledakan = {H(explB)}; LN Edelweiss 90 pertama {H(FirstDay(trB, t => t.npc[EA].ln >= 90))}.");
+        sb.AppendLine($"    Sesudah ledakan level maksimal = {trB.Where(t => explB > 0 && t.day > explB).Select(t => t.level).DefaultIfEmpty(0).Max()} (harus <= 2).");
+        sb.AppendLine();
+
+        // C. Kontak terakhir dengan Yang Mei di H17
+        var sC = NewAllKnownState(1);
+        var trC = RunScenario(sC, null, st => { if (st.day == 17) FaceToFace(st, YM); });
+        int ymLnStartH25 = trC[23].npc[YM].ln; // akhir H24 = awal H25
+        sb.AppendLine("[C] Kontak terakhir (tatap muka) dengan Yang Mei di H17; Yang Mei AWAY H18-H24");
+        sb.AppendLine("    Perkiraan: LN Yang Mei 0 di awal H25.");
+        sb.AppendLine($"    Aktual   : LN awal H25 = {ymLnStartH25}; DS awal H25 = {trC[23].npc[YM].ds}; LN akhir H25 = {trC[24].npc[YM].ln}.");
+        sb.AppendLine();
+        Assert.AreEqual(0, ymLnStartH25, "LN tidak naik selama AWAY");
+
+        // D. Tatap muka tiap hari dengan Yang Mei & Edelweiss, hanya chat Haoran & Xiang Bai, hadir kuliah
+        var sD = NewAllKnownState(1);
+        var trD = RunScenario(sD, AttendLecture, st =>
+        {
+            FaceToFace(st, YM);
+            FaceToFace(st, EA);
+            So02(st, LH);
+            So02(st, XB);
+        });
+        sb.AppendLine("[D] Tatap muka tiap hari dengan Yang Mei & Edelweiss, chat (SO-02 tiap hari) Haoran & Xiang Bai, hadir kuliah");
+        sb.AppendLine("    Perkiraan: Xiang Bai tidak menyumbang rumor; Haoran memicu level 1 sekitar H39 dan level 2 sekitar H47.");
+        sb.AppendLine($"    Aktual   : RC Xiang Bai maks = {trD.Max(t => t.npc[XB].rc)} (LN maks {trD.Max(t => t.npc[XB].ln)}); " +
+                      $"Haoran RC>0 pertama {H(FirstDay(trD, t => t.npc[LH].rc > 0))}, RC>=40 pertama {H(FirstDay(trD, t => t.npc[LH].rc >= _cfg.RumorLevel2Rc))}; " +
+                      $"level global 1 = {H(FirstDay(trD, t => t.level >= 1))}, 2 = {H(FirstDay(trD, t => t.level >= 2))}, 3 = {H(FirstDay(trD, t => t.level >= 3))}.");
+        sb.AppendLine($"    LN Haoran H20/H30/H40/H50/H60 = {trD[19].npc[LH].ln}/{trD[29].npc[LH].ln}/{trD[39].npc[LH].ln}/{trD[49].npc[LH].ln}/{trD[59].npc[LH].ln}");
+        sb.AppendLine();
+
+        sb.AppendLine("--- Jejak harian [D] (H, level, LN/DS/RC Haoran, LN/DS/RC Xiang Bai) ---");
+        foreach (var t in trD)
+            sb.AppendLine($"H{t.day:00} L{t.level} | LH {t.npc[LH].ln,3}/{t.npc[LH].ds,2}/{t.npc[LH].rc,3} | XB {t.npc[XB].ln,3}/{t.npc[XB].ds,2}/{t.npc[XB].rc,3}");
+
+        string dir = Path.Combine(Application.dataPath, "..", "Analytics", "2026-12-revisi-sosial");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "regresi_skenario_60hari.txt"), sb.ToString(), new UTF8Encoding(false));
+        Debug.Log(sb.ToString());
+    }
+}
+#endif
