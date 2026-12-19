@@ -1,0 +1,112 @@
+=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — REVISI SOSIAL 15 DES 2026 ===
+Config aktif: ea1_min_gx=30, ea2_min_gx=45, ea3_min_gx=60, ms2_at_min=38, ms2_ap_min=36
+
+--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3) & ENDING E1 (HARI 60) ---
+Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock
+------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+---------
+Balanced                |  90/95        | 100/90  | 100/100/100 | 100 | OK(14) | OK(24) | OK(42) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0
+PureAcademic            |  22/22        |  18/14  |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |      41 |        0
+PureSocial              | 100/100       | 100/100 | 100/100/100 | 100 | OK(14) | OK(26) | OK(42) | -    | YA (3/4)     | YA (3/3)      | FAIL |      35 |        0
+Penyendiri              |  17/17        |  17/14  |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |       1 |        0
+CasualBalanced          |  85/85        | 100/90  | 100/100/100 | 100 | OK(13) | OK(24) | OK(41) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0
+FocusNpc_104_Edelweiss  | 100/100       | 100/100 | 100/100/99  |  93 | OK(13) | OK(24) | OK(41) | -    | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0
+FocusNpc_102_Haoran     |  45/45        |  72/62  |  47/ 47/32  |  10 | OK(13) | OK(24) | MISS   | EA3  | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0
+
+--- TABEL 2: KURVA GUANXI PER-NPC PADA JENDELA BEAT ARC MENDATANG (101 XB / 102 LH / 103 YM / 104 EA) ---
+Jendela acuan: H13(EA1), H24(EA2), H25(YM1), H31(XB1), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H60(E1)
+
+[Balanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=35 AvgGX=88.8 MaxRumor=0
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            25 |            36 |           85 |            90 |  59.0 |     0 |     0
+  H24  |            25 |            90 |           75 |           100 |  72.5 |    20 |     0
+  H25  |            25 |            90 |           88 |            90 |  73.3 |    10 |     0
+  H31  |            50 |            90 |           88 |           100 |  82.0 |    20 |     0
+  H41  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H43  |            50 |           100 |          100 |           100 |  87.5 |    10 |     0
+  H48  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H50  |            55 |           100 |          100 |           100 |  88.8 |    10 |     0
+  H60  |            55 |           100 |          100 |           100 |  88.8 |    15 |     0
+
+[PureAcademic] UTS=PASS (AT:91/AP:91), H60 AT=89 AP=91 LP=57 AvgGX=0.0 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |             7 |            10 |            9 |            22 |  12.0 |    80 |     0
+  H24  |             0 |             6 |            5 |            18 |   7.3 |   100 |     2
+  H25  |             0 |             5 |            4 |            17 |   6.5 |   100 |     2
+  H31  |            18 |             0 |            0 |            11 |   7.3 |   100 |     2
+  H41  |             1 |             0 |            0 |             0 |   0.3 |   100 |     2
+  H43  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+  H48  |             4 |             6 |            0 |             0 |   2.5 |   100 |     2
+  H50  |             2 |             4 |            0 |             0 |   1.5 |   100 |     2
+  H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+
+[PureSocial] UTS=FAIL (AT:8/AP:36), H60 AT=11 AP=68 LP=34 AvgGX=80.0 MaxRumor=1
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            19 |            56 |          100 |           100 |  68.8 |     0 |     0
+  H24  |            10 |           100 |          100 |           100 |  77.5 |    25 |     1
+  H25  |            10 |           100 |          100 |           100 |  77.5 |    20 |     1
+  H31  |             0 |           100 |          100 |           100 |  75.0 |    15 |     1
+  H41  |             5 |           100 |          100 |           100 |  76.3 |     5 |     1
+  H43  |            10 |           100 |          100 |           100 |  77.5 |     5 |     1
+  H48  |            10 |           100 |          100 |           100 |  77.5 |     5 |     1
+  H50  |            15 |           100 |          100 |           100 |  78.8 |    10 |     1
+  H60  |            20 |           100 |          100 |           100 |  80.0 |    15 |     1
+
+[Penyendiri] UTS=PASS (AT:73/AP:79), H60 AT=91 AP=91 LP=32 AvgGX=0.0 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            10 |            10 |            9 |            17 |  11.5 |    55 |     0
+  H24  |             6 |            10 |            9 |            17 |  10.5 |   100 |     1
+  H25  |             6 |            10 |            9 |            17 |  10.5 |   100 |     1
+  H31  |            20 |             4 |            3 |            11 |   9.5 |   100 |     2
+  H41  |             0 |             0 |            0 |             0 |   0.0 |   100 |     1
+  H43  |             0 |             0 |            0 |             0 |   0.0 |   100 |     1
+  H48  |             2 |             7 |            0 |             0 |   2.3 |   100 |     2
+  H50  |             0 |             5 |            0 |             0 |   1.3 |   100 |     2
+  H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+
+[CasualBalanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=41 AvgGX=88.8 MaxRumor=0
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            20 |            26 |           75 |            85 |  51.5 |    10 |     0
+  H24  |            21 |            34 |           88 |           100 |  60.8 |    35 |     0
+  H25  |            25 |            47 |           88 |            90 |  62.5 |    30 |     0
+  H31  |            50 |            55 |          100 |           100 |  76.3 |    25 |     0
+  H41  |            50 |            91 |          100 |           100 |  85.3 |    15 |     0
+  H43  |            50 |            91 |          100 |           100 |  85.3 |    20 |     0
+  H48  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H50  |            55 |           100 |          100 |           100 |  88.8 |    10 |     0
+  H60  |            55 |           100 |          100 |           100 |  88.8 |    25 |     0
+
+[FocusNpc_104_Edelweiss] UTS=PASS (AT:64/AP:56), H60 AT=94 AP=94 LP=42 AvgGX=26.8 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            15 |            18 |           44 |           100 |  44.3 |    25 |     0
+  H24  |            11 |            26 |           34 |           100 |  42.8 |    35 |     0
+  H25  |            11 |            26 |           34 |           100 |  42.8 |    30 |     0
+  H31  |            36 |            26 |           24 |           100 |  46.5 |    60 |     0
+  H41  |            36 |            26 |           24 |           100 |  46.5 |   100 |     1
+  H43  |            36 |            26 |           24 |           100 |  46.5 |   100 |     1
+  H48  |            36 |            31 |           19 |            99 |  46.3 |   100 |     2
+  H50  |            34 |            19 |           17 |            97 |  41.8 |   100 |     2
+  H60  |            14 |             0 |            0 |            93 |  26.8 |   100 |     1
+
+[FocusNpc_102_Haoran] UTS=PASS (AT:65/AP:60), H60 AT=94 AP=94 LP=42 AvgGX=29.3 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            15 |            31 |           35 |            45 |  31.5 |    10 |     0
+  H24  |            11 |            33 |           25 |            72 |  35.3 |    35 |     0
+  H25  |            11 |            46 |           25 |            62 |  36.0 |    30 |     0
+  H31  |            36 |            64 |           25 |            62 |  46.8 |    60 |     0
+  H41  |            36 |           100 |           25 |            47 |  52.0 |   100 |     1
+  H43  |            36 |           100 |           25 |            47 |  52.0 |   100 |     1
+  H48  |            36 |            99 |           20 |            32 |  46.8 |   100 |     2
+  H50  |            34 |            97 |           18 |            30 |  44.8 |   100 |     2
+  H60  |            14 |            93 |            0 |            10 |  29.3 |   100 |     1
+
+--- TABEL 3 (BARU): RUMOR (RC TERTINGGI) & ENDING TABEL 3.11 ---
+Profil                  | L1   | L2   | L3/ledakan | Max | G | J  | R | UAS (AT/AP H58) | Ending sementara H58 | Ending H60
+------------------------+------+------+------------+-----+---+----+---+-----------------+----------------------+-----------
+Balanced                | -    | -    | -          |   0 | 4 | 13 | 0 | LULUS (100/100)    | END_E1               | END_E1
+PureAcademic            | H14  | H21  | H33        |   3 | 0 |  1 | 2 | LULUS (98/100)    | END_E3               | END_E3
+PureSocial              | H16  | -    | -          |   1 | 3 |  5 | 1 | GAGAL (11/60)    | END_E2               | END_E2
+Penyendiri              | H19  | H26  | H38        |   3 | 0 |  1 | 2 | LULUS (100/100)    | END_E3               | END_E3
+CasualBalanced          | -    | -    | -          |   0 | 4 | 16 | 0 | LULUS (100/100)    | END_E1               | END_E1
+FocusNpc_104_Edelweiss  | H37  | H44  | H56        |   3 | 1 |  6 | 1 | LULUS (100/100)    | END_E2               | END_E2
+FocusNpc_102_Haoran     | H37  | H44  | H56        |   3 | 1 |  1 | 1 | LULUS (100/100)    | END_E2               | END_E2
+Aturan: E1 = G >= 2 dan J >= 3 dan R <= 1 dan lulus UAS (AT >= 54, AP >= 52); E3 = R >= 2 atau G = 0; selain itu E2. G = NPC dengan GX >= 50.

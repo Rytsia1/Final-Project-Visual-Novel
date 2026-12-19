@@ -1,0 +1,1823 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="237" result="Failed(Child)" total="237" passed="235" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-19 18:36:25Z" end-time="2026-12-19 18:36:53Z" duration="27.3714022">
+  <test-suite type="TestSuite" id="1000" name="Under the Same Sky" fullname="Under the Same Sky" runstate="Runnable" testcasecount="237" result="Failed" site="Child" start-time="2026-12-19 18:36:25Z" end-time="2026-12-19 18:36:53Z" duration="27.371402" total="237" passed="235" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1286" name="Assembly-CSharp-Editor.dll" fullname="D:/Folder dio/Porto/My project (1)/Library/ScriptAssemblies/Assembly-CSharp-Editor.dll" runstate="Runnable" testcasecount="237" result="Failed" site="Child" start-time="2026-12-19 18:36:25Z" end-time="2026-12-19 18:36:53Z" duration="27.362622" total="237" passed="235" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24992" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="ArcGateAndEndingE1ReachabilityTests" fullname="ArcGateAndEndingE1ReachabilityTests" classname="ArcGateAndEndingE1ReachabilityTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:25Z" end-time="2026-12-19 18:36:27Z" duration="1.378905" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="Audit_EA3Gate_EndingE1_And_UpcomingArcWindows_AllProfiles_ExportReport" fullname="ArcGateAndEndingE1ReachabilityTests.Audit_EA3Gate_EndingE1_And_UpcomingArcWindows_AllProfiles_ExportReport" methodname="Audit_EA3Gate_EndingE1_And_UpcomingArcWindows_AllProfiles_ExportReport" classname="ArcGateAndEndingE1ReachabilityTests" runstate="Runnable" seed="525968345" result="Passed" start-time="2026-12-19 18:36:25Z" end-time="2026-12-19 18:36:26Z" duration="0.921766" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG ===
+Config aktif: ea1_min_gx=30, ea2_min_gx=45, ea3_min_gx=60, ms2_at_min=38, ms2_ap_min=36
+
+--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3) & ENDING E1 (HARI 60) ---
+Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock
+------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+---------
+Balanced                |  90/95        | 100/90  | 100/100/100 | 100 | OK(14) | OK(24) | OK(42) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0
+PureAcademic            |  22/22        |  18/14  |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |      41 |        0
+PureSocial              | 100/100       | 100/100 | 100/100/100 | 100 | OK(14) | OK(26) | OK(42) | -    | YA (3/4)     | YA (3/3)      | FAIL |      35 |        0
+Penyendiri              |  17/17        |  17/14  |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |       1 |        0
+CasualBalanced          |  85/85        | 100/90  | 100/100/100 | 100 | OK(13) | OK(24) | OK(41) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0
+FocusNpc_104_Edelweiss  | 100/100       | 100/100 | 100/100/99  |  93 | OK(13) | OK(24) | OK(41) | -    | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0
+FocusNpc_102_Haoran     |  45/45        |  72/62  |  47/ 47/32  |  10 | OK(13) | OK(24) | MISS   | EA3  | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0
+
+--- TABEL 2: KURVA GUANXI PER-NPC PADA JENDELA BEAT ARC MENDATANG (101 XB / 102 LH / 103 YM / 104 EA) ---
+Jendela acuan: H13(EA1), H24(EA2), H25(YM1), H31(XB1), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H60(E1)
+
+[Balanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=35 AvgGX=88.8 MaxRumor=0
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            25 |            36 |           85 |            90 |  59.0 |     0 |     0
+  H24  |            25 |            90 |           75 |           100 |  72.5 |    20 |     0
+  H25  |            25 |            90 |           88 |            90 |  73.3 |    10 |     0
+  H31  |            50 |            90 |           88 |           100 |  82.0 |    20 |     0
+  H41  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H43  |            50 |           100 |          100 |           100 |  87.5 |    10 |     0
+  H48  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H50  |            55 |           100 |          100 |           100 |  88.8 |    10 |     0
+  H60  |            55 |           100 |          100 |           100 |  88.8 |    15 |     0
+
+[PureAcademic] UTS=PASS (AT:91/AP:91), H60 AT=89 AP=91 LP=57 AvgGX=0.0 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |             7 |            10 |            9 |            22 |  12.0 |    80 |     0
+  H24  |             0 |             6 |            5 |            18 |   7.3 |   100 |     2
+  H25  |             0 |             5 |            4 |            17 |   6.5 |   100 |     2
+  H31  |            18 |             0 |            0 |            11 |   7.3 |   100 |     2
+  H41  |             1 |             0 |            0 |             0 |   0.3 |   100 |     2
+  H43  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+  H48  |             4 |             6 |            0 |             0 |   2.5 |   100 |     2
+  H50  |             2 |             4 |            0 |             0 |   1.5 |   100 |     2
+  H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+
+[PureSocial] UTS=FAIL (AT:8/AP:36), H60 AT=11 AP=68 LP=34 AvgGX=80.0 MaxRumor=1
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            19 |            56 |          100 |           100 |  68.8 |     0 |     0
+  H24  |            10 |           100 |          100 |           100 |  77.5 |    25 |     1
+  H25  |            10 |           100 |          100 |           100 |  77.5 |    20 |     1
+  H31  |             0 |           100 |          100 |           100 |  75.0 |    15 |     1
+  H41  |             5 |           100 |          100 |           100 |  76.3 |     5 |     1
+  H43  |            10 |           100 |          100 |           100 |  77.5 |     5 |     1
+  H48  |            10 |           100 |          100 |           100 |  77.5 |     5 |     1
+  H50  |            15 |           100 |          100 |           100 |  78.8 |    10 |     1
+  H60  |            20 |           100 |          100 |           100 |  80.0 |    15 |     1
+
+[Penyendiri] UTS=PASS (AT:73/AP:79), H60 AT=91 AP=91 LP=32 AvgGX=0.0 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            10 |            10 |            9 |            17 |  11.5 |    55 |     0
+  H24  |             6 |            10 |            9 |            17 |  10.5 |   100 |     1
+  H25  |             6 |            10 |            9 |            17 |  10.5 |   100 |     1
+  H31  |            20 |             4 |            3 |            11 |   9.5 |   100 |     2
+  H41  |             0 |             0 |            0 |             0 |   0.0 |   100 |     1
+  H43  |             0 |             0 |            0 |             0 |   0.0 |   100 |     1
+  H48  |             2 |             7 |            0 |             0 |   2.3 |   100 |     2
+  H50  |             0 |             5 |            0 |             0 |   1.3 |   100 |     2
+  H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
+
+[CasualBalanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=41 AvgGX=88.8 MaxRumor=0
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            20 |            26 |           75 |            85 |  51.5 |    10 |     0
+  H24  |            21 |            34 |           88 |           100 |  60.8 |    35 |     0
+  H25  |            25 |            47 |           88 |            90 |  62.5 |    30 |     0
+  H31  |            50 |            55 |          100 |           100 |  76.3 |    25 |     0
+  H41  |            50 |            91 |          100 |           100 |  85.3 |    15 |     0
+  H43  |            50 |            91 |          100 |           100 |  85.3 |    20 |     0
+  H48  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
+  H50  |            55 |           100 |          100 |           100 |  88.8 |    10 |     0
+  H60  |            55 |           100 |          100 |           100 |  88.8 |    25 |     0
+
+[FocusNpc_104_Edelweiss] UTS=PASS (AT:64/AP:56), H60 AT=94 AP=94 LP=42 AvgGX=26.8 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            15 |            18 |           44 |           100 |  44.3 |    25 |     0
+  H24  |            11 |            26 |           34 |           100 |  42.8 |    35 |     0
+  H25  |            11 |            26 |           34 |           100 |  42.8 |    30 |     0
+  H31  |            36 |            26 |           24 |           100 |  46.5 |    60 |     0
+  H41  |            36 |            26 |           24 |           100 |  46.5 |   100 |     1
+  H43  |            36 |            26 |           24 |           100 |  46.5 |   100 |     1
+  H48  |            36 |            31 |           19 |            99 |  46.3 |   100 |     2
+  H50  |            34 |            19 |           17 |            97 |  41.8 |   100 |     2
+  H60  |            14 |             0 |            0 |            93 |  26.8 |   100 |     1
+
+[FocusNpc_102_Haoran] UTS=PASS (AT:65/AP:60), H60 AT=94 AP=94 LP=42 AvgGX=29.3 MaxRumor=3
+  Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
+  H13  |            15 |            31 |           35 |            45 |  31.5 |    10 |     0
+  H24  |            11 |            33 |           25 |            72 |  35.3 |    35 |     0
+  H25  |            11 |            46 |           25 |            62 |  36.0 |    30 |     0
+  H31  |            36 |            64 |           25 |            62 |  46.8 |    60 |     0
+  H41  |            36 |           100 |           25 |            47 |  52.0 |   100 |     1
+  H43  |            36 |           100 |           25 |            47 |  52.0 |   100 |     1
+  H48  |            36 |            99 |           20 |            32 |  46.8 |   100 |     2
+  H50  |            34 |            97 |           18 |            30 |  44.8 |   100 |     2
+  H60  |            14 |            93 |            0 |            10 |  29.3 |   100 |     1
+
+]]></output>
+        </test-case>
+        <test-case id="1003" name="CasualAndFocusProfiles_AreDeterministic_AndDoNotAlterCanonicalArchetypes" fullname="ArcGateAndEndingE1ReachabilityTests.CasualAndFocusProfiles_AreDeterministic_AndDoNotAlterCanonicalArchetypes" methodname="CasualAndFocusProfiles_AreDeterministic_AndDoNotAlterCanonicalArchetypes" classname="ArcGateAndEndingE1ReachabilityTests" runstate="Runnable" seed="769808973" result="Passed" start-time="2026-12-19 18:36:26Z" end-time="2026-12-19 18:36:27Z" duration="0.442698" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1004" name="AturanSosial15DesBvaTests" fullname="AturanSosial15DesBvaTests" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.036671" total="33" passed="33" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1015" name="Away_LonelinessFrozen_DaysSinceStillIncreases" fullname="AturanSosial15DesBvaTests.Away_LonelinessFrozen_DaysSinceStillIncreases" methodname="Away_LonelinessFrozen_DaysSinceStillIncreases" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="161783052" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.003382" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1041" name="Ending_InputsFromState" fullname="AturanSosial15DesBvaTests.Ending_InputsFromState" methodname="Ending_InputsFromState" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="772943030" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001266" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1040" name="Ending_Table311" fullname="AturanSosial15DesBvaTests.Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001989" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1033" name="Ending_E1_AllBoundariesMet" fullname="AturanSosial15DesBvaTests.Ending_E1_AllBoundariesMet" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="489335183" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000424" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1034" name="Ending_G1_IsE2" fullname="AturanSosial15DesBvaTests.Ending_G1_IsE2" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1954208827" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000162" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1035" name="Ending_J2_IsE2" fullname="AturanSosial15DesBvaTests.Ending_J2_IsE2" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="712041370" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000142" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1036" name="Ending_R2_IsE3" fullname="AturanSosial15DesBvaTests.Ending_R2_IsE3" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="189226022" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000138" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1037" name="Ending_UasFail_IsE2" fullname="AturanSosial15DesBvaTests.Ending_UasFail_IsE2" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="379450820" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000133" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1038" name="Ending_G0_IsE3" fullname="AturanSosial15DesBvaTests.Ending_G0_IsE3" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1366491596" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000148" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1039" name="Ending_G1_R0_IsE2" fullname="AturanSosial15DesBvaTests.Ending_G1_R0_IsE2" methodname="Ending_Table311" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1378168657" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000136" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1030" name="Explosion_LocksSocialActivitiesForThreeDays" fullname="AturanSosial15DesBvaTests.Explosion_LocksSocialActivitiesForThreeDays" methodname="Explosion_LocksSocialActivitiesForThreeDays" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1375105656" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001691" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1029" name="Explosion_OnlyOnce_ThenLevelCappedAt2" fullname="AturanSosial15DesBvaTests.Explosion_OnlyOnce_ThenLevelCappedAt2" methodname="Explosion_OnlyOnce_ThenLevelCappedAt2" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="540126938" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000780" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1016" name="Lecture_ReducesXiangBaiLoneliness_WithoutDsReset" fullname="AturanSosial15DesBvaTests.Lecture_ReducesXiangBaiLoneliness_WithoutDsReset" methodname="Lecture_ReducesXiangBaiLoneliness_WithoutDsReset" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1944297357" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000411" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1017" name="Lecture_SickOrTruantDay_NotCounted" fullname="AturanSosial15DesBvaTests.Lecture_SickOrTruantDay_NotCounted" methodname="Lecture_SickOrTruantDay_NotCounted" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="2115852722" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000446" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1032" name="MealSo01_ReducesRc30_AndIsFaceToFace" fullname="AturanSosial15DesBvaTests.MealSo01_ReducesRc30_AndIsFaceToFace" methodname="MealSo01_ReducesRc30_AndIsFaceToFace" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1803897167" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000313" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1031" name="PhoneCall_ReducesRc20_LnAndDsUnchanged" fullname="AturanSosial15DesBvaTests.PhoneCall_ReducesRc20_LnAndDsUnchanged" methodname="PhoneCall_ReducesRc20_LnAndDsUnchanged" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1804359029" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000380" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="Regression_60Day_Scenarios_ReportActuals" fullname="AturanSosial15DesBvaTests.Regression_60Day_Scenarios_ReportActuals" methodname="Regression_60Day_Scenarios_ReportActuals" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1253356747" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.016013" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[=== SKENARIO REGRESI 60 HARI — ATURAN SOSIAL REVISI 15 DES 2026 ===
+Perkiraan = model sederhana di luar game (prompt revisi). Aktual = SimState + ActivityRules/SocialRules (jalur yang sama dengan runtime).
+Driver minimal: tanpa dataset event, tanpa UTS, tanpa aktivitas lain selain yang disebut. AK-01 otomatis tiap Pagi hari kerja bila disebut.
+
+[A] Pemain hanya spam SO-02 ke semua NPC (AK-01 tetap otomatis)
+    Perkiraan: tidak ada gate arc terbuka (Guanxi mentok 25), rumor level 1 sekitar H34.
+    Aktual   : GX tertinggi = 25; gate arc terendah (ea1_min_gx = 30) tidak terbuka; level 1 = H34, level 2 = H41, level 3 = H53.
+    NPC 101: RC>0 pertama tidak pernah, LN H60 = 0, GX H60 = 14
+    NPC 102: RC>0 pertama H39, LN H60 = 100, GX H60 = 5
+    NPC 103: RC>0 pertama H43, LN H60 = 100, GX H60 = 5
+    NPC 104: RC>0 pertama H34, LN H60 = 100, GX H60 = 5
+
+[B] NPC hadir terus tetapi tidak pernah dihubungi (Edelweiss; tanpa AK-01)
+    Perkiraan: level 1 sekitar H18, level 2 sekitar H25, ledakan sekitar H37.
+    Aktual   : level 1 = H18, level 2 = H25, ledakan = H37; LN Edelweiss 90 pertama H18.
+    Sesudah ledakan level maksimal = 2 (harus <= 2).
+
+[C] Kontak terakhir (tatap muka) dengan Yang Mei di H17; Yang Mei AWAY H18-H24
+    Perkiraan: LN Yang Mei 0 di awal H25.
+    Aktual   : LN awal H25 = 0; DS awal H25 = 7; LN akhir H25 = 5.
+
+[D] Tatap muka tiap hari dengan Yang Mei & Edelweiss, chat (SO-02 tiap hari) Haoran & Xiang Bai, hadir kuliah
+    Perkiraan: Xiang Bai tidak menyumbang rumor; Haoran memicu level 1 sekitar H39 dan level 2 sekitar H47.
+    Aktual   : RC Xiang Bai maks = 0 (LN maks 20); Haoran RC>0 pertama H39, RC>=40 pertama H47; level global 1 = H39, 2 = H47, 3 = H59.
+    LN Haoran H20/H30/H40/H50/H60 = 40/65/85/100/100
+
+--- Jejak harian [D] (H, level, LN/DS/RC Haoran, LN/DS/RC Xiang Bai) ---
+H01 L0 | LH   5/ 1/  0 | XB   0/ 1/  0
+H02 L0 | LH  10/ 2/  0 | XB   0/ 2/  0
+H03 L0 | LH  15/ 3/  0 | XB   0/ 3/  0
+H04 L0 | LH  10/ 0/  0 | XB   0/ 0/  0
+H05 L0 | LH  15/ 1/  0 | XB   0/ 1/  0
+H06 L0 | LH  20/ 2/  0 | XB   5/ 2/  0
+H07 L0 | LH  25/ 3/  0 | XB   0/ 3/  0
+H08 L0 | LH  20/ 0/  0 | XB   0/ 0/  0
+H09 L0 | LH  25/ 1/  0 | XB   0/ 1/  0
+H10 L0 | LH  30/ 2/  0 | XB   0/ 2/  0
+H11 L0 | LH  35/ 3/  0 | XB   0/ 3/  0
+H12 L0 | LH  30/ 0/  0 | XB   0/ 0/  0
+H13 L0 | LH  35/ 1/  0 | XB   5/ 1/  0
+H14 L0 | LH  40/ 2/  0 | XB  10/ 2/  0
+H15 L0 | LH  45/ 3/  0 | XB   5/ 3/  0
+H16 L0 | LH  40/ 0/  0 | XB   0/ 0/  0
+H17 L0 | LH  45/ 1/  0 | XB   0/ 1/  0
+H18 L0 | LH  45/ 2/  0 | XB   5/ 2/  0
+H19 L0 | LH  45/ 3/  0 | XB  10/ 3/  0
+H20 L0 | LH  40/ 0/  0 | XB   5/ 0/  0
+H21 L0 | LH  40/ 1/  0 | XB  10/ 1/  0
+H22 L0 | LH  45/ 2/  0 | XB  15/ 2/  0
+H23 L0 | LH  50/ 3/  0 | XB  20/ 3/  0
+H24 L0 | LH  45/ 0/  0 | XB  15/ 0/  0
+H25 L0 | LH  50/ 1/  0 | XB  10/ 1/  0
+H26 L0 | LH  55/ 2/  0 | XB   5/ 2/  0
+H27 L0 | LH  60/ 3/  0 | XB   0/ 3/  0
+H28 L0 | LH  55/ 0/  0 | XB   0/ 0/  0
+H29 L0 | LH  60/ 1/  0 | XB   0/ 1/  0
+H30 L0 | LH  65/ 2/  0 | XB   0/ 2/  0
+H31 L0 | LH  70/ 3/  0 | XB   0/ 3/  0
+H32 L0 | LH  65/ 0/  0 | XB   0/ 0/  0
+H33 L0 | LH  70/ 1/  0 | XB   0/ 1/  0
+H34 L0 | LH  75/ 2/  0 | XB   5/ 2/  0
+H35 L0 | LH  80/ 3/  0 | XB  10/ 3/  0
+H36 L0 | LH  75/ 0/  0 | XB   5/ 0/  0
+H37 L0 | LH  80/ 1/  0 | XB   0/ 1/  0
+H38 L0 | LH  85/ 2/  0 | XB   0/ 2/  0
+H39 L1 | LH  90/ 3/  5 | XB   0/ 3/  0
+H40 L1 | LH  85/ 0/  5 | XB   0/ 0/  0
+H41 L1 | LH  90/ 1/ 10 | XB   5/ 1/  0
+H42 L1 | LH  95/ 2/ 15 | XB  10/ 2/  0
+H43 L1 | LH 100/ 3/ 20 | XB   5/ 3/  0
+H44 L1 | LH  95/ 0/ 25 | XB   0/ 0/  0
+H45 L1 | LH 100/ 1/ 30 | XB   0/ 1/  0
+H46 L1 | LH 100/ 2/ 35 | XB   0/ 2/  0
+H47 L2 | LH 100/ 3/ 40 | XB   0/ 3/  0
+H48 L2 | LH  95/ 0/ 45 | XB   0/ 0/  0
+H49 L2 | LH 100/ 1/ 50 | XB   5/ 1/  0
+H50 L2 | LH 100/ 2/ 55 | XB   0/ 2/  0
+H51 L2 | LH 100/ 3/ 60 | XB   0/ 3/  0
+H52 L2 | LH  95/ 0/ 65 | XB   0/ 0/  0
+H53 L2 | LH 100/ 1/ 70 | XB   0/ 1/  0
+H54 L2 | LH 100/ 2/ 75 | XB   0/ 2/  0
+H55 L2 | LH 100/ 3/ 80 | XB   5/ 3/  0
+H56 L2 | LH  95/ 0/ 85 | XB   0/ 0/  0
+H57 L2 | LH 100/ 1/ 90 | XB   0/ 1/  0
+H58 L2 | LH 100/ 2/ 95 | XB   0/ 2/  0
+H59 L3 | LH 100/ 3/  0 | XB   0/ 3/  0
+H60 L1 | LH 100/ 4/  5 | XB   0/ 4/  0
+
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1021" name="RumorContribution_StartsAtLn90" fullname="AturanSosial15DesBvaTests.RumorContribution_StartsAtLn90" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001402" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1018" name="RumorContribution_StartsAtLn90(89,0)" fullname="AturanSosial15DesBvaTests.RumorContribution_StartsAtLn90(89,0)" methodname="RumorContribution_StartsAtLn90" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="823753619" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000511" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1019" name="RumorContribution_StartsAtLn90(90,5)" fullname="AturanSosial15DesBvaTests.RumorContribution_StartsAtLn90(90,5)" methodname="RumorContribution_StartsAtLn90" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1517544815" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000182" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1020" name="RumorContribution_StartsAtLn90(91,5)" fullname="AturanSosial15DesBvaTests.RumorContribution_StartsAtLn90(91,5)" methodname="RumorContribution_StartsAtLn90" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1471586610" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000161" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1028" name="RumorLevel_FromMaxRc" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001683" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1022" name="RumorLevel_FromMaxRc(0,0)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(0,0)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="867445318" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000399" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1023" name="RumorLevel_FromMaxRc(1,1)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(1,1)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="635978718" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000152" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1024" name="RumorLevel_FromMaxRc(39,1)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(39,1)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="926714130" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000141" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1025" name="RumorLevel_FromMaxRc(40,2)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(40,2)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1270874169" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000138" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1026" name="RumorLevel_FromMaxRc(99,2)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(99,2)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1539098428" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000138" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1027" name="RumorLevel_FromMaxRc(100,3)" fullname="AturanSosial15DesBvaTests.RumorLevel_FromMaxRc(100,3)" methodname="RumorLevel_FromMaxRc" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1150109169" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000169" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1008" name="So02_DsBoundary_EffectiveAndDsReset" fullname="AturanSosial15DesBvaTests.So02_DsBoundary_EffectiveAndDsReset" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001872" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1005" name="So02_DsBoundary_EffectiveAndDsReset(2,False)" fullname="AturanSosial15DesBvaTests.So02_DsBoundary_EffectiveAndDsReset(2,False)" methodname="So02_DsBoundary_EffectiveAndDsReset" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="276506604" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.001134" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1006" name="So02_DsBoundary_EffectiveAndDsReset(3,True)" fullname="AturanSosial15DesBvaTests.So02_DsBoundary_EffectiveAndDsReset(3,True)" methodname="So02_DsBoundary_EffectiveAndDsReset" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="590101485" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000197" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1007" name="So02_DsBoundary_EffectiveAndDsReset(4,True)" fullname="AturanSosial15DesBvaTests.So02_DsBoundary_EffectiveAndDsReset(4,True)" methodname="So02_DsBoundary_EffectiveAndDsReset" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1940156516" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000166" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1012" name="So02_GuanxiCap_NeverAbove25_NeverLowered" fullname="AturanSosial15DesBvaTests.So02_GuanxiCap_NeverAbove25_NeverLowered" classname="AturanSosial15DesBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000951" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1009" name="So02_GuanxiCap_NeverAbove25_NeverLowered(24,25)" fullname="AturanSosial15DesBvaTests.So02_GuanxiCap_NeverAbove25_NeverLowered(24,25)" methodname="So02_GuanxiCap_NeverAbove25_NeverLowered" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1214187168" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000298" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1010" name="So02_GuanxiCap_NeverAbove25_NeverLowered(25,25)" fullname="AturanSosial15DesBvaTests.So02_GuanxiCap_NeverAbove25_NeverLowered(25,25)" methodname="So02_GuanxiCap_NeverAbove25_NeverLowered" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="1957643789" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000158" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1011" name="So02_GuanxiCap_NeverAbove25_NeverLowered(26,26)" fullname="AturanSosial15DesBvaTests.So02_GuanxiCap_NeverAbove25_NeverLowered(26,26)" methodname="So02_GuanxiCap_NeverAbove25_NeverLowered" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="739795887" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000146" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1013" name="So02_ToXiangBai_EtiquettePenaltyAppliesEvenWhenIneffective" fullname="AturanSosial15DesBvaTests.So02_ToXiangBai_EtiquettePenaltyAppliesEvenWhenIneffective" methodname="So02_ToXiangBai_EtiquettePenaltyAppliesEvenWhenIneffective" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="730892299" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000660" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1014" name="So02AndLecture_DoNotCountAsSocialForNoSocialMhPenalty" fullname="AturanSosial15DesBvaTests.So02AndLecture_DoNotCountAsSocialForNoSocialMhPenalty" methodname="So02AndLecture_DoNotCountAsSocialForNoSocialMhPenalty" classname="AturanSosial15DesBvaTests" runstate="Runnable" seed="329739919" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:27Z" duration="0.000319" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1043" name="BalancingTargetVerificationTests" fullname="BalancingTargetVerificationTests" classname="BalancingTargetVerificationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:28Z" duration="0.831664" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1045" name="Balancing60Days_AllFourArchetypesMeetTargets_AndExportCsv" fullname="BalancingTargetVerificationTests.Balancing60Days_AllFourArchetypesMeetTargets_AndExportCsv" methodname="Balancing60Days_AllFourArchetypesMeetTargets_AndExportCsv" classname="BalancingTargetVerificationTests" runstate="Runnable" seed="1854061984" result="Passed" start-time="2026-12-19 18:36:27Z" end-time="2026-12-19 18:36:28Z" duration="0.812570" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) ===
+[Balanced] Burnout=0 (MH:0,PH:0) | BrainFog=2d (win:2d) | Sakit=0 | UTS=LULUS (AT:59/54, AP:57/52) | H60 LP=35 (HSK 1-2) | AT=100, AP=100 | AvgGX=88.8 | H41_GX104=100 | E1:G=4/4(P=3/3) | LN>=75=0 | MaxRumor=0 | UR01<=H7=True | Softlock=0
+[PureAcademic] Burnout=41 (MH:27,PH:15) | BrainFog=49d (win:13d) | Sakit=33 | UTS=LULUS (AT:91/54, AP:91/52) | H60 LP=57 (HSK 3-4) | AT=89, AP=91 | AvgGX=0.0 | H41_GX104=0 | E1:G=0/4(P=0/3) | LN>=75=3 | MaxRumor=3 | UR01<=H7=False | Softlock=0
+[PureSocial] Burnout=35 (MH:0,PH:35) | BrainFog=4d (win:4d) | Sakit=47 | UTS=GAGAL (AT:8/54, AP:36/52) | H60 LP=34 (HSK 1-2) | AT=11, AP=68 | AvgGX=80.0 | H41_GX104=100 | E1:G=3/4(P=3/3) | LN>=75=0 | MaxRumor=1 | UR01<=H7=True | Softlock=0
+[Penyendiri] Burnout=1 (MH:1,PH:0) | BrainFog=22d (win:10d) | Sakit=0 | UTS=LULUS (AT:73/54, AP:79/52) | H60 LP=32 (HSK 1-2) | AT=91, AP=91 | AvgGX=0.0 | H41_GX104=0 | E1:G=0/4(P=0/3) | LN>=75=3 | MaxRumor=3 | UR01<=H7=False | Softlock=0
+
+]]></output>
+        </test-case>
+        <test-case id="1044" name="Invariants_AllSevenSurveyInvariantsHold" fullname="BalancingTargetVerificationTests.Invariants_AllSevenSurveyInvariantsHold" methodname="Invariants_AllSevenSurveyInvariantsHold" classname="BalancingTargetVerificationTests" runstate="Runnable" seed="918320358" result="Passed" start-time="2026-12-19 18:36:28Z" end-time="2026-12-19 18:36:28Z" duration="0.018496" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1046" name="DatabaseRefreshTests" fullname="DatabaseRefreshTests" classname="DatabaseRefreshTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 18:36:28Z" end-time="2026-12-19 18:36:30Z" duration="2.617253" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1050" name="ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent" fullname="DatabaseRefreshTests.ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent" methodname="ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent" classname="DatabaseRefreshTests" runstate="Runnable" seed="740088028" result="Passed" start-time="2026-12-19 18:36:28Z" end-time="2026-12-19 18:36:28Z" duration="0.724683" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[<color=green>[DatabaseManager]</color> Skema dirapikan: 7 kolom ganda warisan dibuang dari tbl_events/tbl_dialogue_options.
+]]></output>
+        </test-case>
+        <test-case id="1047" name="RefreshFromTemplate_ReplacesContent_KeepsSavesAndTelemetry" fullname="DatabaseRefreshTests.RefreshFromTemplate_ReplacesContent_KeepsSavesAndTelemetry" methodname="RefreshFromTemplate_ReplacesContent_KeepsSavesAndTelemetry" classname="DatabaseRefreshTests" runstate="Runnable" seed="1905984256" result="Passed" start-time="2026-12-19 18:36:28Z" end-time="2026-12-19 18:36:29Z" duration="0.510788" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[<color=green>[DatabaseManager]</color> Konten database diperbarui dari template; slot save & telemetry dipertahankan. Cadangan: C:\Users\Dios\AppData\Local\Temp\db_refresh_test_43866572d187451da99178f9bbce0d56\game_database.db.bak
+]]></output>
+        </test-case>
+        <test-case id="1049" name="RefreshFromTemplate_WhenTemplateMissing_RestoresOldDatabase" fullname="DatabaseRefreshTests.RefreshFromTemplate_WhenTemplateMissing_RestoresOldDatabase" methodname="RefreshFromTemplate_WhenTemplateMissing_RestoresOldDatabase" classname="DatabaseRefreshTests" runstate="Runnable" seed="1996974493" result="Passed" start-time="2026-12-19 18:36:29Z" end-time="2026-12-19 18:36:30Z" duration="0.870872" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[
+IgnoreFailingMessages:true
+<color=red>[DatabaseManager]</color> Gagal memperbarui konten database, DB lama dipertahankan: Could not find file 'C:\Users\Dios\AppData\Local\Temp\db_refresh_test_56776d8efcb04a9eb803b1b6e3bc2408\tidak_ada.db'.
+]]></output>
+        </test-case>
+        <test-case id="1048" name="ResetSessionFromTemplate_RestoresBaseline_KeepsSaveSlots" fullname="DatabaseRefreshTests.ResetSessionFromTemplate_RestoresBaseline_KeepsSaveSlots" methodname="ResetSessionFromTemplate_RestoresBaseline_KeepsSaveSlots" classname="DatabaseRefreshTests" runstate="Runnable" seed="1227284989" result="Passed" start-time="2026-12-19 18:36:30Z" end-time="2026-12-19 18:36:30Z" duration="0.509478" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1051" name="Day4AndDay6NarrativeTests" fullname="Day4AndDay6NarrativeTests" classname="Day4AndDay6NarrativeTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-19 18:36:30Z" end-time="2026-12-19 18:36:31Z" duration="0.575408" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1054" name="Day4_FullTraversal_BestAndWorstPaths_MatchEffectMatrix" fullname="Day4AndDay6NarrativeTests.Day4_FullTraversal_BestAndWorstPaths_MatchEffectMatrix" methodname="Day4_FullTraversal_BestAndWorstPaths_MatchEffectMatrix" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="297688708" result="Passed" start-time="2026-12-19 18:36:30Z" end-time="2026-12-19 18:36:30Z" duration="0.016378" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1053" name="Day4AndDay6_DatabaseGraphIntegrity_NoBrokenLinksAndAllFlagsPresent" fullname="Day4AndDay6NarrativeTests.Day4AndDay6_DatabaseGraphIntegrity_NoBrokenLinksAndAllFlagsPresent" methodname="Day4AndDay6_DatabaseGraphIntegrity_NoBrokenLinksAndAllFlagsPresent" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="2070949983" result="Passed" start-time="2026-12-19 18:36:30Z" end-time="2026-12-19 18:36:30Z" duration="0.031803" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1057" name="Day4AndDay6_SqlMigration_IdempotentOnTempCopy" fullname="Day4AndDay6NarrativeTests.Day4AndDay6_SqlMigration_IdempotentOnTempCopy" methodname="Day4AndDay6_SqlMigration_IdempotentOnTempCopy" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="1423019682" result="Passed" start-time="2026-12-19 18:36:30Z" end-time="2026-12-19 18:36:31Z" duration="0.483108" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1055" name="Day6_FullTraversal_AcceptedNameWithPromise_Vs_RejectedNameNoPromise" fullname="Day4AndDay6NarrativeTests.Day6_FullTraversal_AcceptedNameWithPromise_Vs_RejectedNameNoPromise" methodname="Day6_FullTraversal_AcceptedNameWithPromise_Vs_RejectedNameNoPromise" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="194868745" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.011380" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1052" name="DialogueConditionEvaluator_StatsFlagsPromisesAndOperators" fullname="Day4AndDay6NarrativeTests.DialogueConditionEvaluator_StatsFlagsPromisesAndOperators" methodname="DialogueConditionEvaluator_StatsFlagsPromisesAndOperators" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="445114930" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.000659" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1056" name="EventManager_Day4BurnoutDeferral_And_Day6OutingGate" fullname="Day4AndDay6NarrativeTests.EventManager_Day4BurnoutDeferral_And_Day6OutingGate" methodname="EventManager_Day4BurnoutDeferral_And_Day6OutingGate" classname="Day4AndDay6NarrativeTests" runstate="Runnable" seed="1888426545" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.030355" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1058" name="EventEngineAndDeterminismTests" fullname="EventEngineAndDeterminismTests" classname="EventEngineAndDeterminismTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:33Z" duration="1.987372" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1059" name="Phase7a_MigrationIdempotentTwice_AllNewColumnsAndEventLogRoundTrip" fullname="EventEngineAndDeterminismTests.Phase7a_MigrationIdempotentTwice_AllNewColumnsAndEventLogRoundTrip" methodname="Phase7a_MigrationIdempotentTwice_AllNewColumnsAndEventLogRoundTrip" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="855625645" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.502670" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1060" name="Phase7a_WeatherCalendar_ProportionAndCoverage" fullname="EventEngineAndDeterminismTests.Phase7a_WeatherCalendar_ProportionAndCoverage" methodname="Phase7a_WeatherCalendar_ProportionAndCoverage" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1737827876" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.007818" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1062" name="Phase7b_BalanceConfig_GateD4LpFollowsFormulaWhenCatalogChanges" fullname="EventEngineAndDeterminismTests.Phase7b_BalanceConfig_GateD4LpFollowsFormulaWhenCatalogChanges" methodname="Phase7b_BalanceConfig_GateD4LpFollowsFormulaWhenCatalogChanges" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1695636243" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.000408" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1061" name="Phase7b_DialogueConditionEvaluator_ConfigRefAndNewAtoms" fullname="EventEngineAndDeterminismTests.Phase7b_DialogueConditionEvaluator_ConfigRefAndNewAtoms" methodname="Phase7b_DialogueConditionEvaluator_ConfigRefAndNewAtoms" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1574704485" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.000754" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1064" name="Phase7b_EventActionParser_ParsesAllActionTypesAndConfigRefs" fullname="EventEngineAndDeterminismTests.Phase7b_EventActionParser_ParsesAllActionTypesAndConfigRefs" methodname="Phase7b_EventActionParser_ParsesAllActionTypesAndConfigRefs" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="49326998" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.002430" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1065" name="Phase7b_EventManager_IsEnabled_NpcInitiative_And_ForceSuccessActivity" fullname="EventEngineAndDeterminismTests.Phase7b_EventManager_IsEnabled_NpcInitiative_And_ForceSuccessActivity" methodname="Phase7b_EventManager_IsEnabled_NpcInitiative_And_ForceSuccessActivity" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1052643928" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.002026" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1063" name="Phase7b_EventTriggerMatcher_And_RepeatRules" fullname="EventEngineAndDeterminismTests.Phase7b_EventTriggerMatcher_And_RepeatRules" methodname="Phase7b_EventTriggerMatcher_And_RepeatRules" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1460650503" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.000510" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1066" name="Phase7b_T7_DatabaseReferentialIntegrity_AllNodesChainsPrereqsAndConfigKeysExist" fullname="EventEngineAndDeterminismTests.Phase7b_T7_DatabaseReferentialIntegrity_AllNodesChainsPrereqsAndConfigKeysExist" methodname="Phase7b_T7_DatabaseReferentialIntegrity_AllNodesChainsPrereqsAndConfigKeysExist" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1152399968" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:31Z" duration="0.020634" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1067" name="Phase7c_T5_Determinism_SameArchetypeTwice_IdenticalDailyOutput" fullname="EventEngineAndDeterminismTests.Phase7c_T5_Determinism_SameArchetypeTwice_IdenticalDailyOutput" methodname="Phase7c_T5_Determinism_SameArchetypeTwice_IdenticalDailyOutput" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="669001263" result="Passed" start-time="2026-12-19 18:36:31Z" end-time="2026-12-19 18:36:33Z" duration="1.444823" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1068" name="Phase7c_WeatherSystem_MorningGreeting_And_CasualDialogue_AreDeterministic" fullname="EventEngineAndDeterminismTests.Phase7c_WeatherSystem_MorningGreeting_And_CasualDialogue_AreDeterministic" methodname="Phase7c_WeatherSystem_MorningGreeting_And_CasualDialogue_AreDeterministic" classname="EventEngineAndDeterminismTests" runstate="Runnable" seed="1037011329" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.002851" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1069" name="EventManagerConditionTests" fullname="EventManagerConditionTests" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="69" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.016815" total="69" passed="69" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1114" name="Affection_Min1_NeutralBoundary" fullname="EventManagerConditionTests.Affection_Min1_NeutralBoundary" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.001048" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1111" name="Affection_Min1_NeutralBoundary(0,False)" fullname="EventManagerConditionTests.Affection_Min1_NeutralBoundary(0,False)" methodname="Affection_Min1_NeutralBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="572933177" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000527" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1112" name="Affection_Min1_NeutralBoundary(1,True)" fullname="EventManagerConditionTests.Affection_Min1_NeutralBoundary(1,True)" methodname="Affection_Min1_NeutralBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="1322641885" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000063" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1113" name="Affection_Min1_NeutralBoundary(2,True)" fullname="EventManagerConditionTests.Affection_Min1_NeutralBoundary(2,True)" methodname="Affection_Min1_NeutralBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="2013159730" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1118" name="Affection_Min2_FriendBoundary" fullname="EventManagerConditionTests.Affection_Min2_FriendBoundary" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000585" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1115" name="Affection_Min2_FriendBoundary(1,False)" fullname="EventManagerConditionTests.Affection_Min2_FriendBoundary(1,False)" methodname="Affection_Min2_FriendBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="260603447" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000197" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1116" name="Affection_Min2_FriendBoundary(2,True)" fullname="EventManagerConditionTests.Affection_Min2_FriendBoundary(2,True)" methodname="Affection_Min2_FriendBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="913378038" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000055" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1117" name="Affection_Min2_FriendBoundary(3,True)" fullname="EventManagerConditionTests.Affection_Min2_FriendBoundary(3,True)" methodname="Affection_Min2_FriendBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="1665962286" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000045" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1121" name="Affection_Min3_TokimekiBoundary" fullname="EventManagerConditionTests.Affection_Min3_TokimekiBoundary" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000459" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1119" name="Affection_Min3_TokimekiBoundary(2,False)" fullname="EventManagerConditionTests.Affection_Min3_TokimekiBoundary(2,False)" methodname="Affection_Min3_TokimekiBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="8775574" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000176" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1120" name="Affection_Min3_TokimekiBoundary(3,True)" fullname="EventManagerConditionTests.Affection_Min3_TokimekiBoundary(3,True)" methodname="Affection_Min3_TokimekiBoundary" classname="EventManagerConditionTests" runstate="Runnable" seed="2072717381" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000053" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1149" name="Combined_AllConditionsSatisfied_ReturnsTrue" fullname="EventManagerConditionTests.Combined_AllConditionsSatisfied_ReturnsTrue" methodname="Combined_AllConditionsSatisfied_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="2025673899" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000260" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1151" name="Combined_AllSatisfiedExceptFlag_ReturnsFalse" fullname="EventManagerConditionTests.Combined_AllSatisfiedExceptFlag_ReturnsFalse" methodname="Combined_AllSatisfiedExceptFlag_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="2072135384" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000135" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1152" name="Combined_AllSatisfiedExceptPrerequisite_ReturnsFalse" fullname="EventManagerConditionTests.Combined_AllSatisfiedExceptPrerequisite_ReturnsFalse" methodname="Combined_AllSatisfiedExceptPrerequisite_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="387026700" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000123" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1150" name="Combined_AllSatisfiedExceptStatThreshold_ReturnsFalse" fullname="EventManagerConditionTests.Combined_AllSatisfiedExceptStatThreshold_ReturnsFalse" methodname="Combined_AllSatisfiedExceptStatThreshold_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="1186104485" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000110" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1074" name="DayBoundary_Range10To20" fullname="EventManagerConditionTests.DayBoundary_Range10To20" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000711" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1070" name="DayBoundary_9_OneBeforeStart_False" fullname="EventManagerConditionTests.DayBoundary_9_OneBeforeStart_False" methodname="DayBoundary_Range10To20" classname="EventManagerConditionTests" runstate="Runnable" seed="485695119" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000165" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1071" name="DayBoundary_10_AtStart_True" fullname="EventManagerConditionTests.DayBoundary_10_AtStart_True" methodname="DayBoundary_Range10To20" classname="EventManagerConditionTests" runstate="Runnable" seed="179759806" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000055" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1072" name="DayBoundary_20_AtEnd_True" fullname="EventManagerConditionTests.DayBoundary_20_AtEnd_True" methodname="DayBoundary_Range10To20" classname="EventManagerConditionTests" runstate="Runnable" seed="1051479468" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000047" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1073" name="DayBoundary_21_OneAfterEnd_False" fullname="EventManagerConditionTests.DayBoundary_21_OneAfterEnd_False" methodname="DayBoundary_Range10To20" classname="EventManagerConditionTests" runstate="Runnable" seed="407962341" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000058" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1142" name="DayType_WeekendEvent_OnWeekend_ReturnsTrue" fullname="EventManagerConditionTests.DayType_WeekendEvent_OnWeekend_ReturnsTrue" methodname="DayType_WeekendEvent_OnWeekend_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="887139092" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000121" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1143" name="DayType_WeekendEvent_OnWorkday_ReturnsFalse" fullname="EventManagerConditionTests.DayType_WeekendEvent_OnWorkday_ReturnsFalse" methodname="DayType_WeekendEvent_OnWorkday_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="231594435" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000118" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1141" name="DayType_WorkdayEvent_OnWeekend_ReturnsFalse" fullname="EventManagerConditionTests.DayType_WorkdayEvent_OnWeekend_ReturnsFalse" methodname="DayType_WorkdayEvent_OnWeekend_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="641487349" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000115" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1140" name="DayType_WorkdayEvent_OnWorkday_ReturnsTrue" fullname="EventManagerConditionTests.DayType_WorkdayEvent_OnWorkday_ReturnsTrue" methodname="DayType_WorkdayEvent_OnWorkday_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="482423727" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000114" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1154" name="EvaluateConditions_NullContext_ReturnsFalse" fullname="EventManagerConditionTests.EvaluateConditions_NullContext_ReturnsFalse" methodname="EvaluateConditions_NullContext_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="480610803" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000106" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1153" name="EvaluateConditions_NullEvent_ReturnsFalse" fullname="EventManagerConditionTests.EvaluateConditions_NullEvent_ReturnsFalse" methodname="EvaluateConditions_NullEvent_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="2029079540" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000093" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1133" name="Flag_Absent_ReturnsFalse" fullname="EventManagerConditionTests.Flag_Absent_ReturnsFalse" methodname="Flag_Absent_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="691212848" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000135" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1134" name="Flag_PresentAtRequiredValue_ReturnsTrue" fullname="EventManagerConditionTests.Flag_PresentAtRequiredValue_ReturnsTrue" methodname="Flag_PresentAtRequiredValue_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="845099508" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000136" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1135" name="Flag_PresentBelowRequiredValue_ReturnsFalse" fullname="EventManagerConditionTests.Flag_PresentBelowRequiredValue_ReturnsFalse" methodname="Flag_PresentBelowRequiredValue_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="715129589" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000141" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1137" name="Flag_TwoIndependentEvents_EachGatedByOwnFlag" fullname="EventManagerConditionTests.Flag_TwoIndependentEvents_EachGatedByOwnFlag" methodname="Flag_TwoIndependentEvents_EachGatedByOwnFlag" classname="EventManagerConditionTests" runstate="Runnable" seed="1361919926" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000200" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1136" name="Flag_UnrelatedFlagsInContext_DoNotInterfere" fullname="EventManagerConditionTests.Flag_UnrelatedFlagsInContext_DoNotInterfere" methodname="Flag_UnrelatedFlagsInContext_DoNotInterfere" classname="EventManagerConditionTests" runstate="Runnable" seed="689758106" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000159" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1110" name="Guanxi_Min50" fullname="EventManagerConditionTests.Guanxi_Min50" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000624" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1107" name="Guanxi_Min50(49,False)" fullname="EventManagerConditionTests.Guanxi_Min50(49,False)" methodname="Guanxi_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="1368355451" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000214" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1108" name="Guanxi_Min50(50,True)" fullname="EventManagerConditionTests.Guanxi_Min50(50,True)" methodname="Guanxi_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="776299387" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000058" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1109" name="Guanxi_Min50(51,True)" fullname="EventManagerConditionTests.Guanxi_Min50(51,True)" methodname="Guanxi_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="218466727" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1139" name="Prerequisite_Complete_ReturnsTrue" fullname="EventManagerConditionTests.Prerequisite_Complete_ReturnsTrue" methodname="Prerequisite_Complete_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="1768746873" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000161" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1138" name="Prerequisite_Incomplete_ReturnsFalse" fullname="EventManagerConditionTests.Prerequisite_Incomplete_ReturnsFalse" methodname="Prerequisite_Incomplete_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="20347894" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000144" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1125" name="Rumor_Min1" fullname="EventManagerConditionTests.Rumor_Min1" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000574" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1122" name="Rumor_Min1(0,False)" fullname="EventManagerConditionTests.Rumor_Min1(0,False)" methodname="Rumor_Min1" classname="EventManagerConditionTests" runstate="Runnable" seed="940369178" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000162" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1123" name="Rumor_Min1(1,True)" fullname="EventManagerConditionTests.Rumor_Min1(1,True)" methodname="Rumor_Min1" classname="EventManagerConditionTests" runstate="Runnable" seed="1140873516" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000051" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1124" name="Rumor_Min1(2,True)" fullname="EventManagerConditionTests.Rumor_Min1(2,True)" methodname="Rumor_Min1" classname="EventManagerConditionTests" runstate="Runnable" seed="51252637" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1129" name="Rumor_Min2" fullname="EventManagerConditionTests.Rumor_Min2" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000544" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1126" name="Rumor_Min2(1,False)" fullname="EventManagerConditionTests.Rumor_Min2(1,False)" methodname="Rumor_Min2" classname="EventManagerConditionTests" runstate="Runnable" seed="580584230" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000163" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1127" name="Rumor_Min2(2,True)" fullname="EventManagerConditionTests.Rumor_Min2(2,True)" methodname="Rumor_Min2" classname="EventManagerConditionTests" runstate="Runnable" seed="887318052" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000055" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1128" name="Rumor_Min2(3,True)" fullname="EventManagerConditionTests.Rumor_Min2(3,True)" methodname="Rumor_Min2" classname="EventManagerConditionTests" runstate="Runnable" seed="1904630060" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000045" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1132" name="Rumor_Min3" fullname="EventManagerConditionTests.Rumor_Min3" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000430" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1130" name="Rumor_Min3(2,False)" fullname="EventManagerConditionTests.Rumor_Min3(2,False)" methodname="Rumor_Min3" classname="EventManagerConditionTests" runstate="Runnable" seed="1602154584" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000142" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1131" name="Rumor_Min3(3,True)" fullname="EventManagerConditionTests.Rumor_Min3(3,True)" methodname="Rumor_Min3" classname="EventManagerConditionTests" runstate="Runnable" seed="417875031" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000060" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1098" name="StatBoundary_Etiquette_Min25" fullname="EventManagerConditionTests.StatBoundary_Etiquette_Min25" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000515" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1095" name="StatBoundary_Etiquette_Min25(24,False)" fullname="EventManagerConditionTests.StatBoundary_Etiquette_Min25(24,False)" methodname="StatBoundary_Etiquette_Min25" classname="EventManagerConditionTests" runstate="Runnable" seed="1494196406" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000141" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1096" name="StatBoundary_Etiquette_Min25(25,True)" fullname="EventManagerConditionTests.StatBoundary_Etiquette_Min25(25,True)" methodname="StatBoundary_Etiquette_Min25" classname="EventManagerConditionTests" runstate="Runnable" seed="1709826810" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000050" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1097" name="StatBoundary_Etiquette_Min25(26,True)" fullname="EventManagerConditionTests.StatBoundary_Etiquette_Min25(26,True)" methodname="StatBoundary_Etiquette_Min25" classname="EventManagerConditionTests" runstate="Runnable" seed="179305481" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000042" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1094" name="StatBoundary_Language_Min30" fullname="EventManagerConditionTests.StatBoundary_Language_Min30" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000499" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1091" name="StatBoundary_Language_Min30(29,False)" fullname="EventManagerConditionTests.StatBoundary_Language_Min30(29,False)" methodname="StatBoundary_Language_Min30" classname="EventManagerConditionTests" runstate="Runnable" seed="1580579861" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000136" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1092" name="StatBoundary_Language_Min30(30,True)" fullname="EventManagerConditionTests.StatBoundary_Language_Min30(30,True)" methodname="StatBoundary_Language_Min30" classname="EventManagerConditionTests" runstate="Runnable" seed="1158771122" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000048" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1093" name="StatBoundary_Language_Min30(31,True)" fullname="EventManagerConditionTests.StatBoundary_Language_Min30(31,True)" methodname="StatBoundary_Language_Min30" classname="EventManagerConditionTests" runstate="Runnable" seed="1723756962" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000044" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1090" name="StatBoundary_MentalHealth_MaxBound80" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MaxBound80" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000515" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1087" name="StatBoundary_MentalHealth_MaxBound80(79,True)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MaxBound80(79,True)" methodname="StatBoundary_MentalHealth_MaxBound80" classname="EventManagerConditionTests" runstate="Runnable" seed="117337900" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000138" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1088" name="StatBoundary_MentalHealth_MaxBound80(80,True)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MaxBound80(80,True)" methodname="StatBoundary_MentalHealth_MaxBound80" classname="EventManagerConditionTests" runstate="Runnable" seed="738682746" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1089" name="StatBoundary_MentalHealth_MaxBound80(81,False)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MaxBound80(81,False)" methodname="StatBoundary_MentalHealth_MaxBound80" classname="EventManagerConditionTests" runstate="Runnable" seed="2093254695" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000044" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1086" name="StatBoundary_MentalHealth_MinBound20" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MinBound20" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000511" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1083" name="StatBoundary_MentalHealth_MinBound20(19,False)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MinBound20(19,False)" methodname="StatBoundary_MentalHealth_MinBound20" classname="EventManagerConditionTests" runstate="Runnable" seed="1439038239" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000140" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1084" name="StatBoundary_MentalHealth_MinBound20(20,True)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MinBound20(20,True)" methodname="StatBoundary_MentalHealth_MinBound20" classname="EventManagerConditionTests" runstate="Runnable" seed="1201003544" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000052" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1085" name="StatBoundary_MentalHealth_MinBound20(21,True)" fullname="EventManagerConditionTests.StatBoundary_MentalHealth_MinBound20(21,True)" methodname="StatBoundary_MentalHealth_MinBound20" classname="EventManagerConditionTests" runstate="Runnable" seed="1480895558" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1082" name="StatBoundary_PhysicalHealth_MaxBound10" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_MaxBound10" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000547" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1079" name="StatBoundary_PhysicalHealth_MaxBound10(9,True)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_MaxBound10(9,True)" methodname="StatBoundary_PhysicalHealth_MaxBound10" classname="EventManagerConditionTests" runstate="Runnable" seed="1521964725" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000153" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1080" name="StatBoundary_PhysicalHealth_MaxBound10(10,True)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_MaxBound10(10,True)" methodname="StatBoundary_PhysicalHealth_MaxBound10" classname="EventManagerConditionTests" runstate="Runnable" seed="1892300548" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000052" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1081" name="StatBoundary_PhysicalHealth_MaxBound10(11,False)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_MaxBound10(11,False)" methodname="StatBoundary_PhysicalHealth_MaxBound10" classname="EventManagerConditionTests" runstate="Runnable" seed="1234367986" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1078" name="StatBoundary_PhysicalHealth_Min40" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_Min40" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000523" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1075" name="StatBoundary_PhysicalHealth_Min40(39,False)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_Min40(39,False)" methodname="StatBoundary_PhysicalHealth_Min40" classname="EventManagerConditionTests" runstate="Runnable" seed="1752385848" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000139" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1076" name="StatBoundary_PhysicalHealth_Min40(40,True)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_Min40(40,True)" methodname="StatBoundary_PhysicalHealth_Min40" classname="EventManagerConditionTests" runstate="Runnable" seed="1185068613" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000051" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1077" name="StatBoundary_PhysicalHealth_Min40(41,True)" fullname="EventManagerConditionTests.StatBoundary_PhysicalHealth_Min40(41,True)" methodname="StatBoundary_PhysicalHealth_Min40" classname="EventManagerConditionTests" runstate="Runnable" seed="1898227282" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000046" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1106" name="StatBoundary_Practical_Min45" fullname="EventManagerConditionTests.StatBoundary_Practical_Min45" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000513" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1103" name="StatBoundary_Practical_Min45(44,False)" fullname="EventManagerConditionTests.StatBoundary_Practical_Min45(44,False)" methodname="StatBoundary_Practical_Min45" classname="EventManagerConditionTests" runstate="Runnable" seed="2029714809" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000142" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1104" name="StatBoundary_Practical_Min45(45,True)" fullname="EventManagerConditionTests.StatBoundary_Practical_Min45(45,True)" methodname="StatBoundary_Practical_Min45" classname="EventManagerConditionTests" runstate="Runnable" seed="1123227425" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1105" name="StatBoundary_Practical_Min45(46,True)" fullname="EventManagerConditionTests.StatBoundary_Practical_Min45(46,True)" methodname="StatBoundary_Practical_Min45" classname="EventManagerConditionTests" runstate="Runnable" seed="446569740" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000045" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1102" name="StatBoundary_Theoretical_Min50" fullname="EventManagerConditionTests.StatBoundary_Theoretical_Min50" classname="EventManagerConditionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000600" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1099" name="StatBoundary_Theoretical_Min50(49,False)" fullname="EventManagerConditionTests.StatBoundary_Theoretical_Min50(49,False)" methodname="StatBoundary_Theoretical_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="110252680" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000222" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1100" name="StatBoundary_Theoretical_Min50(50,True)" fullname="EventManagerConditionTests.StatBoundary_Theoretical_Min50(50,True)" methodname="StatBoundary_Theoretical_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="62572848" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000054" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1101" name="StatBoundary_Theoretical_Min50(51,True)" fullname="EventManagerConditionTests.StatBoundary_Theoretical_Min50(51,True)" methodname="StatBoundary_Theoretical_Min50" classname="EventManagerConditionTests" runstate="Runnable" seed="1781847348" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000049" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1148" name="TimeBlock_Any_MatchesAnyBlock_ReturnsTrue" fullname="EventManagerConditionTests.TimeBlock_Any_MatchesAnyBlock_ReturnsTrue" methodname="TimeBlock_Any_MatchesAnyBlock_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="1216889739" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000127" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1146" name="TimeBlock_ExactMatch_Malam_ReturnsTrue" fullname="EventManagerConditionTests.TimeBlock_ExactMatch_Malam_ReturnsTrue" methodname="TimeBlock_ExactMatch_Malam_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="1558290060" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000121" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1144" name="TimeBlock_ExactMatch_Pagi_ReturnsTrue" fullname="EventManagerConditionTests.TimeBlock_ExactMatch_Pagi_ReturnsTrue" methodname="TimeBlock_ExactMatch_Pagi_ReturnsTrue" classname="EventManagerConditionTests" runstate="Runnable" seed="420153159" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000120" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1147" name="TimeBlock_WrongBlock_MalamEventDuringPagi_ReturnsFalse" fullname="EventManagerConditionTests.TimeBlock_WrongBlock_MalamEventDuringPagi_ReturnsFalse" methodname="TimeBlock_WrongBlock_MalamEventDuringPagi_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="913894481" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000134" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1145" name="TimeBlock_WrongBlock_PagiEventDuringSiang_ReturnsFalse" fullname="EventManagerConditionTests.TimeBlock_WrongBlock_PagiEventDuringSiang_ReturnsFalse" methodname="TimeBlock_WrongBlock_PagiEventDuringSiang_ReturnsFalse" classname="EventManagerConditionTests" runstate="Runnable" seed="1434972838" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.000118" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1155" name="EventScheduleTests" fullname="EventScheduleTests" classname="EventScheduleTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:35Z" duration="2.310926" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1162" name="Fase7d_SeedIntegrity_DisabledLegacy_YangMeiUnknown_UR06_And_R10" fullname="EventScheduleTests.Fase7d_SeedIntegrity_DisabledLegacy_YangMeiUnknown_UR06_And_R10" methodname="Fase7d_SeedIntegrity_DisabledLegacy_YangMeiUnknown_UR06_And_R10" classname="EventScheduleTests" runstate="Runnable" seed="160909791" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.016154" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1156" name="T1_Week1EventSchedule_AllFourArchetypes_RespectOrderAndCap" fullname="EventScheduleTests.T1_Week1EventSchedule_AllFourArchetypes_RespectOrderAndCap" methodname="T1_Week1EventSchedule_AllFourArchetypes_RespectOrderAndCap" classname="EventScheduleTests" runstate="Runnable" seed="1096942580" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.046785" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1157" name="T2_MandatoryEvents_NeverLost_And_EV01c_IffLate" fullname="EventScheduleTests.T2_MandatoryEvents_NeverLost_And_EV01c_IffLate" methodname="T2_MandatoryEvents_NeverLost_And_EV01c_IffLate" classname="EventScheduleTests" runstate="Runnable" seed="25864992" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:33Z" duration="0.238265" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1158" name="T3_ResidencePermitCompletedByDay8_And_NoSoftlockOnBurnout" fullname="EventScheduleTests.T3_ResidencePermitCompletedByDay8_And_NoSoftlockOnBurnout" methodname="T3_ResidencePermitCompletedByDay8_And_NoSoftlockOnBurnout" classname="EventScheduleTests" runstate="Runnable" seed="1077891039" result="Passed" start-time="2026-12-19 18:36:33Z" end-time="2026-12-19 18:36:34Z" duration="0.769307" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1159" name="T4_StatusOnset_NoSpam_PureAcademic_SickFullOnceThenToast" fullname="EventScheduleTests.T4_StatusOnset_NoSpam_PureAcademic_SickFullOnceThenToast" methodname="T4_StatusOnset_NoSpam_PureAcademic_SickFullOnceThenToast" classname="EventScheduleTests" runstate="Runnable" seed="1670533082" result="Passed" start-time="2026-12-19 18:36:34Z" end-time="2026-12-19 18:36:34Z" duration="0.213225" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1163" name="T5_HeadlessSimulation_EventLog_IdenticalAcrossTwoRuns" fullname="EventScheduleTests.T5_HeadlessSimulation_EventLog_IdenticalAcrossTwoRuns" methodname="T5_HeadlessSimulation_EventLog_IdenticalAcrossTwoRuns" classname="EventScheduleTests" runstate="Runnable" seed="1838762698" result="Passed" start-time="2026-12-19 18:36:34Z" end-time="2026-12-19 18:36:35Z" duration="0.991032" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1160" name="T6_FlagGraphIntegrity_EveryReadFlagIsWritten" fullname="EventScheduleTests.T6_FlagGraphIntegrity_EveryReadFlagIsWritten" methodname="T6_FlagGraphIntegrity_EveryReadFlagIsWritten" classname="EventScheduleTests" runstate="Runnable" seed="1116646058" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:35Z" duration="0.027128" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1161" name="T8_Day4GateFormula_And_BVA_OneVsTwoVocabSessions" fullname="EventScheduleTests.T8_Day4GateFormula_And_BVA_OneVsTwoVocabSessions" methodname="T8_Day4GateFormula_And_BVA_OneVsTwoVocabSessions" classname="EventScheduleTests" runstate="Runnable" seed="550253619" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:35Z" duration="0.007266" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1164" name="Fase7eScriptBvaTests" fullname="Fase7eScriptBvaTests" classname="Fase7eScriptBvaTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:36Z" duration="0.440500" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1165" name="Ev1130_Bva10Cases_DebutHaoran" fullname="Fase7eScriptBvaTests.Ev1130_Bva10Cases_DebutHaoran" methodname="Ev1130_Bva10Cases_DebutHaoran" classname="Fase7eScriptBvaTests" runstate="Runnable" seed="1603526694" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:35Z" duration="0.139011" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1166" name="Ev120x_Bva10Cases_StatusOnset" fullname="Fase7eScriptBvaTests.Ev120x_Bva10Cases_StatusOnset" methodname="Ev120x_Bva10Cases_StatusOnset" classname="Fase7eScriptBvaTests" runstate="Runnable" seed="1256298579" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:35Z" duration="0.087477" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1167" name="Ev130x_Bva10Cases_LanguageFail" fullname="Fase7eScriptBvaTests.Ev130x_Bva10Cases_LanguageFail" methodname="Ev130x_Bva10Cases_LanguageFail" classname="Fase7eScriptBvaTests" runstate="Runnable" seed="621473044" result="Passed" start-time="2026-12-19 18:36:35Z" end-time="2026-12-19 18:36:36Z" duration="0.087008" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1168" name="Ev14xx_Bva12Cases_SocialAndCalendar" fullname="Fase7eScriptBvaTests.Ev14xx_Bva12Cases_SocialAndCalendar" methodname="Ev14xx_Bva12Cases_SocialAndCalendar" classname="Fase7eScriptBvaTests" runstate="Runnable" seed="567344478" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.125561" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1169" name="Fase7fT10BvaTests" fullname="Fase7fT10BvaTests" classname="Fase7fT10BvaTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.180147" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1170" name="T10_EV01_All15BlackBoxCases_ReadFromBalanceConfig" fullname="Fase7fT10BvaTests.T10_EV01_All15BlackBoxCases_ReadFromBalanceConfig" methodname="T10_EV01_All15BlackBoxCases_ReadFromBalanceConfig" classname="Fase7fT10BvaTests" runstate="Runnable" seed="923560291" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.088876" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1171" name="T10_EV02_All10BlackBoxCases_ReadFromBalanceConfig" fullname="Fase7fT10BvaTests.T10_EV02_All10BlackBoxCases_ReadFromBalanceConfig" methodname="T10_EV02_All10BlackBoxCases_ReadFromBalanceConfig" classname="Fase7fT10BvaTests" runstate="Runnable" seed="1775563320" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.090384" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1172" name="Fase7gZhongqiuTiaoxiuBvaTests" fullname="Fase7gZhongqiuTiaoxiuBvaTests" classname="Fase7gZhongqiuTiaoxiuBvaTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.197085" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1173" name="BVA_Ev143x_All11Cases_MatchSpec" fullname="Fase7gZhongqiuTiaoxiuBvaTests.BVA_Ev143x_All11Cases_MatchSpec" methodname="BVA_Ev143x_All11Cases_MatchSpec" classname="Fase7gZhongqiuTiaoxiuBvaTests" runstate="Runnable" seed="1040823549" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.097193" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1174" name="BVA_Ev144x_All11Cases_MatchSpec" fullname="Fase7gZhongqiuTiaoxiuBvaTests.BVA_Ev144x_All11Cases_MatchSpec" methodname="BVA_Ev144x_All11Cases_MatchSpec" classname="Fase7gZhongqiuTiaoxiuBvaTests" runstate="Runnable" seed="307097644" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.099104" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1175" name="Fase7hLiburNasionalBvaTests" fullname="Fase7hLiburNasionalBvaTests" classname="Fase7hLiburNasionalBvaTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.214273" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1176" name="BVA_Ev145x_T1_To_T11_CalendarPresenceWeatherAndBlocking" fullname="Fase7hLiburNasionalBvaTests.BVA_Ev145x_T1_To_T11_CalendarPresenceWeatherAndBlocking" methodname="BVA_Ev145x_T1_To_T11_CalendarPresenceWeatherAndBlocking" classname="Fase7hLiburNasionalBvaTests" runstate="Runnable" seed="491101984" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.102787" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1177" name="BVA_Ev145x_T12_To_T26_ScriptsFlagsUtsAndDb" fullname="Fase7hLiburNasionalBvaTests.BVA_Ev145x_T12_To_T26_ScriptsFlagsUtsAndDb" methodname="BVA_Ev145x_T12_To_T26_ScriptsFlagsUtsAndDb" classname="Fase7hLiburNasionalBvaTests" runstate="Runnable" seed="909194276" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.110629" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1178" name="Fase7iMinorEventsBvaTests" fullname="Fase7iMinorEventsBvaTests" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:38Z" duration="1.265202" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1181" name="Ev145xCallbacks_And_Ev146x_AllFifteenBvaCases_Pass" fullname="Fase7iMinorEventsBvaTests.Ev145xCallbacks_And_Ev146x_AllFifteenBvaCases_Pass" methodname="Ev145xCallbacks_And_Ev146x_AllFifteenBvaCases_Pass" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" seed="898506033" result="Passed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:36Z" duration="0.105050" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1183" name="Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass" fullname="Fase7iMinorEventsBvaTests.Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass" methodname="Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" seed="1977154288" result="Failed" start-time="2026-12-19 18:36:36Z" end-time="2026-12-19 18:36:37Z" duration="0.846909" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  T17 [PureSocial]: AT H60 tidak boleh berubah karena minor event.
+  Expected: 13
+  But was:  11
+]]></message>
+            <stack-trace><![CDATA[at Fase7iMinorEventsBvaTests.Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass () [0x006a4] in D:\Folder dio\Porto\My project (1)\Assets\Scripts\Editor\Fase7iMinorEventsBvaTests.cs:478
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1182" name="Ev147x_T1WeatherMatch_And_AllEighteenBvaCases_Pass" fullname="Fase7iMinorEventsBvaTests.Ev147x_T1WeatherMatch_And_AllEighteenBvaCases_Pass" methodname="Ev147x_T1WeatherMatch_And_AllEighteenBvaCases_Pass" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" seed="83093972" result="Passed" start-time="2026-12-19 18:36:37Z" end-time="2026-12-19 18:36:37Z" duration="0.111090" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1180" name="FictionalAppNames_AndLegacySaveAliases_MapToCanonicalAppCodes" fullname="Fase7iMinorEventsBvaTests.FictionalAppNames_AndLegacySaveAliases_MapToCanonicalAppCodes" methodname="FictionalAppNames_AndLegacySaveAliases_MapToCanonicalAppCodes" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" seed="509846698" result="Passed" start-time="2026-12-19 18:36:37Z" end-time="2026-12-19 18:36:37Z" duration="0.100413" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1179" name="Prerequisite_AppAtomAndPerAppStorage_WorksInSimAndRuntimeContexts" fullname="Fase7iMinorEventsBvaTests.Prerequisite_AppAtomAndPerAppStorage_WorksInSimAndRuntimeContexts" methodname="Prerequisite_AppAtomAndPerAppStorage_WorksInSimAndRuntimeContexts" classname="Fase7iMinorEventsBvaTests" runstate="Runnable" seed="293069667" result="Passed" start-time="2026-12-19 18:36:37Z" end-time="2026-12-19 18:36:38Z" duration="0.100426" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1184" name="Fase7jPintuArcBvaTests" fullname="Fase7jPintuArcBvaTests" classname="Fase7jPintuArcBvaTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-12-19 18:36:38Z" end-time="2026-12-19 18:36:39Z" duration="1.030825" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1186" name="Event1003Patch_And_HardRulesZeroStatZeroPromise_Cases9To11And13" fullname="Fase7jPintuArcBvaTests.Event1003Patch_And_HardRulesZeroStatZeroPromise_Cases9To11And13" methodname="Event1003Patch_And_HardRulesZeroStatZeroPromise_Cases9To11And13" classname="Fase7jPintuArcBvaTests" runstate="Runnable" seed="1323792810" result="Passed" start-time="2026-12-19 18:36:38Z" end-time="2026-12-19 18:36:38Z" duration="0.101661" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1185" name="PintuArc_1490To1495_WindowAndConditionBva_Cases1To8And12" fullname="Fase7jPintuArcBvaTests.PintuArc_1490To1495_WindowAndConditionBva_Cases1To8And12" methodname="PintuArc_1490To1495_WindowAndConditionBva_Cases1To8And12" classname="Fase7jPintuArcBvaTests" runstate="Runnable" seed="1893449277" result="Passed" start-time="2026-12-19 18:36:38Z" end-time="2026-12-19 18:36:38Z" duration="0.110204" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1187" name="Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14" fullname="Fase7jPintuArcBvaTests.Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14" methodname="Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14" classname="Fase7jPintuArcBvaTests" runstate="Runnable" seed="2075646188" result="Failed" start-time="2026-12-19 18:36:38Z" end-time="2026-12-19 18:36:39Z" duration="0.817673" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Kasus 14 [PureSocial]: AT H60 tidak boleh berubah.
+  Expected: 13
+  But was:  11
+]]></message>
+            <stack-trace><![CDATA[at Fase7jPintuArcBvaTests.Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14 () [0x00296] in D:\Folder dio\Porto\My project (1)\Assets\Scripts\Editor\Fase7jPintuArcBvaTests.cs:290
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1188" name="Fase7kStMs1PenugasanBvaTests" fullname="Fase7kStMs1PenugasanBvaTests" classname="Fase7kStMs1PenugasanBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:39Z" end-time="2026-12-19 18:36:40Z" duration="1.603042" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1191" name="StMs1_HudTaskFormattingWrapSafe_And_Simulation60Days_T9_T14_T16" fullname="Fase7kStMs1PenugasanBvaTests.StMs1_HudTaskFormattingWrapSafe_And_Simulation60Days_T9_T14_T16" methodname="StMs1_HudTaskFormattingWrapSafe_And_Simulation60Days_T9_T14_T16" classname="Fase7kStMs1PenugasanBvaTests" runstate="Runnable" seed="1754376341" result="Passed" start-time="2026-12-19 18:36:39Z" end-time="2026-12-19 18:36:40Z" duration="1.389998" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1190" name="StMs1_RoutersFlagsBranchesAndZeroNumbers_T3ToT10_T13_T15" fullname="Fase7kStMs1PenugasanBvaTests.StMs1_RoutersFlagsBranchesAndZeroNumbers_T3ToT10_T13_T15" methodname="StMs1_RoutersFlagsBranchesAndZeroNumbers_T3ToT10_T13_T15" classname="Fase7kStMs1PenugasanBvaTests" runstate="Runnable" seed="801683979" result="Passed" start-time="2026-12-19 18:36:40Z" end-time="2026-12-19 18:36:40Z" duration="0.103542" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1189" name="StMs1_WindowBurnoutOnceAndEvent9Disabled_T1_T2_T11_T12" fullname="Fase7kStMs1PenugasanBvaTests.StMs1_WindowBurnoutOnceAndEvent9Disabled_T1_T2_T11_T12" methodname="StMs1_WindowBurnoutOnceAndEvent9Disabled_T1_T2_T11_T12" classname="Fase7kStMs1PenugasanBvaTests" runstate="Runnable" seed="1717492016" result="Passed" start-time="2026-12-19 18:36:40Z" end-time="2026-12-19 18:36:40Z" duration="0.108448" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1192" name="Fase7lStMs2ProposalBvaTests" fullname="Fase7lStMs2ProposalBvaTests" classname="Fase7lStMs2ProposalBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:40Z" end-time="2026-12-19 18:36:41Z" duration="0.788317" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1194" name="StMs2_PromiseAk03_HaoranBranches_And_ResultFormula_T9ToT17" fullname="Fase7lStMs2ProposalBvaTests.StMs2_PromiseAk03_HaoranBranches_And_ResultFormula_T9ToT17" methodname="StMs2_PromiseAk03_HaoranBranches_And_ResultFormula_T9ToT17" classname="Fase7lStMs2ProposalBvaTests" runstate="Runnable" seed="1404710964" result="Passed" start-time="2026-12-19 18:36:40Z" end-time="2026-12-19 18:36:40Z" duration="0.106213" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1195" name="StMs2_Simulation60Days_AllFourArchetypes_T20" fullname="Fase7lStMs2ProposalBvaTests.StMs2_Simulation60Days_AllFourArchetypes_T20" methodname="StMs2_Simulation60Days_AllFourArchetypes_T20" classname="Fase7lStMs2ProposalBvaTests" runstate="Runnable" seed="2106699583" result="Passed" start-time="2026-12-19 18:36:40Z" end-time="2026-12-19 18:36:41Z" duration="0.574064" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1193" name="StMs2_WindowBurnoutOnceAndRouters_T1ToT8_T18_T19" fullname="Fase7lStMs2ProposalBvaTests.StMs2_WindowBurnoutOnceAndRouters_T1ToT8_T18_T19" methodname="StMs2_WindowBurnoutOnceAndRouters_T1ToT8_T18_T19" classname="Fase7lStMs2ProposalBvaTests" runstate="Runnable" seed="1299256565" result="Passed" start-time="2026-12-19 18:36:41Z" end-time="2026-12-19 18:36:41Z" duration="0.104561" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1196" name="Fase7mStEa1EdelweissBvaTests" fullname="Fase7mStEa1EdelweissBvaTests" classname="Fase7mStEa1EdelweissBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:41Z" end-time="2026-12-19 18:36:42Z" duration="0.771657" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1198" name="StEa1_CallbacksBranchesStatsAndArcBadge_T9ToT14" fullname="Fase7mStEa1EdelweissBvaTests.StEa1_CallbacksBranchesStatsAndArcBadge_T9ToT14" methodname="StEa1_CallbacksBranchesStatsAndArcBadge_T9ToT14" classname="Fase7mStEa1EdelweissBvaTests" runstate="Runnable" seed="284306477" result="Passed" start-time="2026-12-19 18:36:41Z" end-time="2026-12-19 18:36:41Z" duration="0.102074" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1197" name="StEa1_GatesWindowBurnoutOnePerDayAndFallback_T1ToT8_T15_T16" fullname="Fase7mStEa1EdelweissBvaTests.StEa1_GatesWindowBurnoutOnePerDayAndFallback_T1ToT8_T15_T16" methodname="StEa1_GatesWindowBurnoutOnePerDayAndFallback_T1ToT8_T15_T16" classname="Fase7mStEa1EdelweissBvaTests" runstate="Runnable" seed="1136468094" result="Passed" start-time="2026-12-19 18:36:41Z" end-time="2026-12-19 18:36:41Z" duration="0.106761" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1199" name="StEa1_Simulation60Days_AllFourArchetypes_T17" fullname="Fase7mStEa1EdelweissBvaTests.StEa1_Simulation60Days_AllFourArchetypes_T17" methodname="StEa1_Simulation60Days_AllFourArchetypes_T17" classname="Fase7mStEa1EdelweissBvaTests" runstate="Runnable" seed="874410551" result="Passed" start-time="2026-12-19 18:36:41Z" end-time="2026-12-19 18:36:42Z" duration="0.561821" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1200" name="Fase7nStEa2EdelweissBvaTests" fullname="Fase7nStEa2EdelweissBvaTests" classname="Fase7nStEa2EdelweissBvaTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-19 18:36:42Z" end-time="2026-12-19 18:36:43Z" duration="0.848191" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1202" name="StEa2_BranchesStatsCallbacksAndNightAdaptation_T10ToT20" fullname="Fase7nStEa2EdelweissBvaTests.StEa2_BranchesStatsCallbacksAndNightAdaptation_T10ToT20" methodname="StEa2_BranchesStatsCallbacksAndNightAdaptation_T10ToT20" classname="Fase7nStEa2EdelweissBvaTests" runstate="Runnable" seed="34861803" result="Passed" start-time="2026-12-19 18:36:42Z" end-time="2026-12-19 18:36:42Z" duration="0.117594" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1201" name="StEa2_GatesWindowBurnoutPriorityCoexistenceAndFallback_T1ToT9_T21_T22" fullname="Fase7nStEa2EdelweissBvaTests.StEa2_GatesWindowBurnoutPriorityCoexistenceAndFallback_T1ToT9_T21_T22" methodname="StEa2_GatesWindowBurnoutPriorityCoexistenceAndFallback_T1ToT9_T21_T22" classname="Fase7nStEa2EdelweissBvaTests" runstate="Runnable" seed="419654096" result="Passed" start-time="2026-12-19 18:36:42Z" end-time="2026-12-19 18:36:42Z" duration="0.106394" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1203" name="StEa2_Simulation60Days_AllFourArchetypes_And_Day24GxCheck_T23" fullname="Fase7nStEa2EdelweissBvaTests.StEa2_Simulation60Days_AllFourArchetypes_And_Day24GxCheck_T23" methodname="StEa2_Simulation60Days_AllFourArchetypes_And_Day24GxCheck_T23" classname="Fase7nStEa2EdelweissBvaTests" runstate="Runnable" seed="726748397" result="Passed" start-time="2026-12-19 18:36:42Z" end-time="2026-12-19 18:36:43Z" duration="0.623157" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1204" name="Fase7oStEa3EdelweissBvaTests" fullname="Fase7oStEa3EdelweissBvaTests" classname="Fase7oStEa3EdelweissBvaTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 18:36:43Z" end-time="2026-12-19 18:36:44Z" duration="1.767455" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1207" name="StEa3_AllBranchesCallbacksStatsAndHudBadge_T11ToT25" fullname="Fase7oStEa3EdelweissBvaTests.StEa3_AllBranchesCallbacksStatsAndHudBadge_T11ToT25" methodname="StEa3_AllBranchesCallbacksStatsAndHudBadge_T11ToT25" classname="Fase7oStEa3EdelweissBvaTests" runstate="Runnable" seed="384747099" result="Passed" start-time="2026-12-19 18:36:43Z" end-time="2026-12-19 18:36:43Z" duration="0.106516" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1205" name="StEa3_GatesWindowBurnoutPriorityAndFallback_T1ToT9_T26_T27" fullname="Fase7oStEa3EdelweissBvaTests.StEa3_GatesWindowBurnoutPriorityAndFallback_T1ToT9_T26_T27" methodname="StEa3_GatesWindowBurnoutPriorityAndFallback_T1ToT9_T26_T27" classname="Fase7oStEa3EdelweissBvaTests" runstate="Runnable" seed="1987884309" result="Passed" start-time="2026-12-19 18:36:43Z" end-time="2026-12-19 18:36:43Z" duration="0.111811" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1208" name="StEa3_Simulation60Days_AllFourArchetypes_And_Day41GxAudit_T28" fullname="Fase7oStEa3EdelweissBvaTests.StEa3_Simulation60Days_AllFourArchetypes_And_Day41GxAudit_T28" methodname="StEa3_Simulation60Days_AllFourArchetypes_And_Day41GxAudit_T28" classname="Fase7oStEa3EdelweissBvaTests" runstate="Runnable" seed="681132159" result="Passed" start-time="2026-12-19 18:36:43Z" end-time="2026-12-19 18:36:44Z" duration="1.445701" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[T28 Audit] Balanced: GX104(H40)=100, GX104(H41)=100, GX104(H48)=100 | ea2_done=True, ea3_done=True, ea3_missed=False
+[T28 Audit] PureAcademic: GX104(H40)=0, GX104(H41)=0, GX104(H48)=0 | ea2_done=False, ea3_done=False, ea3_missed=False
+[T28 Audit] PureSocial: GX104(H40)=100, GX104(H41)=100, GX104(H48)=100 | ea2_done=True, ea3_done=True, ea3_missed=False
+[T28 Audit] Penyendiri: GX104(H40)=0, GX104(H41)=0, GX104(H48)=0 | ea2_done=False, ea3_done=False, ea3_missed=False
+]]></output>
+        </test-case>
+        <test-case id="1206" name="StEa3_TwoBlockConsumptionShiftsEvent1495_T10" fullname="Fase7oStEa3EdelweissBvaTests.StEa3_TwoBlockConsumptionShiftsEvent1495_T10" methodname="StEa3_TwoBlockConsumptionShiftsEvent1495_T10" classname="Fase7oStEa3EdelweissBvaTests" runstate="Runnable" seed="1091662555" result="Passed" start-time="2026-12-19 18:36:44Z" end-time="2026-12-19 18:36:44Z" duration="0.102254" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1209" name="Fase7pStMs3KrisisTengahBvaTests" fullname="Fase7pStMs3KrisisTengahBvaTests" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-19 18:36:44Z" end-time="2026-12-19 18:36:47Z" duration="2.188957" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1210" name="ConfigAndDatabase_Ms3EventsAndKeys_PresentAndClean" fullname="Fase7pStMs3KrisisTengahBvaTests.ConfigAndDatabase_Ms3EventsAndKeys_PresentAndClean" methodname="ConfigAndDatabase_Ms3EventsAndKeys_PresentAndClean" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="52710675" result="Passed" start-time="2026-12-19 18:36:44Z" end-time="2026-12-19 18:36:44Z" duration="0.106566" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1220" name="HudStatusCard_ShowsMs3DeadlineAndDraft2Result" fullname="Fase7pStMs3KrisisTengahBvaTests.HudStatusCard_ShowsMs3DeadlineAndDraft2Result" methodname="HudStatusCard_ShowsMs3DeadlineAndDraft2Result" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="744424349" result="Passed" start-time="2026-12-19 18:36:44Z" end-time="2026-12-19 18:36:45Z" duration="0.100613" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1221" name="Simulation60Days_AllArchetypes_Ms3RunsWithoutSoftlock" fullname="Fase7pStMs3KrisisTengahBvaTests.Simulation60Days_AllArchetypes_Ms3RunsWithoutSoftlock" methodname="Simulation60Days_AllArchetypes_Ms3RunsWithoutSoftlock" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1501948496" result="Passed" start-time="2026-12-19 18:36:45Z" end-time="2026-12-19 18:36:46Z" duration="0.993535" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1211" name="T1_Ms3JalurAction_ComputesNBeatAndBranchFor0_1_2_5" fullname="Fase7pStMs3KrisisTengahBvaTests.T1_Ms3JalurAction_ComputesNBeatAndBranchFor0_1_2_5" methodname="T1_Ms3JalurAction_ComputesNBeatAndBranchFor0_1_2_5" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1843450477" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.104402" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1215" name="T11_AllEightResultCombinations_MatchTableB4AndS5NoGxPenalty" fullname="Fase7pStMs3KrisisTengahBvaTests.T11_AllEightResultCombinations_MatchTableB4AndS5NoGxPenalty" methodname="T11_AllEightResultCombinations_MatchTableB4AndS5NoGxPenalty" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1263618118" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.104968" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1216" name="T12_PromiseResolution_AllBranchesIncludingS8KeqiTrap" fullname="Fase7pStMs3KrisisTengahBvaTests.T12_PromiseResolution_AllBranchesIncludingS8KeqiTrap" methodname="T12_PromiseResolution_AllBranchesIncludingS8KeqiTrap" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="2041696201" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.102254" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1217" name="T13_T14_BurnoutDoesNotBlockAndMhClampsAtZero" fullname="Fase7pStMs3KrisisTengahBvaTests.T13_T14_BurnoutDoesNotBlockAndMhClampsAtZero" methodname="T13_T14_BurnoutDoesNotBlockAndMhClampsAtZero" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="326747532" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.101716" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1218" name="T15_T16_FlagPersistenceAndEvent1478MovedToDay40" fullname="Fase7pStMs3KrisisTengahBvaTests.T15_T16_FlagPersistenceAndEvent1478MovedToDay40" methodname="T15_T16_FlagPersistenceAndEvent1478MovedToDay40" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="423126921" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.100087" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1219" name="T17_T18_Xb1HonestBonusAndNoEveningEtiquettePenalty" fullname="Fase7pStMs3KrisisTengahBvaTests.T17_T18_Xb1HonestBonusAndNoEveningEtiquettePenalty" methodname="T17_T18_Xb1HonestBonusAndNoEveningEtiquettePenalty" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1626908289" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.100707" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1212" name="T2_T3_T4_SoloAndDibantuAvailabilityBranches" fullname="Fase7pStMs3KrisisTengahBvaTests.T2_T3_T4_SoloAndDibantuAvailabilityBranches" methodname="T2_T3_T4_SoloAndDibantuAvailabilityBranches" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1174086788" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.109405" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1213" name="T5_T6_T7_HelperPickingCapsAndRefusal" fullname="Fase7pStMs3KrisisTengahBvaTests.T5_T6_T7_HelperPickingCapsAndRefusal" methodname="T5_T6_T7_HelperPickingCapsAndRefusal" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="1969315243" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:46Z" duration="0.157326" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1214" name="T8_T9_T10_EdelweissThreeCountRule" fullname="Fase7pStMs3KrisisTengahBvaTests.T8_T9_T10_EdelweissThreeCountRule" methodname="T8_T9_T10_EdelweissThreeCountRule" classname="Fase7pStMs3KrisisTengahBvaTests" runstate="Runnable" seed="882529233" result="Passed" start-time="2026-12-19 18:36:46Z" end-time="2026-12-19 18:36:47Z" duration="0.105168" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1222" name="Fase7qStMs4PemeriksaanIiBvaTests" fullname="Fase7qStMs4PemeriksaanIiBvaTests" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:48Z" duration="1.208459" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1229" name="Simulation60Days_AllArchetypes_Ms4RunsWithoutSoftlockAndResolvesExclusively" fullname="Fase7qStMs4PemeriksaanIiBvaTests.Simulation60Days_AllArchetypes_Ms4RunsWithoutSoftlockAndResolvesExclusively" methodname="Simulation60Days_AllArchetypes_Ms4RunsWithoutSoftlockAndResolvesExclusively" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="1430511336" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:47Z" duration="0.504569" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1224" name="T1_To_T8_WindowTriggerBackupOnceAndBurnout" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T1_To_T8_WindowTriggerBackupOnceAndBurnout" methodname="T1_To_T8_WindowTriggerBackupOnceAndBurnout" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="496653601" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:47Z" duration="0.113826" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1226" name="T15_To_T18_ConditionalChoicesAndOneTimeOffer" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T15_To_T18_ConditionalChoicesAndOneTimeOffer" methodname="T15_To_T18_ConditionalChoicesAndOneTimeOffer" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="1540953593" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:47Z" duration="0.144989" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1227" name="T19_To_T24_PlanHooksPromiseGuardAndExpiry" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T19_To_T24_PlanHooksPromiseGuardAndExpiry" methodname="T19_To_T24_PlanHooksPromiseGuardAndExpiry" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="487823188" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:47Z" duration="0.103686" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1228" name="T25_To_T30_Day45RemainingFreezeIdempotencyAndHud" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T25_To_T30_Day45RemainingFreezeIdempotencyAndHud" methodname="T25_To_T30_Day45RemainingFreezeIdempotencyAndHud" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="1914579934" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:47Z" duration="0.112013" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1223" name="T29_ConfigDatabaseAndFictionalNames_AreCleanAndInRange" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T29_ConfigDatabaseAndFictionalNames_AreCleanAndInRange" methodname="T29_ConfigDatabaseAndFictionalNames_AreCleanAndInRange" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="1397700011" result="Passed" start-time="2026-12-19 18:36:47Z" end-time="2026-12-19 18:36:48Z" duration="0.114202" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1225" name="T9_To_T14_TargetFormulaAndSelfAssessment" fullname="Fase7qStMs4PemeriksaanIiBvaTests.T9_To_T14_TargetFormulaAndSelfAssessment" methodname="T9_To_T14_TargetFormulaAndSelfAssessment" classname="Fase7qStMs4PemeriksaanIiBvaTests" runstate="Runnable" seed="1738278542" result="Passed" start-time="2026-12-19 18:36:48Z" end-time="2026-12-19 18:36:48Z" duration="0.113213" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1230" name="Fase7rStMs5PresentasiAkhirBvaTests" fullname="Fase7rStMs5PresentasiAkhirBvaTests" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-19 18:36:48Z" end-time="2026-12-19 18:36:49Z" duration="1.040027" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1231" name="ConfigDatabaseAndFictionalNames_AreCleanAndInRange" fullname="Fase7rStMs5PresentasiAkhirBvaTests.ConfigDatabaseAndFictionalNames_AreCleanAndInRange" methodname="ConfigDatabaseAndFictionalNames_AreCleanAndInRange" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" seed="807773864" result="Passed" start-time="2026-12-19 18:36:48Z" end-time="2026-12-19 18:36:48Z" duration="0.117638" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1235" name="HudAndSimulation60Days_AllArchetypes_Ms5aRunsCleanly" fullname="Fase7rStMs5PresentasiAkhirBvaTests.HudAndSimulation60Days_AllArchetypes_Ms5aRunsCleanly" methodname="HudAndSimulation60Days_AllArchetypes_Ms5aRunsCleanly" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" seed="959778005" result="Passed" start-time="2026-12-19 18:36:48Z" end-time="2026-12-19 18:36:48Z" duration="0.580668" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1232" name="T1_To_T16_ResultFormulaCapsTundaRecoveryAndSourceThree" fullname="Fase7rStMs5PresentasiAkhirBvaTests.T1_To_T16_ResultFormulaCapsTundaRecoveryAndSourceThree" methodname="T1_To_T16_ResultFormulaCapsTundaRecoveryAndSourceThree" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" seed="1976643265" result="Passed" start-time="2026-12-19 18:36:48Z" end-time="2026-12-19 18:36:49Z" duration="0.121542" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1233" name="T17_To_T20_WrittenPromiseFulfillmentExpiryGuardAndBurnout" fullname="Fase7rStMs5PresentasiAkhirBvaTests.T17_To_T20_WrittenPromiseFulfillmentExpiryGuardAndBurnout" methodname="T17_To_T20_WrittenPromiseFulfillmentExpiryGuardAndBurnout" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" seed="529844325" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:49Z" duration="0.106650" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1234" name="T22_To_T36_BranchesThresholdsBurnoutAndReservedDay58Morning" fullname="Fase7rStMs5PresentasiAkhirBvaTests.T22_To_T36_BranchesThresholdsBurnoutAndReservedDay58Morning" methodname="T22_To_T36_BranchesThresholdsBurnoutAndReservedDay58Morning" classname="Fase7rStMs5PresentasiAkhirBvaTests" runstate="Runnable" seed="1929719612" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:49Z" duration="0.111969" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1236" name="PriorityFixes08Tests" fullname="PriorityFixes08Tests" classname="PriorityFixes08Tests" runstate="Runnable" testcasecount="15" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:52Z" duration="3.350103" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1248" name="Admin_AllArchetypesDoneByDay8" fullname="PriorityFixes08Tests.Admin_AllArchetypesDoneByDay8" methodname="Admin_AllArchetypesDoneByDay8" classname="PriorityFixes08Tests" runstate="Runnable" seed="1509000386" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:49Z" duration="0.739792" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1251" name="Admin_DeferredWhenSiangLost" fullname="PriorityFixes08Tests.Admin_DeferredWhenSiangLost" methodname="Admin_DeferredWhenSiangLost" classname="PriorityFixes08Tests" runstate="Runnable" seed="1927055900" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:49Z" duration="0.000585" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1250" name="Admin_NoEventIfDoneOnTime" fullname="PriorityFixes08Tests.Admin_NoEventIfDoneOnTime" methodname="Admin_NoEventIfDoneOnTime" classname="PriorityFixes08Tests" runstate="Runnable" seed="704613463" result="Passed" start-time="2026-12-19 18:36:49Z" end-time="2026-12-19 18:36:50Z" duration="0.014803" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1249" name="Admin_PenaltyExactlyOnce" fullname="PriorityFixes08Tests.Admin_PenaltyExactlyOnce" methodname="Admin_PenaltyExactlyOnce" classname="PriorityFixes08Tests" runstate="Runnable" seed="2113080545" result="Passed" start-time="2026-12-19 18:36:50Z" end-time="2026-12-19 18:36:50Z" duration="0.548300" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1239" name="Determinism_SameArchetypeTwice_IdenticalTelemetry" fullname="PriorityFixes08Tests.Determinism_SameArchetypeTwice_IdenticalTelemetry" methodname="Determinism_SameArchetypeTwice_IdenticalTelemetry" classname="PriorityFixes08Tests" runstate="Runnable" seed="2072661194" result="Passed" start-time="2026-12-19 18:36:50Z" end-time="2026-12-19 18:36:52Z" duration="1.461854" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1247" name="EV02G_RouterByDitunda" fullname="PriorityFixes08Tests.EV02G_RouterByDitunda" methodname="EV02G_RouterByDitunda" classname="PriorityFixes08Tests" runstate="Runnable" seed="544255999" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.006112" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1246" name="EV02G_SetsOutingFlag" fullname="PriorityFixes08Tests.EV02G_SetsOutingFlag" methodname="EV02G_SetsOutingFlag" classname="PriorityFixes08Tests" runstate="Runnable" seed="2136084397" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.020731" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1237" name="Evaluator_ConfigRef_BvaAndMissingKeyFailsWithWarning" fullname="PriorityFixes08Tests.Evaluator_ConfigRef_BvaAndMissingKeyFailsWithWarning" methodname="Evaluator_ConfigRef_BvaAndMissingKeyFailsWithWarning" classname="PriorityFixes08Tests" runstate="Runnable" seed="426237207" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000805" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1245" name="Event101And105And102_Disabled" fullname="PriorityFixes08Tests.Event101And105And102_Disabled" methodname="Event101And105And102_Disabled" classname="PriorityFixes08Tests" runstate="Runnable" seed="1253369011" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.047036" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1243" name="Gate_D4_LP_Boundary" fullname="PriorityFixes08Tests.Gate_D4_LP_Boundary" methodname="Gate_D4_LP_Boundary" classname="PriorityFixes08Tests" runstate="Runnable" seed="739522492" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.006957" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1242" name="Gate_D4_LP_FollowsFormula" fullname="PriorityFixes08Tests.Gate_D4_LP_FollowsFormula" methodname="Gate_D4_LP_FollowsFormula" classname="PriorityFixes08Tests" runstate="Runnable" seed="1172650822" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000473" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1241" name="MorningGreeting_TieBreak" fullname="PriorityFixes08Tests.MorningGreeting_TieBreak" methodname="MorningGreeting_TieBreak" classname="PriorityFixes08Tests" runstate="Runnable" seed="1539922527" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000365" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1238" name="P5_NoRespondentR01ReferencesInDbOrCatalog" fullname="PriorityFixes08Tests.P5_NoRespondentR01ReferencesInDbOrCatalog" methodname="P5_NoRespondentR01ReferencesInDbOrCatalog" classname="PriorityFixes08Tests" runstate="Runnable" seed="2128610549" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.007536" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1240" name="WeatherCalendar_ProportionAndCoverage" fullname="PriorityFixes08Tests.WeatherCalendar_ProportionAndCoverage" methodname="WeatherCalendar_ProportionAndCoverage" classname="PriorityFixes08Tests" runstate="Runnable" seed="1655980905" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.007114" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1244" name="YangMei_UnknownBeforeDay4" fullname="PriorityFixes08Tests.YangMei_UnknownBeforeDay4" methodname="YangMei_UnknownBeforeDay4" classname="PriorityFixes08Tests" runstate="Runnable" seed="1045758343" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.485179" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1252" name="RuntimeResourcesTests" fullname="RuntimeResourcesTests" classname="RuntimeResourcesTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.208934" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1266" name="AllDatabaseBgTextures_ResolveToValidResourcesSprite" fullname="RuntimeResourcesTests.AllDatabaseBgTextures_ResolveToValidResourcesSprite" methodname="AllDatabaseBgTextures_ResolveToValidResourcesSprite" classname="RuntimeResourcesTests" runstate="Runnable" seed="1386752850" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.012675" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1264" name="BackgroundSprite_IsLoadableFromResources" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.002540" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1253" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/ingame_bedroom_bg&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/ingame_bedroom_bg&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="2024358966" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000423" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1254" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/campus_gate_bg&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/campus_gate_bg&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1656178844" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000089" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1255" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/dialogue_hallway_sunset_bg&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/dialogue_hallway_sunset_bg&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1601927863" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000559" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1256" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_dorm_room_night&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_dorm_room_night&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1401033260" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000077" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1257" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_campus_walkway&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_campus_walkway&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="987262372" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000069" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1258" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_dorm_lobby&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_dorm_lobby&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1740186175" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000062" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1259" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_classroom_lecture&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_classroom_lecture&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1048010628" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000056" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1260" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_it_lab&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_it_lab&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="2108563567" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000050" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1261" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_campus_canteen&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_campus_canteen&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1279933912" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000051" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1262" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_library&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_library&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1760063135" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000051" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1263" name="BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_professor_office&quot;)" fullname="RuntimeResourcesTests.BackgroundSprite_IsLoadableFromResources(&quot;Textures/Backgrounds/bg_professor_office&quot;)" methodname="BackgroundSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="762557646" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000053" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1265" name="BedroomNightResolution_ReturnsNightSpriteAtMalam" fullname="RuntimeResourcesTests.BedroomNightResolution_ReturnsNightSpriteAtMalam" methodname="BedroomNightResolution_ReturnsNightSpriteAtMalam" classname="RuntimeResourcesTests" runstate="Runnable" seed="1566496695" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000216" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1274" name="CodebasePlayerFacingStrings_ContainNoRealWorldBrandOrCityNames" fullname="RuntimeResourcesTests.CodebasePlayerFacingStrings_ContainNoRealWorldBrandOrCityNames" methodname="CodebasePlayerFacingStrings_ContainNoRealWorldBrandOrCityNames" classname="RuntimeResourcesTests" runstate="Runnable" seed="1028348322" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.018052" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1273" name="Database_ContainsNoRealWorldBrandOrCityNames" fullname="RuntimeResourcesTests.Database_ContainsNoRealWorldBrandOrCityNames" methodname="Database_ContainsNoRealWorldBrandOrCityNames" classname="RuntimeResourcesTests" runstate="Runnable" seed="40745643" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.157869" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1272" name="Database_ContainsNoTodoNarasiPlaceholderText" fullname="RuntimeResourcesTests.Database_ContainsNoTodoNarasiPlaceholderText" methodname="Database_ContainsNoTodoNarasiPlaceholderText" classname="RuntimeResourcesTests" runstate="Runnable" seed="1058989358" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.009365" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1271" name="MainCharacterSprite_IsLoadableFromResources" fullname="RuntimeResourcesTests.MainCharacterSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.005757" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1267" name="MainCharacterSprite_IsLoadableFromResources(&quot;Character/Xiang Bai/Xiang Bai&quot;)" fullname="RuntimeResourcesTests.MainCharacterSprite_IsLoadableFromResources(&quot;Character/Xiang Bai/Xiang Bai&quot;)" methodname="MainCharacterSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="2031860825" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.001533" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1268" name="MainCharacterSprite_IsLoadableFromResources(&quot;Character/Li Haoran/Li Haoran&quot;)" fullname="RuntimeResourcesTests.MainCharacterSprite_IsLoadableFromResources(&quot;Character/Li Haoran/Li Haoran&quot;)" methodname="MainCharacterSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1111813392" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.001137" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1269" name="MainCharacterSprite_IsLoadableFromResources(&quot;Character/Yang Mei/Yang Mei&quot;)" fullname="RuntimeResourcesTests.MainCharacterSprite_IsLoadableFromResources(&quot;Character/Yang Mei/Yang Mei&quot;)" methodname="MainCharacterSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="1927228885" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.001083" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1270" name="MainCharacterSprite_IsLoadableFromResources(&quot;Character/Edelweiss/Edelweiss&quot;)" fullname="RuntimeResourcesTests.MainCharacterSprite_IsLoadableFromResources(&quot;Character/Edelweiss/Edelweiss&quot;)" methodname="MainCharacterSprite_IsLoadableFromResources" classname="RuntimeResourcesTests" runstate="Runnable" seed="462989752" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.001054" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1275" name="SurveyActivitySimulationTests" fullname="SurveyActivitySimulationTests" classname="SurveyActivitySimulationTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:53Z" duration="0.500584" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1281" name="ActivityModifiers_AK02LowLp_And_SO04HighCe" fullname="SurveyActivitySimulationTests.ActivityModifiers_AK02LowLp_And_SO04HighCe" methodname="ActivityModifiers_AK02LowLp_And_SO04HighCe" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="20377072" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000837" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1282" name="AvailabilityRules_LocksAndLimits" fullname="SurveyActivitySimulationTests.AvailabilityRules_LocksAndLimits" methodname="AvailabilityRules_LocksAndLimits" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="635689708" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000702" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1277" name="CalendarModifiers_WindowsAndMaxOverlap" fullname="SurveyActivitySimulationTests.CalendarModifiers_WindowsAndMaxOverlap" methodname="CalendarModifiers_WindowsAndMaxOverlap" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="245258532" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:52Z" duration="0.000699" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1285" name="DatabaseMigration_IdempotentAndNewSaveColumnsRoundTrip" fullname="SurveyActivitySimulationTests.DatabaseMigration_IdempotentAndNewSaveColumnsRoundTrip" methodname="DatabaseMigration_IdempotentAndNewSaveColumnsRoundTrip" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="485393536" result="Passed" start-time="2026-12-19 18:36:52Z" end-time="2026-12-19 18:36:53Z" duration="0.493438" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1278" name="DerivedFormulas_WeChatDeclineCalendar" fullname="SurveyActivitySimulationTests.DerivedFormulas_WeChatDeclineCalendar" methodname="DerivedFormulas_WeChatDeclineCalendar" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="697712314" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000720" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1283" name="EndOfDay_EarlySleepVsLateNight_And_NoSocialPenalty" fullname="SurveyActivitySimulationTests.EndOfDay_EarlySleepVsLateNight_And_NoSocialPenalty" methodname="EndOfDay_EarlySleepVsLateNight_And_NoSocialPenalty" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="2011995123" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000599" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1280" name="LanguageGates_UR01ToUR04_AndCompanionBypass" fullname="SurveyActivitySimulationTests.LanguageGates_UR01ToUR04_AndCompanionBypass" methodname="LanguageGates_UR01ToUR04_AndCompanionBypass" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="28540642" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000675" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1284" name="Promises_KeptWithinDeadline_Vs_BrokenAfterDeadline" fullname="SurveyActivitySimulationTests.Promises_KeptWithinDeadline_Vs_BrokenAfterDeadline" methodname="Promises_KeptWithinDeadline_Vs_BrokenAfterDeadline" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="350573170" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000653" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1279" name="RoundingRules_CeilCost_FloorGainMin1" fullname="SurveyActivitySimulationTests.RoundingRules_CeilCost_FloorGainMin1" methodname="RoundingRules_CeilCost_FloorGainMin1" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="2099898596" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000326" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1276" name="StatusEffects_ExactThresholds_BrainFogHomesickWithdrawnSick" fullname="SurveyActivitySimulationTests.StatusEffects_ExactThresholds_BrainFogHomesickWithdrawnSick" methodname="StatusEffects_ExactThresholds_BrainFogHomesickWithdrawnSick" classname="SurveyActivitySimulationTests" runstate="Runnable" seed="2081333560" result="Passed" start-time="2026-12-19 18:36:53Z" end-time="2026-12-19 18:36:53Z" duration="0.000410" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/Dios/AppData/LocalLow/DefaultCompany/Under the Same Sky\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,61 @@
+﻿Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104,LN101,LN102,LN103,LN104,RC101,RC102,RC103,RC104
+PureSocial,1,Senin,88,76,6,15,22,20,0,18.25,0,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","SO-02 -> EVT-1120 -> EVT-1110 -> AK-01 -> EVT-1121 -> SO-01 -> SO-05",15,0,0,38,0,0,0,0,0,0,0,0
+PureSocial,2,Selasa,61,57,6,15,24,22,0,20.25,0,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","SO-02 -> AK-01 -> AK-02 -> EVT-1122 -> SO-06",15,0,0,46,0,0,0,0,0,0,0,0
+PureSocial,3,Rabu,44,38,7,18,26,22,0,21.25,0,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","SO-02 -> AK-01 -> UR-01 -> EVT-1111 -> EVT-1124 -> SO-05",15,0,0,50,0,0,0,0,0,0,0,0
+PureSocial,4,Kamis,49,33,7,19,27,23,0,23.75,0,0,0,"Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","SO-02 -> AK-01 -> AK-02 -> EVT-1202 -> EVT-104 -> PU-01",17,0,13,55,0,0,0,0,0,0,0,0
+PureSocial,5,Jumat,37,44,8,21,28,23,0,26.00,5,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","SO-02 -> AK-01 -> SO-01 -> EVT-1123 -> SO-05 -> EVT-1125 -> EVT-1126",17,0,22,55,0,0,0,5,0,0,0,0
+PureSocial,6,Sabtu,20,85,8,27,28,23,0,35.75,5,0,0,"Sakit","Awal Kedatangan (MH semua x1.47)","SO-02 -> EVT-106 -> SO-05 -> EVT-1203",17,0,38,78,5,0,0,0,0,0,0,0
+PureSocial,7,Minggu,60,100,9,27,28,23,0,40.25,5,0,1,"Burnout","Awal Kedatangan (MH semua x1.47)","SO-02 -> EVT-1440 -> AK-01 -> EVT-107 -> SO-01 -> SO-06 -> EVT-2 -> EVT-1127",17,0,56,78,0,0,0,5,0,0,0,0
+PureSocial,8,Senin,43,100,10,33,30,23,0,46.75,0,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1130 -> EVT-1410 -> EVT-1411 -> SO-06",17,18,64,88,0,0,0,0,0,0,0,0
+PureSocial,9,Selasa,16,96,10,36,32,28,0,52.50,5,0,0,"Sakit","Normal","SO-02 -> EVT-1500 -> AK-01 -> EVT-1490 -> EVT-10 -> AK-02 -> EVT-1460 -> SO-05",22,26,74,88,0,0,0,5,0,0,0,0
+PureSocial,10,Rabu,25,100,11,36,32,28,0,54.00,5,0,1,"Burnout|Sakit","Normal","SO-02 -> EVT-4 -> AK-01 -> SO-01 -> EVT-1401 -> SO-06",14,28,74,100,0,0,5,0,0,0,0,0
+PureSocial,11,Kamis,25,100,11,31,32,30,0,54.00,10,0,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> AK-02 -> PU-01",14,28,74,100,0,5,10,5,0,0,0,0
+PureSocial,12,Jumat,25,100,12,36,30,30,0,61.50,5,0,1,"Burnout|Sakit","Normal","SO-02 -> EVT-1430 -> SO-07 -> EVT-1432",14,38,94,100,5,0,0,0,0,0,0,0
+PureSocial,13,Sabtu,25,100,12,37,28,30,0,68.75,0,0,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> SO-05",19,56,100,100,0,0,0,0,0,0,0,0
+PureSocial,14,Minggu,28,100,12,41,28,30,0,79.25,5,0,0,"Normal","Normal","SO-02 -> SO-03 -> EVT-1510 -> EVT-1002 -> SO-05",19,98,100,100,5,0,5,0,0,0,0,0
+PureSocial,15,Senin,11,100,14,49,30,30,0,79.25,5,0,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-6 -> EVT-1410 -> SO-05",19,98,100,100,0,5,0,0,0,0,0,0
+PureSocial,16,Selasa,14,86,14,49,25,32,0,75.75,10,1,0,"Sakit","Normal","SO-02 -> EVT-1501 -> IZ-03 -> EVT-1411 -> EVT-1412 -> AK-02",5,98,100,100,5,10,5,5,5,5,5,5
+PureSocial,17,Rabu,17,100,15,49,20,32,0,75.00,10,1,0,"Sakit","Normal","SO-02 -> IZ-03 -> EVT-1463 -> EVT-1491 -> UR-06 -> SO-06",0,100,100,100,10,0,10,10,10,10,10,10
+PureSocial,18,Kamis,25,100,15,50,18,32,0,76.25,10,1,1,"Burnout|Sakit","Normal","SO-02 -> EVT-1450 -> SO-07 -> PU-01",5,100,100,100,5,0,10,0,10,10,10,10
+PureSocial,19,Jumat,25,100,15,51,16,32,0,76.25,10,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> EVT-1452 -> SO-05",5,100,100,100,10,0,10,0,10,10,10,10
+PureSocial,20,Sabtu,25,100,15,51,14,32,0,76.25,15,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> SO-05",5,100,100,100,15,0,10,0,10,10,10,10
+PureSocial,21,Minggu,23,100,16,59,14,32,0,76.25,20,1,0,"Normal","Normal","SO-02 -> SO-03 -> SO-01 -> SO-05",5,100,100,100,20,0,10,0,10,10,10,0
+PureSocial,22,Senin,25,100,16,60,12,32,0,77.50,15,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> SO-05",10,100,100,100,15,0,10,0,10,10,10,0
+PureSocial,23,Selasa,25,100,16,60,10,32,0,77.50,20,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> SO-05",10,100,100,100,20,0,10,0,10,10,10,0
+PureSocial,24,Rabu,25,100,16,60,8,32,0,77.50,25,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> EVT-1455 -> SO-05",10,100,100,100,25,0,10,0,10,10,10,0
+PureSocial,25,Kamis,25,100,16,55,8,34,0,77.50,20,1,1,"Burnout|Sakit","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1420 -> EVT-1464 -> AK-01 -> EVT-1410 -> EVT-1411 -> AK-02",10,100,100,100,20,5,15,5,10,10,10,0
+PureSocial,26,Jumat,18,97,17,62,10,34,0,78.75,20,1,0,"Sakit","Periode UTS (MH Akademik x1.31)","SO-02 -> AK-01 -> EVT-1412 -> EVT-1494 -> SO-01 -> EVT-1511",15,100,100,100,15,10,20,0,10,10,10,0
+PureSocial,27,Sabtu,25,100,18,62,11,36,0,78.75,10,1,1,"Burnout|Sakit","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1441 -> AK-01 -> EVT-8 -> SO-01",15,100,100,100,10,0,0,5,10,10,0,0
+PureSocial,28,Minggu,23,100,19,70,11,36,0,78.75,15,1,0,"Normal","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1465 -> SO-03 -> SO-01 -> SO-05",15,100,100,100,15,5,5,0,10,10,0,0
+PureSocial,29,Senin,11,100,20,75,13,36,0,78.75,10,1,0,"Sakit","Periode UTS (MH Akademik x1.31)","SO-02 -> AK-01 -> SO-01 -> EVT-1466 -> SO-05",15,100,100,100,10,0,10,5,10,0,0,0
+PureSocial,30,Selasa,25,79,20,71,6,38,0,75.00,15,1,1,"Burnout|Sakit|Brain Fog","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1001 -> IZ-03 -> AK-02 -> PU-01",0,100,100,100,0,5,15,10,35,25,25,25
+PureSocial,31,Rabu,25,100,21,71,6,38,0,75.00,15,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> SO-01 -> SO-06",0,100,100,100,0,10,0,15,35,25,0,25
+PureSocial,32,Kamis,25,100,21,66,6,40,0,75.00,15,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1411 -> AK-02",0,100,100,100,0,15,5,10,35,25,0,25
+PureSocial,33,Jumat,18,100,22,71,8,40,0,75.00,10,1,0,"Sakit","Normal","SO-02 -> EVT-1470 -> AK-01 -> EVT-1412 -> SO-01",0,100,100,100,0,10,10,0,35,25,0,0
+PureSocial,34,Sabtu,25,100,22,71,6,40,0,75.00,5,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> EVT-1502 -> PU-01",0,100,100,100,5,0,0,0,35,25,0,0
+PureSocial,35,Minggu,28,100,22,72,6,40,0,76.25,5,1,0,"Normal","Normal","SO-02 -> EVT-1520 -> SO-05",5,100,100,100,0,0,5,5,35,25,0,0
+PureSocial,36,Senin,16,100,23,77,8,40,0,76.25,5,1,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-1521 -> SO-01 -> SO-05",5,100,100,100,0,5,0,0,35,25,0,0
+PureSocial,37,Selasa,25,100,23,72,8,42,0,76.25,10,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1492 -> EVT-1493 -> AK-02 -> PU-01",5,100,100,100,0,10,5,5,35,25,0,0
+PureSocial,38,Rabu,25,100,24,72,8,42,0,76.25,10,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1471 -> SO-01 -> SO-06",5,100,100,100,0,0,10,10,35,0,0,0
+PureSocial,39,Kamis,25,100,24,67,8,44,0,76.25,15,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1410 -> EVT-1411 -> AK-02",5,100,100,100,0,5,15,15,35,0,0,0
+PureSocial,40,Jumat,18,100,25,72,10,44,0,76.25,10,1,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-1412 -> EVT-1478 -> SO-01",5,100,100,100,0,10,10,0,35,0,0,0
+PureSocial,41,Sabtu,25,100,25,72,8,44,0,76.25,5,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> PU-01",5,100,100,100,5,0,0,0,35,0,0,0
+PureSocial,42,Minggu,33,100,25,76,8,44,0,77.50,5,1,0,"Normal","Normal","SO-02 -> SO-03 -> EVT-1512",10,100,100,100,0,0,5,0,35,0,0,0
+PureSocial,43,Senin,21,100,26,81,10,44,0,77.50,5,1,0,"Sakit","Normal","SO-02 -> AK-01 -> SO-01 -> EVT-1495 -> SO-05",10,100,100,100,0,5,0,5,35,0,0,0
+PureSocial,44,Selasa,25,100,26,76,10,46,0,77.50,10,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> AK-02 -> PU-01",10,100,100,100,0,10,5,10,35,0,0,0
+PureSocial,45,Rabu,25,100,27,78,13,50,0,77.50,10,1,1,"Burnout|Sakit","Normal","SO-02 -> EVT-1503 -> AK-01 -> EVT-7 -> SO-01 -> SO-06",10,100,100,100,0,0,10,0,35,0,0,0
+PureSocial,46,Kamis,25,100,27,73,13,52,0,77.50,15,1,1,"Burnout|Sakit","Normal","SO-02 -> EVT-1476 -> AK-01 -> EVT-1410 -> EVT-1411 -> AK-02",10,100,100,100,0,5,15,5,35,0,0,0
+PureSocial,47,Jumat,18,100,28,78,15,52,0,77.50,10,1,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-1412 -> EVT-1480 -> SO-01",10,100,100,100,0,10,10,0,35,0,0,0
+PureSocial,48,Sabtu,25,100,28,78,13,52,0,77.50,5,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> PU-01",10,100,100,100,5,0,0,0,35,0,0,0
+PureSocial,49,Minggu,23,100,29,87,13,52,0,78.75,5,1,0,"Normal","Normal","SO-02 -> EVT-1473 -> SO-03 -> SO-01 -> SO-05",15,100,100,100,0,0,5,5,35,0,0,0
+PureSocial,50,Senin,25,100,30,87,13,52,0,78.75,10,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","SO-02 -> EVT-1421 -> AK-01 -> SO-01 -> SO-05",15,100,100,100,0,5,0,10,35,0,0,0
+PureSocial,51,Selasa,25,100,30,82,13,56,0,78.75,15,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1481 -> AK-02 -> PU-01",15,100,100,100,0,10,5,15,35,0,0,0
+PureSocial,52,Rabu,25,100,31,82,13,56,0,78.75,15,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> SO-01 -> SO-06",15,100,100,100,0,15,10,0,35,0,0,0
+PureSocial,53,Kamis,25,100,31,77,13,60,0,78.75,15,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1474 -> EVT-1410 -> AK-02 -> PU-01",15,100,100,100,0,10,15,5,35,0,0,0
+PureSocial,54,Jumat,13,94,32,82,15,60,0,78.75,15,1,0,"Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> EVT-1422 -> AK-01 -> EVT-1411 -> EVT-1412 -> SO-01",15,100,100,100,0,15,10,0,35,0,0,0
+PureSocial,55,Sabtu,25,100,32,82,13,60,0,78.75,5,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> SO-07 -> PU-01",15,100,100,100,5,0,0,0,35,0,0,0
+PureSocial,56,Minggu,25,100,32,83,11,60,0,80.00,0,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> SO-07 -> PU-01",20,100,100,100,0,0,0,0,35,0,0,0
+PureSocial,57,Senin,25,100,33,83,11,60,0,80.00,5,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> SO-01 -> EVT-1475 -> SO-05",20,100,100,100,0,0,5,5,35,0,0,0
+PureSocial,58,Selasa,25,100,33,78,11,64,0,80.00,10,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> EVT-1522 -> AK-01 -> AK-02 -> PU-01",20,100,100,100,0,5,10,10,35,0,0,0
+PureSocial,59,Rabu,25,100,34,78,11,64,0,80.00,15,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> EVT-1483 -> SO-01 -> SO-06",20,100,100,100,0,10,0,15,35,0,0,0
+PureSocial,60,Kamis,25,100,34,73,11,68,0,80.00,15,1,1,"Burnout|Sakit","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-02 -> PU-01",20,100,100,100,0,15,5,10,35,0,0,0
