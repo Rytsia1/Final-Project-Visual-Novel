@@ -20,7 +20,8 @@ namespace Tokimemo.Simulation
         public int lonelinessMeter = 0;
         public int rumorContribution = 0;
         public int daysSinceLastInteract = 0;
-        public bool interactedToday = false;
+        public bool interactedToday = false;           // tatap muka hari ini
+        public int indirectContactToday = 0;           // IndirectContact.None / Lecture / So02
         public int affectionState = 0;
 
         public bool IsLecturer => npcId == 101;
@@ -86,7 +87,8 @@ namespace Tokimemo.Simulation
         public int deferredDialogueNodeId = 0;
         public HashSet<string> activeHudBadges = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public int globalRumorLevel = 0;
-        public bool rumorLevel3ExplodedOnce = false;
+        public bool rumorLevel3ExplodedOnce = false;   // flag rumor_exploded: ledakan hanya sekali per permainan
+        public int socialLockUntilDay = 0;             // setelah ledakan: aktivitas sosial SO-01..SO-07 terkunci s.d. hari ini
 
         public List<SimNpcRelation> relations = new List<SimNpcRelation>();
         public List<SimPromise> promises = new List<SimPromise>();
@@ -220,7 +222,8 @@ namespace Tokimemo.Simulation
                 deferredDialogueNodeId = deferredDialogueNodeId,
                 activeHudBadges = new HashSet<string>(activeHudBadges, StringComparer.OrdinalIgnoreCase),
                 globalRumorLevel = globalRumorLevel,
-                rumorLevel3ExplodedOnce = rumorLevel3ExplodedOnce
+                rumorLevel3ExplodedOnce = rumorLevel3ExplodedOnce,
+                socialLockUntilDay = socialLockUntilDay
             };
 
             foreach (var r in relations) copy.relations.Add(r.Clone());

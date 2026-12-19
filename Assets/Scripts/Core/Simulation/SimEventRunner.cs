@@ -1680,13 +1680,12 @@ namespace Tokimemo.Simulation
                 int fbTheory = def.acadChoice && a.choosePractical ? 0 : def.deltaTheory;
                 int fbPractice = def.acadChoice && !a.choosePractical ? 0 : def.deltaPractice;
                 ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, fbTheory, fbPractice);
-                if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
+                if (resolvedNpcId > 0 && def.deltaGuanxi != 0)
                 {
                     var rel = s.FindRelation(resolvedNpcId);
                     if (rel != null && rel.affectionState >= 0)
                     {
                         rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + def.deltaGuanxi));
-                        rel.lonelinessMeter = Math.Max(0, rel.lonelinessMeter - def.lonelinessReduction);
                         rel.interactedToday = true;
                         rel.daysSinceLastInteract = 0;
                         ActivityRules.UpdateAffectionState(rel);

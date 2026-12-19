@@ -114,6 +114,7 @@ public class ActivityExecutor : MonoBehaviour
                         rumorContribution = r.rumorContribution,
                         daysSinceLastInteract = r.daysSinceLastInteract,
                         interactedToday = r.interactedToday,
+                        indirectContactToday = r.indirectContactToday,
                         affectionState = r.affectionState
                     });
                 }
@@ -125,6 +126,8 @@ public class ActivityExecutor : MonoBehaviour
             state.ur01Completed = FlagManager.Instance.GetFlag("ur01_admin_done", 0) >= 1;
             state.cardDueDay = FlagManager.Instance.GetFlag("card_due_day", 0);
             state.cardCollected = FlagManager.Instance.GetFlag("card_collected", 0) >= 1;
+            state.rumorLevel3ExplodedOnce = FlagManager.Instance.GetFlag(SocialManager.FlagRumorExploded, 0) >= 1;
+            state.socialLockUntilDay = FlagManager.Instance.GetFlag(SocialManager.FlagRumorSocialLockUntil, 0);
         }
 
         if (PromiseManager.Instance != null)
@@ -209,7 +212,7 @@ public class ActivityExecutor : MonoBehaviour
         {
             var nd = preview.npcDeltas[0];
             if (nd.deltaGuanxi != 0) parts.Add($"Guanxi {UITheme.Signed(nd.deltaGuanxi)}");
-            if (nd.lonelinessReduction > 0) parts.Add($"Kesepian {UITheme.Signed(-nd.lonelinessReduction)}");
+            if (nd.rumorReduction > 0) parts.Add($"Rumor {UITheme.Signed(-nd.rumorReduction)}");
         }
         else if (def.deltaGuanxi != 0)
         {
@@ -354,15 +357,7 @@ public class ActivityExecutor : MonoBehaviour
             int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
             foreach (var nd in outcome.npcDeltas)
             {
-                if (nd.deltaGuanxi != 0 || nd.lonelinessReduction > 0)
-                {
-                    SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
-                }
-                else if (nd.markInteractedToday)
-                {
-                    var rel = SocialManager.Instance.relations.Find(x => x.npcId == nd.npcId);
-                    if (rel != null) rel.interactedToday = true;
-                }
+                SocialManager.Instance.ApplyActivityDelta(nd);
 
                 if (outcome.recordsWeChatDailyLimit)
                 {
@@ -379,6 +374,11 @@ public class ActivityExecutor : MonoBehaviour
             {
                 SocialManager.Instance.TambahRumor(outcome.globalRumorAdd);
             }
+        }
+
+        if (outcome.so02Ineffective && HUDController.Instance != null)
+        {
+            HUDController.Instance.ShowToastNotification(SocialRules.So02IneffectiveNote);
         }
 
         // 3. Pelacakan batas harian aksi cepat & flag UR-01 / UR-06 / EV-02d

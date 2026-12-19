@@ -30,8 +30,9 @@ namespace Tokimemo.Simulation
     {
         public int npcId;
         public int deltaGuanxi;
-        public int lonelinessReduction;
-        public bool markInteractedToday;
+        public bool markInteractedToday;  // tatap muka
+        public int indirectContact;       // IndirectContact.*
+        public int rumorReduction;        // Tabel 3.7
     }
 
     public class ActivityOutcome
@@ -61,6 +62,7 @@ namespace Tokimemo.Simulation
         public bool isSocialSlot;
         public bool recordsWeChatDailyLimit;
         public bool recordsQuickDailyLimit;
+        public bool so02Ineffective;   // SO-02 dengan DS < so02_effective_ds_min: tanpa efek, UI "Kamu baru saja menghubunginya."
         public string failEventCode;
         public int slotsUsed;
         public bool endsDay;
@@ -258,6 +260,14 @@ namespace Tokimemo.Simulation
                 return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa Tongxin (SO-02).");
             }
 
+            // 7b. Tabel 3.6 ledakan rumor: beberapa hari tidak ada NPC yang mau diajak bicara (SO-01..SO-07, termasuk SO-02)
+            if (state.socialLockUntilDay >= state.day &&
+                string.Equals(def.category, "Sosial", StringComparison.OrdinalIgnoreCase) &&
+                def.isSurveyDerived)
+            {
+                return ActivityAvailability.Locked($"Rumor meledak: belum ada yang mau diajak bicara (sampai Hari {state.socialLockUntilDay}).");
+            }
+
             // 8. Prasyarat keras IZ-02 (AL >= 1 atau LP >= gate_lp_portal)
             if (string.Equals(def.reqAlt, "app_or_lang", StringComparison.OrdinalIgnoreCase))
             {
@@ -436,7 +446,10 @@ namespace Tokimemo.Simulation
             int dTheory = def.deltaTheory;
             int dPractice = def.deltaPractice;
             int dGx = def.deltaGuanxi;
-            int lnRed = def.lonelinessReduction;
+            // loneliness_reduction tidak dipakai lagi: LN dihitung akhir hari lewat SocialRules (Persamaan 3.2)
+            bool isSo02 = code == "SO-02";
+            bool so02Effective = false;
+            int rcReduction = 0;
 
             // Sinkronkan nilai config untuk aktivitas khusus agar 0 angka hardcode
             if (code == "PU-01")
@@ -537,14 +550,27 @@ namespace Tokimemo.Simulation
                 outcome.summaryNote = $"Bahasa < {cfg.GateLpLab}: gain Praktik x{cfg.LabLowLpApMult:0.##}.";
             }
 
-            // 6. SO-04: CE >= 40 -> LN reduction 50
-            if (code == "SO-04" && state.ce >= cfg.So04HighCeThreshold)
+            // 6. Reduksi Rumor Contribution Tabel 3.7 (SO-01 makan siang; SO-04 membantu tugas bila CE cukup)
+            if (code == "SO-01")
             {
-                lnRed = cfg.So04HighCeLnReduce;
+                rcReduction = cfg.RcReduceMeal;
+            }
+            else if (code == "SO-04" && state.ce >= cfg.RcReduceHelpMinCe)
+            {
+                rcReduction = cfg.RcReduceHelp;
             }
 
-            // 7. Etika chat WeChat ke Laoshi (SO-02 target 101 & IZ-01)
-            if ((code == "SO-02" && targetNpcId == LECTURER_NPC_ID) || code == "IZ-01")
+            // 6b. SO-02 efektif hanya bila DS >= so02_effective_ds_min; Guanxi tidak melewati so02_guanxi_cap
+            if (isSo02)
+            {
+                var so02Rel = targetNpcId > 0 ? state.FindRelation(targetNpcId) : null;
+                so02Effective = so02Rel != null && SocialRules.IsSo02Effective(so02Rel.daysSinceLastInteract, cfg);
+                dGx = so02Effective ? SocialRules.So02GuanxiGain(so02Rel.guanxiScore, dGx, cfg) : 0;
+            }
+
+            // 7. Etika chat WeChat ke Laoshi (SO-02 target 101 & IZ-01).
+            //    Penalti (Modifier D) berlaku di setiap pesan; bonus CE SO-02 hanya bila SO-02 efektif.
+            if ((isSo02 && targetNpcId == LECTURER_NPC_ID) || code == "IZ-01")
             {
                 var wcChoices = choice.weChatChoices ?? WeChatMessageChoices.PoliteDefault;
                 bool isNight = state.timeBlock == SimTimeBlock.Malam;
@@ -552,15 +578,23 @@ namespace Tokimemo.Simulation
                 var wcEval = EtiquetteRules.EvaluateWeChat(wcChoices, isNight, isIzin, cfg);
 
                 dGx += wcEval.totalGuanxiPenalty;
-                dEtiq += wcEval.bonusEtiquette;
+                bool grantsCe = !isSo02 || so02Effective;
+                if (grantsCe) dEtiq += wcEval.bonusEtiquette;
                 if (!wcEval.passedAll)
                 {
                     outcome.summaryNote = "Pelanggaran etika Tongxin: " + string.Join(", ", wcEval.violations);
                 }
-                else
+                else if (grantsCe)
                 {
                     outcome.summaryNote = $"Etika Tongxin sempurna (CE +{wcEval.bonusEtiquette}).";
                 }
+            }
+
+            if (isSo02 && !so02Effective)
+            {
+                outcome.summaryNote = string.IsNullOrEmpty(outcome.summaryNote)
+                    ? SocialRules.So02IneffectiveNote
+                    : SocialRules.So02IneffectiveNote + " " + outcome.summaryNote;
             }
 
             // 8. Modifier kalender pada biaya negatif (ceil)
@@ -593,16 +627,30 @@ namespace Tokimemo.Simulation
             }
 
             // 10. Delta relasi NPC (dengan Brain Fog & Canggung >= 60 pada gain GX positif)
-            if (choice.isLateClass && code == "AK-01" && cfg.LateClassGxPenalty != 0)
+            if (code == "AK-01" && choice.isLateClass)
             {
+                // Varian terlambat 调休: tetap dihitung tatap muka dengan Xiang Bai (keputusan 20 Des, #8)
                 outcome.npcDeltas.Add(new NpcRelationDelta
                 {
                     npcId = LECTURER_NPC_ID,
                     deltaGuanxi = cfg.LateClassGxPenalty,
-                    lonelinessReduction = 0,
                     markInteractedToday = true
                 });
             }
+            else if (code == "AK-01")
+            {
+                // Kehadiran Kuliah Teori: kontak tidak langsung sah dengan Xiang Bai (LN -R, DS tidak direset)
+                outcome.npcDeltas.Add(new NpcRelationDelta
+                {
+                    npcId = SocialRules.XIANG_BAI_NPC_ID,
+                    indirectContact = IndirectContact.Lecture
+                });
+            }
+
+            // SO-02 bukan tatap muka; aktivitas sosial lain adalah tatap muka
+            bool faceToFace = def.isSocial && !isSo02;
+            int indirect = isSo02 && so02Effective ? IndirectContact.So02 : IndirectContact.None;
+            outcome.so02Ineffective = isSo02 && !so02Effective;
 
             if (string.Equals(def.guanxiTarget, "party", StringComparison.OrdinalIgnoreCase))
             {
@@ -612,19 +660,19 @@ namespace Tokimemo.Simulation
 
                 foreach (int id in party)
                 {
-                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, faceToFace, indirect, rcReduction, hasBrainFog, state, cfg));
                 }
             }
             else if (choice.partyNpcIds != null && choice.partyNpcIds.Count > 0)
             {
                 foreach (int id in choice.partyNpcIds)
                 {
-                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+                    outcome.npcDeltas.Add(BuildNpcDelta(id, dGx, faceToFace, indirect, rcReduction, hasBrainFog, state, cfg));
                 }
             }
-            else if (targetNpcId > 0 && (dGx != 0 || lnRed > 0 || def.isSocial))
+            else if (targetNpcId > 0 && (dGx != 0 || def.isSocial))
             {
-                outcome.npcDeltas.Add(BuildNpcDelta(targetNpcId, dGx, lnRed, def.isSocial, hasBrainFog, state, cfg));
+                outcome.npcDeltas.Add(BuildNpcDelta(targetNpcId, dGx, faceToFace, indirect, rcReduction, hasBrainFog, state, cfg));
             }
 
             // 11. Pelacakan batas harian
@@ -672,8 +720,9 @@ namespace Tokimemo.Simulation
         private static NpcRelationDelta BuildNpcDelta(
             int npcId,
             int baseGx,
-            int lnRed,
-            bool isSocial,
+            bool faceToFace,
+            int indirectContact,
+            int rumorReduction,
             bool hasBrainFog,
             SimState state,
             BalanceConfig cfg)
@@ -697,8 +746,9 @@ namespace Tokimemo.Simulation
             {
                 npcId = npcId,
                 deltaGuanxi = gx,
-                lonelinessReduction = lnRed,
-                markInteractedToday = isSocial
+                markInteractedToday = faceToFace,
+                indirectContact = indirectContact,
+                rumorReduction = rumorReduction
             };
         }
 
@@ -770,16 +820,7 @@ namespace Tokimemo.Simulation
                 var rel = state.FindRelation(nd.npcId);
                 if (rel == null) continue;
 
-                rel.guanxiScore = Clamp(rel.guanxiScore + nd.deltaGuanxi, 0, 100);
-                if (nd.lonelinessReduction > 0)
-                {
-                    rel.lonelinessMeter = Math.Max(0, rel.lonelinessMeter - nd.lonelinessReduction);
-                }
-                if (nd.markInteractedToday)
-                {
-                    rel.interactedToday = true;
-                }
-                UpdateAffectionState(rel);
+                SocialRules.ApplyRelationDelta(rel, nd);
 
                 if (outcome.recordsWeChatDailyLimit)
                 {
@@ -912,95 +953,18 @@ namespace Tokimemo.Simulation
             // 4. Tenggat wajib UR-01 kini ditangani oleh EV-01c (event 1112) pada hari kerja pertama
             //    setelah admin_deadline_day agar penalti terjadi tepat sekali dan izin selalu selesai (07 6.1 / 08 P4.4).
 
-            // 5. Decay loneliness & rumor (SocialManager.ProsesAkhirHari logic, ambang dari config)
-            bool triggerExplosion = false;
-            int highestRumor = 0;
-
-            foreach (var rel in state.relations)
+            // 5. Loneliness, DS, Rumor Contribution & level rumor (SocialRules, sama persis dengan runtime)
+            var social = SocialRules.ProcessEndOfDay(state.relations, state.day, state.rumorLevel3ExplodedOnce, cfg);
+            state.globalRumorLevel = social.newRumorLevel;
+            if (social.explosionTriggered)
             {
-                // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
-                if (rel.affectionState < 0) continue;
-
-                // Bekukan kenaikan loneliness saat NPC sedang AWAY (pulang kampung Hari 18-24)
-                if (NpcPresence.IsAway(rel.npcId, state.day))
-                {
-                    rel.interactedToday = false;
-                    continue;
-                }
-
-                if (!rel.interactedToday)
-                {
-                    rel.daysSinceLastInteract++;
-                    rel.lonelinessMeter = Clamp(rel.lonelinessMeter + rel.baseDecayRate, 0, 100);
-
-                    if (rel.lonelinessMeter >= cfg.LnRumor)
-                    {
-                        rel.rumorContribution = Clamp(rel.rumorContribution + cfg.LnRumorPerDay, 0, 100);
-                    }
-                }
-                else
-                {
-                    rel.daysSinceLastInteract = 0;
-                    rel.interactedToday = false;
-                }
-
-                if (rel.rumorContribution >= cfg.RumorLevel3Value || rel.lonelinessMeter >= cfg.RumorLevel3Value)
-                {
-                    triggerExplosion = true;
-                }
-                else if (rel.lonelinessMeter >= cfg.RumorLevel2Ln)
-                {
-                    highestRumor = Math.Max(highestRumor, 2);
-                }
-                else if (rel.lonelinessMeter >= cfg.RumorLevel1Ln)
-                {
-                    highestRumor = Math.Max(highestRumor, 1);
-                }
-
-                UpdateAffectionState(rel);
+                state.rumorLevel3ExplodedOnce = true;
+                state.socialLockUntilDay = social.socialLockUntilDay;
+                eod.rumorExplosionTriggered = true;
             }
-
-            if (triggerExplosion)
+            if (social.dPh != 0 || social.dMh != 0)
             {
-                state.globalRumorLevel = 3;
-                if (!state.rumorLevel3ExplodedOnce)
-                {
-                    state.rumorLevel3ExplodedOnce = true;
-                    eod.rumorExplosionTriggered = true;
-                    foreach (var rel in state.relations)
-                    {
-                        if (rel.affectionState < 0) continue;
-                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 15);
-                        UpdateAffectionState(rel);
-                    }
-                    ApplyStatsDelta(state, dMh: -10);
-                }
-                else
-                {
-                    // Pasca ledakan pertama pada krisis yang sama, terapkan efek pasif Level 2
-                    foreach (var rel in state.relations)
-                    {
-                        if (rel.affectionState < 0) continue;
-                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
-                        UpdateAffectionState(rel);
-                    }
-                    ApplyStatsDelta(state, dPh: -1, dMh: -1);
-                }
-            }
-            else
-            {
-                state.rumorLevel3ExplodedOnce = false;
-                state.globalRumorLevel = highestRumor;
-                if (state.globalRumorLevel == 2)
-                {
-                    foreach (var rel in state.relations)
-                    {
-                        if (rel.affectionState < 0) continue;
-                        rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
-                        UpdateAffectionState(rel);
-                    }
-                    ApplyStatsDelta(state, dPh: -1, dMh: -1);
-                }
+                ApplyStatsDelta(state, dPh: social.dPh, dMh: social.dMh);
             }
             eod.newGlobalRumorLevel = state.globalRumorLevel;
 

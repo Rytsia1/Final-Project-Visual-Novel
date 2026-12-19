@@ -38,6 +38,8 @@ namespace Tokimemo.Simulation
         public int gx102;
         public int gx103;
         public int gx104;
+        public int ln101, ln102, ln103, ln104;
+        public int rc101, rc102, rc103, rc104;
     }
 
     public enum DiagnosticProfileKind
@@ -107,6 +109,18 @@ namespace Tokimemo.Simulation
         public int day60PeerCountGxGe50;
         public bool meetsEndingE1;
         public bool meetsEndingE1PeersOnly;
+
+        // Aturan sosial revisi 15 Des 2026
+        public int[] firstDayRumorLevel = new int[4];   // indeks 1..3: hari pertama level itu tercapai (0 = tidak pernah)
+        public int rumorExplosionDay;
+        public bool uasPassed;                           // AK-06 akhir, dievaluasi awal Hari 58
+        public int uasAt;
+        public int uasAp;
+        public string provisionalEndingCode;             // Tabel 3.11 di awal Hari 58
+        public string endingCode;                        // Tabel 3.11 final Hari 60
+        public int endingG;
+        public int endingJ;
+        public int endingR;
 
         public List<SimEventLogRecord> eventLog = new List<SimEventLogRecord>();
         public Dictionary<string, int> finalFlags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -385,6 +399,23 @@ namespace Tokimemo.Simulation
                             rt.flags["card_overdue"] = 1;
                         }
                     }
+                }
+
+                // Ending Tabel 3.11: sementara di awal ST-MS5 (Hari 58, sekaligus hasil UAS), final di Hari 60
+                if (day == Ms5Rules.PRESENTATION_DAY)
+                {
+                    report.uasAt = state.at;
+                    report.uasAp = state.ap;
+                    report.uasPassed = EndingRules.IsUasPassed(state.at, state.ap, cfg);
+                    report.provisionalEndingCode = EndingRules.Select(BuildEndingInputs(state, report.uasPassed, cfg), cfg);
+                }
+                if (day == 60)
+                {
+                    var ei = BuildEndingInputs(state, report.uasPassed, cfg);
+                    report.endingG = ei.g;
+                    report.endingJ = ei.j;
+                    report.endingR = ei.r;
+                    report.endingCode = EndingRules.Select(ei, cfg);
                 }
 
                 // Evaluasi status awal hari (sebelum Pagi)
@@ -952,12 +983,19 @@ namespace Tokimemo.Simulation
                 maxLn = state.relations.Count > 0 ? state.relations.Max(r => r.lonelinessMeter) : 0;
                 if (maxLn > report.peakLoneliness) report.peakLoneliness = maxLn;
                 if (state.globalRumorLevel > report.maxGlobalRumorLevel) report.maxGlobalRumorLevel = state.globalRumorLevel;
+                for (int lvl = 1; lvl <= 3; lvl++)
+                {
+                    if (state.globalRumorLevel >= lvl && report.firstDayRumorLevel[lvl] == 0) report.firstDayRumorLevel[lvl] = day;
+                }
+                if (eod.rumorExplosionTriggered) report.rumorExplosionDay = day;
 
                 int GetKnownGx(int npcId)
                 {
                     var rel = state.FindRelation(npcId);
                     return (rel != null && rel.affectionState >= 0) ? rel.guanxiScore : 0;
                 }
+                int GetLn(int npcId) { var rel = state.FindRelation(npcId); return rel != null ? rel.lonelinessMeter : 0; }
+                int GetRc(int npcId) { var rel = state.FindRelation(npcId); return rel != null ? rel.rumorContribution : 0; }
 
                 report.dailyRecords.Add(new SimDailySnapshot
                 {
@@ -981,7 +1019,9 @@ namespace Tokimemo.Simulation
                     gx101 = GetKnownGx(101),
                     gx102 = GetKnownGx(102),
                     gx103 = GetKnownGx(103),
-                    gx104 = GetKnownGx(104)
+                    gx104 = GetKnownGx(104),
+                    ln101 = GetLn(101), ln102 = GetLn(102), ln103 = GetLn(103), ln104 = GetLn(104),
+                    rc101 = GetRc(101), rc102 = GetRc(102), rc103 = GetRc(103), rc104 = GetRc(104)
                 });
             }
 
@@ -1003,6 +1043,15 @@ namespace Tokimemo.Simulation
             report.day60PeerCountGxGe50 = state.relations.Count(r => r.IsPeer && r.affectionState >= 0 && r.guanxiScore >= 50);
             report.meetsEndingE1 = report.day60NpcCountGxGe50 >= 2;
             report.meetsEndingE1PeersOnly = report.day60PeerCountGxGe50 >= 2;
+            if (string.IsNullOrEmpty(report.endingCode))
+            {
+                // Simulasi lebih pendek dari 60 hari: hitung dari state terakhir
+                var ei = BuildEndingInputs(state, EndingRules.IsUasPassed(state.at, state.ap, cfg), cfg);
+                report.endingG = ei.g;
+                report.endingJ = ei.j;
+                report.endingR = ei.r;
+                report.endingCode = EndingRules.Select(ei, cfg);
+            }
 
             for (int i = 0; i < Math.Min(4, state.relations.Count); i++)
             {
@@ -1091,6 +1140,17 @@ namespace Tokimemo.Simulation
                 if (!doAct("SO-04", new ActivityChoice { targetNpcId = socialTarget, choosePractical = choosePrac }))
                     doAct("AK-03", new ActivityChoice { choosePractical = choosePrac });
             }
+        }
+
+        private static EndingInputs BuildEndingInputs(SimState state, bool uasPassed, BalanceConfig cfg)
+        {
+            return new EndingInputs
+            {
+                g = EndingRules.CountG(state.relations, cfg),
+                j = EndingRules.PromiseBalance(state.promises),
+                r = state.globalRumorLevel,
+                uasPassed = uasPassed
+            };
         }
 
         private static bool CanInteractInPerson(SimState state, int npcId)
@@ -1241,13 +1301,15 @@ namespace Tokimemo.Simulation
         public static string ExportReportToCsv(SimRunReport report, string outputPath)
         {
             var sb = new StringBuilder();
-            sb.AppendLine("Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104");
+            // Kolom LN/RC per NPC ditambahkan di akhir (revisi 15 Des) agar kolom lama tetap di posisi yang sama
+            sb.AppendLine("Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104,LN101,LN102,LN103,LN104,RC101,RC102,RC103,RC104");
             foreach (var rec in report.dailyRecords)
             {
                 sb.AppendLine(
                     $"{rec.archetype},{rec.day},{rec.dayName},{rec.ph},{rec.mh},{rec.lp},{rec.ce},{rec.at},{rec.ap},{rec.appLiteracy}," +
                     $"{rec.avgGuanxi.ToString("F2", CultureInfo.InvariantCulture)},{rec.maxLoneliness},{rec.globalRumorLevel},{(rec.isBurnedOut ? 1 : 0)}," +
-                    $"\"{rec.activeStatuses}\",\"{rec.calendarModifiers}\",\"{rec.actionsSummary}\",{rec.gx101},{rec.gx102},{rec.gx103},{rec.gx104}");
+                    $"\"{rec.activeStatuses}\",\"{rec.calendarModifiers}\",\"{rec.actionsSummary}\",{rec.gx101},{rec.gx102},{rec.gx103},{rec.gx104}," +
+                    $"{rec.ln101},{rec.ln102},{rec.ln103},{rec.ln104},{rec.rc101},{rec.rc102},{rec.rc103},{rec.rc104}");
             }
 
             string dir = Path.GetDirectoryName(outputPath);

@@ -255,16 +255,18 @@ public class SurveyActivitySimulationTests
         var ak02Full = ActivityRules.Resolve(_catalog["AK-02"], state, _cfg);
         Assert.AreEqual(baseAk02Ap, ak02Full.dPractice);
 
-        // SO-04 di CE 39 vs 40 -> LN reduction 30 vs 50
+        // SO-04 di CE 39 vs 40 -> reduksi Rumor Contribution 0 vs rc_reduce_help (Tabel 3.7, revisi 15 Des;
+        // sebelumnya LN reduction 30 vs 50, kini LN tatap muka = 0 di akhir hari)
         state.day = 8; // Senin Siang (bebas, setelah debut Haoran)
         state.FindRelation(102).affectionState = 0;
         state.ce = 39;
         var so04Low = ActivityRules.Resolve(_catalog["SO-04"], state, _cfg, new ActivityChoice { targetNpcId = 102 });
-        Assert.AreEqual(30, so04Low.npcDeltas[0].lonelinessReduction);
+        Assert.AreEqual(0, so04Low.npcDeltas[0].rumorReduction);
+        Assert.IsTrue(so04Low.npcDeltas[0].markInteractedToday, "SO-04 adalah tatap muka");
 
         state.ce = 40;
         var so04High = ActivityRules.Resolve(_catalog["SO-04"], state, _cfg, new ActivityChoice { targetNpcId = 102 });
-        Assert.AreEqual(50, so04High.npcDeltas[0].lonelinessReduction);
+        Assert.AreEqual(_cfg.RcReduceHelp, so04High.npcDeltas[0].rumorReduction);
     }
 
     // =====================================================================

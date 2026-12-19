@@ -709,7 +709,7 @@ public static class EventActionRunner
                 int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
                 foreach (var nd in outcome.npcDeltas)
                 {
-                    SocialManager.Instance.TambahGuanxi(nd.npcId, nd.deltaGuanxi, nd.lonelinessReduction);
+                    SocialManager.Instance.ApplyActivityDelta(nd);
                     if (outcome.isSocialSlot && PromiseManager.Instance != null)
                     {
                         PromiseManager.Instance.FulfillPromisesForNpc(nd.npcId, curDay);
@@ -720,12 +720,12 @@ public static class EventActionRunner
             {
                 foreach (int pid in action.partyNpcIds)
                 {
-                    SocialManager.Instance.TambahGuanxi(pid, def.deltaGuanxi, def.lonelinessReduction);
+                    SocialManager.Instance.TambahGuanxi(pid, def.deltaGuanxi, 0);
                 }
             }
-            else if (resolvedNpcId > 0 && (def.deltaGuanxi != 0 || def.lonelinessReduction > 0))
+            else if (resolvedNpcId > 0 && def.deltaGuanxi != 0)
             {
-                SocialManager.Instance.TambahGuanxi(resolvedNpcId, def.deltaGuanxi, def.lonelinessReduction);
+                SocialManager.Instance.TambahGuanxi(resolvedNpcId, def.deltaGuanxi, 0);
             }
 
             if (outcome.valid && outcome.globalRumorAdd > 0)

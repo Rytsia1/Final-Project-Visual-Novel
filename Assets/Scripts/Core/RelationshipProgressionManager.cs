@@ -36,6 +36,10 @@ public class RelationshipProgressionManager : MonoBehaviour
     public event Action<int> OnMilestoneCompleted;
     public event Action<string, string> OnEndingReached;
 
+    public const string FlagUasPassed = "uas_passed";
+    public const string FlagEndingProvisional = "ending_provisional"; // 1 = E1, 2 = E2, 3 = E3
+    public const string FlagEndingFinal = "ending_final";
+
     void Awake()
     {
         if (_instance == null)
@@ -332,137 +336,126 @@ public class RelationshipProgressionManager : MonoBehaviour
     }
 
     // =========================================================================
-    // 3. MULTI-ENDING EVALUATOR (HARI KE-60 - AKHIR SEMESTER)
+    // 3. ENDING TABEL 3.11 (E1 / E2 / E3) + EPILOG PER NPC (OPSI A)
+    //    Dihitung di awal ST-MS5 (Hari 58), hasil final ditetapkan di Hari 60.
     // =========================================================================
-    /// <summary>
-    /// Mengevaluasi seluruh relasi dan prestasi akademik di Hari ke-60 (blok Pagi)
-    /// untuk menentukan epilog ending cerita yang diperoleh Devano.
-    /// </summary>
-    public string EvaluateEndingAtDay60()
+
+    private static int EndingIndex(string code) =>
+        code == Tokimemo.Simulation.EndingRules.E1 ? 1 : (code == Tokimemo.Simulation.EndingRules.E2 ? 2 : 3);
+
+    private static Tokimemo.Simulation.BalanceConfig Cfg =>
+        ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+
+    /// <summary>Mengumpulkan G, J, R, dan status lulus UAS dari state runtime.</summary>
+    public Tokimemo.Simulation.EndingInputs BuildEndingInputs()
     {
-        Debug.Log("<color=gold>====================================================</color>");
-        Debug.Log("<color=gold>=== EVALUASI HARI KE-60: PENENTUAN MULTI-ENDING ===</color>");
-        Debug.Log("<color=gold>====================================================</color>");
+        var cfg = Cfg;
+        var x = new Tokimemo.Simulation.EndingInputs();
 
-        string chosenEndingCode = "END_DEFAULT_RETURN";
-        string chosenEndingTitle = "Akhir Masa Pertukaran Pelajar";
-        int chosenStartNodeId = 8601;
-
-        NPCRelationData bestRelation = null;
-        int maxGuanxi = -1;
-
-        // A. Temukan relasi dengan Guanxi tertinggi
-        if (SocialManager.Instance != null && SocialManager.Instance.relations != null)
+        if (SocialManager.Instance != null)
         {
             foreach (var rel in SocialManager.Instance.relations)
             {
-                if (rel.guanxiScore > maxGuanxi)
-                {
-                    maxGuanxi = rel.guanxiScore;
-                    bestRelation = rel;
-                }
+                if (rel.affectionState >= 0 && rel.guanxiScore >= cfg.EndingGMinGuanxi) x.g++;
             }
+            x.r = SocialManager.Instance.globalRumorLevel;
         }
-
-        // B. Uji Kualifikasi Ending Karakter Spesifik:
-        // Syarat: Guanxi >= 85, Affection State == 3, dan Prerequisite Milestone Selesai (is_completed = 1)
-        bool characterEndingAchieved = false;
-
-        if (bestRelation != null && bestRelation.affectionState >= 3 && bestRelation.guanxiScore >= 85)
+        if (PromiseManager.Instance != null)
         {
-            bool milestonePrereqDone = CheckEndingMilestoneCompleted(bestRelation.npcId);
-
-            if (milestonePrereqDone)
-            {
-                string endingDataQ = $"SELECT ending_code, ending_title, start_node_id FROM tbl_endings WHERE npc_id = {bestRelation.npcId};";
-                DataTable dtEnding = DatabaseManager.Instance.ExecuteQuery(endingDataQ);
-
-                if (dtEnding != null && dtEnding.Rows.Count > 0)
-                {
-                    chosenEndingCode = dtEnding.Rows[0]["ending_code"].ToString();
-                    chosenEndingTitle = dtEnding.Rows[0]["ending_title"].ToString();
-                    chosenStartNodeId = Convert.ToInt32(dtEnding.Rows[0]["start_node_id"]);
-                    characterEndingAchieved = true;
-                    Debug.Log($"<color=green>[ENDING KARAKTER]</color> Memenuhi syarat ending {bestRelation.npcName}! Guanxi: {bestRelation.guanxiScore}, State: {bestRelation.affectionState}");
-                }
-            }
-            else
-            {
-                Debug.LogWarning($"[Ending Warning] {bestRelation.npcName} memiliki Guanxi {bestRelation.guanxiScore} & State 3, tapi belum menyelesaikan event milestone prasyarat.");
-            }
+            x.j = Tokimemo.Simulation.EndingRules.PromiseBalance(PromiseManager.Instance.promises);
         }
 
-        // C. Jika Ending Karakter Tidak Tercapai, Evaluasi Rute Akademik (True Solo Academic Ending)
-        if (!characterEndingAchieved)
+        if (FlagManager.Instance != null && FlagManager.Instance.GetAllFlags().ContainsKey(FlagUasPassed))
         {
-            int theoretical = PlayerStats.Instance != null ? PlayerStats.Instance.academicTheoretical : 0;
-            int practical = PlayerStats.Instance != null ? PlayerStats.Instance.academicPractical : 0;
-
-            if (theoretical >= 75 && practical >= 75)
-            {
-                chosenEndingCode = "END_SOLO_ACADEMIC";
-                chosenEndingTitle = "Penyelesaian Studi Cum Laude";
-                chosenStartNodeId = 8501;
-                Debug.Log($"<color=cyan>[ENDING AKADEMIK]</color> Lulus Cum Laude! Teori: {theoretical}, Praktis: {practical}");
-            }
-            else
-            {
-                chosenEndingCode = "END_DEFAULT_RETURN";
-                chosenEndingTitle = "Akhir Masa Pertukaran Pelajar";
-                chosenStartNodeId = 8601;
-                Debug.Log($"<color=orange>[ENDING NORMAL]</color> Kembali ke tanah air dengan pengalaman adaptasi.");
-            }
+            x.uasPassed = FlagManager.Instance.HasFlag(FlagUasPassed, 1);
         }
-
-        // D. Tampilkan feedback visual & catat ke telemetry
-        if (HUDController.Instance != null)
+        else if (PlayerStats.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification($"[HARI 60 - TAMAT] {chosenEndingTitle}");
+            x.uasPassed = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
         }
-
-        if (TelemetryLogger.Instance != null)
-        {
-            TelemetryLogger.Instance.RecordCriticalEvent("ENDING_REACHED", $"Pemain mencapai ending '{chosenEndingCode}' ({chosenEndingTitle})");
-        }
-
-        OnEndingReached?.Invoke(chosenEndingCode, chosenEndingTitle);
-
-        // E. Mulai Dialog Ending
-        if (DialogueManager.Instance != null)
-        {
-            DialogueManager.Instance.StartDialogue(chosenStartNodeId);
-        }
-
-        return chosenEndingCode;
+        return x;
     }
 
-    private bool CheckEndingMilestoneCompleted(int npcId)
+    /// <summary>Awal Hari 58 (ST-MS5): tetapkan hasil UAS (AK-06 akhir) dan ending sementara.</summary>
+    public string EvaluateUasAndProvisionalEndingAtDay58()
     {
-        if (DatabaseManager.Instance == null) return false;
-
-        try
+        var cfg = Cfg;
+        if (PlayerStats.Instance != null && FlagManager.Instance != null)
         {
-            string query = $"SELECT is_completed FROM tbl_character_events " +
-                           $"WHERE npc_id = {npcId} AND is_ending_prerequisite = 1;";
-            DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
-
-            if (dt != null && dt.Rows.Count > 0)
-            {
-                foreach (DataRow row in dt.Rows)
-                {
-                    if (Convert.ToInt32(row["is_completed"]) != 1)
-                    {
-                        return false; // Ada prasyarat yang belum tuntas
-                    }
-                }
-                return true;
-            }
-        }
-        catch (Exception ex)
-        {
-            Debug.LogError($"[RelationshipProgressionManager] Gagal cek status milestone ending: {ex.Message}");
+            bool uas = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
+            FlagManager.Instance.SetFlag(FlagUasPassed, uas ? 1 : 0, $"UAS (AK-06 akhir) Hari 58: AT >= {cfg.PassTheory} && AP >= {cfg.PassPractice}");
         }
 
-        return false;
+        var x = BuildEndingInputs();
+        string code = Tokimemo.Simulation.EndingRules.Select(x, cfg);
+        if (FlagManager.Instance != null)
+        {
+            FlagManager.Instance.SetFlag(FlagEndingProvisional, EndingIndex(code), "Ending sementara Tabel 3.11 (awal ST-MS5)");
+        }
+        Debug.Log($"<color=gold>[ENDING SEMENTARA H58]</color> {code} | G={x.g} J={x.j} R={x.r} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
+        return code;
+    }
+
+    /// <summary>Hari 60 (Pagi): tetapkan ending final, lalu putar epilog per NPC sesuai status arc.</summary>
+    public string EvaluateEndingAtDay60()
+    {
+        var cfg = Cfg;
+        var x = BuildEndingInputs();
+        string code = Tokimemo.Simulation.EndingRules.Select(x, cfg);
+
+        string title = code;
+        int startNodeId = 0;
+        DataTable dtEnding = DatabaseManager.Instance != null
+            ? DatabaseManager.Instance.ExecuteQuery($"SELECT ending_title, start_node_id FROM tbl_endings WHERE ending_code = '{code}';")
+            : null;
+        if (dtEnding != null && dtEnding.Rows.Count > 0)
+        {
+            title = dtEnding.Rows[0]["ending_title"].ToString();
+            startNodeId = Convert.ToInt32(dtEnding.Rows[0]["start_node_id"]);
+        }
+
+        var epilogNodes = new List<int>();
+        foreach (int npcId in Tokimemo.Simulation.EndingRules.ArcBeatFlags.Keys)
+        {
+            string status = Tokimemo.Simulation.EndingRules.ArcStatus(npcId,
+                flag => FlagManager.Instance != null && FlagManager.Instance.HasFlag(flag, 1));
+            DataTable dtEp = DatabaseManager.Instance != null
+                ? DatabaseManager.Instance.ExecuteQuery($"SELECT start_node_id FROM tbl_epilogues WHERE npc_id = {npcId} AND arc_status = '{status}';")
+                : null;
+            if (dtEp != null && dtEp.Rows.Count > 0) epilogNodes.Add(Convert.ToInt32(dtEp.Rows[0]["start_node_id"]));
+            Debug.Log($"[EPILOG] NPC {npcId}: {status}");
+        }
+
+        if (FlagManager.Instance != null)
+        {
+            FlagManager.Instance.SetFlag(FlagEndingFinal, EndingIndex(code), "Ending final Tabel 3.11 (Hari 60)");
+        }
+
+        Debug.Log($"<color=gold>[ENDING FINAL H60]</color> {code} ({title}) | G={x.g} J={x.j} R={x.r} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
+
+        if (HUDController.Instance != null)
+        {
+            HUDController.Instance.ShowToastNotification($"[HARI 60 - TAMAT] {title}");
+        }
+        if (TelemetryLogger.Instance != null)
+        {
+            TelemetryLogger.Instance.RecordCriticalEvent("ENDING_REACHED",
+                $"Pemain mencapai ending '{code}' ({title}); G={x.g}, J={x.j}, R={x.r}, UAS={(x.uasPassed ? 1 : 0)}");
+        }
+
+        OnEndingReached?.Invoke(code, title);
+
+        if (DialogueManager.Instance != null && startNodeId > 0)
+        {
+            DialogueManager.Instance.StartDialogue(startNodeId, () => PlayEpilogChain(epilogNodes, 0));
+        }
+
+        return code;
+    }
+
+    private void PlayEpilogChain(List<int> nodes, int index)
+    {
+        if (DialogueManager.Instance == null || index >= nodes.Count) return;
+        DialogueManager.Instance.StartDialogue(nodes[index], () => PlayEpilogChain(nodes, index + 1));
     }
 }

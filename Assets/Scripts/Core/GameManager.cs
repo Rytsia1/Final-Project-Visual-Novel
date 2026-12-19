@@ -523,6 +523,14 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // 0b. Awal ST-MS5 (Hari 58 Pagi): hasil UAS & ending sementara Tabel 3.11 (sekali)
+        if (currentDay == Tokimemo.Simulation.Ms5Rules.PRESENTATION_DAY && currentTimeBlock == TimeBlock.Pagi &&
+            RelationshipProgressionManager.Instance != null && FlagManager.Instance != null &&
+            !FlagManager.Instance.GetAllFlags().ContainsKey(RelationshipProgressionManager.FlagEndingProvisional))
+        {
+            RelationshipProgressionManager.Instance.EvaluateUasAndProvisionalEndingAtDay58();
+        }
+
         // 1. Evaluasi Data-Driven Event Condition Engine (tbl_events)
         if (EventManager.Instance != null && EventManager.Instance.TryTriggerEligibleEvent())
         {

@@ -292,7 +292,8 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "background_textures_v1.sql"),
-            Path.Combine(seedsDir, "character_sprites_v1.sql")
+            Path.Combine(seedsDir, "character_sprites_v1.sql"),
+            Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql")
         };
 
         string[] dbPaths = new string[] { streamingDb, persistentDb };
@@ -308,6 +309,39 @@ public class DatabaseMigrationEditor : Editor
             catch (System.Exception ex)
             {
                 Debug.LogError($"<color=red>[Migrasi Aktivitas v1 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
+        }
+
+        if (ActivityCatalog.Instance != null)
+        {
+            ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+    }
+
+    /// <summary>
+    /// Aturan sosial Bab 3 revisi 15 Des 2026: key config baru, deprecated, loneliness_reduction = 0,
+    /// kolom indirect_contact_today, tbl_endings E1/E2/E3, tbl_epilogues. Bisa dipanggil lewat -executeMethod.
+    /// </summary>
+    [MenuItem("Game Database/Terapkan Migrasi Aturan Sosial (15 Des 2026)")]
+    public static void ApplySocialRules15DesMigration()
+    {
+        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
+        string[] seedFiles = { Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql") };
+        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
+
+        foreach (string dbPath in new[] { streamingDb, persistentDb })
+        {
+            if (!File.Exists(dbPath)) continue;
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
+                Debug.Log($"<color=green>[Migrasi Aturan Sosial 15 Des]</color> Berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Migrasi Aturan Sosial 15 Des Error]</color> Gagal pada {dbPath}: {ex.Message}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
             }
         }
 
@@ -368,7 +402,8 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "event_engine_v1.sql"),
             Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
             Path.Combine(seedsDir, "background_textures_v1.sql"),
-            Path.Combine(seedsDir, "character_sprites_v1.sql")
+            Path.Combine(seedsDir, "character_sprites_v1.sql"),
+            Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql")
         };
 
         foreach (string dbPath in new[] { streamingDb, persistentDb })

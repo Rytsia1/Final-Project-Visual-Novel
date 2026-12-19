@@ -258,7 +258,8 @@ public class PhoneOutingManager : MonoBehaviour
             : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
 
         int baseGx = so07 != null ? so07.deltaGuanxi : 10;
-        int baseLn = so07 != null ? so07.lonelinessReduction : 30;
+        // loneliness_reduction tidak dipakai lagi (Persamaan 3.2): tatap muka membuat LN = 0 di akhir hari
+        int baseLn = 0;
         int baseMh = so07 != null ? so07.deltaMh : 30;
         var statuses = PlayerStats.Instance != null ? PlayerStats.Instance.GetActiveStatuses() : Tokimemo.Simulation.StatusFlag.None;
 
@@ -270,7 +271,7 @@ public class PhoneOutingManager : MonoBehaviour
 
         bool isFav = venueId == favVenue;
         int finalGx = isFav ? baseGx + 15 : baseGx + 2;
-        int finalLn = isFav ? baseLn + 30 : baseLn + 5;
+        int finalLn = baseLn;
         int finalMh = isFav ? baseMh : Mathf.Max(10, baseMh / 2);
 
         if ((statuses & Tokimemo.Simulation.StatusFlag.BrainFog) != 0 && finalGx > 0)

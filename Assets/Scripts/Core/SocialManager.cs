@@ -13,7 +13,8 @@ public class NPCRelationData
     public int lonelinessMeter;
     public int rumorContribution;
     public int daysSinceLastInteract;
-    public bool interactedToday;
+    public bool interactedToday;      // tatap muka hari ini
+    public int indirectContactToday;  // Tokimemo.Simulation.IndirectContact.*
     public int affectionState; // 0: Cold, 1: Neutral, 2: Friendly, 3: Tokimeki
 }
 
@@ -38,7 +39,10 @@ public class SocialManager : MonoBehaviour
 
     [Header("Status Rumor Global")]
     public int globalRumorLevel = 0; // 0: Aman, 1: Bisik-bisik, 2: Menyebar, 3: Ledakan
-    private bool _rumorLevel3ExplodedOnce = false;
+
+    // Disimpan lewat FlagManager (tbl_story_flags) sehingga ikut slot save
+    public const string FlagRumorExploded = "rumor_exploded";
+    public const string FlagRumorSocialLockUntil = "rumor_social_lock_until";
 
     [Header("Cache Relasi NPC (Runtime)")]
     public List<NPCRelationData> relations = new List<NPCRelationData>();
@@ -66,9 +70,7 @@ public class SocialManager : MonoBehaviour
     {
         relations.Clear();
 
-        string query = "SELECT r.npc_id, n.npc_name, n.base_decay_rate, r.guanxi_score, " +
-                       "r.loneliness_meter, r.rumor_contribution, r.days_since_last_interaction, " +
-                       "r.affection_state, r.interacted_today " +
+        string query = "SELECT r.*, n.npc_name, n.base_decay_rate " +
                        "FROM tbl_npc_relations r " +
                        "JOIN tbl_npc_list n ON r.npc_id = n.npc_id " +
                        $"WHERE r.player_id = {playerId};";
@@ -101,6 +103,8 @@ public class SocialManager : MonoBehaviour
                     rumorContribution = Convert.ToInt32(row["rumor_contribution"]),
                     daysSinceLastInteract = Convert.ToInt32(row["days_since_last_interaction"]),
                     interactedToday = interactedToday,
+                    indirectContactToday = row.Table.Columns.Contains("indirect_contact_today") && row["indirect_contact_today"] != DBNull.Value
+                        ? Convert.ToInt32(row["indirect_contact_today"]) : 0,
                     affectionState = aff
                 };
                 relations.Add(data);
@@ -207,85 +211,58 @@ public class SocialManager : MonoBehaviour
         return best != null ? best.npcId : 104;
     }
 
-    // Dipanggil oleh GameManager saat Devano tidur di akhir hari
+    // Dipanggil oleh GameManager saat Devano tidur di akhir hari.
+    // Logika LN / DS / RC / level rumor ada di Tokimemo.Simulation.SocialRules (dipakai juga simulator headless).
     public void ProsesAkhirHari()
     {
         Debug.Log("<color=purple>[SocialManager] Mengeksekusi kalkulasi sosial akhir hari...</color>");
 
         var cfg = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
-
-        bool triggerLevel3Explosion = false;
-        int highestRumorFound = 0;
-
         int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
-        foreach (var rel in relations)
+        bool alreadyExploded = FlagManager.Instance != null && FlagManager.Instance.HasFlag(FlagRumorExploded, 1);
+
+        var sims = new List<Tokimemo.Simulation.SimNpcRelation>(relations.Count);
+        foreach (var rel in relations) sims.Add(ToSimRelation(rel));
+
+        var result = Tokimemo.Simulation.SocialRules.ProcessEndOfDay(sims, curDay, alreadyExploded, cfg);
+
+        for (int i = 0; i < relations.Count; i++)
         {
-            // Lewati NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4)
-            if (rel.affectionState < 0) continue;
-
-            // Bekukan kenaikan loneliness saat NPC sedang AWAY (ev145x 0.1)
-            if (Tokimemo.Simulation.NpcPresence.IsAway(rel.npcId, curDay))
-            {
-                rel.interactedToday = false;
-                continue;
-            }
-
-            if (!rel.interactedToday)
-            {
-                // Persamaan 3.2: Loneliness bertambah sesuai laju pembusukan dasar (R)
-                rel.daysSinceLastInteract++;
-                rel.lonelinessMeter = Mathf.Clamp(rel.lonelinessMeter + rel.baseDecayRate, 0, 100);
-
-                // Q13 (03 bagian C): Jika Loneliness >= ln_rumor (90), Rumor Contribution bertambah +5 per hari
-                if (rel.lonelinessMeter >= cfg.LnRumor)
-                {
-                    rel.rumorContribution = Mathf.Clamp(rel.rumorContribution + cfg.LnRumorPerDay, 0, 100);
-                }
-            }
-            else
-            {
-                // Reset flag harian jika ada interaksi hari ini
-                rel.daysSinceLastInteract = 0;
-                rel.interactedToday = false;
-            }
-
-            // Evaluasi Tingkat Rumor Individu (ambang dari BalanceConfig)
-            if (rel.rumorContribution >= cfg.RumorLevel3Value || rel.lonelinessMeter >= cfg.RumorLevel3Value)
-            {
-                triggerLevel3Explosion = true;
-            }
-            else if (rel.lonelinessMeter >= cfg.RumorLevel2Ln)
-            {
-                highestRumorFound = Mathf.Max(highestRumorFound, 2);
-            }
-            else if (rel.lonelinessMeter >= cfg.RumorLevel1Ln)
-            {
-                highestRumorFound = Mathf.Max(highestRumorFound, 1);
-            }
-
-            // Simpan perubahan individu ke database
-            EvaluasiAffectionState(rel);
+            var rel = relations[i];
+            var sim = sims[i];
+            rel.guanxiScore = sim.guanxiScore;
+            rel.lonelinessMeter = sim.lonelinessMeter;
+            rel.rumorContribution = sim.rumorContribution;
+            rel.daysSinceLastInteract = sim.daysSinceLastInteract;
+            rel.interactedToday = sim.interactedToday;
+            rel.indirectContactToday = sim.indirectContactToday;
+            EvaluasiAffectionState(rel); // simpan baris & cek milestone
         }
 
-        // Tentukan Global Rumor Level
-        if (triggerLevel3Explosion)
+        globalRumorLevel = result.newRumorLevel;
+
+        if (result.explosionTriggered)
         {
-            globalRumorLevel = 3;
-            if (!_rumorLevel3ExplodedOnce)
+            Debug.LogWarning("<color=red>[CRITICAL EVENT - RUMOR LEVEL 3]</color> LEDAKAN RUMOR TERJADI! Dosen Xiang Bai memanggil Devano. " +
+                             $"Semua Guanxi {cfg.RumorExplodeGxPenalty}, MH {cfg.RumorExplodeMhPenalty}, tidak ada yang mau diajak bicara sampai Hari {result.socialLockUntilDay}.");
+            if (FlagManager.Instance != null)
             {
-                _rumorLevel3ExplodedOnce = true;
-                EksekusiLedakanRumor();
-            }
-            else
-            {
-                TerapkanEfekPasifLevel2();
+                FlagManager.Instance.SetFlag(FlagRumorExploded, 1, "Ledakan rumor sudah terjadi (hanya sekali per permainan)");
+                FlagManager.Instance.SetFlag(FlagRumorSocialLockUntil, result.socialLockUntilDay, "Aktivitas sosial terkunci sampai hari ini setelah ledakan rumor");
             }
         }
-        else
+        else if (globalRumorLevel == 1)
         {
-            _rumorLevel3ExplodedOnce = false;
-            globalRumorLevel = highestRumorFound;
-            EvaluasiEfekRumorHarian();
+            Debug.Log("<color=yellow>[Rumor Level 1]</color> Kamu merasa ada yang membicarakanmu di belakang... (Peringatan Edelweiss aktif)");
+        }
+        else if (globalRumorLevel == 2)
+        {
+            Debug.Log("<color=orange>[Rumor Level 2]</color> Rumor menyebar! Beberapa mahasiswa mulai menghindarimu saat makan siang.");
+        }
+
+        if ((result.dPh != 0 || result.dMh != 0) && PlayerStats.Instance != null)
+        {
+            PlayerStats.Instance.ModifyStats(dMental: result.dMh, dPhysical: result.dPh);
         }
 
         // Simpan status rumor global ke tbl_player_profile
@@ -295,63 +272,40 @@ public class SocialManager : MonoBehaviour
         Debug.Log($"<color=yellow>[SocialManager Update]</color> Global Rumor Level saat ini: {globalRumorLevel}");
     }
 
-    // Efek pasif harian Rumor Level 1 & Level 2 (Tabel 3.6)
-    private void EvaluasiEfekRumorHarian()
+    private static Tokimemo.Simulation.SimNpcRelation ToSimRelation(NPCRelationData r)
     {
-        if (globalRumorLevel == 1)
+        return new Tokimemo.Simulation.SimNpcRelation
         {
-            Debug.Log("<color=yellow>[Rumor Level 1]</color> Kamu merasa ada yang membicarakanmu di belakang... (Peringatan Edelweiss aktif)");
-        }
-        else if (globalRumorLevel == 2)
-        {
-            TerapkanEfekPasifLevel2();
-        }
+            npcId = r.npcId,
+            npcName = r.npcName,
+            baseDecayRate = r.baseDecayRate,
+            guanxiScore = r.guanxiScore,
+            lonelinessMeter = r.lonelinessMeter,
+            rumorContribution = r.rumorContribution,
+            daysSinceLastInteract = r.daysSinceLastInteract,
+            interactedToday = r.interactedToday,
+            indirectContactToday = r.indirectContactToday,
+            affectionState = r.affectionState
+        };
     }
 
-    private void TerapkanEfekPasifLevel2()
+    /// <summary>
+    /// Menerapkan delta relasi hasil ActivityRules.Resolve (padanan runtime SocialRules.ApplyRelationDelta):
+    /// Guanxi, tatap muka, kontak tidak langsung (SO-02 efektif mereset DS), dan reduksi RC Tabel 3.7.
+    /// LN tidak diubah di sini; dievaluasi akhir hari.
+    /// </summary>
+    public void ApplyActivityDelta(Tokimemo.Simulation.NpcRelationDelta nd)
     {
-        Debug.Log("<color=orange>[Rumor Level 2]</color> Rumor menyebar! Beberapa mahasiswa mulai menghindarimu saat makan siang.");
-        // Penalti pasif: Guanxi semua NPC turun -1, PH & MH turun ekstra -1
-        foreach (var rel in relations)
-        {
-            if (rel.affectionState < 0) continue;
-            rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 1);
-            EvaluasiAffectionState(rel);
-        }
-        PlayerStats.Instance.ModifyStats(0, 0, -1, -1, 0, 0);
-    }
+        NPCRelationData rel = relations.Find(x => x.npcId == nd.npcId);
+        if (rel == null) return;
 
-    // Efek fatal Rumor Level 3: Ledakan Rumor (Tabel 3.6)
-    private void EksekusiLedakanRumor()
-    {
-        Debug.LogWarning("<color=red>[CRITICAL EVENT - RUMOR LEVEL 3]</color> LEDAKAN RUMOR TERJADI!");
-        Debug.LogWarning("Dosen Xiang Bai memanggil Devano ke ruangannya. Semua Guanxi turun -15!");
-
-        foreach (var rel in relations)
-        {
-            if (rel.affectionState < 0) continue;
-            rel.guanxiScore = Mathf.Max(0, rel.guanxiScore - 15);
-            EvaluasiAffectionState(rel);
-        }
-
-        // Penalti panggilan dosen (MH -10)
-        PlayerStats.Instance.ModifyStats(0, 0, -10, 0, 0, 0);
-    }
-
-    // Aksi Reduksi Rumor (Tabel 3.7)
-    public void DefuseRumor(int npcId, int nilaiDefuse)
-    {
-        NPCRelationData rel = relations.Find(x => x.npcId == npcId);
-        if (rel != null)
-        {
-            rel.lonelinessMeter = Mathf.Max(0, rel.lonelinessMeter - nilaiDefuse);
-            rel.rumorContribution = Mathf.Max(0, rel.rumorContribution - (nilaiDefuse / 2));
-            rel.interactedToday = true;
-            RecordEarlyEdelweissGreetingIfApplicable(npcId);
-
-            EvaluasiAffectionState(rel);
-            Debug.Log($"<color=green>[Defuse Sukses]</color> Interaksi dengan {rel.npcName} berhasil. Loneliness berkurang -{nilaiDefuse}.");
-        }
+        rel.guanxiScore = Mathf.Clamp(rel.guanxiScore + nd.deltaGuanxi, 0, 100);
+        if (nd.markInteractedToday) rel.interactedToday = true;
+        if (nd.indirectContact > rel.indirectContactToday) rel.indirectContactToday = nd.indirectContact;
+        if (nd.indirectContact == Tokimemo.Simulation.IndirectContact.So02) rel.daysSinceLastInteract = 0;
+        if (nd.rumorReduction > 0) rel.rumorContribution = Tokimemo.Simulation.SocialRules.ReduceRumor(rel.rumorContribution, nd.rumorReduction);
+        RecordEarlyEdelweissGreetingIfApplicable(nd.npcId);
+        EvaluasiAffectionState(rel);
     }
 
     // Modifikasi Guanxi secara terarah (Multi-Payload Dialogue & Event Consequence)
@@ -522,6 +476,7 @@ public class SocialManager : MonoBehaviour
                        $"loneliness_meter = {rel.lonelinessMeter}, " +
                        $"rumor_contribution = {rel.rumorContribution}, " +
                        $"days_since_last_interaction = {rel.daysSinceLastInteract}, " +
+                       $"indirect_contact_today = {rel.indirectContactToday}, " +
                        $"affection_state = {rel.affectionState}, " +
                        $"interacted_today = {interactedTodayFlag} " +
                        $"WHERE player_id = {playerId} AND npc_id = {rel.npcId};";

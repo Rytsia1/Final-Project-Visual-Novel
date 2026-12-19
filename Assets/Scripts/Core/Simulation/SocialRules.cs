@@ -1,0 +1,141 @@
+using System;
+using System.Collections.Generic;
+
+namespace Tokimemo.Simulation
+{
+    /// <summary>Jenis kontak tidak langsung per NPC per hari (kolom indirect_contact_today).</summary>
+    public static class IndirectContact
+    {
+        public const int None = 0;
+        /// <summary>Hadir AK-01 (khusus Xiang Bai): LN -R, DS tidak direset.</summary>
+        public const int Lecture = 1;
+        /// <summary>SO-02 efektif: LN -R, DS direset ke 0.</summary>
+        public const int So02 = 2;
+    }
+
+    public class SocialEndOfDayResult
+    {
+        public int newRumorLevel;
+        public bool explosionTriggered;
+        public int socialLockUntilDay;
+        public int dPh;
+        public int dMh;
+    }
+
+    /// <summary>
+    /// Aturan sosial Bab 3 revisi 15 Des 2026 (Persamaan 3.2, Persamaan 3.3, Tabel 3.5-3.7).
+    /// Satu-satunya implementasi akhir hari untuk runtime (SocialManager) dan simulasi (ActivityRules).
+    /// </summary>
+    public static class SocialRules
+    {
+        public const int XIANG_BAI_NPC_ID = 101;
+        public const string So02IneffectiveNote = "Kamu baru saja menghubunginya.";
+
+        /// <summary>Persamaan 3.2, urutan kasus: tatap muka, kontak tidak langsung sah, hadir, AWAY.</summary>
+        public static int NextLoneliness(int ln, bool faceToFace, bool indirectContact, bool away, BalanceConfig cfg)
+        {
+            if (faceToFace) return 0;
+            if (indirectContact) return Math.Max(0, ln - cfg.LnDailyChange);
+            if (away) return ln;
+            return Math.Min(100, ln + cfg.LnDailyChange);
+        }
+
+        /// <summary>DS direset oleh tatap muka dan SO-02 efektif; selain itu +1 per hari kalender (termasuk saat AWAY dan hari AK-01).</summary>
+        public static int NextDaysSince(int ds, bool faceToFace, int indirectContact)
+        {
+            return (faceToFace || indirectContact == IndirectContact.So02) ? 0 : ds + 1;
+        }
+
+        public static bool IsSo02Effective(int daysSince, BalanceConfig cfg) => daysSince >= cfg.So02EffectiveDsMin;
+
+        /// <summary>Gain Guanxi SO-02 efektif: tidak melewati so02_guanxi_cap dan tidak pernah menurunkan GX.</summary>
+        public static int So02GuanxiGain(int currentGx, int baseGain, BalanceConfig cfg)
+        {
+            if (baseGain <= 0) return baseGain;
+            return Math.Max(0, Math.Min(baseGain, cfg.So02GuanxiCap - currentGx));
+        }
+
+        /// <summary>Level rumor dari RC tertinggi (Tabel 3.6). Setelah ledakan (sekali per permainan) maksimal 2.</summary>
+        public static int RumorLevelFromMaxRc(int maxRc, bool alreadyExploded, BalanceConfig cfg)
+        {
+            int level = maxRc <= 0 ? 0 : (maxRc < cfg.RumorLevel2Rc ? 1 : (maxRc < cfg.RumorLevel3Rc ? 2 : 3));
+            if (level == 3 && alreadyExploded && cfg.RumorExplodeOnce) level = 2;
+            return level;
+        }
+
+        public static int ReduceRumor(int rc, int amount) => Math.Max(0, rc - Math.Max(0, amount));
+
+        /// <summary>Menerapkan delta relasi aktivitas ke SimNpcRelation (LN tidak diubah; dievaluasi akhir hari).</summary>
+        public static void ApplyRelationDelta(SimNpcRelation rel, NpcRelationDelta nd)
+        {
+            if (rel == null) return;
+            rel.guanxiScore = Math.Max(0, Math.Min(100, rel.guanxiScore + nd.deltaGuanxi));
+            if (nd.markInteractedToday) rel.interactedToday = true;
+            if (nd.indirectContact > rel.indirectContactToday) rel.indirectContactToday = nd.indirectContact;
+            if (nd.indirectContact == IndirectContact.So02) rel.daysSinceLastInteract = 0;
+            if (nd.rumorReduction > 0) rel.rumorContribution = ReduceRumor(rel.rumorContribution, nd.rumorReduction);
+            ActivityRules.UpdateAffectionState(rel);
+        }
+
+        /// <summary>
+        /// Evaluasi akhir hari: LN (Pers. 3.2), DS, RC (+rc_daily_gain bila LN >= ln_rumor setelah LN diperbarui),
+        /// level rumor dari RC tertinggi, ledakan sekali per permainan, dan efek pasif level 2.
+        /// Mengubah relasi di tempat; efek PH/MH dikembalikan untuk diterapkan pemanggil.
+        /// </summary>
+        public static SocialEndOfDayResult ProcessEndOfDay(IList<SimNpcRelation> relations, int day, bool alreadyExploded, BalanceConfig cfg)
+        {
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            var result = new SocialEndOfDayResult();
+            int maxRc = 0;
+
+            foreach (var rel in relations)
+            {
+                bool faceToFace = rel.interactedToday;
+                int indirect = rel.indirectContactToday;
+                rel.interactedToday = false;
+                rel.indirectContactToday = IndirectContact.None;
+
+                // NPC yang belum dikenal (affectionState < 0, mis. Yang Mei sebelum Hari 4) tidak dievaluasi
+                if (rel.affectionState < 0) continue;
+
+                bool away = NpcPresence.IsAway(rel.npcId, day);
+                rel.lonelinessMeter = NextLoneliness(rel.lonelinessMeter, faceToFace, indirect != IndirectContact.None, away, cfg);
+                rel.daysSinceLastInteract = NextDaysSince(rel.daysSinceLastInteract, faceToFace, indirect);
+                if (rel.lonelinessMeter >= cfg.LnRumor)
+                {
+                    rel.rumorContribution = Math.Min(100, rel.rumorContribution + cfg.RcDailyGain);
+                }
+                maxRc = Math.Max(maxRc, rel.rumorContribution);
+            }
+
+            result.newRumorLevel = RumorLevelFromMaxRc(maxRc, alreadyExploded, cfg);
+
+            if (result.newRumorLevel == 3)
+            {
+                result.explosionTriggered = true;
+                result.socialLockUntilDay = day + cfg.RumorExplodeSocialLockDays;
+                result.dMh = cfg.RumorExplodeMhPenalty;
+                foreach (var rel in relations)
+                {
+                    rel.rumorContribution = 0;
+                    if (rel.affectionState < 0) continue;
+                    rel.guanxiScore = Math.Max(0, rel.guanxiScore + cfg.RumorExplodeGxPenalty);
+                }
+            }
+            else if (result.newRumorLevel == 2)
+            {
+                // Efek pasif level 2 yang sudah ada sebelum revisi (tidak diubah)
+                result.dPh = -1;
+                result.dMh = -1;
+                foreach (var rel in relations)
+                {
+                    if (rel.affectionState < 0) continue;
+                    rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
+                }
+            }
+
+            foreach (var rel in relations) ActivityRules.UpdateAffectionState(rel);
+            return result;
+        }
+    }
+}

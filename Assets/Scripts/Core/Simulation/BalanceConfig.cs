@@ -319,8 +319,6 @@ namespace Tokimemo.Simulation
         public int WithdrawnExtraLoneliness => GetInt("withdrawn_extra_loneliness", 5);
         public double LabLowLpApMult => GetDouble("lab_low_lp_ap_mult", 0.5);
         public int SickIzinPhRecover => GetInt("sick_izin_ph_recover", 10);
-        public int So04HighCeThreshold => GetInt("so04_high_ce_threshold", 40);
-        public int So04HighCeLnReduce => GetInt("so04_high_ce_ln_reduce", 50);
 
         public int GateLpKuaidi => GetInt("gate_lp_kuaidi", 15);
         public int GateLpFood => GetInt("gate_lp_food", 20);
@@ -336,10 +334,31 @@ namespace Tokimemo.Simulation
         public int LnRumor => GetInt("ln_rumor", 90);
         public double LnAwkwardGainMult => GetDouble("ln_awkward_gain_mult", 0.5);
         public int LnMissInfoAcadPenalty => GetInt("ln_miss_info_acad_penalty", -3);
-        public int LnRumorPerDay => GetInt("ln_rumor_per_day", 5);
-        public int RumorLevel1Ln => GetInt("rumor_level1_ln", 50);
-        public int RumorLevel2Ln => GetInt("rumor_level2_ln", 80);
-        public int RumorLevel3Value => GetInt("rumor_level3_value", 100);
+
+        // Aturan sosial Bab 3 revisi 15 Des 2026 (Persamaan 3.2, 3.3, Tabel 3.5-3.7).
+        // Menggantikan ln_rumor_per_day, rumor_level1_ln, rumor_level2_ln, rumor_level3_value (deprecated).
+        public int So02EffectiveDsMin => GetInt("so02_effective_ds_min", 3);
+        public int So02GuanxiCap => GetInt("so02_guanxi_cap", 25);
+        public int LnDailyChange => GetInt("ln_daily_change", 5);
+        public int RcDailyGain => GetInt("rc_daily_gain", 5);
+        public int RumorLevel2Rc => GetInt("rumor_level2_rc", 40);
+        public int RumorLevel3Rc => GetInt("rumor_level3_rc", 100);
+        public bool RumorExplodeOnce => GetInt("rumor_explode_once", 1) != 0;
+        public int RcReduceTalk => GetInt("rc_reduce_talk", 15);
+        public int RcReducePhone => GetInt("rc_reduce_phone", 20);
+        public int RcReduceMeal => GetInt("rc_reduce_meal", 30);
+        public int RcReduceHelp => GetInt("rc_reduce_help", 50);
+        public int RcReduceHelpMinCe => GetInt("rc_reduce_help_min_ce", 40);
+        // Efek ledakan Tabel 3.6 (dulu angka tertulis langsung di SocialManager/ActivityRules)
+        public int RumorExplodeGxPenalty => GetInt("rumor_explode_gx_penalty", -15);
+        public int RumorExplodeMhPenalty => GetInt("rumor_explode_mh_penalty", -10);
+        public int RumorExplodeSocialLockDays => GetInt("rumor_explode_social_lock_days", 3);
+        // Syarat ending Tabel 3.11
+        public int EndingGMinGuanxi => GetInt("ending_g_min_guanxi", 50);
+        public int EndingE1MinG => GetInt("ending_e1_min_g", 2);
+        public int EndingE1MinJ => GetInt("ending_e1_min_j", 3);
+        public int EndingE1MaxRumor => GetInt("ending_e1_max_rumor", 1);
+        public int EndingE3MinRumor => GetInt("ending_e3_min_rumor", 2);
 
         public int WeChatPassCeGreet => GetInt("wechat_pass_ce_greet", 1);
         public int WeChatPassCeIzin => GetInt("wechat_pass_ce_izin", 2);
@@ -416,13 +435,18 @@ namespace Tokimemo.Simulation
             ["brainfog_gain_mult"] = 0.5, ["homesick_social_mh_mult"] = 0.5,
             ["withdrawn_extra_loneliness"] = 5, ["lab_low_lp_ap_mult"] = 0.5,
             ["sick_izin_ph_recover"] = 10,
-            ["so04_high_ce_threshold"] = 40, ["so04_high_ce_ln_reduce"] = 50,
             ["gate_lp_kuaidi"] = 15, ["gate_lp_food"] = 20, ["gate_lp_portal"] = 25,
             ["gate_lp_lab"] = 30, ["gate_lp_clinic"] = 35, ["gate_lp_admin"] = 45,
             ["companion_min_guanxi"] = 30,
             ["ln_stop_invite"] = 40, ["ln_awkward"] = 60, ["ln_miss_info"] = 75, ["ln_rumor"] = 90,
-            ["ln_awkward_gain_mult"] = 0.5, ["ln_miss_info_acad_penalty"] = -3, ["ln_rumor_per_day"] = 5,
-            ["rumor_level1_ln"] = 50, ["rumor_level2_ln"] = 80, ["rumor_level3_value"] = 100,
+            ["ln_awkward_gain_mult"] = 0.5, ["ln_miss_info_acad_penalty"] = -3,
+            ["so02_effective_ds_min"] = 3, ["so02_guanxi_cap"] = 25, ["ln_daily_change"] = 5,
+            ["rc_daily_gain"] = 5, ["rumor_level2_rc"] = 40, ["rumor_level3_rc"] = 100, ["rumor_explode_once"] = 1,
+            ["rc_reduce_talk"] = 15, ["rc_reduce_phone"] = 20, ["rc_reduce_meal"] = 30,
+            ["rc_reduce_help"] = 50, ["rc_reduce_help_min_ce"] = 40,
+            ["rumor_explode_gx_penalty"] = -15, ["rumor_explode_mh_penalty"] = -10, ["rumor_explode_social_lock_days"] = 3,
+            ["ending_g_min_guanxi"] = 50, ["ending_e1_min_g"] = 2, ["ending_e1_min_j"] = 3,
+            ["ending_e1_max_rumor"] = 1, ["ending_e3_min_rumor"] = 2,
             ["wechat_late_pct"] = 0.59375, ["wechat_ni_pct"] = 0.5,
             ["wechat_no_greeting_pct"] = 0.40625, ["wechat_voice_pct"] = 0.25,
             ["wechat_group_argue_pct"] = 0.375,

@@ -485,7 +485,10 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_save_metadata",      "apps_learned TEXT DEFAULT ''" },
         { "tbl_save_player_stats",  "app_literacy INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "days_since_last_interaction INTEGER DEFAULT 0" },
-        { "tbl_save_npc_relations", "interacted_today INTEGER DEFAULT 0" }
+        { "tbl_save_npc_relations", "interacted_today INTEGER DEFAULT 0" },
+        // Aturan sosial revisi 15 Des 2026: kontak tidak langsung hari ini (SO-02 efektif / hadir AK-01)
+        { "tbl_npc_relations",      "indirect_contact_today INTEGER DEFAULT 0" },
+        { "tbl_save_npc_relations", "indirect_contact_today INTEGER DEFAULT 0" }
     };
 
     /// <summary>

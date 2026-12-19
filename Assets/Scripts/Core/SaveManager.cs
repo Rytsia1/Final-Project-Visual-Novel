@@ -210,9 +210,9 @@ public class SaveManager : MonoBehaviour
                     int interactedFlag = rel.interactedToday ? 1 : 0;
                     cmd.CommandText = $"INSERT INTO tbl_save_npc_relations " +
                                       $"(slot_id, npc_id, guanxi_score, loneliness_meter, rumor_contribution, affection_state, " +
-                                      $"days_since_last_interaction, interacted_today) " +
+                                      $"days_since_last_interaction, interacted_today, indirect_contact_today) " +
                                       $"VALUES ({slotId}, {rel.npcId}, {rel.guanxiScore}, {rel.lonelinessMeter}, {rel.rumorContribution}, {rel.affectionState}, " +
-                                      $"{rel.daysSinceLastInteract}, {interactedFlag});";
+                                      $"{rel.daysSinceLastInteract}, {interactedFlag}, {rel.indirectContactToday});";
                     cmd.ExecuteNonQuery();
                 }
 
@@ -283,6 +283,7 @@ public class SaveManager : MonoBehaviour
     {
         public int npcId, guanxiScore, lonelinessMeter, rumorContribution, affectionState, daysSinceLastInteract;
         public bool interactedToday;
+        public int indirectContactToday;
     }
 
     // 4. Muat Permainan dari Slot Tertentu
@@ -386,6 +387,8 @@ public class SaveManager : MonoBehaviour
                         sr.daysSinceLastInteract = Convert.ToInt32(row["days_since_last_interaction"]);
                     if (dtRel.Columns.Contains("interacted_today") && row["interacted_today"] != DBNull.Value)
                         sr.interactedToday = Convert.ToInt32(row["interacted_today"]) == 1;
+                    if (dtRel.Columns.Contains("indirect_contact_today") && row["indirect_contact_today"] != DBNull.Value)
+                        sr.indirectContactToday = Convert.ToInt32(row["indirect_contact_today"]);
                     relations.Add(sr);
                 }
             }
@@ -416,7 +419,8 @@ public class SaveManager : MonoBehaviour
                     int interactedFlag = rel.interactedToday ? 1 : 0;
                     cmd.CommandText = $"UPDATE tbl_npc_relations SET guanxi_score = {rel.guanxiScore}, loneliness_meter = {rel.lonelinessMeter}, " +
                         $"rumor_contribution = {rel.rumorContribution}, affection_state = {rel.affectionState}, " +
-                        $"days_since_last_interaction = {rel.daysSinceLastInteract}, interacted_today = {interactedFlag} " +
+                        $"days_since_last_interaction = {rel.daysSinceLastInteract}, interacted_today = {interactedFlag}, " +
+                        $"indirect_contact_today = {rel.indirectContactToday} " +
                         $"WHERE player_id = 1 AND npc_id = {rel.npcId};";
                     cmd.ExecuteNonQuery();
                 }
