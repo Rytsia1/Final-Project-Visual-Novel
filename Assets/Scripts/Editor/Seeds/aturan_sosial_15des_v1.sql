@@ -44,9 +44,9 @@ UPDATE tbl_activities SET description = 'Aksi cepat menyapa NPC lewat Tongxin (1
 -- 4. Tiga ending Tabel 3.11 (Opsi A). Ending per NPC lama menjadi sumber epilog; teks lama disimpan
 --    di Assets/AgentDocs/catatan_ending_lama_15des.md. Node 8101-8602 dibiarkan di tbl_dialogue_nodes.
 INSERT OR REPLACE INTO tbl_dialogue_nodes (node_id, npc_id, speaker_name, dialogue_text, next_dialogue_id, has_options) VALUES
-(8701, NULL, 'Narator', '[ENDING E1 – Dài Wénnuò]', 0, 0),
-(8702, NULL, 'Narator', '[ENDING E2 – Tamu yang Sopan]', 0, 0),
-(8703, NULL, 'Narator', '[ENDING E3 – Orang Asing]', 0, 0),
+(8701, 0, 'Narator', '[ENDING E1 – Dài Wénnuò]', 0, 0),
+(8702, 0, 'Narator', '[ENDING E2 – Tamu yang Sopan]', 0, 0),
+(8703, 0, 'Narator', '[ENDING E3 – Orang Asing]', 0, 0),
 (8711, 101, 'Narator', '[EPILOG XB – tuntas]', 0, 0),
 (8712, 101, 'Narator', '[EPILOG XB – sebagian]', 0, 0),
 (8713, 101, 'Narator', '[EPILOG XB – terlewat]', 0, 0),
