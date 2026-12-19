@@ -12,8 +12,8 @@ using UnityEngine;
 
 /// <summary>
 /// Simulasi 60 hari untuk revisi aturan sosial 15 Des 2026. Output ke Analytics/2026-12-revisi-sosial/:
-///  - telemetry_survey_&lt;arketipe&gt;.csv + balancing_60d_summary.txt (4 arketipe, tanpa dataset event; format sama dengan 9 Des)
-///  - telemetry_dataset_event_&lt;profil&gt;.csv + arc_gate_and_e1_audit.txt (7 profil, dengan dataset event; tabel 1-2 format 9 Des, tabel 3 baru)
+///  - telemetry_survey_&lt;arketipe&gt;.csv + balancing_60d_summary.txt (4 arketipe, setup BalancingTargetVerificationTests: Run60Days tanpa argumen dataset -> di Editor tetap memuat dataset default DB; format sama dengan 9 Des)
+///  - telemetry_dataset_event_&lt;profil&gt;.csv + arc_gate_and_e1_audit.txt (7 profil, setup ArcGateAndEndingE1ReachabilityTests: dataset dimuat eksplisit; tabel 1-2 format 9 Des, tabel 3 baru)
 ///  - metrics_revisi.csv (bahan perbandingan_9des_vs_revisi.md)
 /// Batch: Unity.exe -batchmode -quit -projectPath . -executeMethod RevisiSosialSimulationExport.Run
 /// </summary>
@@ -63,7 +63,7 @@ public static class RevisiSosialSimulationExport
         metrics.AppendLine("profile,run,avg_gx_h31,avg_gx_h60,min_mh,min_ph,burnout_first_day,burnout_count,max_rumor,max_rumor_first_day," +
                            "rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas");
 
-        // 1. Empat arketipe tanpa dataset event (sama dengan BalancingTargetVerificationTests / file 9 Des)
+        // 1. Empat arketipe, setup BalancingTargetVerificationTests (dataset default dari SimEventDatasetEditorRegistrar)
         var summary = new StringBuilder();
         summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — REVISI SOSIAL 15 DES 2026 ===");
         foreach (var arc in new[] { SurveyArchetype.Balanced, SurveyArchetype.PureAcademic, SurveyArchetype.PureSocial, SurveyArchetype.Penyendiri })
@@ -81,11 +81,11 @@ public static class RevisiSosialSimulationExport
                 $"UR01<=H7={r.ur01SucceededBeforeDay7} | Softlock={r.maxConsecutiveSoftlockDays} | " +
                 $"Rumor L1/L2/L3={Day(r.firstDayRumorLevel[1])}/{Day(r.firstDayRumorLevel[2])}/{Day(r.firstDayRumorLevel[3])} | " +
                 $"Ending={r.endingCode} (G={r.endingG}, J={r.endingJ}, R={r.endingR}, UAS={(r.uasPassed ? "LULUS" : "GAGAL")})");
-            metrics.AppendLine(MetricsRow(arc.ToString(), "tanpa_event", r));
+            metrics.AppendLine(MetricsRow(arc.ToString(), "setup_balancing", r));
         }
         File.WriteAllText(Path.Combine(outDir, "balancing_60d_summary.txt"), summary.ToString(), new UTF8Encoding(false));
 
-        // 2. Tujuh profil dengan dataset event (sama dengan ArcGateAndEndingE1ReachabilityTests / file 9 Des)
+        // 2. Tujuh profil, dataset eksplisit (sama dengan ArcGateAndEndingE1ReachabilityTests / file 9 Des)
         var runs = new List<(string name, SurveyArchetype arc, SimDiagnosticProfile diag)>
         {
             ("Balanced", SurveyArchetype.Balanced, null),
@@ -102,7 +102,7 @@ public static class RevisiSosialSimulationExport
             var r = HeadlessSimulationRunner.Run60Days(item.arc, catalog, cfg, 60, dataset, item.diag);
             reports[item.name] = r;
             HeadlessSimulationRunner.ExportReportToCsv(r, Path.Combine(outDir, $"telemetry_dataset_event_{item.name.ToLowerInvariant()}.csv"));
-            metrics.AppendLine(MetricsRow(item.name, "dengan_event", r));
+            metrics.AppendLine(MetricsRow(item.name, "setup_arcgate", r));
         }
         File.WriteAllText(Path.Combine(outDir, "arc_gate_and_e1_audit.txt"), BuildAudit(runs.Select(x => x.name).ToList(), reports, cfg), new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(outDir, "metrics_revisi.csv"), metrics.ToString(), new UTF8Encoding(false));

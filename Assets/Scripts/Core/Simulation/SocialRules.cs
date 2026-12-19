@@ -55,6 +55,21 @@ namespace Tokimemo.Simulation
             return Math.Max(0, Math.Min(baseGain, cfg.So02GuanxiCap - currentGx));
         }
 
+        /// <summary>
+        /// Delta SO-02 di luar Resolve (fallback APPLY_ACTIVITY event): efektif bila DS >= so02_effective_ds_min,
+        /// Guanxi dibatasi so02_guanxi_cap, kontak tak langsung (bukan tatap muka). Tidak efektif = tanpa efek.
+        /// </summary>
+        public static NpcRelationDelta So02Delta(int npcId, int daysSince, int currentGx, int baseGain, BalanceConfig cfg)
+        {
+            var nd = new NpcRelationDelta { npcId = npcId };
+            if (IsSo02Effective(daysSince, cfg))
+            {
+                nd.deltaGuanxi = So02GuanxiGain(currentGx, baseGain, cfg);
+                nd.indirectContact = IndirectContact.So02;
+            }
+            return nd;
+        }
+
         /// <summary>Level rumor dari RC tertinggi (Tabel 3.6). Setelah ledakan (sekali per permainan) maksimal 2.</summary>
         public static int RumorLevelFromMaxRc(int maxRc, bool alreadyExploded, BalanceConfig cfg)
         {

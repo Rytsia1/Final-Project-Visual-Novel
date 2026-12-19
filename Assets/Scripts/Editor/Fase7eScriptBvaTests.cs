@@ -211,12 +211,14 @@ public class Fase7eScriptBvaTests
         var edel = rtWd.state.FindRelation(104);
         edel.daysSinceLastInteract = 4;
         edel.guanxiScore = 22;
-        rtWd.state.wechatGreetedNpcIdsToday.Add(104); // SO-02 sudah terpakai hari ini -> DS direset tanpa GX
+        // Revisi 15 Des: SO-02 maksimal 1x per NPC per hari -> pesan kedua tanpa efek (dulu: DS direset tanpa GX)
+        rtWd.state.wechatGreetedNpcIdsToday.Add(104);
         Assert.AreEqual(15150, RouteNext(15149, rtWd));
         rtWd.policy.pickOptionOverride = (eid, nid, opts, s, c) => eid == 1202 ? 15141 : (int?)null;
         SimEventRunner.TryTrigger(rtWd, EventTriggerPoint.STATUS_ONSET, "Withdrawn");
-        Assert.AreEqual(0, edel.daysSinceLastInteract);
+        Assert.AreEqual(4, edel.daysSinceLastInteract, "SO-02 kedua di hari yang sama tidak mereset DS");
         Assert.AreEqual(22, edel.guanxiScore);
+        Assert.IsFalse(edel.interactedToday, "SO-02 bukan tatap muka");
     }
 
     // =========================================================================

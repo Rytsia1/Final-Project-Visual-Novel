@@ -263,7 +263,10 @@ public class Fase7hLiburNasionalBvaTests
         rt20.policy.pickOptionOverride = (eid, nid, opts, st, cf) => (eid == 1452 && nid == 15809) ? 15801 : (int?)null;
         SimEventRunner.TryTrigger(rt20, EventTriggerPoint.BLOCK_START);
         Assert.AreEqual(1, rt20.flags.GetValueOrDefault("lb19_edel_ajak"), "T20: Composer 1452-A lolos menyetel lb19_edel_ajak.");
-        Assert.Greater(rt20.state.FindRelation(104).guanxiScore, _cfg.CompanionMinGuanxi, "T20: 1452-A menjalankan SO-02.");
+        // Revisi 15 Des: SO-02 tidak menambah Guanxi di atas so02_guanxi_cap (25); companion_min_guanxi (30) sudah di atasnya,
+        // jadi bukti SO-02 berjalan adalah penanda kuota harian WeChat, bukan kenaikan GX.
+        Assert.IsTrue(rt20.state.wechatGreetedNpcIdsToday.Contains(104), "T20: 1452-A menjalankan SO-02.");
+        Assert.AreEqual(_cfg.CompanionMinGuanxi, rt20.state.FindRelation(104).guanxiScore, "T20: SO-02 tidak menaikkan GX di atas so02_guanxi_cap.");
 
         // T21 & T22: 1453 tanpa KNOWN:104 tidak terpicu; GX:104 akrab (15834) vs permen (15850 + @lib_candy_gx)
         var rt21 = NewRuntime(day: 20, block: SimTimeBlock.Siang);

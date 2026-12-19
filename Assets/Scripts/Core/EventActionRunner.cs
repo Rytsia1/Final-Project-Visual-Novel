@@ -623,17 +623,11 @@ public static class EventActionRunner
             resolvedNpcId = SocialManager.Instance.GetTopKnownPeerNpcId();
         }
 
-        // Khusus SO-02 Sapa Duluan: jika sudah dipakai hari ini ke NPC yang sama,
-        // Guanxi tidak ditambah lagi tetapi DS tetap direset (naskah EV-02c & 1202).
-        if (string.Equals(code, "SO-02", StringComparison.OrdinalIgnoreCase)
-            && resolvedNpcId > 0
-            && state.wechatGreetedNpcIdsToday.Contains(resolvedNpcId))
+        // SO-02 maksimal 1x per NPC per hari: pesan kedua tidak berefek (revisi 15 Des; dulu mereset DS, naskah EV-02c & 1202).
+        bool isSo02 = string.Equals(code, "SO-02", StringComparison.OrdinalIgnoreCase);
+        if (isSo02 && resolvedNpcId > 0 && state.wechatGreetedNpcIdsToday.Contains(resolvedNpcId))
         {
-            if (SocialManager.Instance != null)
-            {
-                SocialManager.Instance.ResetDaysSinceInteract(resolvedNpcId);
-            }
-            Debug.Log($"<color=green>[EventActionRunner]</color> APPLY_ACTIVITY SO-02 ke NPC {resolvedNpcId}: sudah disapa hari ini, DS direset tanpa Guanxi.");
+            Debug.Log($"<color=green>[EventActionRunner]</color> APPLY_ACTIVITY SO-02 ke NPC {resolvedNpcId}: sudah disapa hari ini, tanpa efek.");
             return;
         }
 
@@ -722,6 +716,12 @@ public static class EventActionRunner
                 {
                     SocialManager.Instance.TambahGuanxi(pid, def.deltaGuanxi, 0);
                 }
+            }
+            else if (isSo02 && resolvedNpcId > 0)
+            {
+                var rel = SocialManager.Instance.relations.Find(x => x.npcId == resolvedNpcId);
+                if (rel != null && rel.affectionState >= 0)
+                    SocialManager.Instance.ApplyActivityDelta(SocialRules.So02Delta(rel.npcId, rel.daysSinceLastInteract, rel.guanxiScore, def.deltaGuanxi, cfg));
             }
             else if (resolvedNpcId > 0 && def.deltaGuanxi != 0)
             {

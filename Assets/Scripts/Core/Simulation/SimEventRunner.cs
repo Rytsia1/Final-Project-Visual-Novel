@@ -1625,17 +1625,9 @@ namespace Tokimemo.Simulation
                 resolvedNpcId = PickTopKnownPeerId(s);
             }
 
-            if (string.Equals(a.arg1, "SO-02", StringComparison.OrdinalIgnoreCase) &&
-                resolvedNpcId > 0 && s.wechatGreetedNpcIdsToday.Contains(resolvedNpcId))
-            {
-                var rel = s.FindRelation(resolvedNpcId);
-                if (rel != null && rel.affectionState >= 0)
-                {
-                    rel.daysSinceLastInteract = 0;
-                    rel.interactedToday = true;
-                }
-                return;
-            }
+            bool isSo02 = string.Equals(a.arg1, "SO-02", StringComparison.OrdinalIgnoreCase);
+            // SO-02 maksimal 1x per NPC per hari: pesan kedua tidak berefek (revisi 15 Des; dulu mereset DS)
+            if (isSo02 && resolvedNpcId > 0 && s.wechatGreetedNpcIdsToday.Contains(resolvedNpcId)) return;
 
             bool isLateClass = string.Equals(a.arg2, "LATE", StringComparison.OrdinalIgnoreCase);
             bool bypassReq = a.bypassReq
@@ -1680,7 +1672,13 @@ namespace Tokimemo.Simulation
                 int fbTheory = def.acadChoice && a.choosePractical ? 0 : def.deltaTheory;
                 int fbPractice = def.acadChoice && !a.choosePractical ? 0 : def.deltaPractice;
                 ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, fbTheory, fbPractice);
-                if (resolvedNpcId > 0 && def.deltaGuanxi != 0)
+                if (isSo02 && resolvedNpcId > 0)
+                {
+                    var rel = s.FindRelation(resolvedNpcId);
+                    if (rel != null && rel.affectionState >= 0)
+                        SocialRules.ApplyRelationDelta(rel, SocialRules.So02Delta(rel.npcId, rel.daysSinceLastInteract, rel.guanxiScore, def.deltaGuanxi, cfg));
+                }
+                else if (resolvedNpcId > 0 && def.deltaGuanxi != 0)
                 {
                     var rel = s.FindRelation(resolvedNpcId);
                     if (rel != null && rel.affectionState >= 0)
