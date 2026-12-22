@@ -94,7 +94,7 @@ namespace Tokimemo.Simulation
 
         /// <summary>
         /// Evaluasi akhir hari: LN (Pers. 3.2), DS, RC (+rc_daily_gain bila LN >= ln_rumor setelah LN diperbarui),
-        /// level rumor dari RC tertinggi, ledakan sekali per permainan, dan efek pasif level 2.
+        /// level rumor dari RC tertinggi, ledakan sekali per permainan, dan efek harian level 1-2 (Tabel 3.6).
         /// Mengubah relasi di tempat; efek PH/MH dikembalikan untuk diterapkan pemanggil.
         /// </summary>
         public static SocialEndOfDayResult ProcessEndOfDay(IList<SimNpcRelation> relations, int day, bool alreadyExploded, BalanceConfig cfg)
@@ -137,15 +137,18 @@ namespace Tokimemo.Simulation
                     rel.guanxiScore = Math.Max(0, rel.guanxiScore + cfg.RumorExplodeGxPenalty);
                 }
             }
-            else if (result.newRumorLevel == 2)
+            else if (result.newRumorLevel >= 1)
             {
-                // Efek pasif level 2 yang sudah ada sebelum revisi (tidak diubah)
-                result.dPh = -1;
-                result.dMh = -1;
+                // Tabel 3.6: Guanxi harian berlaku sama di level 1 dan 2 (tidak ditumpuk); PH/MH hanya level 2
                 foreach (var rel in relations)
                 {
                     if (rel.affectionState < 0) continue;
-                    rel.guanxiScore = Math.Max(0, rel.guanxiScore - 1);
+                    rel.guanxiScore = Math.Max(0, rel.guanxiScore + cfg.RumorLevel1GxDaily);
+                }
+                if (result.newRumorLevel == 2)
+                {
+                    result.dPh = cfg.RumorLevel2PhDaily;
+                    result.dMh = cfg.RumorLevel2MhDaily;
                 }
             }
 

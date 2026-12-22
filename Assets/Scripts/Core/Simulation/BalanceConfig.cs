@@ -353,6 +353,12 @@ namespace Tokimemo.Simulation
         public int RumorExplodeGxPenalty => GetInt("rumor_explode_gx_penalty", -15);
         public int RumorExplodeMhPenalty => GetInt("rumor_explode_mh_penalty", -10);
         public int RumorExplodeSocialLockDays => GetInt("rumor_explode_social_lock_days", 3);
+        // Efek rumor level 1-2 Tabel 3.6 (revisi 22 Des 2026)
+        public int RumorLevel1GxDaily => GetInt("rumor_level1_gx_daily", -1);
+        public int RumorLevel2PhDaily => GetInt("rumor_level2_ph_daily", -1);
+        public int RumorLevel2MhDaily => GetInt("rumor_level2_mh_daily", -1);
+        public double RumorLevel2SocialCeMult => GetDouble("rumor_level2_social_ce_mult", 0.5);
+        public int RumorLevel2EventGxLock => GetInt("rumor_level2_event_gx_lock", 20);
         // Syarat ending Tabel 3.11
         public int EndingGMinGuanxi => GetInt("ending_g_min_guanxi", 50);
         public int EndingE1MinG => GetInt("ending_e1_min_g", 2);
@@ -445,6 +451,8 @@ namespace Tokimemo.Simulation
             ["rc_reduce_talk"] = 15, ["rc_reduce_phone"] = 20, ["rc_reduce_meal"] = 30,
             ["rc_reduce_help"] = 50, ["rc_reduce_help_min_ce"] = 40,
             ["rumor_explode_gx_penalty"] = -15, ["rumor_explode_mh_penalty"] = -10, ["rumor_explode_social_lock_days"] = 3,
+            ["rumor_level1_gx_daily"] = -1, ["rumor_level2_ph_daily"] = -1, ["rumor_level2_mh_daily"] = -1,
+            ["rumor_level2_social_ce_mult"] = 0.5, ["rumor_level2_event_gx_lock"] = 20,
             ["ending_g_min_guanxi"] = 50, ["ending_e1_min_g"] = 2, ["ending_e1_min_j"] = 3,
             ["ending_e1_max_rumor"] = 1, ["ending_e3_min_rumor"] = 2,
             ["wechat_late_pct"] = 0.59375, ["wechat_ni_pct"] = 0.5,

@@ -30,6 +30,14 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('ending_e1_max_rumor',            1,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.11: E1 butuh R <= nilai ini'),
 ('ending_e3_min_rumor',            2,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.11: E3 bila R >= nilai ini (atau G = 0)');
 
+-- 1b. Efek rumor level 1-2 (Tabel 3.6)
+INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VALUES
+('rumor_level1_gx_daily',       -1,  'Bab 3, revisi 22 Des 2026', 'Tabel 3.6: Guanxi semua NPC dikenal per hari di level 1 dan level 2 (tidak ditumpuk; minimum 0)'),
+('rumor_level2_ph_daily',       -1,  'Bab 3, revisi 22 Des 2026', 'Tabel 3.6: PH per hari di level 2'),
+('rumor_level2_mh_daily',       -1,  'Bab 3, revisi 22 Des 2026', 'Tabel 3.6: MH per hari di level 2'),
+('rumor_level2_social_ce_mult', 0.5, 'Bab 3, revisi 22 Des 2026', 'Tabel 3.6: pengali gain CE positif dari aktivitas sosial saat level rumor >= 2'),
+('rumor_level2_event_gx_lock',  20,  'Bab 3, revisi 22 Des 2026', 'Tabel 3.6: saat level rumor >= 2, event dengan min_guanxi >= nilai ini terkunci (kecuali ST-MS dan fallback fb_*)');
+
 -- 2. Key lama yang tidak dibaca kode lagi
 UPDATE tbl_balance_config SET notes = 'DEPRECATED (Bab 3, revisi 15 Des 2026): level rumor kini dari RC tertinggi (rumor_level2_rc / rumor_level3_rc). Tidak dibaca kode.' WHERE config_key IN ('rumor_level1_ln', 'rumor_level2_ln');
 UPDATE tbl_balance_config SET notes = 'DEPRECATED (Bab 3, revisi 15 Des 2026): digantikan rumor_level3_rc. Tidak dibaca kode.' WHERE config_key = 'rumor_level3_value';
