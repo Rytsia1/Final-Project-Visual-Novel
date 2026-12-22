@@ -552,6 +552,7 @@ public class EventManager : MonoBehaviour
 
         // 6. Kondisi Level Rumor Kampus
         if (ctx.globalRumorLevel < e.minRumorLevel) return false;
+        if (SocialRules.IsEventLockedByRumor(e.eventId, e.eventTitle, e.minGuanxi, ctx.globalRumorLevel, ctx.config)) return false;
 
         // 7. Kondisi Prerequisite Event (Event Chaining) — ctx.completedEvents sebagai sumber tunggal
         if (e.prereqEventId.HasValue && e.prereqEventId.Value > 0)

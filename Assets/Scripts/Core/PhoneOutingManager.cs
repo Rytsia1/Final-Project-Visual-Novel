@@ -194,6 +194,9 @@ public class PhoneOutingManager : MonoBehaviour
                 baseCe = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(baseCe, cfg.BrainFogGainMult);
             }
 
+            if (SocialManager.Instance != null)
+                baseCe = Tokimemo.Simulation.SocialRules.SocialCeGain(baseCe, SocialManager.Instance.globalRumorLevel, cfg);
+
             if (PlayerStats.Instance != null)
             {
                 PlayerStats.Instance.ModifyStats(dLanguage: baseLp, dEtiquette: baseCe, dMental: scaledMhCost, dPhysical: scaledPh);
@@ -273,6 +276,8 @@ public class PhoneOutingManager : MonoBehaviour
         int finalGx = isFav ? baseGx + 15 : baseGx + 2;
         int finalLn = baseLn;
         int finalMh = isFav ? baseMh : Mathf.Max(10, baseMh / 2);
+        int rumorLevel = SocialManager.Instance != null ? SocialManager.Instance.globalRumorLevel : 0;
+        int favCe = Tokimemo.Simulation.SocialRules.SocialCeGain(isFav ? 3 : 0, rumorLevel, cfg);
 
         if ((statuses & Tokimemo.Simulation.StatusFlag.BrainFog) != 0 && finalGx > 0)
             finalGx = Tokimemo.Simulation.BalanceConfig.FloorGainMin1(finalGx, cfg.BrainFogGainMult);
@@ -285,7 +290,7 @@ public class PhoneOutingManager : MonoBehaviour
             SocialManager.Instance.TambahGuanxi(npcId, penambahanGuanxi: finalGx, reduksiLoneliness: finalLn);
 
         if (PlayerStats.Instance != null)
-            PlayerStats.Instance.ModifyStats(0, isFav ? 3 : 0, finalMh, 0, 0, 0);
+            PlayerStats.Instance.ModifyStats(0, favCe, finalMh, 0, 0, 0);
 
         if (GameManager.Instance != null)
         {

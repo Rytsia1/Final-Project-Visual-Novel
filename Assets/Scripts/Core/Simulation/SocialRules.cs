@@ -78,6 +78,25 @@ namespace Tokimemo.Simulation
             return level;
         }
 
+        /// <summary>Tabel 3.6 level 2: gain CE positif dari aktivitas sosial dikalikan rumor_level2_social_ce_mult.</summary>
+        public static int SocialCeGain(int ce, int rumorLevel, BalanceConfig cfg)
+        {
+            return ce > 0 && rumorLevel >= 2 ? BalanceConfig.FloorGainMin1(ce, cfg.RumorLevel2SocialCeMult) : ce;
+        }
+
+        /// <summary>
+        /// Tabel 3.6 level 2: event dengan min_guanxi >= rumor_level2_event_gx_lock terkunci.
+        /// Main story (ST-MS) dan adegan fallback (judul fb_*) tidak pernah terkunci.
+        /// Dipakai bersama EventManager.EvaluateConditions dan SimEventRunner.EvaluateEventConditions.
+        /// </summary>
+        public static bool IsEventLockedByRumor(int eventId, string eventTitle, int minGuanxi, int rumorLevel, BalanceConfig cfg)
+        {
+            if (rumorLevel < 2 || EventHistorySnapshot.IsMainStoryEvent(eventId)) return false;
+            if (eventTitle != null && eventTitle.StartsWith("fb_", StringComparison.OrdinalIgnoreCase)) return false;
+            if (cfg == null) cfg = BalanceConfig.CreateDefaults(suppressWarnings: true);
+            return minGuanxi >= cfg.RumorLevel2EventGxLock;
+        }
+
         public static int ReduceRumor(int rc, int amount) => Math.Max(0, rc - Math.Max(0, amount));
 
         /// <summary>Menerapkan delta relasi aktivitas ke SimNpcRelation (LN tidak diubah; dievaluasi akhir hari).</summary>

@@ -620,6 +620,9 @@ namespace Tokimemo.Simulation
                 if (dPractice > 0) dPractice = BalanceConfig.FloorGainMin1(dPractice, cfg.BrainFogGainMult);
             }
 
+            // Rumor level >= 2: gain CE dari bersosialisasi berkurang (Tabel 3.6)
+            if (def.isSocial) dEtiq = SocialRules.SocialCeGain(dEtiq, state.globalRumorLevel, cfg);
+
             // Homesick hanya memengaruhi gain MH dari aktivitas sosial (bukan PU-04)
             if (hasHomesick && def.isSocial && dMh > 0)
             {

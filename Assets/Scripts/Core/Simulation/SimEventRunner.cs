@@ -249,6 +249,7 @@ namespace Tokimemo.Simulation
             }
 
             if (s.globalRumorLevel < e.minRumorLevel) return false;
+            if (SocialRules.IsEventLockedByRumor(e.eventId, e.eventTitle, e.minGuanxi, s.globalRumorLevel, cfg)) return false;
             if (e.prereqEventId.HasValue && e.prereqEventId.Value > 0 && !rt.completedEvents.Contains(e.prereqEventId.Value))
                 return false;
 
@@ -1672,7 +1673,8 @@ namespace Tokimemo.Simulation
                 }
                 int fbTheory = def.acadChoice && a.choosePractical ? 0 : def.deltaTheory;
                 int fbPractice = def.acadChoice && !a.choosePractical ? 0 : def.deltaPractice;
-                ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, def.deltaEtiq, fbTheory, fbPractice);
+                int fbEtiq = def.isSocial ? SocialRules.SocialCeGain(def.deltaEtiq, s.globalRumorLevel, cfg) : def.deltaEtiq;
+                ActivityRules.ApplyStatsDelta(s, dPh, dMh, def.deltaLang, fbEtiq, fbTheory, fbPractice);
                 if (isSo02 && resolvedNpcId > 0)
                 {
                     var rel = s.FindRelation(resolvedNpcId);

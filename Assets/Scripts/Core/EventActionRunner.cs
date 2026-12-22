@@ -675,7 +675,7 @@ public static class EventActionRunner
                 clearsHomesick = true;
             }
             dLang = def.deltaLang;
-            dEtiq = def.deltaEtiq;
+            dEtiq = def.isSocial ? SocialRules.SocialCeGain(def.deltaEtiq, state.globalRumorLevel, cfg) : def.deltaEtiq;
             dTheory = def.acadChoice && action.choosePractical ? 0 : def.deltaTheory;
             dPractice = def.acadChoice && !action.choosePractical ? 0 : def.deltaPractice;
         }
