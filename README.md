@@ -1,335 +1,251 @@
-# Visual Novel Style Educational Social Simulation
-### *A Relational SQLite-Driven Life Simulation & Game Balancing Framework in Unity 6*
+# Under the Same Sky (同一片天空下)
+### *A 60-day visual novel and life simulation about an Indonesian exchange student in China*
 
-[![Unity 6 Version](https://img.shields.io/badge/Unity-6000.3.16f1-black?logo=unity&style=flat-square)](https://unity.com/)
+[![Unity](https://img.shields.io/badge/Unity-6000.3.16f1-black?logo=unity&style=flat-square)](https://unity.com/)
 [![Render Pipeline](https://img.shields.io/badge/Render%20Pipeline-URP-blue?style=flat-square)](https://unity.com/srp/universal-render-pipeline)
 [![Database](https://img.shields.io/badge/Database-SQLite%203-003B57?logo=sqlite&style=flat-square)](https://www.sqlite.org/)
-[![Language](https://img.shields.io/badge/Language-C%23%2012-239120?logo=csharp&style=flat-square)](https://learn.microsoft.com/en-us/dotnet/csharp/)
-[![BVA Test Suite](https://img.shields.io/badge/BVA%20Testing-44%2F44%20PASS%20(100%25)-brightgreen?style=flat-square)](#boundary-value-analysis-bva-testing)
-[![Simulation Status](https://img.shields.io/badge/Balancing%20Sim-60%20Days%20Verified-success?style=flat-square)](#headless-balancing-simulation-60-day-calendar)
-[![Documentation](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-orange?style=flat-square)](README_ID.md)
+[![Language](https://img.shields.io/badge/Language-C%23%209-239120?style=flat-square)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![EditMode Tests](https://img.shields.io/badge/EditMode%20Tests-301%2F301%20passed-brightgreen?style=flat-square)](#-testing-and-balancing)
+[![Dokumentasi](https://img.shields.io/badge/Dokumentasi-Bahasa%20Indonesia-orange?style=flat-square)](README_ID.md)
 
 ---
 
-## 📌 Executive Summary
+## 📌 Overview
 
-**Tokimeki-TA** is an educational life-simulation game built with **Unity 6 (6000.3.16f1)** and **URP (Universal Render Pipeline)**. Inspired by the classic mechanics of Konami's *Tokimeki Memorial* franchise, the game models the complex daily journey of **Devano Baskara Pratama**, an Indonesian international student studying Software Engineering on an academic exchange in China.
+**Under the Same Sky** (repository codename *Tokimeki-TA*) is an undergraduate thesis project built with Unity 6. The player is **Devano Baskara Pratama**, an Indonesian Software Engineering student on exchange at the fictional Lanwan campus in the fictional coastal city of Canghai, China. Over 60 days, the player keeps up with classes, learns Mandarin, stays healthy, and looks after four relationships.
 
-The project features a **fully normalized, embedded SQLite relational database** powering game state, declarative event evaluations, multi-slot save/load persistence, dynamic morning greetings, smartphone intel networks, and branching narrative dilemmas. 
+The core loop takes after Konami's *Tokimeki Memorial*: people you neglect get lonely, and loneliness turns into rumors. Activity effects and stat values are derived from survey data collected for the thesis.
 
-Beyond its gameplay loop, the repository serves as an **academic engineering thesis benchmark** containing:
-1. **Automated Headless 60-Day Balancing Simulator** evaluating 4 core player archetypes (*Study-Heavy*, *Social-Heavy*, *Balanced*, *Rest-Heavy*) across 240+ telemetry snapshots.
-2. **Black-Box Boundary Value Analysis (BVA) Test Suite** with 44 deterministic test cases evaluating condition boundaries with a **100% pass rate**.
-3. **In-Editor Analytics GUI & Telemetry Exporter** for live telemetry visualization and metric aggregation.
+| Content in the database | Count |
+| :--- | :---: |
+| Activities | 29 (25 derived from the survey) |
+| Story and daily events | 99 (94 enabled) |
+| Dialogue nodes / options | 2,327 / 422 |
+| Balancing parameters | 140 |
+| Endings | 3 |
 
-> 📖 **Catatan Bahasa Indonesia**: Untuk laporan teknis lengkap, metodologi skripsi, dan evaluasi Bab 4, silakan membaca [README_ID.md](README_ID.md) serta dokumen di folder [Documents/](Documents/README.md).
+> 📖 **Bahasa Indonesia**: baca [README_ID.md](README_ID.md).
+
+### Project status (22 December 2026)
+
+- **In the game:** the 60-day calendar, midterm and final exams, rumor system, phone, multi-slot saves, and ending selection.
+- **Story implemented:** prologue, Days 4 and 6, the main storyline (`ST-MS1` to `ST-MS5`), and Edelweiss's arc (`ST-EA1` to `ST-EA3`).
+- **Written, not yet in the game:** the first beat of Yang Mei's arc (`ST-YM1`).
+- **Still placeholder:** the ending and epilogue texts.
+- **Not yet checked by hand in Play Mode:** the click flow of the two newest activities (`SO-08`, `SO-09`). Their rules are covered by automated tests.
 
 ---
 
-## 🎮 Core Gameplay Mechanics
-
-The game revolves around balancing **Physical Health (PH)**, **Mental Health (MH)**, **Academic Competencies**, and **Interpersonal Guanxi (Relationships)** across a 60-day calendar cycle leading to Midterm (UTS, Day 30) and Final Examinations (UAS, Day 60).
+## 🎮 Core Mechanics
 
 ```mermaid
 graph TD
-    DayStart[Hari Dimulai: Pagi] --> WeatherEval[Evaluasi Cuaca & Salam Pagi NPC]
-    WeatherEval --> SlotMorning[Blok Pagi: Kuliah / Studi / Istirahat]
-    SlotMorning --> SlotNoon[Blok Siang: Interaksi NPC / Makan Siang]
-    SlotNoon --> SlotNight[Blok Malam: WeTalk Smartphone / Belajar / Tidur]
-    SlotNight --> DecayStep[Malam Berakhir: Decay Loneliness NPC & Eskalasi Rumor]
-    DecayStep --> DayCheck{Hari == 30 atau 60?}
-    DayCheck -- Ya (H30) --> MidtermExam[Evaluasi Tengah Semester UTS]
-    DayCheck -- Ya (H60) --> FinalExam[Evaluasi Akhir UAS & Penentuan Ending]
-    DayCheck -- Tidak --> NextDay[Lanjut ke Hari Berikutnya]
+    Morning[Morning block] --> Noon[Afternoon block]
+    Noon --> Night[Evening block]
+    Night --> EndOfDay[End of day: loneliness, rumors, recovery]
+    EndOfDay --> Check{Which day?}
+    Check -- Day 30 --> Midterm[Midterm exam]
+    Check -- Day 60 --> Final[Final exam and ending]
+    Check -- Other days --> Morning
+    Midterm --> Morning
 ```
 
-### 1. Tri-Block Time Management & Vitality System
-- **3 Daily Time Blocks**: *Pagi* (Morning), *Siang* (Afternoon), and *Malam* (Evening).
-- **Physical Health (PH) & Mental Health (MH)** (Scale: 0 – 100):
-  - Every activity exerts physiological or cognitive costs.
-  - **Burnout State**: Triggered when either PH $\le 10$ or MH $\le 10$. In burnout, study productivity drops drastically, dialogue options are constrained, and negative mood events trigger.
+### Time and activities
+Each day has three blocks: *Pagi* (morning), *Siang* (afternoon), and *Malam* (evening). Activities fall into five categories: Academic, Social, Recovery, Errands, and Leave. Calendar periods such as arrival week, the national holiday, and exam weeks change what is available and how much it costs.
 
-### 2. Dual Academic Competence Model
-- **Language Proficiency (Mandarin)**: Essential for social diplomacy and understanding complex lecture materials.
-- **Cultural Etiquette (*Mianzi* / Kesantunan Budaya)**: Governs reputation and reduces friction during delicate social exchanges.
-- **Academic Theory & Academic Practice**: Tested at the Day 30 Midterm Evaluation (Requirement: Theory $\ge 50$, Practice $\ge 45$) and Day 60 Final Evaluation.
+### Stats
 
-### 3. Guanxi, Loneliness Decay & Tokimeki Rumor Bomb Mechanics
-- **Guanxi Score (0 – 100)**: Quantitative relationship strength per NPC.
-- **Affection State Spectrum**:
-  - `0: Cold` $\rightarrow$ `1: Neutral` $\rightarrow$ `2: Friendly` $\rightarrow$ `3: Tokimeki` (Special morning encounters & exclusive weekend invitations).
-- **Loneliness Decay & Bomb Escalation**:
-  - Each NPC has a personal `base_decay_rate` (2 to 5 points/day).
-  - Neglecting an NPC increases their `loneliness_meter`. If unchecked ($\ge 75$), campus rumors ignite.
-  - **Global Rumor Levels (0 to 5)**: High rumor levels trigger social isolation, penalize academic confidence, and destroy relationship progress if not diffused via WeTalk or outings.
+| Stat | Start | Role |
+| :--- | :---: | :--- |
+| Physical health (PH) | 100 | Spent by most activities |
+| Mental health (MH) | 70 | Drives most status effects |
+| Language (LP) | 5 | Mandarin level, shown as an HSK tier; gates errands and halves lab gains below 30 |
+| Etiquette (CE) | 10 | Cultural etiquette; gates dialogue and story outcomes |
+| Theory (AT) / Practice (AP) | 20 / 20 | Exam pass marks: AT ≥ 54 and AP ≥ 52 |
 
-### 4. WeTalk Smartphone & Weekend Hangouts
-- **Edelweiss Intel Broker ("Yoshio Mechanic")**: Call senior student Edelweiss to check character radars, secret hobbies, food preferences, sensitive topics, and rumor warnings.
-- **Weekend Outings**: Invite NPCs to 5 distinct venues (*Kantin Halal*, *Distrik Elektronik*, *Kedai Teh*, *Perpustakaan*, *Kafe Boba*). Matching the venue to character preferences yields bonus Guanxi, while bad choices trigger social dilemmas.
+| Status | Condition | Main effect |
+| :--- | :---: | :--- |
+| Brain Fog | MH < 40 | Gains in language, etiquette, theory, practice, and Guanxi are halved |
+| Homesick | MH < 25 | Social activities restore half as much MH |
+| Sick | PH < 15 | Morning class is replaced by a leave request; the clinic opens |
+| Withdrawn | MH < 15 | Social activities are locked, except greeting someone on Tongxin |
+| Burnout | PH or MH reaches 0 | Everything is locked until an emergency rest |
+
+### Relationships, loneliness, and rumors
+Each NPC has a Guanxi score (0 to 100), a loneliness value (LN), and a rumor contribution (RC).
+
+- Meeting someone in person resets LN to 0. A day without contact adds 5.
+- While an NPC's LN is 90 or higher, their RC rises by 5 per day.
+- The global rumor level follows the **highest** RC among all NPCs:
+
+| Level | Highest RC | Effect |
+| :---: | :---: | :--- |
+| 0 | 0 | None |
+| 1 | 1–39 | Guanxi −1 per day with everyone |
+| 2 | 40–99 | Level 1, plus PH and MH −1 per day, etiquette gains from social activities halved, and some relationship events locked |
+| 3 | 100 | The rumor explodes, once per playthrough: Guanxi −15 with everyone, MH −10, social activities locked for 3 days |
+
+The relationship card shows a **"Sumber rumor"** (rumor source) label on every NPC who is feeding the rumor. These activities lower RC:
+
+| Activity | RC | Notes |
+| :--- | :---: | :--- |
+| `SO-08` Short talk on campus | −15 | Afternoon, in person; also works for Xiang Bai |
+| `SO-09` Evening phone call | −20 | Friends only; does not reduce loneliness |
+| `SO-01` Shared meal | −30 | In person |
+| `SO-04` Studying together | −50 | Requires etiquette ≥ 40 |
+
+### Phone
+The in-game phone runs *Tongxin*, a fictional messaging app. The player can greet friends, ask Edelweiss for information about other characters, write a leave request to the lecturer (greeting, timing, and format all matter), and arrange weekend outings at five venues.
 
 ---
 
-## 👥 Character Cast & Profiles
+## 👥 Characters
 
-| Portrait / Character | Role & Faculty | Birthday & Zodiac | Likes / Favorite Gift | Dislikes / Phobia Trigger | Special Talent |
-| :--- | :--- | :---: | :--- | :--- | :--- |
-| **Devano Baskara Pratama**<br>*(Protagonist)* | Software Engineering Exchange Student (Indonesia) | 15 Mei<br>*(Taurus)* | Masakan Indonesia,<br>Kotak P3K | Acrophobia<br>*(Takut Ketinggian)* | Adaptive Programming & Cooking |
-| **Xiang Bai (向白)** | IT Professor & Academic Advisor | 18 Januari<br>*(Capricorn)* | Teh Longjing Tradisional | Phonophobia<br>*(Suara Keras Mendadak)* | Data Analytics & Academic Mentorship |
-| **Li Haoran (李浩然)** | Senior IT Lab Techie | 11 Februari<br>*(Aquarius)* | Baozi Hangat & Kopi,<br>Hardware Modding | Suasana Kaku Formal,<br>Baterai Drop | Reverse Engineering & Kernel Hacking |
-| **Yang Mei (杨梅)** | High-Achieving Arts & Literature Student | 19 September<br>*(Virgo)* | Masakan Rumahan,<br>Teh Krisan | Astraphobia<br>*(Badai Petir)* | Viola / Piano Performance & Calligraphy |
-| **Edelweiss Mayori Lenathea** | Senior Double-Degree & Campus Info Broker | 12 Juli<br>*(Cancer)* | Boba Brown Sugar,<br>Permen Susu Karamel | Phonophobia Ringan<br>*(Pintu Terbanting)* | Information Brokerage & Course Summaries |
+| Character | Role | Birthday |
+| :--- | :--- | :---: |
+| **Devano Baskara Pratama** | Protagonist, Software Engineering exchange student from Indonesia | 15 May |
+| **Xiang Bai (向白)** | IT lecturer and Devano's academic advisor | 18 January |
+| **Li Haoran (李浩然)** | Classmate and senior member of the IT lab | 11 February |
+| **Yang Mei (杨梅)** | High-achieving local student, Edelweiss's close friend | 19 September |
+| **Edelweiss Mayori Lenathea** | Double-degree senior and campus information broker | 12 July |
 
 ---
 
-## 🏛️ System Architecture & Database Design
+## 🎬 Endings
 
-The project employs an **embedded relational SQLite architecture** (`Assets/StreamingAssets/game_database.db`) paired with an in-memory caching layer managed by [DatabaseManager.cs](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scripts/Database/DatabaseManager.cs).
+The ending depends on **G** (NPCs with Guanxi ≥ 50), **J** (promises kept minus promises broken), and **R** (final rumor level). Conditions are checked from top to bottom.
+
+| Ending | Condition |
+| :--- | :--- |
+| `END_E3` Orang Asing (*Stranger*) | R ≥ 2 or G = 0 |
+| `END_E1` Dài Wénnuò | G ≥ 2, J ≥ 3, R ≤ 1, the rumor never exploded, and the final exam is passed |
+| `END_E2` Tamu yang Sopan (*Polite Guest*) | Everything else |
+
+Each NPC also has an epilogue based on how much of their arc was completed.
+
+---
+
+## 🏛️ Architecture
+
+Game rules are plain C# in the `Tokimemo.Simulation` namespace. The running game and the headless simulator call the same rule classes, so simulation results come from the rules the player actually meets. Content and balancing values live in SQLite.
 
 ```mermaid
-erDiagram
-    TBL_PLAYER_PROFILE ||--|| TBL_PLAYER_STATS : owns
-    TBL_PLAYER_PROFILE ||--o{ TBL_NPC_RELATIONS : tracks
-    TBL_NPC_LIST ||--o{ TBL_NPC_RELATIONS : defines
-    TBL_NPC_LIST ||--o{ TBL_NPC_PREFERENCES : has
-    TBL_VENUES ||--o{ TBL_HANGOUT_EVENTS : hosts
-    TBL_EVENTS ||--o{ TBL_DIALOGUE_NODES : triggers
-    TBL_DIALOGUE_NODES ||--o{ TBL_DIALOGUE_OPTIONS : offers
-    TBL_SAVE_METADATA ||--o{ TBL_SAVE_PLAYER_STATS : snapshots
-    TBL_SAVE_METADATA ||--o{ TBL_SAVE_NPC_RELATIONS : snapshots
+graph LR
+    DB[(game_database.db)] --> Rules[Tokimemo.Simulation: pure rules]
+    Rules --> Runtime[Game runtime: managers and UI]
+    Rules --> Sim[Headless 60-day simulator]
+    Rules --> Tests[NUnit EditMode tests]
 ```
 
-### Relational Schema Breakdown
-- **Master Tables**: `tbl_player_profile`, `tbl_player_stats`, `tbl_npc_list`, `tbl_npc_relations`, `tbl_venues`, `tbl_npc_preferences`, `tbl_events`, `tbl_morning_greetings`.
-- **Branching Narrative Nodes**: `tbl_dialogue_nodes` and `tbl_dialogue_options` (storing stat prerequisites, moral dilemmas, and multi-attribute delta rewards).
-- **Multi-Slot Transactional Save System**: `tbl_save_metadata`, `tbl_save_player_stats`, `tbl_save_npc_relations`, `tbl_save_story_flags`, `tbl_save_game_events`, `tbl_save_character_events`.
-- **Telemetry & Logging**: `tbl_telemetry_logs`, `tbl_telemetry_snapshots`.
-
-### Core Source Code Map
-
-```
-Assets/Scripts/
-├── Core/
-│   ├── GameManager.cs                   # Game loop, calendar progression, day-phase state machine
-│   ├── PlayerStats.cs                   # Runtime stats, vitality bounds, Burnout flags
-│   ├── SocialManager.cs                 # Guanxi cache, loneliness decay, global rumor propagation
-│   ├── EventManager.cs                  # Declarative event inference engine (BVA target)
-│   ├── GameEvent.cs                     # Event condition DTO & evaluator contracts
-│   ├── FlagManager.cs                   # Bitwise/relational story & game state flags
-│   ├── SaveManager.cs                   # Multi-slot transactional SQLite persistence
-│   ├── RelationshipProgressionManager.cs# Milestones, affection thresholds & ending triggers
-│   ├── MorningGreetingManager.cs        # Dynamic morning greeting event selector
-│   ├── PhoneOutingManager.cs            # Edelweiss radar & weekend outing logic
-│   ├── AcademicEvaluationSystem.cs      # Midterm & Final Exam evaluation algorithms
-│   ├── BurnoutSystem.cs                 # Physical & mental exhaustion state handlers
-│   ├── WeatherSystem.cs                 # Weather state generator & vitality impact
-│   ├── TelemetryLogger.cs               # CSV/SQLite analytics snapshot logger
-│   └── ActivitySimulator.cs             # Fast manual playtest & hotkey dispatch
-├── Database/
-│   └── DatabaseManager.cs               # SQLite connection lifecycle & schema migration
-├── Dialogue/
-│   ├── DialogueManager.cs               # Typewriter visual novel dialogue parser
-│   ├── DialogueOption.cs                # Interactive choice handler
-│   ├── DialogueBacklogManager.cs        # Dialogue history backlog collector
-│   └── DialogueIdConstants.cs           # Centralized dialogue ID definitions
-├── UI/
-│   ├── MainMenuController.cs            # Main menu, animated background, load slot cards
-│   ├── HUDController.cs                 # Top-bar stats, time display, weather, toasts
-│   ├── PhoneUIController.cs             # Interactive smartphone / WeTalk app UI
-│   ├── DialogueUIController.cs          # VN dialogue box, character names, portraits
-│   ├── DialogueBacklogUI.cs             # Scrollable backlog history modal
-│   ├── NPCRelationCardUI.cs             # NPC relation cards with affection progress bars
-│   └── ActivityButtonHandler.cs         # Activity buttons & predictive hover tooltips
-└── Editor/
-    ├── AutomatedBalancingSimulator.cs   # Headless 60-day archetype batch simulator
-    ├── BalancingAnalyticsWindow.cs      # In-Editor telemetry visualization & reports
-    ├── EventConditionTestRunner.cs      # Black-Box Boundary Value Analysis (BVA) runner
-    ├── CanvasHierarchyBuilder.cs        # Programmatic UI hierarchy generator
-    ├── MainMenuSceneBuilder.cs          # Programmatic pastel Main Menu generator
-    └── TokimekiIntegrityValidator.cs    # Static integrity checker for DB & scenes
-```
+| Folder | Contents |
+| :--- | :--- |
+| `Assets/Scripts/Core/Simulation/` | Activity, social, status, calendar, and ending rules |
+| `Assets/Scripts/Core/` | Runtime managers: game loop, activities, events, social, saves, music |
+| `Assets/Scripts/Database/` | SQLite connection, migrations, and event dataset loading |
+| `Assets/Scripts/Dialogue/`, `Assets/Scripts/UI/` | Visual novel dialogue, HUD, phone, activity menu, relationship cards |
+| `Assets/Scripts/Editor/` | Tests, simulators, scene builders, and SQL seeds (`Seeds/`) |
+| `Assets/StreamingAssets/` | Master database (`game_database.db`) |
+| `Assets/AgentDocs/` | Design documents and story scripts ([index](Assets/AgentDocs/README.md)) |
+| `Analytics/` | Test results and simulation output, with dated folders per revision |
+| `Documents/` | Thesis chapters and earlier reports |
 
 ---
 
-## 🧪 Testing & Academic Evaluation (Bab 4 Skripsi)
+## 🧪 Testing and Balancing
 
-The project includes comprehensive verification tools designed to satisfy the rigorous empirical standards of an undergraduate thesis (*Tugas Akhir*).
+**301 of 301 EditMode tests passed** on 22 December 2026 ([summary](Analytics/2026-12-22-so08-so09/test_summary.md)). They include boundary value analysis of the social, rumor, and ending rules, event schedules, and database migrations.
 
-### 1. Boundary Value Analysis (BVA) Testing
-A black-box testing harness ([EventConditionTestRunner.cs](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scripts/Editor/EventConditionTestRunner.cs)) executes boundary tests ($N-1, N, N+1$) against `EventManager.EvaluateConditions()`.
+The headless simulator plays seven profiles through all 60 days ([metrics](Analytics/2026-12-22-so08-so09/metrics_revisi.csv)):
 
-- **Test Suite Results**: **44 / 44 PASSED (100% Accuracy)**
-- **Report**: [Documents/Laporan_Pengujian_BVA.md](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Documents/Laporan_Pengujian_BVA.md) | [Laporan_Pengujian_BVA.csv](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Documents/Laporan_Pengujian_BVA.csv)
+| Profile | Midterm | Final | Avg. Guanxi Day 31 / 60 | Highest rumor level | Burnouts | Ending |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Balanced | Pass | Pass | 82.0 / 88.8 | 0 | 0 | E1 |
+| CasualBalanced | Pass | Pass | 76.3 / 88.8 | 0 | 0 | E1 |
+| PureSocial | Fail | Fail | 73.0 / 72.3 | 1 | 34 | E2 |
+| FocusNpc (Li Haoran) | Pass | Pass | 46.8 / 23.0 | 3 | 0 | E2 |
+| FocusNpc (Edelweiss) | Pass | Pass | 46.5 / 23.0 | 3 | 0 | E2 |
+| PureAcademic | Pass | Pass | 5.5 / 0.0 | 3 | 41 | E3 |
+| Penyendiri (loner) | Pass | Pass | 5.5 / 0.0 | 3 | 1 | E3 |
 
-| Category | Parameters Tested | Boundary Cases ($N-1, N, N+1$) | Result |
-| :--- | :--- | :--- | :---: |
-| **Player Attributes** | Language, Etiquette, Physical Health, Mental Health (Min & Max) | 39, 40, 41 / 29, 30, 31 / 19, 20, 21 / 79, 80, 81 | **PASS** |
-| **Academics** | Theory, Practice | 49, 50, 51 | **PASS** |
-| **Social Dynamics** | Guanxi (Haoran), Affection State (Neutral $\rightarrow$ Tokimeki) | 59, 60, 61 / State 1, 2, 3 | **PASS** |
-| **Environmental** | Global Rumor (Lv 0 $\rightarrow$ 2), Day Range (10 $\rightarrow$ 20), TimeBlock, DayType | Mismatch vs Match Boundary | **PASS** |
-| **Story Progression** | Declarative Story Flags | Null (0) vs Value $\ge 1$ | **PASS** |
+The profiles do not use `SO-08` or `SO-09`, so these numbers say nothing about the effect of those two activities.
 
-### 2. Headless Balancing Simulation (60-Day Calendar)
-An automated headless simulator ([AutomatedBalancingSimulator.cs](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scripts/Editor/AutomatedBalancingSimulator.cs)) executed 4 player archetypes across full 60-day lifecycles (240 daily snapshots) to prove the absence of degenerate strategies or unavoidable softlocks.
+> The BVA report (44 cases) and the four-archetype simulation in [`Documents/`](Documents/README.md) describe an earlier version of the rules. They are kept as a record.
 
-- **Full Report**: [Documents/Laporan_Simulasi_Balancing_60Hari.md](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Documents/Laporan_Simulasi_Balancing_60Hari.md)
-- **Aggregated Report**: [Documents/Laporan_Balancing_Bab4.md](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Documents/Laporan_Balancing_Bab4.md)
-- **Telemetry Datasets**: [Documents/Analytics/](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Documents/Analytics/)
+### Running the tests
+In the Unity Editor, use **Tokimeki TA → Run All EditMode Tests**. From the command line, close the Editor first and adjust the path to your Unity installation:
 
-| Archetype | UTS (Day 30) | UAS (Day 60) | Theory / Practice | Language | Avg Guanxi | Max Loneliness | Rumor Peak | Burnout Days | Behavior Analysis |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **StudyHeavy** | `PASS` | Sangat Memuaskan | 100 / 100 | 100 | 0.0 | 100 | Level 5 | 56 Days | Blind academic grinding triggers severe physiological burnout and rumor detonation. |
-| **SocialHeavy** | `PASS` | Lulus Memuaskan | 100 / 100 | 20 | 68.0 | 20 | Level 0 | 0 Days | Zero burnout and highest Guanxi, but language proficiency remains at baseline. |
-| **Balanced** | `PASS` | Lulus Memuaskan | 100 / 100 | 20 | 7.5 | 70 | Level 0 | 0 Days | **Golden Path**: Adaptive study/rest/social cycle prevents rumors and ensures peak health. |
-| **RestHeavy** | `PASS` | Lulus Memuaskan | 100 / 100 | 20 | 0.0 | 100 | Level 5 | 0 Days | Passive survival: 100% vitality, but total social decay and campus isolation. |
-
-### 3. Fundamental Balancing Metrics
-Evaluated over 90 active simulation snapshots against predefined ideal thresholds:
-
-| Metric | Measured Value | Ideal Threshold | Status | Academic Verdict |
-| :--- | :---: | :---: | :---: | :--- |
-| **Stat Growth Rate** | +3.83 pts/day | +1.5 to +6.0 pts/day | **Optimal** | Progression curve avoids excessive grinding while rewarding consistency. |
-| **Burnout Frequency** | 3.3% | $\le$ 15.0% | **Optimal** | Opportunity cost penalties enforce meaningful sleep/rest planning. |
-| **Rumor Level 2+ Rate** | 20.0% | $\le$ 25.0% | **Optimal** | Provides adequate social friction without unfairly sabotaging the player. |
-| **Max Loneliness Peak** | 54 / 100 | $\le$ 75 pts | **Optimal** | Decay rate (-2/day) successfully incentivizes regular NPC interaction rotation. |
-| **Event Trigger Rate** | 17.8% | 10.0% – 30.0% | **Optimal** | Dynamic story cadence balances narrative surprises with player autonomy. |
-| **Average Vitality** | PH: 84.9 / MH: 86.9 | $\ge$ 40.0 pts | **Healthy** | Players retain agency without softlock traps under standard play. |
-
----
-
-## 🎬 Narrative Endings (6 Outcomes)
-
-The game features 6 distinct narrative endings unlocked by satisfying specific academic milestones, affection states, and story flags at the end of Day 60:
-
-1. `END_XIANG_BAI` — **Ikatan Akademik & Mentor Sejati**: Mentorship recommendation for long-term postgraduate research scholarship.
-2. `END_LI_HAORAN` — **Duo Pengembang Perangkat Lunak**: Cross-border tech startup partnership between Haoran and Devano.
-3. `END_YANG_MEI` — **Resonansi Hati di Kota Asing**: Romantic farewell with a reciprocal promise to visit each other across borders.
-4. `END_EDELWEISS` — **Kemitraan Hangat Dua Perantau**: Warm cross-cultural bond with a promise to reunite during Indonesian holidays.
-5. `END_SOLO_ACADEMIC` — **Penyelesaian Studi Cum Laude**: Graduating with flawless academic honors without deep social ties.
-6. `END_DEFAULT_RETURN` — **Akhir Masa Pertukaran Pelajar**: Returning home safely with a rich portfolio of cultural adaptation experiences.
-
----
-
-## ⌨️ Controls & Playtesting Shortcuts
-
-### Normal Gameplay Controls
-- **Mouse Left-Click**: Interact with UI buttons, select activities, choose dialogue options, navigate smartphone apps.
-- **Space / Enter**: Advance typewriter dialogue text.
-- **Escape**: Close modals / Exit dialogue backlog.
-
-### In-Editor Debug & Balancing Hotkeys (`#if UNITY_EDITOR`)
-Defined in [ActivitySimulator.cs](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scripts/Core/ActivitySimulator.cs) and [SaveManager.cs](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scripts/Core/SaveManager.cs):
-
-| Key | Action | Description |
-| :---: | :--- | :--- |
-| <kbd>1</kbd> | Quick Action: Study Mandarin | Adds Language (+15), expends Mental (-10) & Physical (-5), shifts time. |
-| <kbd>2</kbd> | Quick Action: Lunch with Haoran | Increases Guanxi (+10), reduces Loneliness (-30), shifts time. |
-| <kbd>Space</kbd> | Skip Time Slot | Shifts time to the next slot without social action. |
-| <kbd>D</kbd> | Trigger Advisor Dialogue | Starts dialogue node 1001 (Progress Report to Prof. Xiang Bai). |
-| <kbd>Enter</kbd> | Select Dialogue Option 1 | Advances the first active dialogue branch. |
-| <kbd>F1</kbd> | Debug Preset: Route C | Sets Language 20, Etiquette 15 (Tests low-stat failure branch). |
-| <kbd>F2</kbd> | Debug Preset: Route B | Sets Language 40, Etiquette 20 (Tests *Mianzi* / etiquette check). |
-| <kbd>F3</kbd> | Debug Preset: Route A | Sets Language 40, Etiquette 60 (Tests full success branch). |
-| <kbd>F4</kbd> | Trigger Burnout Test | Depletes PH & MH by -100 to test exhaustion state handling. |
-| <kbd>F5</kbd> | Quick Save | Instantly saves current state to Slot 1 in SQLite database. |
-| <kbd>F6</kbd> | Quick Load | Instantly restores state from Slot 1 in SQLite database. |
-| <kbd>F8</kbd> | Evaluate Events Instantly | Evaluates all event conditions via `EventManager.TryTriggerEligibleEvent()`. |
-| <kbd>F9</kbd> | Headless Sim: Study-Heavy | Runs 60-day automated headless simulation for Pure Academic archetype. |
-| <kbd>F10</kbd> | Headless Sim: Social-Heavy | Runs 60-day automated headless simulation for Pure Social archetype. |
-| <kbd>F11</kbd> | Headless Sim: Balanced | Runs 60-day automated headless simulation for Balanced archetype. |
-| <kbd>F12</kbd> | Export Telemetry CSV | Manually exports runtime telemetry logs to CSV file. |
-
----
-
-## 🛠️ Unity Editor Tools (`Tokimeki TA` Menu)
-
-The project equips game designers and thesis examiners with custom Unity Editor windows accessible from the menu bar:
-
-```
-Tokimeki TA / Game Debug / Game Database
-├── Event Condition Test Runner           # GUI runner for 44 BVA test cases with instant PASS/FAIL badges
-├── Balancing Analytics Reporter         # Interactive multi-chart telemetric analysis visualizer
-├── Headless Balancing Simulator         # Multi-archetype 60-day batch simulation window
-├── Export All Archetype Datasets        # Batch headless export generating all CSV files to Analytics/
-├── Jalankan Validasi Integritas Tokimeki# Verifies scene hierarchy, DB connection, and asset links
-├── Build Main Menu Scene (Pastel Style) # Programmatically regenerates the Main Menu scene
-├── Build HUD Canvas Hierarchy           # Programmatically regenerates in-game HUD and tooltips
-├── Build Smartphone UI                  # Programmatically regenerates WeTalk smartphone UI
-└── Terapkan Migrasi Fitur Smartphone   # Idempotent SQLite schema migration tool
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.3.16f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults test-results.xml
 ```
 
----
+Running the tests rewrites some tracked files in `Analytics/`. Check `git status` before committing.
 
-## 🚀 Getting Started & Installation
+### Other editor tools
 
-### Prerequisites
-- **Unity Version**: Unity 6 LTS (`6000.3.16f1` or compatible Unity 6 release).
-- **Unity Modules**: Universal Render Pipeline (URP), TextMesh Pro, Input System (com.unity.inputsystem).
-- **Operating System**: Windows 10 / 11 (tested on x64).
-
-### Setup Instructions
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/Rytsia1/Tokimeki-TA.git
-   ```
-2. **Open with Unity Hub**:
-   - Launch Unity Hub.
-   - Click **Add** $\rightarrow$ **Add project from disk**.
-   - Select the cloned project folder and ensure the editor version is set to `6000.3.16f1`.
-3. **Database Initialization**:
-   - The master database resides at `Assets/StreamingAssets/game_database.db`.
-   - On first launch, `DatabaseManager.cs` automatically copies the database to `Application.persistentDataPath` and executes schema validation.
-4. **Running the Game**:
-   - In the **Project Window**, navigate to `Assets/Scenes/`.
-   - Open [MainMenuScene.unity](file:///d:/Folder%20dio/Porto/My%20project%20(1)/Assets/Scenes/MainMenuScene.unity).
-   - Press the **Play** button in the Unity Editor.
-   - Click **Mulai Petualangan** (New Game) or select a save slot to enter `SampleScene.unity`.
+| Menu | Use |
+| :--- | :--- |
+| Tokimeki TA → Simulasi 60 Hari Revisi Sosial (15 Des) | Export the seven-profile simulation |
+| Tokimeki TA → Event Condition Test Runner | Check event conditions in a window |
+| Tokimeki TA → Balancing Analytics Reporter | View telemetry |
+| Game Debug → Build Semua UI (Remodel) | Rebuild all UI |
+| Game Debug → Reset Local Database | Discard the local runtime database |
 
 ---
 
-## 📁 Repository Structure
+## 🚀 Getting Started
 
-```
-├── .vscode/                             # Editor workspace configurations
-├── Analytics/                           # Raw telemetry CSV outputs from 60-day simulations
-│   ├── telemetry_dataset_all_archetypes.csv
-│   ├── telemetry_dataset_studyheavy.csv
-│   ├── telemetry_dataset_socialheavy.csv
-│   ├── telemetry_dataset_balanced.csv
-│   └── telemetry_dataset_restheavy.csv
-├── Assets/
-│   ├── Fonts/                           # Typography & font assets
-│   ├── Prefabs/                         # Reusable UI cards & components
-│   ├── Scenes/                          # MainMenuScene & SampleScene
-│   ├── Scripts/                         # Core, Database, Dialogue, UI & Editor logic
-│   ├── StreamingAssets/                 # Master SQLite database (game_database.db)
-│   ├── TextMesh Pro/                    # TMP resources & fallback font definitions
-│   └── Textures/                        # Visual novel portraits, backgrounds, icons
-├── Documents/                           # Academic thesis reports & evaluation benchmarks
-│   ├── Analytics/                       # Telemetry datasets copy for academic review
-│   ├── Laporan_Balancing_Bab4.md        # Comprehensive Bab 4 Game Balancing Report
-│   ├── Laporan_Balancing_Bab4.csv       # 6 fundamental balancing metrics in CSV
-│   ├── Laporan_Pengujian_BVA.md         # 44 Black-Box Boundary Value Analysis cases
-│   ├── Laporan_Pengujian_BVA.csv        # BVA test suite dataset
-│   ├── Laporan_Simulasi_Balancing_60Hari.md # 60-Day Headless Simulation Analysis
-│   └── README.md                        # Documentation & evaluation directory index
-├── ProjectSettings/                     # Unity engine project settings (Unity 6)
-├── README.md                            # Primary flagship repository README (English)
-└── README_ID.md                         # Laporan & Dokumentasi Lengkap (Bahasa Indonesia)
+**Requirements:** Windows 10 or 11, Unity `6000.3.16f1`, and [Git LFS](https://git-lfs.com/). Images, fonts, audio, and native libraries are stored in LFS, so install it before cloning.
+
+```powershell
+git lfs install
 ```
 
+```powershell
+git clone https://github.com/Rytsia1/Final-Project-Visual-Novel.git
+```
+
+1. In Unity Hub, choose **Add → Add project from disk** and select the cloned folder.
+2. Open `Assets/Scenes/MainMenuScene.unity`.
+3. Press **Play**, then choose **Cerita Baru** (New Story).
+
+On first launch the game copies the master database to `Application.persistentDataPath`. Saves are stored in that copy.
+
+### Controls
+
+| Input | Action |
+| :--- | :--- |
+| Left click | Choose activities, dialogue options, and phone apps |
+| <kbd>Space</kbd> / <kbd>Enter</kbd> | Advance dialogue |
+| <kbd>1</kbd>, <kbd>2</kbd>, … | Pick a dialogue option |
+| <kbd>Esc</kbd> | Close the phone, backlog, or status window |
+| <kbd>F5</kbd> / <kbd>F6</kbd> | Quick save / quick load |
+
+<details>
+<summary>Debug shortcuts (Unity Editor only)</summary>
+
+| Key | Action |
+| :---: | :--- |
+| <kbd>1</kbd> | Run `AK-04` (study Mandarin vocabulary) |
+| <kbd>2</kbd> | Run `SO-01` (shared meal) with Li Haoran |
+| <kbd>Space</kbd> | Skip the current block |
+| <kbd>D</kbd> | Open the advisor dialogue (node 1001) |
+| <kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd> | Stat presets for dialogue routes C / B / A |
+| <kbd>F4</kbd> | Trigger burnout |
+| <kbd>F8</kbd> | Evaluate events now |
+| <kbd>F9</kbd> / <kbd>F10</kbd> / <kbd>F11</kbd> | Simulate PureAcademic / PureSocial / Balanced |
+| <kbd>F12</kbd> | Export telemetry to CSV |
+
+</details>
+
 ---
 
-## 📚 Academic Citation & Acknowledgments
+## 📚 Author
 
-This project was developed as an undergraduate thesis (*Tugas Akhir*) research artifact in Informatics / Computer Science:
-
-- **Repository**: [https://github.com/Rytsia1/Tokimeki-TA](https://github.com/Rytsia1/Tokimeki-TA)
 - **Author**: Dio ([@Rytsia1](https://github.com/Rytsia1))
-- **Email Contact**: `dioakazenith@gmail.com`
-- **Academic Context**: Evaluasi Keseimbangan Sistem dan Desain Mekanika Game Simulasi Sosial Berbasis Relasional SQLite (*Tokimeki Memorial Style*).
-
----
+- **Contact**: `dioakazenith@gmail.com`
+- **Repository**: [Rytsia1/Final-Project-Visual-Novel](https://github.com/Rytsia1/Final-Project-Visual-Novel)
+- **Context**: undergraduate thesis (*Tugas Akhir*) in Informatics / Computer Science
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE) — free to use for academic, research, and non-commercial game development studies.
+MIT License: free to use for academic, research, and non-commercial game development studies.
