@@ -230,7 +230,7 @@ public class EventManagerConditionTests
     public void Guanxi_Min50(int guanxi, bool expected)
     {
         var evt = MakeEvent(npcId: 101, minGuanxi: 50, minAffectionState: 0);
-        var ctx = MakeContext();
+        var ctx = MakeContext(globalRumorLevel: 1); // Tabel 3.6 (22 Des 2026): level >= 2 mengunci event min_guanxi >= 20
         ctx.npcRelations[101] = (guanxi, 3); // affection dimaksimalkan agar tidak ikut menggagalkan
         Assert.AreEqual(expected, Evaluate(evt, ctx));
     }

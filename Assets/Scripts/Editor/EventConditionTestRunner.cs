@@ -331,7 +331,8 @@ public class EventConditionTestRunner : EditorWindow
         // 10. Global Rumor Level (Ambang: >= 1)
         TestBva("Global Rumor", "Bawah Batas (N-1)", 0, 1, false, c => c.globalRumorLevel = 0, "Level 0 (Aman)", ">= Level 1");
         TestBva("Global Rumor", "Titik Batas (N)", 1, 1, true, c => c.globalRumorLevel = 1, "Level 1 (Bisik)", ">= Level 1");
-        TestBva("Global Rumor", "Atas Batas (N+1)", 2, 1, true, c => c.globalRumorLevel = 2, "Level 2 (Menyebar)", ">= Level 1");
+        // Tabel 3.6 (22 Des 2026): level >= 2 mengunci event dengan min_guanxi >= 20 (event uji ini 60)
+        TestBva("Global Rumor", "Atas Batas (N+1)", 2, 1, false, c => c.globalRumorLevel = 2, "Level 2 (Menyebar)", "Level 1 (terkunci di >= 2)");
 
         // 11. Day Range Min Boundary (Ambang: >= 10)
         TestBva("Day Range (Min)", "Bawah Batas (Min-1)", 9, 10, false, c => { c.currentDay = 9; c.isWorkday = true; }, "Hari 09", ">= Hari 10");
