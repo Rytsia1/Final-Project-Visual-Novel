@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using NUnit.Framework;
 using Tokimemo.Simulation;
@@ -10,7 +11,8 @@ using UnityEngine;
 
 /// <summary>
 /// BVA aturan sosial Bab 3 revisi 15 Des 2026 (Persamaan 3.2, 3.3, Tabel 3.5-3.7, Tabel 3.11)
-/// dan skenario regresi 60 hari (hasil ditulis ke Analytics/2026-12-revisi-sosial/regresi_skenario_60hari.txt).
+/// dan skenario regresi 60 hari (hasil ditulis ke folder RevisiSosialSimulationExport.OutFolder: regresi_skenario_60hari.txt).
+/// Bagian 10: efek rumor Tabel 3.6 dan syarat E1, revisi 22 Des 2026.
 /// Semua tes memakai SimState + ActivityRules/SocialRules, jalur yang sama dengan runtime (SocialManager mendelegasikan ke SocialRules).
 /// </summary>
 [TestFixture]
@@ -398,7 +400,190 @@ public class AturanSosial15DesBvaTests
     }
 
     // ------------------------------------------------------------------
-    // 10. Skenario regresi 60 hari (perkiraan buku = model sederhana; hasil asli dilaporkan, bukan dipaksa)
+    // 10. Efek rumor Tabel 3.6 & syarat E1 (revisi 22 Des 2026)
+    // ------------------------------------------------------------------
+
+    /// <summary>RC tertinggi yang menghasilkan level rumor 0..3 pada evaluasi akhir hari.</summary>
+    private static int RcForLevel(int level) => new[] { 0, 1, 40, 100 }[level];
+
+    [TestCase(0, 0, 0, 0)]
+    [TestCase(1, -1, 0, 0)]
+    [TestCase(2, -1, -1, -1)]
+    [TestCase(3, -15, 0, -10)]
+    public void Rumor_DailyEffectPerLevel_Table36(int level, int dGx, int dPh, int dMh)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        foreach (var r in s.relations) { r.guanxiScore = 40; r.interactedToday = true; }
+        s.FindRelation(LH).rumorContribution = RcForLevel(level);
+
+        var res = Eod(s);
+        Assert.AreEqual(level, res.newRumorLevel);
+        foreach (var r in s.relations) Assert.AreEqual(40 + dGx, r.guanxiScore, $"Guanxi NPC {r.npcId}");
+        Assert.AreEqual(dPh, res.dPh, "PH");
+        Assert.AreEqual(dMh, res.dMh, "MH");
+    }
+
+    [Test]
+    public void Rumor_Level1_GuanxiFloorZero_UnknownNpcUntouched()
+    {
+        var s = SimState.CreateNewGame(_cfg);
+        s.day = WednesdayDay;
+        var ea = s.FindRelation(EA);
+        var ym = s.FindRelation(YM);
+        ea.interactedToday = true;
+        ea.guanxiScore = 0;
+        ea.rumorContribution = 1;
+        ym.affectionState = -1;
+        ym.guanxiScore = 10;
+
+        Assert.AreEqual(1, Eod(s).newRumorLevel);
+        Assert.AreEqual(0, ea.guanxiScore, "Guanxi tidak di bawah 0");
+        Assert.AreEqual(10, ym.guanxiScore, "NPC belum dikenal dilewati");
+        Assert.Less(ym.affectionState, 0);
+    }
+
+    [TestCase("SO-01", 1, 5)]
+    [TestCase("SO-01", 2, 2)] // floor(5 x 0,5)
+    [TestCase("SO-03", 1, 3)]
+    [TestCase("SO-03", 2, 1)]
+    [TestCase("AK-03", 2, 5)] // nonsosial tidak terpengaruh
+    public void Rumor_SocialCeGain_HalvedOnlyAtLevel2(string code, int level, int expectedCe)
+    {
+        _catalog["AK-03"].deltaEtiq = 5; // katalog v1 tidak punya aktivitas nonsosial dengan gain CE
+        var s = NewAllKnownState(WednesdayDay);
+        s.globalRumorLevel = level;
+        var outc = ActivityRules.Resolve(_catalog[code], s, _cfg, new ActivityChoice { targetNpcId = EA });
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.AreEqual(expectedCe, outc.dEtiq);
+    }
+
+    [TestCase(-3, -3)]
+    [TestCase(0, 0)]
+    [TestCase(1, 1)]
+    public void Rumor_SocialCeGain_NonPositiveUnchanged_MinOne(int ce, int expected)
+    {
+        Assert.AreEqual(expected, SocialRules.SocialCeGain(ce, 2, _cfg));
+    }
+
+    [TestCase(9001, "Event Uji", 19, 1, true)]
+    [TestCase(9001, "Event Uji", 20, 1, true)]
+    [TestCase(9001, "Event Uji", 21, 1, true)]
+    [TestCase(9001, "Event Uji", 19, 2, true)]
+    [TestCase(9001, "Event Uji", 20, 2, false)]
+    [TestCase(9001, "Event Uji", 21, 2, false)]
+    [TestCase(1502, "ST-MS3A: Krisis Tengah", 21, 2, true)]
+    [TestCase(1522, "ST-MS5A: Presentasi Akhir", 21, 2, true)]
+    [TestCase(1515, "fb_ST-EA1: Yang Selalu Hadir (Terlewat)", 21, 2, true)]
+    [TestCase(1535, "fb_ST-YM1: Ruang Latihan (Terlewat)", 21, 2, true)]
+    public void Rumor_EventGuanxiLock_RuntimeAndSimulationAgree(int eventId, string title, int minGuanxi, int level, bool eligible)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.globalRumorLevel = level;
+        s.FindRelation(EA).guanxiScore = 90;
+        var simEvent = new SimEventDef { eventId = eventId, eventTitle = title, npcId = EA, minGuanxi = minGuanxi };
+        Assert.AreEqual(eligible, SimEventRunner.EvaluateEventConditions(simEvent, new SimEventRuntime { state = s, cfg = _cfg }), "Simulasi");
+
+        var host = new GameObject("RumorLockTest_Host");
+        try
+        {
+            host.SetActive(false);
+            var ctx = new EventEvaluationContext { currentDay = WednesdayDay, globalRumorLevel = level, config = _cfg };
+            ctx.npcRelations[EA] = (90, 3);
+            var gameEvent = new GameEvent
+            {
+                eventId = eventId, eventTitle = title, npcId = EA, minDay = 1, maxDay = 60,
+                timeBlock = "Any", dayType = "Any", minGuanxi = minGuanxi
+            };
+            Assert.AreEqual(eligible, host.AddComponent<EventManager>().EvaluateConditions(gameEvent, ctx), "Runtime");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(host);
+        }
+    }
+
+    [TestCase(0, 1, "Kamu merasa ada yang membicarakanmu di belakang…")]
+    [TestCase(1, 2, "Beberapa teman menghindarimu saat makan siang.")]
+    [TestCase(0, 2, "Beberapa teman menghindarimu saat makan siang.")]
+    [TestCase(1, 1, null)]
+    [TestCase(2, 2, null)]
+    [TestCase(2, 1, null)]
+    [TestCase(1, 0, null)]
+    [TestCase(2, 3, null)]
+    public void Rumor_ToastOnlyWhenLevelRises(int before, int after, string expected)
+    {
+        Assert.AreEqual(expected, SocialRules.RumorRiseMessage(before, after));
+    }
+
+    [TestCase(false, 1, EndingRules.E1, TestName = "Ending_NeverExploded_IsE1")]
+    [TestCase(true, 1, EndingRules.E2, TestName = "Ending_Exploded_IsE2NotE3")]
+    [TestCase(true, 2, EndingRules.E3, TestName = "Ending_ExplodedAndR2_IsE3")]
+    public void Ending_E1RequiresNoExplosion(bool exploded, int r, string expected)
+    {
+        var x = new EndingInputs { g = 2, j = 3, r = r, uasPassed = true, rumorExploded = exploded };
+        Assert.AreEqual(expected, EndingRules.Select(x, _cfg));
+    }
+
+    /// <summary>
+    /// SaveManager.SaveGame/LoadGame asli di atas salinan DB sementara. Semua singleton runtime diganti
+    /// sementara lewat reflection supaya DB pemain di persistentDataPath tidak pernah disentuh.
+    /// </summary>
+    [Test]
+    public void SaveLoad_KeepsRumorExplodedFlag_AndEndingReadsIt()
+    {
+        const BindingFlags StaticField = BindingFlags.Static | BindingFlags.NonPublic;
+        const int Slot = 97;
+        var types = new[]
+        {
+            typeof(DatabaseManager), typeof(GameManager), typeof(PlayerStats), typeof(SocialManager), typeof(FlagManager),
+            typeof(EventManager), typeof(PromiseManager), typeof(TelemetryLogger), typeof(DialogueBacklogManager),
+            typeof(ActivityCatalog), typeof(SaveManager), typeof(RelationshipProgressionManager)
+        };
+        string dir = Path.Combine(Path.GetTempPath(), "rumor_save_test_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string db = Path.Combine(dir, "game_database.db");
+        File.Copy(Path.Combine(Application.streamingAssetsPath, "game_database.db"), db);
+
+        var previous = types.ToDictionary(t => t, t => t.GetField("_instance", StaticField).GetValue(null));
+        var host = new GameObject("RumorSaveLoadTest_Host");
+        host.SetActive(false); // Awake tidak berjalan
+        try
+        {
+            foreach (var t in types)
+            {
+                var c = host.AddComponent(t);
+                if (t == typeof(DatabaseManager)) t.GetField("dbPath", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(c, db);
+                t.GetField("_instance", StaticField).SetValue(null, c);
+            }
+            var flags = host.GetComponent<FlagManager>();
+            var save = host.GetComponent<SaveManager>();
+            var endings = host.GetComponent<RelationshipProgressionManager>();
+
+            Assert.IsFalse(endings.BuildEndingInputs().rumorExploded, "Permainan baru belum pernah meledak");
+            flags.SetFlag(SocialManager.FlagRumorExploded, 1, "uji");
+            Assert.IsTrue(save.SaveGame(Slot, "Uji Rumor"));
+
+            flags.SetFlag(SocialManager.FlagRumorExploded, 0, "uji");
+            Assert.IsFalse(endings.BuildEndingInputs().rumorExploded);
+
+            Assert.IsTrue(save.LoadGame(Slot));
+            Assert.IsTrue(flags.HasFlag(SocialManager.FlagRumorExploded, 1), "Flag rumor_exploded harus pulih dari slot");
+            Assert.IsTrue(endings.BuildEndingInputs().rumorExploded, "Ending membaca flag hasil load");
+        }
+        finally
+        {
+            host.GetComponent<DatabaseManager>()?.CloseConnection();
+            foreach (var kv in previous) kv.Key.GetField("_instance", StaticField).SetValue(null, kv.Value);
+            UnityEngine.Object.DestroyImmediate(host);
+            System.Data.SQLite.SQLiteConnection.ClearAllPools();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 11. Skenario regresi 60 hari (perkiraan buku = model sederhana; hasil asli dilaporkan, bukan dipaksa)
     // ------------------------------------------------------------------
 
     private sealed class DayTrace
@@ -449,7 +634,7 @@ public class AturanSosial15DesBvaTests
     public void Regression_60Day_Scenarios_ReportActuals()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== SKENARIO REGRESI 60 HARI — ATURAN SOSIAL REVISI 15 DES 2026 ===");
+        sb.AppendLine("=== SKENARIO REGRESI 60 HARI — ATURAN SOSIAL REVISI 15 DES 2026 + RUMOR 22 DES 2026 ===");
         sb.AppendLine("Perkiraan = model sederhana di luar game (prompt revisi). Aktual = SimState + ActivityRules/SocialRules (jalur yang sama dengan runtime).");
         sb.AppendLine("Driver minimal: tanpa dataset event, tanpa UTS, tanpa aktivitas lain selain yang disebut. AK-01 otomatis tiap Pagi hari kerja bila disebut.");
         sb.AppendLine();
@@ -512,7 +697,7 @@ public class AturanSosial15DesBvaTests
         foreach (var t in trD)
             sb.AppendLine($"H{t.day:00} L{t.level} | LH {t.npc[LH].ln,3}/{t.npc[LH].ds,2}/{t.npc[LH].rc,3} | XB {t.npc[XB].ln,3}/{t.npc[XB].ds,2}/{t.npc[XB].rc,3}");
 
-        string dir = Path.Combine(Application.dataPath, "..", "Analytics", "2026-12-revisi-sosial");
+        string dir = Path.Combine(Application.dataPath, "..", RevisiSosialSimulationExport.OutFolder);
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "regresi_skenario_60hari.txt"), sb.ToString(), new UTF8Encoding(false));
         Debug.Log(sb.ToString());

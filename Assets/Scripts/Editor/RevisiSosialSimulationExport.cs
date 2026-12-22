@@ -11,15 +11,15 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Simulasi 60 hari untuk revisi aturan sosial 15 Des 2026. Output ke Analytics/2026-12-revisi-sosial/:
+/// Simulasi 60 hari untuk revisi aturan sosial 15 Des 2026 + efek rumor 22 Des 2026. Output ke <see cref="OutFolder"/>:
 ///  - telemetry_survey_&lt;arketipe&gt;.csv + balancing_60d_summary.txt (4 arketipe, setup BalancingTargetVerificationTests: Run60Days tanpa argumen dataset -> di Editor tetap memuat dataset default DB; format sama dengan 9 Des)
 ///  - telemetry_dataset_event_&lt;profil&gt;.csv + arc_gate_and_e1_audit.txt (7 profil, setup ArcGateAndEndingE1ReachabilityTests: dataset dimuat eksplisit; tabel 1-2 format 9 Des, tabel 3 baru)
-///  - metrics_revisi.csv (bahan perbandingan_9des_vs_revisi.md)
+///  - metrics_revisi.csv (bahan perbandingan.md)
 /// Batch: Unity.exe -batchmode -quit -projectPath . -executeMethod RevisiSosialSimulationExport.Run
 /// </summary>
 public static class RevisiSosialSimulationExport
 {
-    private const string OutFolder = "Analytics/2026-12-revisi-sosial";
+    public const string OutFolder = "Analytics/2026-12-22-revisi-rumor";
 
     [MenuItem("Tokimeki TA/Simulasi 60 Hari Revisi Sosial (15 Des)")]
     public static void Run()
@@ -61,11 +61,11 @@ public static class RevisiSosialSimulationExport
         Directory.CreateDirectory(outDir);
         var metrics = new StringBuilder();
         metrics.AppendLine("profile,run,avg_gx_h31,avg_gx_h60,min_mh,min_ph,burnout_first_day,burnout_count,max_rumor,max_rumor_first_day," +
-                           "rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas");
+                           "rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas,exploded,days_l1,days_l2,days_l3");
 
         // 1. Empat arketipe, setup BalancingTargetVerificationTests (dataset default dari SimEventDatasetEditorRegistrar)
         var summary = new StringBuilder();
-        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — REVISI SOSIAL 15 DES 2026 ===");
+        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — REVISI RUMOR 22 DES 2026 ===");
         foreach (var arc in new[] { SurveyArchetype.Balanced, SurveyArchetype.PureAcademic, SurveyArchetype.PureSocial, SurveyArchetype.Penyendiri })
         {
             var r = HeadlessSimulationRunner.Run60Days(arc, catalog, cfg, 60);
@@ -80,7 +80,8 @@ public static class RevisiSosialSimulationExport
                 $"LN>=75={r.day60NpcsLonelinessGe75} | MaxRumor={r.maxGlobalRumorLevel} | " +
                 $"UR01<=H7={r.ur01SucceededBeforeDay7} | Softlock={r.maxConsecutiveSoftlockDays} | " +
                 $"Rumor L1/L2/L3={Day(r.firstDayRumorLevel[1])}/{Day(r.firstDayRumorLevel[2])}/{Day(r.firstDayRumorLevel[3])} | " +
-                $"Ending={r.endingCode} (G={r.endingG}, J={r.endingJ}, R={r.endingR}, UAS={(r.uasPassed ? "LULUS" : "GAGAL")})");
+                $"Ending={r.endingCode} (G={r.endingG}, J={r.endingJ}, R={r.endingR}, Meledak={Exploded(r)}, UAS={(r.uasPassed ? "LULUS" : "GAGAL")}) | "
+                + $"Hari di L1/L2/L3={DaysAtLevel(r, 1)}/{DaysAtLevel(r, 2)}/{DaysAtLevel(r, 3)}");
             metrics.AppendLine(MetricsRow(arc.ToString(), "setup_balancing", r));
         }
         File.WriteAllText(Path.Combine(outDir, "balancing_60d_summary.txt"), summary.ToString(), new UTF8Encoding(false));
@@ -122,6 +123,10 @@ public static class RevisiSosialSimulationExport
 
     private static string Day(int d) => d > 0 ? "H" + d : "-";
 
+    private static string Exploded(SimRunReport r) => r.rumorExplosionDay > 0 ? "YA" : "TIDAK";
+
+    private static int DaysAtLevel(SimRunReport r, int level) => r.dailyRecords.Count(x => x.globalRumorLevel == level);
+
     private static bool HasFlag(SimRunReport r, string flag) => r.finalFlags.TryGetValue(flag, out int v) && v >= 1;
 
     private static int FindEventDay(SimRunReport r, int eventId)
@@ -162,14 +167,15 @@ public static class RevisiSosialSimulationExport
             r.firstDayRumorLevel[1], r.firstDayRumorLevel[2], r.firstDayRumorLevel[3],
             r.utsPassed ? "LULUS" : "GAGAL",
             s60.HasValue ? s60.Value.lp : 0, s60.HasValue ? s60.Value.ce : 0, s60.HasValue ? s60.Value.at : 0, s60.HasValue ? s60.Value.ap : 0,
-            r.maxConsecutiveSoftlockDays, eaBeats, r.endingCode, r.endingG, r.endingJ, r.endingR, r.uasPassed ? "LULUS" : "GAGAL"
+            r.maxConsecutiveSoftlockDays, eaBeats, r.endingCode, r.endingG, r.endingJ, r.endingR, r.uasPassed ? "LULUS" : "GAGAL",
+            Exploded(r), DaysAtLevel(r, 1), DaysAtLevel(r, 2), DaysAtLevel(r, 3)
         });
     }
 
     private static string BuildAudit(List<string> names, Dictionary<string, SimRunReport> reports, BalanceConfig cfg)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — REVISI SOSIAL 15 DES 2026 ===");
+        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — REVISI RUMOR 22 DES 2026 ===");
         sb.AppendLine($"Config aktif: ea1_min_gx={cfg.Ea1MinGx}, ea2_min_gx={cfg.Ea2MinGx}, ea3_min_gx={cfg.Ea3MinGx}, ms2_at_min={cfg.Ms2AtMin}, ms2_ap_min={cfg.Ms2ApMin}");
         sb.AppendLine();
         sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3) & ENDING E1 (HARI 60) ---");
@@ -216,18 +222,18 @@ public static class RevisiSosialSimulationExport
         }
 
         sb.AppendLine();
-        sb.AppendLine("--- TABEL 3 (BARU): RUMOR (RC TERTINGGI) & ENDING TABEL 3.11 ---");
-        sb.AppendLine("Profil                  | L1   | L2   | L3/ledakan | Max | G | J  | R | UAS (AT/AP H58) | Ending sementara H58 | Ending H60");
-        sb.AppendLine("------------------------+------+------+------------+-----+---+----+---+-----------------+----------------------+-----------");
+        sb.AppendLine("--- TABEL 3: RUMOR (RC TERTINGGI) & ENDING TABEL 3.11 ---");
+        sb.AppendLine("Profil                  | L1   | L2   | L3/ledakan | Max | Hari L1/L2/L3 | G | J  | R | Meledak | UAS (AT/AP H58) | Ending sementara H58 | Ending H60");
+        sb.AppendLine("------------------------+------+------+------------+-----+---------------+---+----+---+---------+-----------------+----------------------+-----------");
         foreach (var name in names)
         {
             var r = reports[name];
             sb.AppendLine(
                 $"{name,-23} | {Day(r.firstDayRumorLevel[1]),-4} | {Day(r.firstDayRumorLevel[2]),-4} | {Day(r.rumorExplosionDay),-10} | {r.maxGlobalRumorLevel,3} | " +
-                $"{r.endingG} | {r.endingJ,2} | {r.endingR} | {(r.uasPassed ? "LULUS" : "GAGAL"),-5} ({r.uasAt}/{r.uasAp}){"",-3} | " +
+                $"{$"{DaysAtLevel(r, 1)}/{DaysAtLevel(r, 2)}/{DaysAtLevel(r, 3)}",-13} | {r.endingG} | {r.endingJ,2} | {r.endingR} | {Exploded(r),-7} | {(r.uasPassed ? "LULUS" : "GAGAL"),-5} ({r.uasAt}/{r.uasAp}){"",-3} | " +
                 $"{r.provisionalEndingCode,-20} | {r.endingCode}");
         }
-        sb.AppendLine($"Aturan: E1 = G >= {cfg.EndingE1MinG} dan J >= {cfg.EndingE1MinJ} dan R <= {cfg.EndingE1MaxRumor} dan lulus UAS (AT >= {cfg.PassTheory}, AP >= {cfg.PassPractice}); " +
+        sb.AppendLine($"Aturan: E1 = G >= {cfg.EndingE1MinG} dan J >= {cfg.EndingE1MinJ} dan R <= {cfg.EndingE1MaxRumor} dan rumor tidak pernah meledak dan lulus UAS (AT >= {cfg.PassTheory}, AP >= {cfg.PassPractice}); " +
                       $"E3 = R >= {cfg.EndingE3MinRumor} atau G = 0; selain itu E2. G = NPC dengan GX >= {cfg.EndingGMinGuanxi}.");
         return sb.ToString();
     }
