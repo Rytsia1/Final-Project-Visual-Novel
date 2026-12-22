@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SQLite;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -317,7 +319,7 @@ public class AturanSosial15DesBvaTests
     }
 
     // ------------------------------------------------------------------
-    // 8. Telepon malam: RC -20, LN dan DS tidak berubah (aturan; aktivitas belum ada, usulan SO-09)
+    // 8. Telepon malam: RC -20, LN dan DS tidak berubah (aturan; aktivitasnya SO-09, lihat bagian 11)
     // ------------------------------------------------------------------
 
     [Test]
@@ -583,7 +585,197 @@ public class AturanSosial15DesBvaTests
     }
 
     // ------------------------------------------------------------------
-    // 11. Skenario regresi 60 hari (perkiraan buku = model sederhana; hasil asli dilaporkan, bukan dipaksa)
+    // 11. SO-08 Berbicara Singkat & SO-09 Telepon Malam (Tabel 3.7, 22 Des 2026)
+    // ------------------------------------------------------------------
+
+    private SimState NewAllKnownAtNight(int day)
+    {
+        var s = NewAllKnownState(day);
+        s.timeBlock = SimTimeBlock.Malam;
+        return s;
+    }
+
+    private static ActivityChoice To(int npcId) => new ActivityChoice { targetNpcId = npcId };
+
+    [TestCase(0, 0)]
+    [TestCase(14, 0)]
+    [TestCase(15, 0)]
+    [TestCase(16, 1)]
+    [TestCase(100, 85)]
+    public void So08_ReducesRc15_AlsoForXiangBai(int rc, int expected)
+    {
+        foreach (int npc in new[] { XB, LH })
+        {
+            var s = NewAllKnownState(WednesdayDay);
+            s.FindRelation(npc).rumorContribution = rc;
+            var outc = Do(s, "SO-08", To(npc));
+            Assert.IsTrue(outc.valid, outc.blockReason);
+            Assert.AreEqual(1, outc.slotsUsed, "1 slot waktu (Siang)");
+            Assert.AreEqual(expected, s.FindRelation(npc).rumorContribution, $"NPC {npc}");
+        }
+    }
+
+    [Test]
+    public void So08_XiangBai35_ThreeTalksClearRumorToLevel0()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.FindRelation(XB).rumorContribution = 35; // PureSocial setelah gagal UTS
+        foreach (int expected in new[] { 20, 5, 0 })
+        {
+            Do(s, "SO-08", To(XB));
+            Assert.AreEqual(expected, s.FindRelation(XB).rumorContribution);
+        }
+        Assert.AreEqual(0, Eod(s).newRumorLevel);
+    }
+
+    [Test]
+    public void So08_IsFaceToFace_LnZeroAndDsReset_OnlyRumorAndSlotCost()
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        var xb = s.FindRelation(XB);
+        xb.lonelinessMeter = 70;
+        xb.daysSinceLastInteract = 9;
+        int ph = s.ph, mh = s.mh, ce = s.ce, gx = xb.guanxiScore;
+        Do(s, "SO-08", To(XB));
+        Assert.AreEqual(new[] { ph, mh, ce, gx }, new[] { s.ph, s.mh, s.ce, xb.guanxiScore }, "Buku tidak memberi delta stat/Guanxi");
+        Eod(s);
+        Assert.AreEqual(0, xb.lonelinessMeter);
+        Assert.AreEqual(0, xb.daysSinceLastInteract);
+    }
+
+    [TestCase(0, 0)]
+    [TestCase(19, 0)]
+    [TestCase(20, 0)]
+    [TestCase(21, 1)]
+    [TestCase(100, 80)]
+    public void So09_ReducesRc20(int rc, int expected)
+    {
+        var s = NewAllKnownAtNight(WednesdayDay);
+        s.FindRelation(LH).rumorContribution = rc;
+        var outc = Do(s, "SO-09", To(LH));
+        Assert.IsTrue(outc.valid, outc.blockReason);
+        Assert.AreEqual(1, outc.slotsUsed, "1 slot waktu (Malam)");
+        Assert.AreEqual(expected, s.FindRelation(LH).rumorContribution);
+    }
+
+    [Test]
+    public void So09_LnAndDsSameAsNoContact_AndRcRisesAgainAtLn90()
+    {
+        var called = NewAllKnownAtNight(WednesdayDay);
+        var ignored = NewAllKnownAtNight(WednesdayDay);
+        foreach (var s in new[] { called, ignored })
+        {
+            var r = s.FindRelation(LH);
+            r.lonelinessMeter = 90;
+            r.daysSinceLastInteract = 18;
+            r.rumorContribution = 50;
+        }
+        Do(called, "SO-09", To(LH));
+        Assert.AreEqual(90, called.FindRelation(LH).lonelinessMeter);
+        Assert.AreEqual(18, called.FindRelation(LH).daysSinceLastInteract);
+
+        Eod(called);
+        Eod(ignored);
+        Assert.AreEqual(ignored.FindRelation(LH).lonelinessMeter, called.FindRelation(LH).lonelinessMeter);
+        Assert.AreEqual(ignored.FindRelation(LH).daysSinceLastInteract, called.FindRelation(LH).daysSinceLastInteract);
+        Assert.AreEqual(50 - 20 + _cfg.RcDailyGain, called.FindRelation(LH).rumorContribution, "Selama LN >= 90 RC kembali naik");
+    }
+
+    [Test]
+    public void So09_RejectedForLecturer_AllowedForEveryFriend()
+    {
+        var s = NewAllKnownAtNight(WednesdayDay);
+        s.FindRelation(XB).rumorContribution = 50;
+        var outc = Do(s, "SO-09", To(XB));
+        Assert.IsFalse(outc.valid);
+        StringAssert.Contains("dosen", outc.blockReason);
+        Assert.AreEqual(50, s.FindRelation(XB).rumorContribution);
+        foreach (int npc in new[] { LH, YM, EA })
+            Assert.IsTrue(ActivityRules.Check(_catalog["SO-09"], s, _cfg, npc).isAvailable, $"NPC {npc}");
+    }
+
+    [TestCase("SO-08", SimTimeBlock.Pagi, false)]
+    [TestCase("SO-08", SimTimeBlock.Siang, true)]
+    [TestCase("SO-08", SimTimeBlock.Malam, false)]
+    [TestCase("SO-09", SimTimeBlock.Pagi, false)]
+    [TestCase("SO-09", SimTimeBlock.Siang, false)]
+    [TestCase("SO-09", SimTimeBlock.Malam, true)]
+    public void So08So09_TimeBlock(string code, SimTimeBlock block, bool available)
+    {
+        var s = NewAllKnownState(WednesdayDay + 3); // Sabtu: tidak ada slot wajib
+        s.timeBlock = block;
+        Assert.AreEqual(available, ActivityRules.Check(_catalog[code], s, _cfg, LH).isAvailable);
+    }
+
+    [Test]
+    public void So08So09_AwayNpc_PhoneWorksTalkDoesNot()
+    {
+        var s = NewAllKnownState(20); // Yang Mei AWAY Hari 18-24
+        Assert.IsTrue(NpcPresence.IsAway(YM, s.day), $"Hari {s.day}");
+        Assert.AreEqual("Sedang pulang kampung.", ActivityRules.Check(_catalog["SO-08"], s, _cfg, YM).reason);
+        s.timeBlock = SimTimeBlock.Malam;
+        Assert.IsTrue(ActivityRules.Check(_catalog["SO-09"], s, _cfg, YM).isAvailable);
+    }
+
+    [TestCase("SO-08", SimTimeBlock.Siang)]
+    [TestCase("SO-09", SimTimeBlock.Malam)]
+    public void So08So09_LockedWhenUnknownWithdrawnOrExploded(string code, SimTimeBlock block)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.timeBlock = block;
+        s.FindRelation(LH).affectionState = -1;
+        Assert.IsFalse(ActivityRules.Check(_catalog[code], s, _cfg, LH).isAvailable, "belum dikenal");
+        s.FindRelation(LH).affectionState = 0;
+
+        s.mh = 14;
+        StringAssert.Contains("Menarik Diri", ActivityRules.Check(_catalog[code], s, _cfg, LH).reason);
+        s.mh = 60;
+
+        s.socialLockUntilDay = s.day;
+        StringAssert.Contains("Rumor meledak", ActivityRules.Check(_catalog[code], s, _cfg, LH).reason);
+        s.socialLockUntilDay = s.day - 1;
+        Assert.IsTrue(ActivityRules.Check(_catalog[code], s, _cfg, LH).isAvailable);
+    }
+
+    [TestCase("SO-08", SimTimeBlock.Siang, 1)]
+    [TestCase("SO-09", SimTimeBlock.Malam, 0)]
+    public void So08FulfillsPromise_So09DoesNot(string code, SimTimeBlock block, int expectedStatus)
+    {
+        var s = NewAllKnownState(WednesdayDay);
+        s.timeBlock = block;
+        s.promises.Add(new SimPromise { npcId = LH, createdDay = s.day - 1, deadlineDay = s.day + 2, status = 0 });
+        Assert.IsTrue(Do(s, code, To(LH)).valid);
+        Assert.AreEqual(expectedStatus, s.promises[0].status);
+    }
+
+    [TestCase(0, null)]
+    [TestCase(1, "Sumber rumor (1/100)")]
+    [TestCase(100, "Sumber rumor (100/100)")]
+    public void RumorBadge_OnlyWhenNpcContributes(int rc, string expected)
+    {
+        Assert.AreEqual(expected, NPCRelationCardUI.FormatRumorBadge(rc));
+    }
+
+    [Test]
+    public void So08So09_DatabaseMatchesCodeCatalog()
+    {
+        string db = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        var dt = new DataTable();
+        using (var conn = new SQLiteConnection("Data Source=" + db + ";Version=3;Read Only=True;"))
+        using (var da = new SQLiteDataAdapter("SELECT * FROM tbl_activities WHERE activity_code IN ('SO-08','SO-09');", conn))
+        {
+            da.Fill(dt);
+        }
+        Assert.AreEqual(2, dt.Rows.Count);
+        foreach (DataRow row in dt.Rows)
+        {
+            var actual = ActivityDefinition.FromDataRow(row);
+            Assert.AreEqual(JsonUtility.ToJson(_catalog[actual.activityCode]), JsonUtility.ToJson(actual));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 12. Skenario regresi 60 hari (perkiraan buku = model sederhana; hasil asli dilaporkan, bukan dipaksa)
     // ------------------------------------------------------------------
 
     private sealed class DayTrace

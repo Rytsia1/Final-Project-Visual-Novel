@@ -430,7 +430,8 @@ public class SurveyActivitySimulationTests
                 using (var cmd = conn.CreateCommand())
                 {
                     cmd.CommandText = "SELECT COUNT(*) FROM tbl_activities;";
-                    Assert.AreEqual(27L, Convert.ToInt64(cmd.ExecuteScalar()), "Harus ada 25 aktivitas survei + SO-90 + UR-06 = 27 baris.");
+                    // 22 Des 2026: 27 -> 29 karena SO-08 & SO-09 (Tabel 3.7) masuk katalog
+                    Assert.AreEqual(29L, Convert.ToInt64(cmd.ExecuteScalar()), "Harus ada 25 aktivitas survei + SO-90 + UR-06 + SO-08 + SO-09 = 29 baris.");
 
                     cmd.CommandText = "SELECT COUNT(*) FROM tbl_activities WHERE is_survey_derived = 1;";
                     Assert.AreEqual(25L, Convert.ToInt64(cmd.ExecuteScalar()), "Aktivitas turunan survei (is_survey_derived = 1) harus tetap tepat 25 baris.");
