@@ -74,6 +74,12 @@ public class NPCRelationCardUI : MonoBehaviour
                     FlagManager.Instance.GetFlag("ea3_missed", 0) >= 1)
                 : null;
             txtNpcRole.text = string.IsNullOrEmpty(arcBadge) ? baseRole : $"{baseRole} · {arcBadge}";
+
+            string rumorBadge = FormatRumorBadge(data.rumorContribution);
+            if (rumorBadge != null)
+            {
+                txtNpcRole.text += $"\n<b><color=#{ColorUtility.ToHtmlStringRGB(UITheme.Accent)}>{rumorBadge}</color></b>";
+            }
         }
 
         if (imgPortrait != null)
@@ -120,6 +126,12 @@ public class NPCRelationCardUI : MonoBehaviour
 
         // 4. Status Bom Emosional (Bakudan Indicator)
         UpdateBakudanDisplay(data.lonelinessMeter);
+    }
+
+    /// <summary>Label NPC yang menyumbang rumor (RC > 0); RC tertinggi menentukan level rumor (Tabel 3.6).</summary>
+    public static string FormatRumorBadge(int rumorContribution)
+    {
+        return rumorContribution > 0 ? $"Sumber rumor ({rumorContribution}/100)" : null;
     }
 
     public static string FormatArcBadge(int npcId, bool ea1Done, bool ea1Missed)
