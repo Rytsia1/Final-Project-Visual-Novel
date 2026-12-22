@@ -664,6 +664,22 @@ public class HUDController : MonoBehaviour
         _toastCoroutine = StartCoroutine(RoutineShowToast(message, duration));
     }
 
+    /// <summary>
+    /// Toast yang menunggu giliran: dipakai saat akhir hari, karena MulaiHari() langsung menampilkan toast lain
+    /// ([EVENT] ..., Sakit, kartu izin) yang akan menimpa ShowToastNotification biasa di frame yang sama.
+    /// </summary>
+    public void ShowToastAfterCurrent(string message)
+    {
+        StartCoroutine(RoutineToastAfterCurrent(message));
+    }
+
+    private System.Collections.IEnumerator RoutineToastAfterCurrent(string message)
+    {
+        yield return null;
+        while (panelToast != null && panelToast.activeSelf) yield return null;
+        ShowToastNotification(message);
+    }
+
     private System.Collections.IEnumerator RoutineShowToast(string message, float duration)
     {
         if (panelToast == null)

@@ -97,6 +97,15 @@ namespace Tokimemo.Simulation
             return minGuanxi >= cfg.RumorLevel2EventGxLock;
         }
 
+        /// <summary>Umpan balik pemain saat level rumor NAIK ke 1 atau 2; null bila tetap, turun, atau meledak (level 3 punya event 1).</summary>
+        public static string RumorRiseMessage(int previousLevel, int newLevel)
+        {
+            if (newLevel <= previousLevel) return null;
+            if (newLevel == 1) return "Kamu merasa ada yang membicarakanmu di belakang\u2026";
+            if (newLevel == 2) return "Beberapa teman menghindarimu saat makan siang.";
+            return null;
+        }
+
         public static int ReduceRumor(int rc, int amount) => Math.Max(0, rc - Math.Max(0, amount));
 
         /// <summary>Menerapkan delta relasi aktivitas ke SimNpcRelation (LN tidak diubah; dievaluasi akhir hari).</summary>

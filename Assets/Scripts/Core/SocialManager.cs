@@ -239,7 +239,9 @@ public class SocialManager : MonoBehaviour
             EvaluasiAffectionState(rel); // simpan baris & cek milestone
         }
 
+        string rumorToast = Tokimemo.Simulation.SocialRules.RumorRiseMessage(globalRumorLevel, result.newRumorLevel);
         globalRumorLevel = result.newRumorLevel;
+        if (rumorToast != null && HUDController.Instance != null) HUDController.Instance.ShowToastAfterCurrent(rumorToast);
 
         if (result.explosionTriggered)
         {
