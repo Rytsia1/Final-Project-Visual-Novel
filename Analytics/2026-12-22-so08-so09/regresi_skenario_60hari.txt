@@ -1,0 +1,87 @@
+=== SKENARIO REGRESI 60 HARI — ATURAN SOSIAL REVISI 15 DES 2026 + RUMOR 22 DES 2026 ===
+Perkiraan = model sederhana di luar game (prompt revisi). Aktual = SimState + ActivityRules/SocialRules (jalur yang sama dengan runtime).
+Driver minimal: tanpa dataset event, tanpa UTS, tanpa aktivitas lain selain yang disebut. AK-01 otomatis tiap Pagi hari kerja bila disebut.
+
+[A] Pemain hanya spam SO-02 ke semua NPC (AK-01 tetap otomatis)
+    Perkiraan: tidak ada gate arc terbuka (Guanxi mentok 25), rumor level 1 sekitar H34.
+    Aktual   : GX tertinggi = 25; gate arc terendah (ea1_min_gx = 30) tidak terbuka; level 1 = H34, level 2 = H41, level 3 = H53.
+    NPC 101: RC>0 pertama tidak pernah, LN H60 = 0, GX H60 = 7
+    NPC 102: RC>0 pertama H39, LN H60 = 100, GX H60 = 0
+    NPC 103: RC>0 pertama H43, LN H60 = 100, GX H60 = 0
+    NPC 104: RC>0 pertama H34, LN H60 = 100, GX H60 = 0
+
+[B] NPC hadir terus tetapi tidak pernah dihubungi (Edelweiss; tanpa AK-01)
+    Perkiraan: level 1 sekitar H18, level 2 sekitar H25, ledakan sekitar H37.
+    Aktual   : level 1 = H18, level 2 = H25, ledakan = H37; LN Edelweiss 90 pertama H18.
+    Sesudah ledakan level maksimal = 2 (harus <= 2).
+
+[C] Kontak terakhir (tatap muka) dengan Yang Mei di H17; Yang Mei AWAY H18-H24
+    Perkiraan: LN Yang Mei 0 di awal H25.
+    Aktual   : LN awal H25 = 0; DS awal H25 = 7; LN akhir H25 = 5.
+
+[D] Tatap muka tiap hari dengan Yang Mei & Edelweiss, chat (SO-02 tiap hari) Haoran & Xiang Bai, hadir kuliah
+    Perkiraan: Xiang Bai tidak menyumbang rumor; Haoran memicu level 1 sekitar H39 dan level 2 sekitar H47.
+    Aktual   : RC Xiang Bai maks = 0 (LN maks 20); Haoran RC>0 pertama H39, RC>=40 pertama H47; level global 1 = H39, 2 = H47, 3 = H59.
+    LN Haoran H20/H30/H40/H50/H60 = 40/65/85/100/100
+
+--- Jejak harian [D] (H, level, LN/DS/RC Haoran, LN/DS/RC Xiang Bai) ---
+H01 L0 | LH   5/ 1/  0 | XB   0/ 1/  0
+H02 L0 | LH  10/ 2/  0 | XB   0/ 2/  0
+H03 L0 | LH  15/ 3/  0 | XB   0/ 3/  0
+H04 L0 | LH  10/ 0/  0 | XB   0/ 0/  0
+H05 L0 | LH  15/ 1/  0 | XB   0/ 1/  0
+H06 L0 | LH  20/ 2/  0 | XB   5/ 2/  0
+H07 L0 | LH  25/ 3/  0 | XB   0/ 3/  0
+H08 L0 | LH  20/ 0/  0 | XB   0/ 0/  0
+H09 L0 | LH  25/ 1/  0 | XB   0/ 1/  0
+H10 L0 | LH  30/ 2/  0 | XB   0/ 2/  0
+H11 L0 | LH  35/ 3/  0 | XB   0/ 3/  0
+H12 L0 | LH  30/ 0/  0 | XB   0/ 0/  0
+H13 L0 | LH  35/ 1/  0 | XB   5/ 1/  0
+H14 L0 | LH  40/ 2/  0 | XB  10/ 2/  0
+H15 L0 | LH  45/ 3/  0 | XB   5/ 3/  0
+H16 L0 | LH  40/ 0/  0 | XB   0/ 0/  0
+H17 L0 | LH  45/ 1/  0 | XB   0/ 1/  0
+H18 L0 | LH  45/ 2/  0 | XB   5/ 2/  0
+H19 L0 | LH  45/ 3/  0 | XB  10/ 3/  0
+H20 L0 | LH  40/ 0/  0 | XB   5/ 0/  0
+H21 L0 | LH  40/ 1/  0 | XB  10/ 1/  0
+H22 L0 | LH  45/ 2/  0 | XB  15/ 2/  0
+H23 L0 | LH  50/ 3/  0 | XB  20/ 3/  0
+H24 L0 | LH  45/ 0/  0 | XB  15/ 0/  0
+H25 L0 | LH  50/ 1/  0 | XB  10/ 1/  0
+H26 L0 | LH  55/ 2/  0 | XB   5/ 2/  0
+H27 L0 | LH  60/ 3/  0 | XB   0/ 3/  0
+H28 L0 | LH  55/ 0/  0 | XB   0/ 0/  0
+H29 L0 | LH  60/ 1/  0 | XB   0/ 1/  0
+H30 L0 | LH  65/ 2/  0 | XB   0/ 2/  0
+H31 L0 | LH  70/ 3/  0 | XB   0/ 3/  0
+H32 L0 | LH  65/ 0/  0 | XB   0/ 0/  0
+H33 L0 | LH  70/ 1/  0 | XB   0/ 1/  0
+H34 L0 | LH  75/ 2/  0 | XB   5/ 2/  0
+H35 L0 | LH  80/ 3/  0 | XB  10/ 3/  0
+H36 L0 | LH  75/ 0/  0 | XB   5/ 0/  0
+H37 L0 | LH  80/ 1/  0 | XB   0/ 1/  0
+H38 L0 | LH  85/ 2/  0 | XB   0/ 2/  0
+H39 L1 | LH  90/ 3/  5 | XB   0/ 3/  0
+H40 L1 | LH  85/ 0/  5 | XB   0/ 0/  0
+H41 L1 | LH  90/ 1/ 10 | XB   5/ 1/  0
+H42 L1 | LH  95/ 2/ 15 | XB  10/ 2/  0
+H43 L1 | LH 100/ 3/ 20 | XB   5/ 3/  0
+H44 L1 | LH  95/ 0/ 25 | XB   0/ 0/  0
+H45 L1 | LH 100/ 1/ 30 | XB   0/ 1/  0
+H46 L1 | LH 100/ 2/ 35 | XB   0/ 2/  0
+H47 L2 | LH 100/ 3/ 40 | XB   0/ 3/  0
+H48 L2 | LH  95/ 0/ 45 | XB   0/ 0/  0
+H49 L2 | LH 100/ 1/ 50 | XB   5/ 1/  0
+H50 L2 | LH 100/ 2/ 55 | XB   0/ 2/  0
+H51 L2 | LH 100/ 3/ 60 | XB   0/ 3/  0
+H52 L2 | LH  95/ 0/ 65 | XB   0/ 0/  0
+H53 L2 | LH 100/ 1/ 70 | XB   0/ 1/  0
+H54 L2 | LH 100/ 2/ 75 | XB   0/ 2/  0
+H55 L2 | LH 100/ 3/ 80 | XB   5/ 3/  0
+H56 L2 | LH  95/ 0/ 85 | XB   0/ 0/  0
+H57 L2 | LH 100/ 1/ 90 | XB   0/ 1/  0
+H58 L2 | LH 100/ 2/ 95 | XB   0/ 2/  0
+H59 L3 | LH 100/ 3/  0 | XB   0/ 3/  0
+H60 L1 | LH 100/ 4/  5 | XB   0/ 4/  0

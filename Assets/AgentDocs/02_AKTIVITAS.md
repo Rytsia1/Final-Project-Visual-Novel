@@ -42,6 +42,11 @@ bersama = game/olahraga (41%). Nilai GX = round(10 × % / 53%) dibulatkan, denga
 | SO-05 | Main Game Bersama | Malam | Semua | −5 | +10 | +1 | | | +8 | 30 | — | | Q12 41% |
 | SO-06 | Olahraga Malam | Malam | Semua | −10 | +10 | +1 | | | +8 | 30 | — | Versi fisik SO-05. | Q12 41% |
 | SO-07 | Outing Akhir Pekan | Pagi+Siang (2 slot) | Akhir pekan | −10/slot | +15/slot | +2 | +5 | | +10 | 30 | — | GX & LN↓ ke semua NPC yang ikut. **Jalankan lewat `PhoneOutingManager.AjakHangout`**; modifier venue favorit/dibenci yang sudah ada tetap berlaku di atas nilai ini. | Q5 25% |
+| SO-08 | Berbicara Singkat di Kampus | Siang | Semua | | | | | | | — | — | RC −15 (`rc_reduce_talk`). Tatap muka: LN = 0, DS direset. Berlaku juga untuk Xiang Bai. Terkunci bila NPC AWAY. | Tabel 3.7 (bukan survei) |
+| SO-09 | Telepon Malam (15 Menit) | Malam | Semua | | | | | | | — | — | RC −20 (`rc_reduce_phone`). Bukan tatap muka: LN dan DS tidak berubah, janji bertemu tidak terpenuhi. Hanya untuk teman; menelepon dosen larut malam melanggar etika. Bisa saat NPC AWAY. | Tabel 3.7 (bukan survei) |
+
+SO-08 dan SO-09 ditambahkan 22 Des 2026 dengan `is_survey_derived = 0`. Buku tidak memberi angka PH/MH/CE/GX untuk
+keduanya, jadi biayanya hanya 1 slot. Kartu relasi memberi label "Sumber rumor (RC/100)" pada setiap NPC dengan RC > 0.
 
 Aktivitas lama di luar katalog survei: **Lapor Progres ke Dosen Xiang Bai** (`OnClick_ReportToLecturer`,
 dialog 1001 / milestone). Biarkan perilakunya; cukup daftarkan di katalog sebagai `SO-90` dengan semua delta 0
