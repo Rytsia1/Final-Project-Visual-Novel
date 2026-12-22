@@ -70,7 +70,7 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (node_id, npc_id, speaker_name, dialog
 
 DELETE FROM tbl_endings;
 INSERT INTO tbl_endings (ending_code, ending_title, npc_id, start_node_id, description) VALUES
-('END_E1', 'Dài Wénnuò', NULL, 8701, 'Tabel 3.11: G >= 2 dan J >= 3 dan R <= 1 dan lulus UAS. [placeholder]'),
+('END_E1', 'Dài Wénnuò', NULL, 8701, 'Tabel 3.11: G >= 2 dan J >= 3 dan R <= 1 dan rumor tidak pernah meledak dan lulus UAS. [placeholder]'),
 ('END_E2', 'Tamu yang Sopan', NULL, 8702, 'Tabel 3.11: selain E1 dan E3. [placeholder]'),
 ('END_E3', 'Orang Asing', NULL, 8703, 'Tabel 3.11: R >= 2 atau G = 0. [placeholder]');
 

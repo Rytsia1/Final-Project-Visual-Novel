@@ -373,6 +373,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         {
             x.uasPassed = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
         }
+        x.rumorExploded = FlagManager.Instance != null && FlagManager.Instance.HasFlag(SocialManager.FlagRumorExploded, 1);
         return x;
     }
 
@@ -392,7 +393,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         {
             FlagManager.Instance.SetFlag(FlagEndingProvisional, EndingIndex(code), "Ending sementara Tabel 3.11 (awal ST-MS5)");
         }
-        Debug.Log($"<color=gold>[ENDING SEMENTARA H58]</color> {code} | G={x.g} J={x.j} R={x.r} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
+        Debug.Log($"<color=gold>[ENDING SEMENTARA H58]</color> {code} | G={x.g} J={x.j} R={x.r} MELEDAK={(x.rumorExploded ? "YA" : "TIDAK")} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
         return code;
     }
 
@@ -431,7 +432,7 @@ public class RelationshipProgressionManager : MonoBehaviour
             FlagManager.Instance.SetFlag(FlagEndingFinal, EndingIndex(code), "Ending final Tabel 3.11 (Hari 60)");
         }
 
-        Debug.Log($"<color=gold>[ENDING FINAL H60]</color> {code} ({title}) | G={x.g} J={x.j} R={x.r} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
+        Debug.Log($"<color=gold>[ENDING FINAL H60]</color> {code} ({title}) | G={x.g} J={x.j} R={x.r} MELEDAK={(x.rumorExploded ? "YA" : "TIDAK")} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
 
         if (HUDController.Instance != null)
         {
@@ -440,7 +441,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         if (TelemetryLogger.Instance != null)
         {
             TelemetryLogger.Instance.RecordCriticalEvent("ENDING_REACHED",
-                $"Pemain mencapai ending '{code}' ({title}); G={x.g}, J={x.j}, R={x.r}, UAS={(x.uasPassed ? 1 : 0)}");
+                $"Pemain mencapai ending '{code}' ({title}); G={x.g}, J={x.j}, R={x.r}, MELEDAK={(x.rumorExploded ? 1 : 0)}, UAS={(x.uasPassed ? 1 : 0)}");
         }
 
         OnEndingReached?.Invoke(code, title);

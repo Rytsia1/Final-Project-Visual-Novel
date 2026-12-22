@@ -8,6 +8,7 @@ namespace Tokimemo.Simulation
         public int g;            // jumlah NPC dikenal dengan Guanxi >= ending_g_min_guanxi
         public int j;            // janji ditepati - janji diingkari
         public int r;            // global_rumor_level
+        public bool rumorExploded; // ledakan rumor pernah terjadi (flag rumor_exploded), walau levelnya sudah turun lagi
         public bool uasPassed;   // AK-06 akhir: AT >= pass_theory && AP >= pass_practice (dihitung awal Hari 58)
     }
 
@@ -38,7 +39,7 @@ namespace Tokimemo.Simulation
         {
             if (cfg == null) cfg = BalanceConfig.CreateDefaults();
             if (x.r >= cfg.EndingE3MinRumor || x.g == 0) return E3;
-            if (x.g >= cfg.EndingE1MinG && x.j >= cfg.EndingE1MinJ && x.r <= cfg.EndingE1MaxRumor && x.uasPassed) return E1;
+            if (x.g >= cfg.EndingE1MinG && x.j >= cfg.EndingE1MinJ && x.r <= cfg.EndingE1MaxRumor && !x.rumorExploded && x.uasPassed) return E1;
             return E2;
         }
 

@@ -1149,6 +1149,7 @@ namespace Tokimemo.Simulation
                 g = EndingRules.CountG(state.relations, cfg),
                 j = EndingRules.PromiseBalance(state.promises),
                 r = state.globalRumorLevel,
+                rumorExploded = state.rumorLevel3ExplodedOnce,
                 uasPassed = uasPassed
             };
         }
