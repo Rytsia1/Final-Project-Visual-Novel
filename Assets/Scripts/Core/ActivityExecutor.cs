@@ -212,12 +212,13 @@ public class ActivityExecutor : MonoBehaviour
         {
             var nd = preview.npcDeltas[0];
             if (nd.deltaGuanxi != 0) parts.Add($"Guanxi {UITheme.Signed(nd.deltaGuanxi)}");
-            if (nd.rumorReduction > 0) parts.Add($"Rumor {UITheme.Signed(-nd.rumorReduction)}");
         }
         else if (def.deltaGuanxi != 0)
         {
             parts.Add($"Guanxi {UITheme.Signed(def.deltaGuanxi)}");
         }
+        // Tetap tampil sebelum target dipilih (SO-01, SO-04, SO-08, SO-09)
+        if (preview.rumorReduction > 0) parts.Add($"Rumor {UITheme.Signed(-preview.rumorReduction)}");
 
         string slotTag = def.endsDay ? "Akhiri hari" : (def.slotsUsed == 0 ? "Aksi cepat" : $"{def.slotsUsed} blok");
         var sb = new StringBuilder();

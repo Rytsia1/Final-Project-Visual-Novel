@@ -15,15 +15,15 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('rumor_level2_rc',       40,  'Bab 3, revisi 15 Des 2026', 'RC tertinggi 40-99 -> level rumor 2 (RC 1-39 -> level 1, 0 -> level 0)'),
 ('rumor_level3_rc',       100, 'Bab 3, revisi 15 Des 2026', 'RC tertinggi 100 -> level rumor 3 / ledakan (menggantikan rumor_level3_value)'),
 ('rumor_explode_once',    1,   'Bab 3, revisi 15 Des 2026', '1 = ledakan rumor hanya sekali per permainan; sesudahnya level maksimal 2'),
-('rc_reduce_talk',        15,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Berbicara singkat di kampus (aktivitas belum ada, usulan SO-08)'),
-('rc_reduce_phone',       20,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Telepon malam 15 menit; tanpa tatap muka, tidak mengubah LN/DS (aktivitas belum ada, usulan SO-09)'),
+('rc_reduce_talk',        15,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Berbicara singkat di kampus (SO-08)'),
+('rc_reduce_phone',       20,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Telepon malam 15 menit; tanpa tatap muka, tidak mengubah LN/DS (SO-09)'),
 ('rc_reduce_meal',        30,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Mengajak makan siang (SO-01)'),
 ('rc_reduce_help',        50,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.7 Membantu tugas NPC (SO-04, hanya bila CE >= rc_reduce_help_min_ce)'),
 ('rc_reduce_help_min_ce', 40,  'Bab 3, revisi 15 Des 2026', 'CE minimum agar SO-04 memberi reduksi RC'),
 -- Angka Tabel 3.6 / 3.11 yang sebelumnya tertulis langsung di kode
 ('rumor_explode_gx_penalty',       -15, 'Bab 3, revisi 15 Des 2026', 'Tabel 3.6 ledakan: Guanxi semua NPC dikenal'),
 ('rumor_explode_mh_penalty',       -10, 'Bab 3, revisi 15 Des 2026', 'Tabel 3.6 ledakan: MH saat dosen memanggil (event 1 / node 3001)'),
-('rumor_explode_social_lock_days', 3,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.6 ledakan: jumlah hari setelah ledakan tanpa NPC yang mau diajak bicara (SO-01..SO-07 terkunci)'),
+('rumor_explode_social_lock_days', 3,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.6 ledakan: jumlah hari setelah ledakan tanpa NPC yang mau diajak bicara (SO-01..SO-09 terkunci)'),
 ('ending_g_min_guanxi',            50,  'Bab 3, revisi 15 Des 2026', 'Tabel 3.11: G = jumlah NPC dikenal dengan Guanxi >= nilai ini'),
 ('ending_e1_min_g',                2,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.11: E1 butuh G >= nilai ini'),
 ('ending_e1_min_j',                3,   'Bab 3, revisi 15 Des 2026', 'Tabel 3.11: E1 butuh J (janji ditepati - diingkari) >= nilai ini'),
@@ -48,6 +48,16 @@ UPDATE tbl_balance_config SET notes = 'DEPRECATED (Bab 3, revisi 15 Des 2026): S
 UPDATE tbl_activities SET loneliness_reduction = 0 WHERE loneliness_reduction <> 0;
 UPDATE tbl_activities SET description = 'Belajar bersama atau membantu tugas rekan (pilih AT/AP). Bila Etika >= 40, membantu tugas juga meredam rumor (Rumor Contribution -50).' WHERE activity_code = 'SO-04';
 UPDATE tbl_activities SET description = 'Aksi cepat menyapa NPC lewat Tongxin (1x/NPC/hari, tanpa memakai blok waktu). Hanya berefek bila sudah 3 hari tanpa kontak: Guanxi +5 (maks. 25) dan kesepian berkurang. Menyapa Dosen Xiang Bai dikenai cek etika Tongxin.' WHERE activity_code = 'SO-02';
+
+-- 3b. Dua tindakan reduksi rumor Tabel 3.7 (22 Des 2026). Besar reduksi: rc_reduce_talk dan rc_reduce_phone.
+--     Buku tidak memberi angka stat/Guanxi, jadi biayanya hanya 1 slot waktu.
+INSERT OR REPLACE INTO tbl_activities
+    (activity_code, activity_name, category, allowed_blocks, day_type, slots_used, guanxi_target, is_social, is_survey_derived, survey_ref, description, sort_order, is_enabled)
+VALUES
+('SO-08', 'Berbicara Singkat di Kampus', 'Sosial', 'Siang', 'Any', 1, 'chosen', 1, 0, 'Tabel 3.7',
+ 'Menemui seseorang sebentar di kampus untuk meluruskan kabar. Meredam rumor dari orang itu dan dihitung sebagai tatap muka.', 180, 1),
+('SO-09', 'Telepon Malam (15 Menit)', 'Sosial', 'Malam', 'Any', 1, 'chosen', 1, 0, 'Tabel 3.7',
+ 'Menelepon teman untuk meredam rumor. Bukan tatap muka, jadi kesepiannya tidak berkurang. Tidak untuk dosen.', 185, 1);
 
 -- 4. Tiga ending Tabel 3.11 (Opsi A). Ending per NPC lama menjadi sumber epilog; teks lama disimpan
 --    di Assets/AgentDocs/catatan_ending_lama_15des.md. Node 8101-8602 dibiarkan di tbl_dialogue_nodes.

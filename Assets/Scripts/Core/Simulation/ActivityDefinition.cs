@@ -145,7 +145,7 @@ namespace Tokimemo.Simulation
 
         /// <summary>
         /// Membangun salinan katalog default v1 di memori untuk pengujian unit / fallback bila DB belum tersedia.
-        /// Harus identik dengan Scripts/Editor/Seeds/activities_v1.sql.
+        /// Harus identik dengan Scripts/Editor/Seeds/activities_v1.sql (SO-08 & SO-09: aturan_sosial_15des_v1.sql).
         /// </summary>
         public static Dictionary<string, ActivityDefinition> CreateDefaultV1Catalog()
         {
@@ -165,6 +165,9 @@ namespace Tokimemo.Simulation
                 new ActivityDefinition { activityCode="SO-05", activityName="Main Game Bersama", category="Sosial", allowedBlocks="Malam", dayType="Any", slotsUsed=1, deltaPh=-5, deltaMh=10, deltaLang=0, deltaGuanxi=8, guanxiTarget="chosen", lonelinessReduction=0, isSocial=true, surveyRef="Q12 41%", description="Main game bersama rekan di malam hari.", sortOrder=150 },
                 new ActivityDefinition { activityCode="SO-06", activityName="Olahraga Malam", category="Sosial", allowedBlocks="Malam", dayType="Any", slotsUsed=1, deltaPh=-10, deltaMh=10, deltaLang=0, deltaGuanxi=8, guanxiTarget="chosen", lonelinessReduction=0, isSocial=true, surveyRef="Q12 41%", description="Olahraga malam bersama rekan.", sortOrder=160 },
                 new ActivityDefinition { activityCode="SO-07", activityName="Outing Akhir Pekan", category="Sosial", allowedBlocks="Pagi", dayType="Weekend", slotsUsed=2, deltaPh=-20, deltaMh=30, deltaLang=0, deltaEtiq=5, deltaGuanxi=10, guanxiTarget="party", lonelinessReduction=0, isSocial=true, surveyRef="Q5 25%", description="Outing akhir pekan 2 slot (Pagi+Siang).", sortOrder=170 },
+                // SO-08 & SO-09: Tabel 3.7 (bukan turunan survei)
+                new ActivityDefinition { activityCode="SO-08", activityName="Berbicara Singkat di Kampus", category="Sosial", allowedBlocks="Siang", dayType="Any", slotsUsed=1, guanxiTarget="chosen", isSocial=true, isSurveyDerived=false, surveyRef="Tabel 3.7", description="Menemui seseorang sebentar di kampus untuk meluruskan kabar. Meredam rumor dari orang itu dan dihitung sebagai tatap muka.", sortOrder=180 },
+                new ActivityDefinition { activityCode="SO-09", activityName="Telepon Malam (15 Menit)", category="Sosial", allowedBlocks="Malam", dayType="Any", slotsUsed=1, guanxiTarget="chosen", isSocial=true, isSurveyDerived=false, surveyRef="Tabel 3.7", description="Menelepon teman untuk meredam rumor. Bukan tatap muka, jadi kesepiannya tidak berkurang. Tidak untuk dosen.", sortOrder=185 },
                 new ActivityDefinition { activityCode="SO-90", activityName="Lapor Progres ke Dosen Xiang Bai", category="Sosial", allowedBlocks="Siang,Malam", dayType="Any", slotsUsed=0, guanxiTarget="npc:101", isSocial=false, isSurveyDerived=false, surveyRef="Aktivitas lama", description="Lapor progres ke Dosen Xiang Bai (dialog 1001).", sortOrder=190 },
 
                 new ActivityDefinition { activityCode="PU-01", activityName="Tidur Lebih Awal", category="Pemulihan", allowedBlocks="Pagi,Siang,Malam", dayType="Any", slotsUsed=0, endsDay=true, deltaPh=30, deltaMh=25, surveyRef="Q4c 75% istirahat malam", description="Akhiri hari lebih awal untuk tidur penuh.", sortOrder=210 },

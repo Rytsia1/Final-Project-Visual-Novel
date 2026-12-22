@@ -88,7 +88,7 @@ namespace Tokimemo.Simulation
         public HashSet<string> activeHudBadges = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public int globalRumorLevel = 0;
         public bool rumorLevel3ExplodedOnce = false;   // flag rumor_exploded: ledakan hanya sekali per permainan
-        public int socialLockUntilDay = 0;             // setelah ledakan: aktivitas sosial SO-01..SO-07 terkunci s.d. hari ini
+        public int socialLockUntilDay = 0;             // setelah ledakan: aktivitas sosial SO-01..SO-09 terkunci s.d. hari ini
 
         public List<SimNpcRelation> relations = new List<SimNpcRelation>();
         public List<SimPromise> promises = new List<SimPromise>();

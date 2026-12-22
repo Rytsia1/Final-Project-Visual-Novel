@@ -221,6 +221,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
             Add("Praktik", practice);
         }
         Add("Guanxi", guanxi);
+        if (o != null && o.rumorReduction > 0) gains.Add($"Rumor {UITheme.Signed(-o.rumorReduction)}");
         if (o != null && o.dAppLiteracy > 0) gains.Add($"Aplikasi +{o.dAppLiteracy}");
         if (o != null && o.dSnackStock < 0) costs.Add($"Camilan {UITheme.Signed(o.dSnackStock)}");
 
@@ -410,7 +411,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
             return;
         }
 
-        // 6. Aktivitas Sosial dengan target NPC pilihan (SO-01..SO-06)
+        // 6. Aktivitas Sosial dengan target NPC pilihan (SO-01..SO-06, SO-08, SO-09)
         if (string.Equals(def.guanxiTarget, "chosen", StringComparison.OrdinalIgnoreCase))
         {
             OpenNpcPicker(def);
@@ -438,6 +439,8 @@ public class DynamicActivityMenuUI : MonoBehaviour
                 // Cek apakah sudah dikenal (affectionState >= 0) & untuk SO-02 cek batas 1x/NPC/hari
                 if (rel.affectionState < 0) continue;
                 int npcId = rel.npcId;
+                bool isPhoneCall = string.Equals(def.activityCode, "SO-09", StringComparison.OrdinalIgnoreCase);
+                if (isPhoneCall && npcId == 101) continue; // dosen tidak ditelepon larut malam
 
                 if (string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase) &&
                     ActivityExecutor.Instance.HasGreetedNpcToday(npcId))
@@ -446,7 +449,8 @@ public class DynamicActivityMenuUI : MonoBehaviour
                 }
 
                 int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
-                bool isAwayForMeet = !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase) &&
+                bool isAwayForMeet = !isPhoneCall &&
+                    !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase) &&
                     NpcPresence.IsAway(npcId, curDay);
                 string awayTag = isAwayForMeet ? " · sedang pulang kampung" : "";
                 string awkwardTag = rel.lonelinessMeter >= cfg.LnAwkward ? " · canggung, hasil ×0,5" : "";

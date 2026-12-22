@@ -60,6 +60,7 @@ namespace Tokimemo.Simulation
         public bool marksUr01Done;
         public bool marksCardCollected;
         public bool isSocialSlot;
+        public int rumorReduction;   // Tabel 3.7, terisi juga saat pratinjau tanpa target
         public bool recordsWeChatDailyLimit;
         public bool recordsQuickDailyLimit;
         public bool so02Ineffective;   // SO-02 dengan DS < so02_effective_ds_min: tanpa efek, UI "Kamu baru saja menghubunginya."
@@ -254,16 +255,16 @@ namespace Tokimemo.Simulation
             // 7. Status Menarik Diri (MH < 15): semua kategori Sosial terkunci kecuali SO-02 (dan SO-90 non-survei)
             if (isWithdrawn &&
                 string.Equals(def.category, "Sosial", StringComparison.OrdinalIgnoreCase) &&
-                def.isSurveyDerived &&
+                def.isSocial &&
                 !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
             {
                 return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa Tongxin (SO-02).");
             }
 
-            // 7b. Tabel 3.6 ledakan rumor: beberapa hari tidak ada NPC yang mau diajak bicara (SO-01..SO-07, termasuk SO-02)
+            // 7b. Tabel 3.6 ledakan rumor: beberapa hari tidak ada NPC yang mau diajak bicara (SO-01..SO-09, termasuk SO-02)
             if (state.socialLockUntilDay >= state.day &&
                 string.Equals(def.category, "Sosial", StringComparison.OrdinalIgnoreCase) &&
-                def.isSurveyDerived)
+                def.isSocial)
             {
                 return ActivityAvailability.Locked($"Rumor meledak: belum ada yang mau diajak bicara (sampai Hari {state.socialLockUntilDay}).");
             }
@@ -319,13 +320,20 @@ namespace Tokimemo.Simulation
                     return ActivityAvailability.Locked("Belum mengenal NPC ini.");
                 }
 
+                // SO-09 hanya untuk teman: menelepon dosen larut malam melanggar etika
+                if (targetNpcId == LECTURER_NPC_ID && string.Equals(def.activityCode, "SO-09", StringComparison.OrdinalIgnoreCase))
+                {
+                    return ActivityAvailability.Locked("Menelepon dosen larut malam tidak sopan. Temui langsung di kampus (Siang).");
+                }
+
                 bool requiresPhysicalPresence =
                     string.Equals(def.activityCode, "SO-01", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(def.activityCode, "SO-03", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(def.activityCode, "SO-04", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(def.activityCode, "SO-05", StringComparison.OrdinalIgnoreCase) ||
                     string.Equals(def.activityCode, "SO-06", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(def.activityCode, "SO-07", StringComparison.OrdinalIgnoreCase);
+                    string.Equals(def.activityCode, "SO-07", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(def.activityCode, "SO-08", StringComparison.OrdinalIgnoreCase);
                 if (requiresPhysicalPresence && NpcPresence.IsAway(targetNpcId, state.day))
                 {
                     return ActivityAvailability.Locked("Sedang pulang kampung.");
@@ -437,6 +445,8 @@ namespace Tokimemo.Simulation
             }
 
             string code = def.activityCode.ToUpperInvariant();
+            bool isPhoneCall = code == "SO-09"; // satu-satunya reduksi rumor tanpa tatap muka (Tabel 3.7)
+            if (isPhoneCall) outcome.isSocialSlot = false; // janji bertemu tidak terpenuhi lewat telepon
 
             // 1. Delta dasar
             int dPh = def.deltaPh;
@@ -550,7 +560,7 @@ namespace Tokimemo.Simulation
                 outcome.summaryNote = $"Bahasa < {cfg.GateLpLab}: gain Praktik x{cfg.LabLowLpApMult:0.##}.";
             }
 
-            // 6. Reduksi Rumor Contribution Tabel 3.7 (SO-01 makan siang; SO-04 membantu tugas bila CE cukup)
+            // 6. Reduksi Rumor Contribution Tabel 3.7 (SO-04 membantu tugas hanya bila CE cukup)
             if (code == "SO-01")
             {
                 rcReduction = cfg.RcReduceMeal;
@@ -559,6 +569,15 @@ namespace Tokimemo.Simulation
             {
                 rcReduction = cfg.RcReduceHelp;
             }
+            else if (code == "SO-08")
+            {
+                rcReduction = cfg.RcReduceTalk;
+            }
+            else if (isPhoneCall)
+            {
+                rcReduction = cfg.RcReducePhone;
+            }
+            outcome.rumorReduction = rcReduction;
 
             // 6b. SO-02 efektif hanya bila DS >= so02_effective_ds_min; Guanxi tidak melewati so02_guanxi_cap
             if (isSo02)
@@ -650,8 +669,8 @@ namespace Tokimemo.Simulation
                 });
             }
 
-            // SO-02 bukan tatap muka; aktivitas sosial lain adalah tatap muka
-            bool faceToFace = def.isSocial && !isSo02;
+            // SO-02 dan telepon SO-09 bukan tatap muka; aktivitas sosial lain adalah tatap muka
+            bool faceToFace = def.isSocial && !isSo02 && !isPhoneCall;
             int indirect = isSo02 && so02Effective ? IndirectContact.So02 : IndirectContact.None;
             outcome.so02Ineffective = isSo02 && !so02Effective;
 
