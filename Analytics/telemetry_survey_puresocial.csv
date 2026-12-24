@@ -31,7 +31,7 @@ PureSocial,29,Senin,12,92,18,73,16,31,0,75.25,15,1,0,"Sakit","Periode UTS (MH Ak
 PureSocial,30,Selasa,25,76,18,68,10,35,0,73.00,10,1,1,"Burnout|Sakit|Brain Fog","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1001 -> IZ-03 -> EVT-8 -> AK-02 -> PU-01",0,99,96,97,0,0,10,10,35,25,25,25
 PureSocial,31,Rabu,25,100,19,70,10,38,0,74.00,5,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-10 -> SO-01 -> SO-06",0,98,99,99,0,5,0,0,35,25,25,0
 PureSocial,32,Kamis,25,100,19,65,10,40,0,73.25,10,1,1,"Burnout|Sakit","Normal","SO-02 -> AK-01 -> EVT-1410 -> AK-02 -> PU-01",0,97,98,98,0,10,5,5,35,25,25,0
-PureSocial,33,Jumat,13,100,20,70,12,40,0,73.75,10,1,0,"Sakit","Normal","SO-02 -> EVT-1470 -> AK-01 -> SO-01 -> SO-05",0,99,97,99,0,0,10,0,35,25,25,0
+PureSocial,33,Jumat,13,100,20,70,12,40,0,73.75,10,1,0,"Sakit","Normal","SO-02 -> EVT-1470 -> AK-01 -> SO-01 -> EVT-1547 -> SO-05",0,99,97,99,0,0,10,0,35,25,25,0
 PureSocial,34,Sabtu,25,100,20,70,10,40,0,74.25,5,1,1,"Burnout|Sakit","Normal","SO-02 -> SO-07 -> EVT-1502 -> PU-01",0,99,99,99,5,0,0,0,35,25,25,0
 PureSocial,35,Minggu,28,100,20,71,10,40,0,74.75,5,1,0,"Normal","Normal","SO-02 -> EVT-1520 -> SO-05",4,99,98,98,0,0,5,5,35,25,25,0
 PureSocial,36,Senin,11,100,21,76,12,40,0,74.75,5,1,0,"Sakit","Normal","SO-02 -> AK-01 -> EVT-1521 -> SO-01 -> SO-06",3,98,99,99,0,5,0,0,35,25,0,0

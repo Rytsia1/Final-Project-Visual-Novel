@@ -1026,3 +1026,51 @@ Softlock 0 dan tidak ada ending yang berubah. **Pakai folder ini untuk angka Bab
 
 - **PureSocial kehilangan YM2, LH2, dan EA3.** Pergeseran satu slot membuat bot membolos di H37, sehingga RC Xiang Bai mencapai 40 dan rumor naik ke level 2 mulai H37 (dulu H45). Gate ketiganya mensyaratkan `RUMOR < 2`. Aturannya tidak berubah, dan kelonggaran tes di 28.4 terpakai lagi.
 - **J turun** di Balanced dan CasualBalanced karena sebagian ajakan Tongxin tergeser oleh pintu.
+
+---
+
+## 32. Fase 7x–7y: Implementasi Arc Xiang Bai `ST-XB1`, `ST-XB2` (`1542`–`1543`)
+
+**Status 24 Des 2026: selesai di branch `feat/arc-xiang-bai`, 354/354 tes lolos. Play Mode belum diuji.**
+
+### 32.1 Ringkasan Perubahan
+- **Seed baru:** `st_xb1_jam_konsultasi_v1.sql`, `st_xb2_menjelang_uas_v1.sql` (238 node di `18700–19099`, 18 opsi, event `1542`, `1543` dan fallback `1547`, `1548`), terdaftar di kedua daftar migrasi. Teks naskah disalin apa adanya.
+- **Konfigurasi:** `xb1_min_gx = 20`, `xb2_min_gx = 35`.
+- **Simulator:** pilihan default XB1 1A/2C/3C dan XB2 1B/2A/3A (pesan sopan, mengaku tertinggal, mengoreksi secara privat). Naskah tidak menentukan ini.
+- **Audit dan ekspor:** kolom XB1, XB2, dan Guanxi Xiang Bai H60.
+- **Tidak perlu diubah:** `MS3_JALUR`, `MS4_INIT`, dan `EndingRules.ArcBeatFlags` sudah membaca flag XB.
+- **Tes:** `Fase7xStXb1XiangBaiBvaTests`, `Fase7yStXb2XiangBaiBvaTests` (14 tes). Pemeriksaan tautan graf diperluas sampai node 19099. Tes LH1 T8 diperketat: H25 Malam sekarang harus berisi EA2 saja, sesuai aturan pemicu di bagian 30.
+- **Keputusan:** default Lampiran E kedua naskah dipakai, kecuali XB2 S3 yang menunggu Dio (32.4).
+
+### 32.2 Hasil Verifikasi
+- **EditMode:** **354 / 354 lolos**, 0 gagal, 0 dilewati (sebelumnya 340). Tidak ada tes lama yang dilonggarkan.
+- **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues`. Dibanding `main`, dua node lama (`18402`, `18644`) hanya berganti akhir baris dari LF ke CRLF, karena git menulis ulang file seed; teksnya sama.
+- **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
+
+### 32.3 Ekspor Tujuh Profil (`Analytics/2026-12-24-arc-xiang-bai/`, dibanding `2026-12-24-prioritas-pintu/`)
+
+| Profil | XB1 / XB2 | GX Xiang Bai H60 | G | J | R | Burnout | UTS | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Balanced | H31 / H50 | 55 → 48 | 4 → 3 | 12 → 10 | 0 | 0 | LULUS | E1 |
+| CasualBalanced | H31 / H50 | 55 → 48 | 4 → 3 | 10 → 8 | 0 | 0 | LULUS | E1 |
+| PureSocial | terlewat | 0 | 3 | 5 | 2 | 32 | GAGAL | E3 |
+| FocusNpc_102 | H31 / terlewat | 6 | 1 | 3 | 1 | 0 | LULUS | E2 |
+| FocusNpc_104 | H31 / terlewat | 23 | 1 | 6 | 1 | 0 | LULUS | E2 |
+| PureAcademic | terlewat | 0 | 0 | 1 | 2 | 40 | LULUS | E3 |
+| Penyendiri | terlewat | 0 | 0 | 1 | 2 | 1 | LULUS | E3 |
+
+Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang. Hari YM, LH, main story, dan pintu arc sama. **Folder ini menggantikan `2026-12-24-prioritas-pintu/` untuk angka Bab 4.**
+
+- **G dan J turun di Balanced dan CasualBalanced karena jadwal bot, bukan karena isi XB2.** Janji proyek MS4 ke Xiang Bai bertenggat H53 dan ditepati lewat `AK-03`. Bot hanya menjadwalkan `AK-03` di H50 pada rentang itu, dan slotnya sekarang dipakai XB2. Janji ingkar, Guanxi −10 di H53, dan nilainya (48) jatuh di bawah batas G (50). Pemain bisa mengerjakan proyek di hari lain. Aturan dan bot tidak diubah.
+- **PureSocial melewatkan XB1** karena Guanxi Xiang Bai 0 sesudah gagal UTS. FocusNpc melewatkan XB2 karena Guanxi 28–33 pada H50–52, di bawah 35.
+
+### 32.4 Beda Naskah dan Kode
+- **Milestone lama `tbl_character_events` 1–5 masih aktif.** XB2 S3 mengusulkan kelimanya dinonaktifkan setelah keempat arc diseed. Event 1 (node `7101`) paling bertentangan: Xiang Bai sudah mengakui pianonya dan memuji Devano secara terbuka. Ini mengubah perilaku lama, jadi **menunggu keputusan Dio**. Simulator tidak menjalankan milestone ini, sehingga angka di 32.3 tidak memuatnya.
+- **XB2 T9** meminta baris minggu keempat dan kelima tampil bila hanya `xb1_done` yang ada. Baris minggu kelima bergantung pada Pilihan 2 XB1, jadi dengan `xb1_done` saja hanya minggu keempat yang tampil. Di permainan nyata keduanya selalu tampil, karena XB1 selalu menyetel salah satu flag itu.
+- **Lembar karakter (XB1 S6, XB2 S7)** sudah dicocokkan dengan `向白(Xiàng Bái).md`: tidak ada pertentangan soal usia, pakaian, buku catatan, brass band, kepekaan suara, dan topik tabu. Lembar itu tidak menyebut asal Xiang Bai, dan naskah juga tidak.
+- **Kalimat Mandarin di teks pilihan** (XB1 1A, 1C, 2A; XB2 3A, 3B) ditampilkan sekali lagi bersama terjemahannya, mengikuti pola arc Li Haoran.
+- **Badge arc di kartu relasi** belum ada untuk Xiang Bai, sama seperti Haoran.
+
+### 32.5 Belum Diuji dan Gambar
+- Play Mode belum dijalankan: buku catatan XB2, pesan Tongxin, dan simpan/muat di tengah arc.
+- XB2 memakai `bg_campus_walkway` karena halaman ginkgo belum punya latar. Fallback XB1 memakai `bg_professor_office` karena lorong dosen belum punya latar.
