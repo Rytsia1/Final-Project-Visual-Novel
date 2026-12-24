@@ -19,7 +19,7 @@ using UnityEngine;
 /// </summary>
 public static class RevisiSosialSimulationExport
 {
-    public const string OutFolder = "Analytics/2026-12-24-prioritas-pintu";
+    public const string OutFolder = "Analytics/2026-12-24-arc-xiang-bai";
 
     [MenuItem("Tokimeki TA/Simulasi 60 Hari Revisi Sosial (15 Des)")]
     public static void Run()
@@ -61,11 +61,11 @@ public static class RevisiSosialSimulationExport
         Directory.CreateDirectory(outDir);
         var metrics = new StringBuilder();
         metrics.AppendLine("profile,run,avg_gx_h31,avg_gx_h60,min_mh,min_ph,burnout_first_day,burnout_count,max_rumor,max_rumor_first_day," +
-                           "rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas,exploded,days_l1,days_l2,days_l3,ym1_day,ym2_day,ym3_day,gx103_h60,lh1_day,lh2_day,gx102_h60");
+                           "rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas,exploded,days_l1,days_l2,days_l3,ym1_day,ym2_day,ym3_day,gx103_h60,lh1_day,lh2_day,gx102_h60,xb1_day,xb2_day,gx101_h60");
 
         // 1. Empat arketipe, setup BalancingTargetVerificationTests (dataset default dari SimEventDatasetEditorRegistrar)
         var summary = new StringBuilder();
-        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — PRIORITAS PINTU ARC 24 DES 2026 ===");
+        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — ARC XIANG BAI 24 DES 2026 ===");
         foreach (var arc in new[] { SurveyArchetype.Balanced, SurveyArchetype.PureAcademic, SurveyArchetype.PureSocial, SurveyArchetype.Penyendiri })
         {
             var r = HeadlessSimulationRunner.Run60Days(arc, catalog, cfg, 60);
@@ -173,19 +173,20 @@ public static class RevisiSosialSimulationExport
             r.maxConsecutiveSoftlockDays, eaBeats, r.endingCode, r.endingG, r.endingJ, r.endingR, r.uasPassed ? "LULUS" : "GAGAL",
             Exploded(r), DaysAtLevel(r, 1), DaysAtLevel(r, 2), DaysAtLevel(r, 3),
             FindEventDay(r, 1530), FindEventDay(r, 1531), FindEventDay(r, 1532), GetDayGx(r, 60, 103),
-            FindEventDay(r, 1540), FindEventDay(r, 1541), GetDayGx(r, 60, 102)
+            FindEventDay(r, 1540), FindEventDay(r, 1541), GetDayGx(r, 60, 102),
+            FindEventDay(r, 1542), FindEventDay(r, 1543), GetDayGx(r, 60, 101)
         });
     }
 
     private static string BuildAudit(List<string> names, Dictionary<string, SimRunReport> reports, BalanceConfig cfg)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — PRIORITAS PINTU ARC 24 DES 2026 ===");
-        sb.AppendLine($"Config aktif: ea1_min_gx={cfg.Ea1MinGx}, ea2_min_gx={cfg.Ea2MinGx}, ea3_min_gx={cfg.Ea3MinGx}, ym1_min_gx={cfg.Ym1MinGx}, ym2_min_gx={cfg.Ym2MinGx}, ym3_min_gx={cfg.Ym3MinGx}, lh1_min_gx={cfg.Lh1MinGx}, lh2_min_gx={cfg.Lh2MinGx}, ms2_at_min={cfg.Ms2AtMin}, ms2_ap_min={cfg.Ms2ApMin}");
+        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — ARC XIANG BAI 24 DES 2026 ===");
+        sb.AppendLine($"Config aktif: ea1_min_gx={cfg.Ea1MinGx}, ea2_min_gx={cfg.Ea2MinGx}, ea3_min_gx={cfg.Ea3MinGx}, ym1_min_gx={cfg.Ym1MinGx}, ym2_min_gx={cfg.Ym2MinGx}, ym3_min_gx={cfg.Ym3MinGx}, lh1_min_gx={cfg.Lh1MinGx}, lh2_min_gx={cfg.Lh2MinGx}, xb1_min_gx={cfg.Xb1MinGx}, xb2_min_gx={cfg.Xb2MinGx}, ms2_at_min={cfg.Ms2AtMin}, ms2_ap_min={cfg.Ms2ApMin}");
         sb.AppendLine();
-        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2) & ENDING E1 (HARI 60) ---");
-        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H) | LH1(H) | LH2(H)");
-        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------+--------+--------");
+        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2), XIANG BAI (XB1/XB2) & ENDING E1 (HARI 60) ---");
+        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H) | LH1(H) | LH2(H) | XB1(H) | XB2(H)");
+        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------+--------+--------+--------+--------");
         foreach (var name in names)
         {
             var r = reports[name];
@@ -204,7 +205,7 @@ public static class RevisiSosialSimulationExport
                 $"{ea1,-6} | {ea2,-6} | {ea3,-6} | {miss,-4} | " +
                 $"{e1All,-12} | {e1Peer,-13} | " +
                 $"{(r.utsPassed ? "PASS" : "FAIL"),-4} | " +
-                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8} | {BeatCell(r, "ym1", 1530),-6} | {BeatCell(r, "ym2", 1531),-6} | {BeatCell(r, "ym3", 1532),-6} | {BeatCell(r, "lh1", 1540),-6} | {BeatCell(r, "lh2", 1541),-6}");
+                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8} | {BeatCell(r, "ym1", 1530),-6} | {BeatCell(r, "ym2", 1531),-6} | {BeatCell(r, "ym3", 1532),-6} | {BeatCell(r, "lh1", 1540),-6} | {BeatCell(r, "lh2", 1541),-6} | {BeatCell(r, "xb1", 1542),-6} | {BeatCell(r, "xb2", 1543),-6}");
         }
 
         sb.AppendLine();

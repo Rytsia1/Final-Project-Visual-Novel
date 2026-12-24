@@ -143,6 +143,8 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('ym3_min_gx', 60, 'ST-YM3 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Yang Mei untuk ST-YM3'),
 ('lh1_min_gx', 30, 'ST-LH1 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Li Haoran untuk ST-LH1'),
 ('lh2_min_gx', 45, 'ST-LH2 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Li Haoran untuk ST-LH2'),
+('xb1_min_gx', 20, 'ST-XB1 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Xiang Bai untuk ST-XB1'),
+('xb2_min_gx', 35, 'ST-XB2 (story_bible §4, is_survey_derived = 0)', 'Gate Guanxi minimum Xiang Bai untuk ST-XB2'),
 ('ms3_mh_solo', -15, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Penalti MH akhir Bab A MS3 pada jalur solo'),
 ('ms3_mh_dibantu', -5, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Penalti MH akhir Bab A MS3 pada jalur dibantu'),
 ('ms3_mh_bantu', 6, 'ST-MS3 (bukan survei, is_survey_derived = 0)', 'Pemulihan MH per penolong di Bab B MS3 (maks 2)'),

@@ -153,12 +153,12 @@ public class ArcGateAndEndingE1ReachabilityTests
         // Susun laporan audit terstruktur
         var sb = new StringBuilder();
         sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG ===");
-        sb.AppendLine($"Config aktif: ea1_min_gx={_cfg.Ea1MinGx}, ea2_min_gx={_cfg.Ea2MinGx}, ea3_min_gx={_cfg.Ea3MinGx}, ym1_min_gx={_cfg.Ym1MinGx}, ym2_min_gx={_cfg.Ym2MinGx}, ym3_min_gx={_cfg.Ym3MinGx}, lh1_min_gx={_cfg.Lh1MinGx}, lh2_min_gx={_cfg.Lh2MinGx}, ms2_at_min={_cfg.Ms2AtMin}, ms2_ap_min={_cfg.Ms2ApMin}");
+        sb.AppendLine($"Config aktif: ea1_min_gx={_cfg.Ea1MinGx}, ea2_min_gx={_cfg.Ea2MinGx}, ea3_min_gx={_cfg.Ea3MinGx}, ym1_min_gx={_cfg.Ym1MinGx}, ym2_min_gx={_cfg.Ym2MinGx}, ym3_min_gx={_cfg.Ym3MinGx}, lh1_min_gx={_cfg.Lh1MinGx}, lh2_min_gx={_cfg.Lh2MinGx}, xb1_min_gx={_cfg.Xb1MinGx}, xb2_min_gx={_cfg.Xb2MinGx}, ms2_at_min={_cfg.Ms2AtMin}, ms2_ap_min={_cfg.Ms2ApMin}");
         sb.AppendLine();
 
-        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2) & ENDING E1 (HARI 60) ---");
-        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H) | LH1(H) | LH2(H)");
-        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------+--------+--------");
+        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2), XIANG BAI (XB1/XB2) & ENDING E1 (HARI 60) ---");
+        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H) | LH1(H) | LH2(H) | XB1(H) | XB2(H)");
+        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------+--------+--------+--------+--------");
 
         foreach (var item in runs)
         {
@@ -179,7 +179,7 @@ public class ArcGateAndEndingE1ReachabilityTests
                 $"{ea1,-6} | {ea2,-6} | {ea3,-6} | {miss,-4} | " +
                 $"{e1All,-12} | {e1Peer,-13} | " +
                 $"{(r.utsPassed ? "PASS" : "FAIL"),-4} | " +
-                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8} | {BeatCell(r, "ym1", 1530),-6} | {BeatCell(r, "ym2", 1531),-6} | {BeatCell(r, "ym3", 1532),-6} | {BeatCell(r, "lh1", 1540),-6} | {BeatCell(r, "lh2", 1541),-6}");
+                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8} | {BeatCell(r, "ym1", 1530),-6} | {BeatCell(r, "ym2", 1531),-6} | {BeatCell(r, "ym3", 1532),-6} | {BeatCell(r, "lh1", 1540),-6} | {BeatCell(r, "lh2", 1541),-6} | {BeatCell(r, "xb1", 1542),-6} | {BeatCell(r, "xb2", 1543),-6}");
         }
 
         sb.AppendLine();

@@ -604,6 +604,9 @@ namespace Tokimemo.Simulation
             // Arc Li Haoran, pola Q11 terbanyak (halus): LH1 1C/2A/3A, LH2 1A/2B/3A
             if (eventId == 1540) { var pick = FindFirstId(visible, 18303, 18305, 18308); if (pick != null) return pick; }
             if (eventId == 1541) { var pick = FindFirstId(visible, 18501, 18505, 18508); if (pick != null) return pick; }
+            // Arc Xiang Bai: pesan sopan (Q10), mengaku tertinggal (Q9), membahas secara privat (Q11): XB1 1A/2C/3C, XB2 1B/2A/3A
+            if (eventId == 1542) { var pick = FindFirstId(visible, 18701, 18706, 18709); if (pick != null) return pick; }
+            if (eventId == 1543) { var pick = FindFirstId(visible, 18902, 18904, 18907); if (pick != null) return pick; }
             // ST-MS3 (1502/1520/1521, Lampiran E S14): 1B (jujur), 2A, 3B, 4=penolong pertama tersedia, 5A, 6A
             if (eventId == 1502)
             {
