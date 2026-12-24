@@ -854,13 +854,54 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 - **Suite Uji EditMode Penuh (24 fixture, termasuk `Fase7rStMs5PresentasiAkhirBvaTests` 5 tes / `T1–T36` + HUD + simulasi 60 hari 4 arketipe):** **204 / 204 PASSED (`44,44` detik), `0 Failed`, `0 Skipped`**. Seluruh target balancing 60 hari (`BalancingTargetVerificationTests`) dan audit EA3/E1 (`ArcGateAndEndingE1ReachabilityTests`) tetap lulus tanpa regresi.
 - **`TokimekiIntegrityValidator`:** `[SUKSES] SELURUH VALIDASI INTEGRITAS TOKIMEKI LOLOS TANPA KENDALA!`.
 
+---
 
+## 28. Fase 7s–7u: Implementasi Arc Yang Mei `ST-YM1`, `ST-YM2`, `ST-YM3` (`1530`–`1532`)
 
+**Status 24 Des 2026: isi arc selesai, tetapi 3 tes lama simulasi 60 hari gagal dan menunggu keputusan Dio (28.4).**
 
+### 28.1 Keputusan Dio
+- `HITUNG_JANJI_CERITA = TIDAK`: janji foto YM3 dan janji ST-MS3 hanya mengubah Guanxi, tidak masuk `EndingRules.PromiseBalance`.
+- `YM3_SAAT_JANJI_INGKAR = SELESAI`: `ym3_done` tetap terset walau janji foto diingkari.
 
+### 28.2 Ringkasan Perubahan
+- **Seed baru:** `st_ym1_ruang_latihan_v1.sql`, `st_ym2_cuaca_v1.sql`, `st_ym3_pameran_v1.sql` (553 node di `17600–18299`, 47 opsi, event `1530–1532` dan fallback `1535–1537`), terdaftar di kedua menu migrasi.
+- **Konfigurasi:** `ym1_min_gx = 30`, `ym2_min_gx = 45`, `ym3_min_gx = 60`.
+- **Tambalan event lama:** `1003` hanya sampai H33 dan saat Yang Mei hadir, teks node `7302` diganti; event `10` hanya sampai H54; `1475` punya varian pesan bila `ym3_done` (node `16086–16089`).
+- **Simulator dan HUD:** kebijakan pilihan default `1530–1532`; batas lompatan node 128 → 256; badge arc di kartu relasi untuk Yang Mei; kolom YM1–YM3 di laporan audit dan ekspor.
+- **Tes:** `Fase7sStYm1YangMeiBvaTests`, `Fase7tStYm2YangMeiBvaTests`, `Fase7uStYm3YangMeiBvaTests`, dasar bersama `YangMeiArcTestBase`; pemeriksaan tautan di `EventScheduleTests` diperluas sampai node `18299`.
 
+### 28.3 Hasil Verifikasi
+- **EditMode:** 324 tes, **321 lolos, 3 gagal**, 0 dilewati (sebelumnya 301/301). Semua 23 tes baru lolos.
+- **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues`. Seed lama menghapus lalu mengisi ulang kedua tabel itu; perilaku ini sudah ada sebelum fase ini dan tidak diubah.
+- **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
+- **Ekspor tujuh profil** (`Analytics/2026-12-24-arc-yang-mei/`, dibanding `2026-12-22-so08-so09/`), softlock 0 di semua profil:
 
+| Profil | YM1 / YM2 / YM3 | GX Yang Mei H60 | G | J | R | Burnout | UTS | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Balanced | H26 / H38 / H56 | 99 | 4 → 3 | 13 → 18 | 0 → 1 | 0 | LULUS → **GAGAL** | E1 |
+| CasualBalanced | H26 / H38 / H55 | 99 | 4 → 3 | 16 → 17 | 0 → 1 | 0 | LULUS → **GAGAL** | E1 |
+| PureSocial | H26 / H38 / terlewat | 98 | 3 | 5 | 1 → 2 | 34 → 33 | GAGAL | **E2 → E3** |
+| FocusNpc_104 | H26 / terlewat / - | 2 | 1 | 7 → 8 | 1 → 2 | 0 | LULUS → **GAGAL** | **E2 → E3** |
+| FocusNpc_102 | terlewat | 0 | 1 | 1 | 1 | 0 | LULUS | E2 |
+| PureAcademic | terlewat | 0 | 0 | 1 | 2 | 41 | LULUS | E3 |
+| Penyendiri | terlewat | 0 | 0 | 1 | 2 | 1 | LULUS | E3 |
 
+### 28.4 Tiga Tes Lama yang Gagal (terbuka)
+| Tes | Penyebab |
+|---|---|
+| `BalancingTargetVerificationTests.Balancing60Days_...` | YM1 memakai blok Siang H26. Rotasi bot (`freeWorkdaySlotCounter`) tidak maju saat slot dipakai event, jadi H29 menjadi SO-01, bukan AK-03. AP saat UTS 51, ambangnya 52. |
+| `ArcGateAndEndingE1ReachabilityTests.Audit_EA3Gate_...` dan `Fase7oStEa3EdelweissBvaTests...T28` | PureSocial: sesudah YM2 di H38, bot masuk H39 dalam keadaan Sakit (bukan Burnout) lalu bolos (`IZ-03`). RC Xiang Bai 35 → 40, rumor menjadi level 2, dan gate EA3 `RUMOR < 2` tertutup sampai H48. |
 
+Percobaan yang sudah dikembalikan: bila slot Siang hari kerja yang dipakai event ikut memajukan rotasi (satu baris di `HeadlessSimulationRunner.cs`), Balanced kembali lulus UTS (AT 59, AP 57), AvgGX 88,8, rumor 0. PureSocial tidak terbantu, dan `BalancingTargetVerificationTests` lalu gagal di batas rumor PureSocial (2, batasnya 1). Aturan, gate, bot, dan tes lama tidak diubah.
 
+### 28.5 Beda Naskah dan Kode
+- **Event minor di blok yang sama:** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Engine mengizinkan event tambahan dalam satu pemicu, jadi keduanya tetap muncul sesudah event YM. Aturan engine tidak diubah.
+- **YM1 T7 dan T8:** engine tidak mencegah dua arc di hari yang sama, dan LH1 belum ada. Tes mencatat perilaku yang ada.
+- **YM1 T17:** naskah memakai batas LP 9/10, kode memakai `lp_tier1` = 25. Dipakai nilai kode.
+- **Judul lokasi adegan** di naskah adalah petunjuk panggung dan tidak dimasukkan sebagai dialog.
 
+### 28.6 Belum Diuji dan Gambar yang Kurang
+- Play Mode belum dijalankan: tampilan dialog, badge, dan simpan/muat di tengah arc.
+- Latar: ruang latihan musik, koridor Gedung Seni, ruang alat, studio lantai empat (`bg_art_studio`), lobi pameran, ruang persiapan. Sementara memakai latar terdekat yang ada.
+- Potret: Tang Laoshi dan Lin Yue.
