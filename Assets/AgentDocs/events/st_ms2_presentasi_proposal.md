@@ -148,7 +148,7 @@ Xiang Bai mengangkat kepalanya untuk pertama kali sejak aku berdiri.
 XIANG BAI: "为什么用图，而不是普通的表格？" *(Wèishénme yòng tú, ér bú shì pǔtōng de biǎogé? — "Mengapa memakai graf, bukan tabel biasa?")*
 
 **[JIKA AT ≥ @ms2_at_min]**
-> Aku sudah menyiapkan jawaban ini sejak MS1. Hubungan antara pelanggan, peristiwa, dan keluhan itulah isinya. Di tabel, hubungan itu harus ditebak. Di graf, ia terlihat.
+> Aku sudah menyiapkan jawaban ini sejak hari penugasan. Hubungan antara pelanggan, peristiwa, dan keluhan itulah isinya. Di tabel, hubungan itu harus ditebak. Di graf, ia terlihat.
 > Xiang Bai mengangguk. Setengah senti.
 > XIANG BAI: "继续。" *(Jìxù. — "Lanjutkan.")*
 > `(hasil sementara: at_ok = 1)`

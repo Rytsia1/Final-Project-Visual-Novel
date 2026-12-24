@@ -303,7 +303,7 @@ Hanya lampu kamarku, dan satu di ujung koridor yang entah milik siapa.
 ### ▸ PILIHAN 1 — Malam Petir
 
 **A. [HANYA JIKA GX:104 ≥ @companion_min_guanxi] [Balas Edelweiss]**
-> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Cek etika Q10 berlaku.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Versi teman: hanya pembuka dan format, tanpa penalti GX, lihat `03` D.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
 > > EDELWEISS (Tongxin): "Besok ke perpus bareng, ya? Aku takut lewat lorong sendirian kalau gelap. 🥺"

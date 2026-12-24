@@ -73,6 +73,9 @@ pemain memilih 4 hal, lalu sistem menghitung penalti.
 Lolos semua: CE +1 (SO-02) atau CE +2 (IZ-01). Penalti dijumlahkan. Untuk SO-02 ke NPC **selain** dosen, cek
 etika tidak berlaku (data Q10 khusus tentang Laoshi).
 
+Balasan ke teman di dalam event (1452, 1466, 1475) tetap memakai penyusun pesan, tetapi hanya menampilkan
+pembuka dan format. Tanpa salam atau voice note memicu balasan singkat (cabang gagal), tanpa penalti GX.
+
 Teks pilihan di penyusun pesan cukup label UI; isi pesan lengkap boleh berupa contoh singkat bertanda
 `[TODO-NARASI]`.
 

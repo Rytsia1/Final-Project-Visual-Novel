@@ -234,7 +234,7 @@ Petir pertama datang pukul sembilan lewat sedikit. Tidak keras, tapi jendela ber
 ### ▸ PILIHAN 1 — Balasan
 
 **A. [HANYA JIKA GX:103 ≥ @companion_min_guanxi] [Balas Yang Mei]**
-> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Cek etika Q10 berlaku.)*
+> *(→ Penyusun pesan Tongxin, sama dengan SO-02. Versi teman: hanya pembuka dan format, tanpa penalti GX, lihat `03` D.)*
 >
 > **[JIKA pesan lolos semua cek etika]**
 > > YANG MEI (Tongxin): "……谢谢。我没事。" *(……Xièxie. Wǒ méi shì. — "……Terima kasih. Aku baik-baik saja.")*
