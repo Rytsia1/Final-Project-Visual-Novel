@@ -23,30 +23,35 @@ public class ActivitySimulator : MonoBehaviour
         // TIDAK menjalankan seluruh cabang narasi milik tombol UI aslinya — lihat
         // ActivityButtonHandler.OnClick_LunchWithLiHaoran / OnClick_ReportToLecturer.
         // =====================================================================
-        // Tekan Angka 1: Pilih Aksi Belajar Mandiri (Studi Bahasa -> AK-04 via ActivityExecutor)
-        if (IsKeyPressed(KeyCode.Alpha1) && !IsDialogOpen())
+        // Keempat pintasan ini menjalankan aksi atau melompati waktu, jadi harus ditekan bersama Shift
+        // agar tidak terpicu tanpa sengaja saat demo dari Editor.
+        // =====================================================================
+        bool aksiCepat = IsShiftHeld() && !IsDialogOpen();
+
+        // Tekan Shift+1: Pilih Aksi Belajar Mandiri (Studi Bahasa -> AK-04 via ActivityExecutor)
+        if (aksiCepat && IsKeyPressed(KeyCode.Alpha1))
         {
             Debug.Log("<color=white>[Input Aksi]</color> Devano memilih Belajar Kosakata Mandarin (AK-04).");
             ActivityExecutor.Instance.TryExecute("AK-04");
         }
 
-        // Tekan Angka 2: Mengajak Makan Siang Li Haoran (SO-01 NPC 102 via ActivityExecutor)
-        if (IsKeyPressed(KeyCode.Alpha2) && !IsDialogOpen())
+        // Tekan Shift+2: Mengajak Makan Siang Li Haoran (SO-01 NPC 102 via ActivityExecutor)
+        if (aksiCepat && IsKeyPressed(KeyCode.Alpha2))
         {
             Debug.Log("<color=white>[Input Aksi]</color> Devano mengajak Li Haoran Makan Bersama (SO-01).");
             ActivityExecutor.Instance.TryExecute("SO-01", npcId: 102);
         }
 
-        // Tekan Spasi: Langsung Geser Waktu (Skip Slot)
-        if (IsKeyPressed(KeyCode.Space) && !IsDialogOpen())
+        // Tekan Shift+Spasi: Langsung Geser Waktu (Skip Slot)
+        if (aksiCepat && IsKeyPressed(KeyCode.Space))
         {
             Debug.Log("<color=white>[Input Aksi]</color> Melewatkan waktu tanpa interaksi sosial.");
             if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Lewatkan Waktu");
             GameManager.Instance.GeserWaktu();
         }
 
-        // Tekan D: Mulai Dialog Laporan Progres ke Dosen Xiang Bai (Node 1001)
-        if (IsKeyPressed(KeyCode.D) && !IsDialogOpen())
+        // Tekan Shift+D: Mulai Dialog Laporan Progres ke Dosen Xiang Bai (Node 1001)
+        if (aksiCepat && IsKeyPressed(KeyCode.D))
         {
             DialogueManager.Instance.StartDialogue(1001);
         }
@@ -169,6 +174,18 @@ public class ActivitySimulator : MonoBehaviour
     {
         DialogueUIController ui = DialogueUIController.Instance;
         return ui != null && ui.dialoguePanel != null && ui.dialoguePanel.activeSelf;
+    }
+
+    private static bool IsShiftHeld()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Keyboard.current != null && Keyboard.current.shiftKey.isPressed) return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+#else
+        return false;
+#endif
     }
 
     // Helper pembaca input kompatibel untuk New Input System dan Legacy Input

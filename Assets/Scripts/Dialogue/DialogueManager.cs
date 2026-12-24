@@ -333,6 +333,9 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
+        // 1b. Pilihan "kirim pesan": susun pesannya dulu, akibat di bawah baru berjalan setelah Kirim ditekan
+        if (EventActionRunner.TryComposeFirst(opt.actionCode, () => SelectOption(opt))) return;
+
         // 2. Eksekusi Efek Parameter Pemain (Stats Effect)
         if (opt.deltaPh != 0 || opt.deltaMh != 0 || opt.deltaTheory != 0 || 
             opt.deltaPractice != 0 || opt.deltaLang != 0 || opt.deltaEtiq != 0)
@@ -484,7 +487,8 @@ public class DialogueManager : MonoBehaviour
     private bool ExecuteOptionActionCode(string actionCode)
     {
         bool handledNav = false;
-        string[] parts = actionCode.Split(';');
+        // Penyusun pesan memindahkan dialog, jadi dijalankan paling akhir
+        var parts = System.Linq.Enumerable.OrderBy(actionCode.Split(';'), s => s.Contains("OPEN_WECHAT_COMPOSER"));
         foreach (string raw in parts)
         {
             string cmd = raw.Trim();

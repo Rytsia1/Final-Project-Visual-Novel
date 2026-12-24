@@ -325,6 +325,8 @@ public class MainMenuController : MonoBehaviour
 
         if (sliderSfx != null)
         {
+            // Game belum punya efek suara, jadi barisnya disembunyikan. Hapus baris ini bila SFX sudah ada.
+            sliderSfx.transform.parent.gameObject.SetActive(false);
             sliderSfx.value = PlayerPrefs.GetFloat("Config_SFX", 1.0f);
             sliderSfx.onValueChanged.AddListener((v) => PlayerPrefs.SetFloat("Config_SFX", v));
             float sfx = PlayerPrefs.GetFloat("Config_SFX", 1.0f);

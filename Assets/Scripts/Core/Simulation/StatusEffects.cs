@@ -85,11 +85,11 @@ namespace Tokimemo.Simulation
             if ((flags & StatusFlag.BrainFog) != 0)
                 lines.Add($"Brain Fog (MH < {cfg.BrainFogMhBelow}): Semua gain positif LP/CE/AT/AP/Guanxi x{cfg.BrainFogGainMult:0.##}.");
             if ((flags & StatusFlag.Homesick) != 0)
-                lines.Add($"Homesick (MH < {cfg.HomesickMhBelow}): Gain MH aktivitas sosial x{cfg.HomesickSocialMhMult:0.##}. Video Call Keluarga (PU-04) memberi bonus +{cfg.Pu04HomesickMh} MH.");
+                lines.Add($"Homesick (MH < {cfg.HomesickMhBelow}): Gain MH aktivitas sosial x{cfg.HomesickSocialMhMult:0.##}. Video Call Keluarga memberi bonus +{cfg.Pu04HomesickMh} MH.");
             if ((flags & StatusFlag.Sick) != 0)
-                lines.Add($"Sakit (PH < {cfg.SickPhBelow}): Pagi hari kerja kelas wajib diganti pilihan izin (IZ-01/02/03). Berobat ke Klinik (UR-04) terbuka.");
+                lines.Add($"Sakit (PH < {cfg.SickPhBelow}): Pagi hari kerja kelas wajib diganti pilihan izin. Berobat ke Klinik terbuka.");
             if ((flags & StatusFlag.Withdrawn) != 0)
-                lines.Add($"Menarik Diri (MH < {cfg.WithdrawnMhBelow}): Aktivitas Sosial terkunci kecuali Sapa Tongxin (SO-02). Loneliness semua NPC +{cfg.WithdrawnExtraLoneliness}/hari.");
+                lines.Add($"Menarik Diri (MH < {cfg.WithdrawnMhBelow}): Aktivitas Sosial terkunci kecuali Sapa Tongxin. Loneliness semua NPC +{cfg.WithdrawnExtraLoneliness}/hari.");
             if ((flags & StatusFlag.Burnout) != 0)
                 lines.Add("Burnout (PH/MH = 0): Seluruh aktivitas terkunci; wajib tidur untuk pemulihan darurat.");
 

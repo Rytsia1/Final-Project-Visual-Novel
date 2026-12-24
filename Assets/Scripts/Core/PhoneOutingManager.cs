@@ -94,6 +94,21 @@ public class PhoneOutingManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Biaya berangkat yang benar-benar dipotong (nilai negatif). Dipakai juga oleh daftar tempat di ponsel
+    /// supaya angka yang ditampilkan sama dengan hasilnya.
+    /// </summary>
+    public static void GetOutingCost(int venueCostPh, int venueCostMh, out int ph, out int mh)
+    {
+        var so07 = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get("SO-07") : null;
+        var cfg = ActivityCatalog.Instance != null
+            ? ActivityCatalog.Instance.Config
+            : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
+        var cal = Tokimemo.Simulation.CalendarModifiers.For(GameManager.Instance != null ? GameManager.Instance.currentDay : 6, cfg);
+        ph = Tokimemo.Simulation.BalanceConfig.CeilCost(so07 != null ? so07.deltaPh : -venueCostPh, cal.phAllMult);
+        mh = venueCostMh > 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(-venueCostMh, cal.GetEffectiveMhMult("Sosial")) : 0;
+    }
+
     // 2. FITUR WEEKEND OUTING: Mengajak NPC Hangout ke Lokasi Tertentu
     public void AjakHangout(int npcId, int venueId)
     {
@@ -179,11 +194,8 @@ public class PhoneOutingManager : MonoBehaviour
                 ? ActivityCatalog.Instance.Config
                 : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
             int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 6;
-            var cal = Tokimemo.Simulation.CalendarModifiers.For(curDay, cfg);
 
-            int basePh = so07 != null ? so07.deltaPh : -costPh;
-            int scaledPh = Tokimemo.Simulation.BalanceConfig.CeilCost(basePh, cal.phAllMult);
-            int scaledMhCost = costMh > 0 ? Tokimemo.Simulation.BalanceConfig.CeilCost(-costMh, cal.GetEffectiveMhMult("Sosial")) : 0;
+            GetOutingCost(costPh, costMh, out int scaledPh, out int scaledMhCost);
             int baseLp = so07 != null ? so07.deltaLang : 2;
             int baseCe = so07 != null ? so07.deltaEtiq : 5;
 

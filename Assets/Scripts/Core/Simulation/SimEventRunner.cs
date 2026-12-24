@@ -1116,7 +1116,7 @@ namespace Tokimemo.Simulation
                             WeChatMessageChoices wc = rt.policy?.pickWeChatOverride != null
                                 ? rt.policy.pickWeChatOverride(npcId, rt.state)
                                 : WeChatMessageChoices.PoliteDefault;
-                            var eval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin, rt.cfg);
+                            var eval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin, rt.cfg, npcId == 101);
                             var rel = rt.state.FindRelation(npcId);
                             if (rel != null && eval.totalGuanxiPenalty != 0)
                             {

@@ -84,7 +84,7 @@ public class RelationshipProgressionManager : MonoBehaviour
 
                     if (HUDController.Instance != null)
                     {
-                        HUDController.Instance.ShowToastNotification($"[EVENT BARU] {eventTitle} Terbuka!");
+                        HUDController.Instance.ShowToastNotification($"Cerita baru: {eventTitle}");
                     }
 
                     if (TelemetryLogger.Instance != null)
@@ -139,7 +139,7 @@ public class RelationshipProgressionManager : MonoBehaviour
     /// <summary>
     /// Memulai milestone event jika tersedia untuk NPC tertentu.
     /// </summary>
-    public bool TryStartPendingMilestoneEvent(int npcId)
+    public bool TryStartPendingMilestoneEvent(int npcId, Action onFinished = null)
     {
         // Q13: Bila NPC berada di ambang berhenti mengajak (loneliness >= 40), tunda inisiatif milestone otomatis
         if (SocialManager.Instance != null && SocialManager.Instance.StopsInviting(npcId))
@@ -164,6 +164,7 @@ public class RelationshipProgressionManager : MonoBehaviour
                         var rel = SocialManager.Instance.relations.Find(x => x.npcId == npcId);
                         if (rel != null) rel.interactedToday = true;
                     }
+                    onFinished?.Invoke();
                 });
                 return true;
             }
@@ -197,7 +198,7 @@ public class RelationshipProgressionManager : MonoBehaviour
 
             if (HUDController.Instance != null)
             {
-                HUDController.Instance.ShowToastNotification($"[EVENT SELESAI] {title}");
+                HUDController.Instance.ShowToastNotification($"Cerita selesai: {title}");
             }
 
             if (TelemetryLogger.Instance != null)
@@ -309,10 +310,11 @@ public class RelationshipProgressionManager : MonoBehaviour
     /// Memulai interaksi dengan NPC di waktu luang:
     /// Jika ada milestone event yang belum selesai -> jalankan milestone event.
     /// Jika tidak ada -> jalankan dialog obrolan santai sesuai tingkat kedekatan.
+    /// onFinished dipanggil setelah dialognya ditutup.
     /// </summary>
-    public void StartCasualInteraction(int npcId)
+    public void StartCasualInteraction(int npcId, Action onFinished = null)
     {
-        if (TryStartPendingMilestoneEvent(npcId))
+        if (TryStartPendingMilestoneEvent(npcId, onFinished))
         {
             return;
         }
@@ -331,7 +333,11 @@ public class RelationshipProgressionManager : MonoBehaviour
         int node = GetCasualDialogueNode(npcId, state);
         if (DialogueManager.Instance != null)
         {
-            DialogueManager.Instance.StartDialogue(node);
+            DialogueManager.Instance.StartDialogue(node, onFinished);
+        }
+        else
+        {
+            onFinished?.Invoke();
         }
     }
 

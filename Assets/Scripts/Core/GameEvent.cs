@@ -54,6 +54,11 @@ public class GameEvent
 
     // Alias properti untuk menjaga kompatibilitas ke belakang
     public string eventName => eventTitle;
+
+    // Judul untuk pemain: tanpa kode katalog ("fb_ST-EA1: ... (Terlewat)", "EV-01a ...", "... (Q11)", "Minor: ...").
+    // eventTitle sendiri tetap utuh karena dipakai log dan SocialRules.IsEventLockedByRumor.
+    public string displayTitle => System.Text.RegularExpressions.Regex.Replace(eventTitle ?? "",
+        @"^(fb_)?((EV|ST)-\w+:?\s+|(Minor|Status Onset|Penanda Kalender|Pintu Arc):\s*)|\s*\((UR-\d+|[QR]\d+|Terlewat)\)$", "");
     public int dialogueNodeId => startNodeId;
     public string eventCode => $"EVT_{eventId}";
 

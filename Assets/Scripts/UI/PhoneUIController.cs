@@ -770,18 +770,18 @@ public class PhoneUIController : MonoBehaviour
 
         ClearGenerated(venueCardsContainer, outingOptionTemplate);
         DataTable dt = DatabaseManager.Instance.ExecuteQuery(
-            "SELECT venue_id, venue_name, cost_ph, min_etiquette_req FROM tbl_venues ORDER BY venue_id;");
+            "SELECT venue_id, venue_name, cost_ph, cost_mh, min_etiquette_req FROM tbl_venues ORDER BY venue_id;");
         if (dt == null) return;
 
         int etiquette = PlayerStats.Instance != null ? PlayerStats.Instance.culturalEtiquette : 0;
         foreach (DataRow row in dt.Rows)
         {
             int venueId = Convert.ToInt32(row["venue_id"]);
-            int costPh = Convert.ToInt32(row["cost_ph"]);
+            PhoneOutingManager.GetOutingCost(Convert.ToInt32(row["cost_ph"]), Convert.ToInt32(row["cost_mh"]), out int ph, out int mh);
             int minEtiq = Convert.ToInt32(row["min_etiquette_req"]);
             bool allowed = etiquette >= minEtiq;
 
-            string sub = $"Fisik -{costPh}  ·  Etika min. {minEtiq}" + (allowed ? "" : $"  ·  <color=#FFB3C8>Etikamu {etiquette}</color>");
+            string sub = $"Fisik {UITheme.Signed(ph)}" + (mh != 0 ? $"  ·  Mental {UITheme.Signed(mh)}" : "") + $"  ·  Etika min. {minEtiq}" + (allowed ? "" : $"  ·  <color=#FFB3C8>Etikamu {etiquette}</color>");
             Button btn = SpawnOption(outingOptionTemplate, venueCardsContainer, row["venue_name"].ToString(), sub);
             btn.interactable = allowed;
             btn.onClick.AddListener(() => OnSelectVenueForHangout(venueId));

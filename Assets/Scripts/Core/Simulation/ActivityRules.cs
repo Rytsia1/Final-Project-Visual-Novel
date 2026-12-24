@@ -221,7 +221,7 @@ namespace Tokimemo.Simulation
                 bool isIzin = string.Equals(def.category, "Izin", StringComparison.OrdinalIgnoreCase);
                 if (!isIzin && !def.IsQuickAction && !def.endsDay)
                 {
-                    return ActivityAvailability.Locked("Sedang Sakit di Pagi hari kerja: pilih izin kuliah (IZ-01/02/03).");
+                    return ActivityAvailability.Locked("Sedang Sakit di Pagi hari kerja: pilih cara izin kuliah.");
                 }
             }
 
@@ -241,14 +241,14 @@ namespace Tokimemo.Simulation
                 if (string.Equals(activeLock, "workday_pagi", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!def.endsDay)
-                        return ActivityAvailability.Locked("Pagi hari kerja terkunci ke Kuliah Teori Wajib (AK-01).");
+                        return ActivityAvailability.Locked("Pagi hari kerja terkunci ke Kuliah Teori Wajib.");
                 }
                 else if (string.Equals(activeLock, "tue_thu_siang", StringComparison.OrdinalIgnoreCase))
                 {
                     bool allowCardPickup = string.Equals(def.activityCode, "UR-06", StringComparison.OrdinalIgnoreCase)
                         && state.ur01Completed && !state.cardCollected && state.cardDueDay > 0 && state.day >= state.cardDueDay;
                     if (def.slotsUsed > 0 && !allowCardPickup)
-                        return ActivityAvailability.Locked("Siang Selasa & Kamis terkunci ke Praktikum Lab Wajib (AK-02).");
+                        return ActivityAvailability.Locked("Siang Selasa & Kamis terkunci ke Praktikum Lab Wajib.");
                 }
             }
 
@@ -258,7 +258,7 @@ namespace Tokimemo.Simulation
                 def.isSocial &&
                 !string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
             {
-                return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa Tongxin (SO-02).");
+                return ActivityAvailability.Locked("Menarik Diri (MH < 15): aktivitas sosial terkunci kecuali Sapa Tongxin.");
             }
 
             // 7b. Tabel 3.6 ledakan rumor: beberapa hari tidak ada NPC yang mau diajak bicara (SO-01..SO-09, termasuk SO-02)
@@ -302,7 +302,7 @@ namespace Tokimemo.Simulation
             if (string.Equals(def.activityCode, "UR-06", StringComparison.OrdinalIgnoreCase))
             {
                 if (!state.ur01Completed)
-                    return ActivityAvailability.Locked("Selesaikan pengurusan izin tinggal (UR-01) terlebih dahulu.");
+                    return ActivityAvailability.Locked("Selesaikan pengurusan izin tinggal terlebih dahulu.");
                 if (state.cardCollected)
                     return ActivityAvailability.Locked("Kartu izin tinggal sudah diambil.");
                 if (state.cardDueDay <= 0 || state.day < state.cardDueDay)

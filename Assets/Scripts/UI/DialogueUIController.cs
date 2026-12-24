@@ -72,6 +72,10 @@ public class DialogueUIController : MonoBehaviour
     private static readonly System.Text.RegularExpressions.Regex ChoiceTagPattern =
         new System.Text.RegularExpressions.Regex(@"^\s*\[[^\]]*\]\s*");
 
+    // Naskah memakai *miring* ala Markdown; TMP hanya mengenal <i>
+    public static string MarkdownKeTmp(string s) =>
+        string.IsNullOrEmpty(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s, @"\*([^*]+)\*", "<i>$1</i>");
+
     private float _baseOptionSpacing = -1f;
 
 
@@ -84,6 +88,15 @@ public class DialogueUIController : MonoBehaviour
     void Start()
     {
         BindControlBarButtons();
+        textSpeed = PlayerPrefs.GetFloat("Config_TextSpeed", textSpeed); // slider di Pengaturan
+
+        // Teks panjang mengecil agar tetap di dalam kotak; teks biasa tetap memakai ukuran dari scene
+        if (txtDialogueContent != null)
+        {
+            txtDialogueContent.fontSizeMax = txtDialogueContent.fontSize;
+            txtDialogueContent.fontSizeMin = 24f;
+            txtDialogueContent.enableAutoSizing = true;
+        }
 
         EnsureCharacterImage();
         if (imgCharacter != null)
@@ -113,6 +126,9 @@ public class DialogueUIController : MonoBehaviour
 
         // Jika panel backlog sedang terbuka, abaikan input dialog biasa
         if (DialogueBacklogUI.Instance != null && DialogueBacklogUI.Instance.IsOpen) return;
+
+        // Penyusun pesan menutupi pilihan: tombol angka dan spasi tidak boleh memilih di belakangnya
+        if (WeChatComposerUI.IsOpen) return;
 
         // 1. Deteksi scroll wheel up untuk membuka Backlog
         if (IsMouseScrollUp())
@@ -226,6 +242,7 @@ public class DialogueUIController : MonoBehaviour
     // =========================================================
     public void DisplayDialogue(string speaker, string content, string characterSpritePath = null, bool preserveTextIfEmpty = false)
     {
+        content = MarkdownKeTmp(content);
         if (dialoguePanel != null) dialoguePanel.SetActive(true);
 
         // HUD dan kotak dialog tidak tampil bersamaan; HUD kembali saat panel dialog ditutup (CloseDialoguePanel)
@@ -937,7 +954,7 @@ public class DialogueUIController : MonoBehaviour
             if (txt != null && !txt.enableAutoSizing)
             {
                 txt.fontSizeMax = txt.fontSize;
-                txt.fontSizeMin = Mathf.Min(20f, txt.fontSize);
+                txt.fontSizeMin = Mathf.Min(15f, txt.fontSize);
                 txt.enableAutoSizing = true;
             }
         }
@@ -993,6 +1010,9 @@ public class DialogueUIController : MonoBehaviour
             CloseDialoguePanel();
         }
     }
+
+    /// <summary>Mengaktifkan lagi pilihan yang masih tampil setelah penyusun pesan dibatalkan.</summary>
+    public void ResumeChoice() => isWaitingForChoice = activeOptionButtons.Count > 0;
 
     public void CreateCustomActionButton(string buttonText, UnityEngine.Events.UnityAction onClickAction)
     {

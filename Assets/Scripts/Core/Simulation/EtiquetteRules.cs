@@ -41,13 +41,28 @@ namespace Tokimemo.Simulation
     /// </summary>
     public static class EtiquetteRules
     {
+        /// <summary>
+        /// Penalti Q10 hanya untuk Laoshi (03 bagian D). Ke teman, 你 dan pesan malam itu wajar; pesan tanpa salam
+        /// atau voice note hanya membuat balasannya singkat (cabang gagal di naskah), tanpa mengurangi Guanxi.
+        /// </summary>
         public static WeChatEvaluationResult EvaluateWeChat(
             WeChatMessageChoices choices,
             bool isNightBlock,
             bool isIzin,
-            BalanceConfig cfg)
+            BalanceConfig cfg,
+            bool isLaoshi = true)
         {
             if (cfg == null) cfg = BalanceConfig.CreateDefaults();
+            if (!isLaoshi)
+            {
+                bool ramah = !choices.skipGreetingAndIdentity && !choices.useVoiceNote;
+                return new WeChatEvaluationResult
+                {
+                    bonusEtiquette = ramah ? (isIzin ? cfg.WeChatPassCeIzin : cfg.WeChatPassCeGreet) : 0,
+                    passedAll = ramah,
+                    violations = new List<string>()
+                };
+            }
 
             int penalty = 0;
             var violations = new List<string>();

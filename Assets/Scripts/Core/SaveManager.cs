@@ -178,6 +178,7 @@ public class SaveManager : MonoBehaviour
         int appLit = PlayerStats.Instance.appLiteracy;
         int snackStock = PlayerStats.Instance.snackStock;
         string appsLearned = Esc(PlayerStats.Instance.GetAppsLearnedCsv());
+        string dailyActions = ActivityExecutor.Instance != null ? Esc(ActivityExecutor.Instance.GetDailyTrackingCsv()) : "";
         int burnedOut = PlayerStats.Instance.isBurnedOut ? 1 : 0;
         int rumorLevel = SocialManager.Instance.globalRumorLevel;
         string safeTitle = Esc(slotTitle);
@@ -190,9 +191,9 @@ public class SaveManager : MonoBehaviour
                 // A. Simpan Metadata Slot (termasuk rumor global, cuaca, sapaan pagi, snack_stock, apps_learned)
                 cmd.CommandText = $"INSERT OR REPLACE INTO tbl_save_metadata " +
                                   $"(slot_id, slot_title, saved_at, current_day, time_block, ph_snapshot, mh_snapshot, " +
-                                  $"global_rumor_level, current_weather, greeting_triggered_today, snack_stock, apps_learned) " +
+                                  $"global_rumor_level, current_weather, greeting_triggered_today, snack_stock, apps_learned, daily_actions) " +
                                   $"VALUES ({slotId}, '{safeTitle}', datetime('now', 'localtime'), {day}, '{block}', {ph}, {mh}, " +
-                                  $"{rumorLevel}, '{weather}', {greetingFlag}, {snackStock}, '{appsLearned}');";
+                                  $"{rumorLevel}, '{weather}', {greetingFlag}, {snackStock}, '{appsLearned}', '{dailyActions}');";
                 cmd.ExecuteNonQuery();
 
                 // B. Simpan Stats Devano (termasuk app_literacy)
@@ -325,6 +326,7 @@ public class SaveManager : MonoBehaviour
             int rumorLevel = 0;
             int snackStock = 5;
             string appsLearned = "";
+            string dailyActions = "";
 
             string qMeta = $"SELECT * FROM tbl_save_metadata WHERE slot_id = {slotId};";
             DataTable dtMeta = DatabaseManager.Instance.ExecuteQuery(qMeta);
@@ -347,6 +349,8 @@ public class SaveManager : MonoBehaviour
                 snackStock = Convert.ToInt32(metaRow["snack_stock"]);
             if (dtMeta.Columns.Contains("apps_learned") && metaRow["apps_learned"] != DBNull.Value)
                 appsLearned = metaRow["apps_learned"].ToString();
+            if (dtMeta.Columns.Contains("daily_actions"))
+                dailyActions = metaRow["daily_actions"].ToString();
 
             string qStats = $"SELECT * FROM tbl_save_player_stats WHERE slot_id = {slotId};";
             DataTable dtStats = DatabaseManager.Instance.ExecuteQuery(qStats);
@@ -435,6 +439,12 @@ public class SaveManager : MonoBehaviour
                                   $"SELECT flag_name, flag_value, unlocked_day, description FROM tbl_save_story_flags WHERE slot_id = {slotId};";
                 cmd.ExecuteNonQuery();
 
+                // Menyimpan ditolak selama dialog, jadi setiap slot pasti dibuat setelah prolog.
+                // Slot lama belum punya flag ini dan dulu memutar ulang prolog saat dimuat.
+                cmd.CommandText = "INSERT OR REPLACE INTO tbl_story_flags (flag_name, flag_value, unlocked_day, description) " +
+                                  "VALUES ('prologue_completed', 1, 1, 'Prolog kedatangan selesai');";
+                cmd.ExecuteNonQuery();
+
                 cmd.CommandText = "DELETE FROM tbl_game_flags;";
                 cmd.ExecuteNonQuery();
                 cmd.CommandText = "INSERT INTO tbl_game_flags (flag_name, flag_value) SELECT flag_name, flag_value FROM tbl_story_flags;";
@@ -472,6 +482,11 @@ public class SaveManager : MonoBehaviour
             // =====================================================================
             // FASE 3: SINKRON RUNTIME — hanya dijalankan setelah transaksi commit sukses.
             // =====================================================================
+            // Penanda "Cerita Baru" bisa tertinggal bila game ditutup di tengah prolog; tanpa ini GameManager
+            // memutar prolog lalu melempar simpanan yang baru dimuat ke Hari 1.
+            PlayerPrefs.SetInt("IsNewGamePrologue", 0);
+            PlayerPrefs.Save();
+
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.currentDay = day;
@@ -536,6 +551,12 @@ public class SaveManager : MonoBehaviour
             {
                 EventManager.Instance.ResetRuntimeSequenceState();
             }
+
+            // Batas harian (sekali sapa per orang, UR-02, UR-03) ikut kembali ke keadaan saat disimpan
+            if (ActivityExecutor.Instance != null) ActivityExecutor.Instance.SetDailyTrackingFromCsv(dailyActions);
+
+            // Latar kamar mengikuti blok waktu hasil muat (Siang/Malam)
+            if (GameManager.Instance != null) GameManager.Instance.SetBedroomBackground();
 
             // Sinkronkan Tampilan UI jika aktif
             if (HUDController.Instance != null)

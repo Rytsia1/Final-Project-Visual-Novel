@@ -242,6 +242,7 @@ public class GameManager : MonoBehaviour
             { "Textures/Backgrounds/bg_airport_departure",      "Textures/campus_gate_bg" },
             { "Textures/Backgrounds/bg_highspeed_station",      "Textures/campus_gate_bg" },
             { "Textures/Backgrounds/bg_campus_auditorium",      "Textures/Backgrounds/bg_classroom_lecture" },
+            { "Textures/Backgrounds/bg_campus_classroom",       "Textures/Backgrounds/bg_classroom_lecture" },
         };
 
     /// <summary>
@@ -586,7 +587,7 @@ public class GameManager : MonoBehaviour
             if (HUDController.Instance != null)
             {
                 HUDController.Instance.UpdateHUD();
-                HUDController.Instance.ShowToastNotification("Kamu sedang Sakit! Pilih izin kuliah pagi (IZ-01/02/03).");
+                HUDController.Instance.ShowToastNotification("Kamu sedang Sakit! Pilih cara izin kuliah pagi.");
             }
             if (DynamicActivityMenuUI.Instance != null)
             {
@@ -715,15 +716,7 @@ public class GameManager : MonoBehaviour
     {
         Debug.LogWarning("<color=red>[BURNOUT LOCK]</color> Devano dipaksa istirahat di kamar asrama seharian penuh. Semua aktivitas terkunci.");
 
-        // Notifikasi popup dialog ke pemain via DialogueUI
-        if (DialogueUIController.Instance != null)
-        {
-            DialogueUIController.Instance.DisplayDialogue(
-                "Sistem", 
-                "Devano ambruk di tempat tidur karena kelelahan ekstrem. Kamu terpaksa absen kuliah dan istirahat seharian penuh untuk memulihkan kondisi."
-            );
-            DialogueUIController.Instance.ShowCloseButton();
-        }
+        // Pemberitahuan ke pemain datang dari event STATUS_ONSET 2 (PH habis) dan 3 (MH habis)
 
         // Kunci tombol aktivitas di HUD
         if (HUDController.Instance != null)
@@ -778,6 +771,7 @@ public class GameManager : MonoBehaviour
         }
 
         //    a) Hari tanpa interaksi sosial apa pun -> MH -5 (Q6 beban konstan)
+        TahanDialogStatus();
         if (SocialManager.Instance != null && !SocialManager.Instance.HasInteractedTodayWithAnyone())
         {
             if (PlayerStats.Instance != null)
@@ -786,7 +780,23 @@ public class GameManager : MonoBehaviour
                 PlayerStats.Instance.ModifyStats(dMental: cfg.NoSocialDayMhPenalty);
             }
         }
+        LanjutSetelahDialogStatus(() => ProsesPenutupanHari(sleptEarly, cfg));
+    }
 
+    // Penurunan MH di akhir hari bisa memicu dialog status (Homesick, Menarik Diri, Burnout). Dialog itu harus
+    // selesai dulu; kalau tidak, hari berganti di belakangnya dan event Pagi/Siang berikutnya terlewat.
+    private static void TahanDialogStatus()
+    {
+        if (EventManager.Instance != null) EventManager.Instance.BeginActivityScope();
+    }
+
+    private static void LanjutSetelahDialogStatus(Action lanjut)
+    {
+        if (EventManager.Instance == null || !EventManager.Instance.ReleaseHeldStatusOnsets(lanjut)) lanjut();
+    }
+
+    private void ProsesPenutupanHari(bool sleptEarly, Tokimemo.Simulation.BalanceConfig cfg)
+    {
         //    b) Status Menarik Diri (MH < 15) -> loneliness semua NPC +5 tambahan per hari
         if (PlayerStats.Instance != null && SocialManager.Instance != null)
         {
@@ -814,12 +824,17 @@ public class GameManager : MonoBehaviour
             TelemetryLogger.Instance.LogActionSnapshot($"Evaluasi Akhir Hari {currentDay}");
         }
 
-        // 1. Eksekusi kalkulasi sosial (Guanxi Decay tetap berjalan meski sakit)
+        // 1. Eksekusi kalkulasi sosial (Guanxi Decay tetap berjalan meski sakit); ledakan rumor ikut memotong MH
+        TahanDialogStatus();
         if (SocialManager.Instance != null)
         {
             SocialManager.Instance.ProsesAkhirHari();
         }
+        LanjutSetelahDialogStatus(() => MasukiHariBerikutnya(sleptEarly));
+    }
 
+    private void MasukiHariBerikutnya(bool sleptEarly)
+    {
         // 2. Pemulihan malam hari dari BalanceConfig: darurat jika Burnout, tidur awal (PU-01), atau begadang
         BurnoutSystem.ApplyOvernightRecovery(sleptEarly);
 

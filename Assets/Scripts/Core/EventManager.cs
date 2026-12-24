@@ -90,6 +90,7 @@ public class EventManager : MonoBehaviour
         _onsetConditionWasTrue.Clear();
     }
 
+#if UNITY_EDITOR
     void Update()
     {
         // Debug shortcut F8 untuk memicu evaluasi event secara instan saat testing
@@ -122,6 +123,7 @@ public class EventManager : MonoBehaviour
         return false;
 #endif
     }
+#endif
 
     // =========================================================================
     // 1. DATA-DRIVEN EVENT CONDITION ENGINE (EVALUASI, TITIK CEK & RANTAI)
@@ -208,6 +210,21 @@ public class EventManager : MonoBehaviour
         }
 
         return TryTriggerInternal(checks, EventTriggerPoint.AFTER_ACTIVITY, activityParam, onFinished);
+    }
+
+    /// <summary>
+    /// Mengakhiri scope yang dibuka BeginActivityScope() di luar aktivitas (evaluasi akhir hari) dan memutar
+    /// STATUS_ONSET yang tertahan. True bila dialognya menahan alur: onFinished dipanggil setelah dialog selesai.
+    /// False bila pemanggil harus melanjutkan sendiri.
+    /// </summary>
+    public bool ReleaseHeldStatusOnsets(Action onFinished)
+    {
+        _inActivityScope = false;
+        StatusFlag queued = _queuedStatusOnsets;
+        _queuedStatusOnsets = StatusFlag.None;
+
+        return queued != StatusFlag.None &&
+               TryTriggerEligibleEvent(EventTriggerPoint.STATUS_ONSET, EventTriggerMatcher.FormatStatusFlagsParam(queued), onFinished);
     }
 
     /// <summary>
@@ -613,7 +630,7 @@ public class EventManager : MonoBehaviour
     /// </summary>
     private void ExecuteToastEvent(GameEvent e, EventTriggerPoint tp)
     {
-        string toastMsg = !string.IsNullOrEmpty(e.toastText) ? e.toastText : $"[EVENT] {e.eventTitle}";
+        string toastMsg = !string.IsNullOrEmpty(e.toastText) ? e.toastText : e.displayTitle;
         Debug.Log($"<color=yellow>[EVENT TOAST]</color> Event '{e.eventTitle}' (ID: {e.eventId}) dijalankan dalam mode TOAST.");
 
         RecordEventLog(e, tp, EventLogMode.TOAST, 0);
@@ -680,7 +697,7 @@ public class EventManager : MonoBehaviour
         // 2. Tampilkan notifikasi HUD
         if (HUDController.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification($"[EVENT] {e.eventTitle}");
+            HUDController.Instance.ShowToastNotification(e.displayTitle);
         }
 
         // 3. Catat log telemetri beserta mode_played

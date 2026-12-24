@@ -394,7 +394,7 @@ public static class VerticalSliceDatabaseSeeder
             (10301, 10301, 'D_DOSEN_START', 'Dosen Xiang Bai', 'Mahasiswa Devano, mari kita tinjau draf diagram arsitektur sistem untuk tugas lab pertamamu. Beberapa struktur modul di sini kurang efisien menurut standar departemen.', '', 0, 1, 101, 0, 0, 10),
             (10302, 10302, 'D_DOSEN_SUCCESS', 'Dosen Xiang Bai', 'Bagus. Sikap rendah hati dan kesediaanmu menerima telaah kritis adalah cerminan akademisi sejati. Terapkan pola ini pada tugas mingguanmu. (Teori +5, Guanxi Dosen +5).', '', 0, 0, 101, 0, 0, 10),
             (10303, 10303, 'D_DOSEN_FAIL_MIANZI', 'Dosen Xiang Bai', 'Lancang sekali kamu! Membantah dosen secara agresif di hadapan rekan-rekanmu bukan hanya merusak etika tata krama, tapi juga mencoreng kehormatan (diu lian) forum ilmiah ini! Jaga integritas dan kesopananmu!', '', 10304, 0, 101, 0, 0, 10),
-            (10304, 10304, 'D_DOSEN_TEGURAN', 'Devano', 'Ruang lab mendadak hening membeku. Teguran keras Dosen Xiang Bai membuatku sangat terpukul dan rumor mulai menyebar di antara asisten lab. (Guanxi Dosen -15, Mental Health -15, Rumor +10, Flag dosen_teguran = 1).', '', 0, 0, 101, 0, 0, 10),
+            (10304, 10304, 'D_DOSEN_TEGURAN', 'Devano', 'Ruang lab mendadak hening membeku. Teguran keras Dosen Xiang Bai membuatku sangat terpukul dan rumor mulai menyebar di antara asisten lab. (Guanxi Dosen -15, Mental Health -15, Rumor +10).', '', 0, 0, 101, 0, 0, 10),
 
             -- HARI 4: TONGXIN CHAT ASRAMA
             (10401, 10401, 'D_CHAT_01', 'Yang Mei (Tongxin)', '[Pesan Tongxin] Ding-dong! Devano, masih sibuk ngoding di kamar asrama? Tadi siang aku dengar kamu menyelesaikan modul sulit di lab. Jangan lupa minum air hangat dan istirahat ya!', '{spriteYangMei}', 0, 1, 103, 0, 0, 10),
@@ -413,7 +413,7 @@ public static class VerticalSliceDatabaseSeeder
             -- HARI 7: EVALUASI AKADEMIK MINGGUAN (ACADEMIC EVALUATION SYSTEM)
             (10701, 10701, 'D_EXAM_START', 'Dosen Xiang Bai', 'Perhatian seluruh mahasiswa. Satu minggu masa adaptasi dan perkuliahan intensif telah berlalu. Saya telah merekapitulasi skor pemahaman teori dan capaian praktikum kalian untuk evaluasi mingguan.', '', 0, 1, 101, 0, 0, 10),
             (10702, 10702, 'D_EXAM_PASS', 'Dosen Xiang Bai', '[HASIL REVIEW: LULUS] Mahasiswa Pratama, akumulasi pemahaman teori dan praktikummu melampaui standar minimal minggu pertama. Pertahankan konsistensi ini! (Mental Health +15, Status Akademik: Aman).', '', 0, 0, 101, 0, 0, 10),
-            (10703, 10703, 'D_EXAM_FAIL', 'Dosen Xiang Bai', '[HASIL REVIEW: ACADEMIC WARNING] Mahasiswa Pratama, skor akumulasimu belum mencapai ambang batas minimum. Jika dalam minggu berikutnya tidak ada peningkatan, kamu terancam Academic Probation! Segera evaluasi metode belajarmu! (Mental Health -15, Flag: academic_warning = 1).', '', 0, 0, 101, 0, 0, 10);
+            (10703, 10703, 'D_EXAM_FAIL', 'Dosen Xiang Bai', '[HASIL REVIEW: ACADEMIC WARNING] Mahasiswa Pratama, skor akumulasimu belum mencapai ambang batas minimum. Jika dalam minggu berikutnya tidak ada peningkatan, kamu terancam Academic Probation! Segera evaluasi metode belajarmu! (Mental Health -15).', '', 0, 0, 101, 0, 0, 10);
         ";
         cmd.ExecuteNonQuery();
     }

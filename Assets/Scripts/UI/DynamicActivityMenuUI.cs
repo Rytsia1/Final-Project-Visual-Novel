@@ -191,7 +191,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
     public static void DescribeEffects(ActivityDefinition def, ActivityOutcome o, out string gain, out string cost)
     {
         int ph = o != null ? o.dPh : def.deltaPh;
-        int mh = o != null ? o.dMh : def.deltaMh;
+        int mh = def.IsOuting ? 0 : o != null ? o.dMh : def.deltaMh;
         int lang = o != null ? o.dLang : def.deltaLang;
         int etiq = o != null ? o.dEtiq : def.deltaEtiq;
         int theory = o != null ? o.dTheory : def.deltaTheory;
@@ -220,7 +220,8 @@ public class DynamicActivityMenuUI : MonoBehaviour
             Add("Teori", theory);
             Add("Praktik", practice);
         }
-        Add("Guanxi", guanxi);
+        if (def.GuanxiHint != null) gains.Add(def.GuanxiHint);
+        else Add("Guanxi", guanxi);
         if (o != null && o.rumorReduction > 0) gains.Add($"Rumor {UITheme.Signed(-o.rumorReduction)}");
         if (o != null && o.dAppLiteracy > 0) gains.Add($"Aplikasi +{o.dAppLiteracy}");
         if (o != null && o.dSnackStock < 0) costs.Add($"Camilan {UITheme.Signed(o.dSnackStock)}");
@@ -454,7 +455,14 @@ public class DynamicActivityMenuUI : MonoBehaviour
                     NpcPresence.IsAway(npcId, curDay);
                 string awayTag = isAwayForMeet ? " · sedang pulang kampung" : "";
                 string awkwardTag = rel.lonelinessMeter >= cfg.LnAwkward ? " · canggung, hasil ×0,5" : "";
-                string label = $"{rel.npcName} (Guanxi {rel.guanxiScore}){awkwardTag}{awayTag}";
+                string so02Tag = "";
+                if (string.Equals(def.activityCode, "SO-02", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool effective = SocialRules.IsSo02Effective(rel.daysSinceLastInteract, cfg);
+                    int gain = effective ? SocialRules.So02GuanxiGain(rel.guanxiScore, def.deltaGuanxi, cfg) : 0;
+                    so02Tag = gain > 0 ? $" · Guanxi {UITheme.Signed(gain)}" : effective ? " · sudah dekat, Guanxi tetap" : " · baru dihubungi, Guanxi tetap";
+                }
+                string label = $"{rel.npcName} (Guanxi {rel.guanxiScore}){so02Tag}{awkwardTag}{awayTag}";
 
                 items.Add((label, () =>
                 {

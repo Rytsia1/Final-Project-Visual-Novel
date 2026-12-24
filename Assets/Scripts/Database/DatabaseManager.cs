@@ -483,6 +483,7 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_save_metadata",      "greeting_triggered_today INTEGER DEFAULT 0" },
         { "tbl_save_metadata",      "snack_stock INTEGER DEFAULT 5" },
         { "tbl_save_metadata",      "apps_learned TEXT DEFAULT ''" },
+        { "tbl_save_metadata",      "daily_actions TEXT DEFAULT ''" },
         { "tbl_save_player_stats",  "app_literacy INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "days_since_last_interaction INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "interacted_today INTEGER DEFAULT 0" },

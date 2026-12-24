@@ -346,6 +346,7 @@ public class HUDController : MonoBehaviour
                     ? (customBadges.Count > 0 ? string.Join(" · ", customBadges) : "Kondisi stabil")
                     : $"Periode: {cal.activePeriods}{customSuffix}")
                 : $"Status: {string.Join(" · ", StatusEffects.GetActiveNames(flags))}{customSuffix}";
+            txtStatusBadges.textWrappingMode = TextWrappingModes.Normal; // banyak status = turun baris, panel ikut memanjang
             txtStatusBadges.color = flags == StatusFlag.None ? UITheme.TextDim : UITheme.Danger;
         }
 
@@ -505,9 +506,13 @@ public class HUDController : MonoBehaviour
         card.transform.SetParent(transform, false);
 
         RectTransform rt = (RectTransform)card.transform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-24f, -152f);
+        // Di celah kiri panel aktivitas, rata bawah: bagian atas celah dipakai tooltip dan toast
+        RectTransform grid = (RectTransform)panelActivityGrid.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+        rt.anchoredPosition = new Vector2(grid.anchoredPosition.x - grid.rect.width - 24f, 48f);
         rt.sizeDelta = new Vector2(360f, 0f);
+        // Tepat di depan panel aktivitas agar tidak menutupi popup, ponsel, atau jendela Relasi
+        card.transform.SetSiblingIndex(grid.GetSiblingIndex() + 1);
 
         Image bg = UITheme.StyleRounded(card.AddComponent<Image>(), UITheme.Base, 0.92f);
         bg.raycastTarget = false;
@@ -571,8 +576,21 @@ public class HUDController : MonoBehaviour
         return tips.Count > 0 ? string.Join(" | ", tips) : string.Empty;
     }
 
+    private const float HOME_CONFIRM_WINDOW = 4f;
+    private float _homeWarnedAt = -100f;
+
+    // Pola yang sama dengan menimpa slot simpanan (PhoneUIController.HandleSaveSlot): tekan sekali lagi untuk lanjut.
+    // Jeda 0,5 detik supaya klik ganda tidak langsung keluar.
     public void OnClick_Home()
     {
+        float elapsed = Time.unscaledTime - _homeWarnedAt;
+        if (elapsed < 0.5f) return;
+        if (elapsed > HOME_CONFIRM_WINDOW)
+        {
+            _homeWarnedAt = Time.unscaledTime;
+            ShowToastNotification("Progres sejak simpanan terakhir akan hilang. Simpan dulu lewat Ponsel, atau tekan Menu sekali lagi untuk keluar.", HOME_CONFIRM_WINDOW);
+            return;
+        }
         UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenuScene");
     }
 
@@ -666,7 +684,7 @@ public class HUDController : MonoBehaviour
 
     /// <summary>
     /// Toast yang menunggu giliran: dipakai saat akhir hari, karena MulaiHari() langsung menampilkan toast lain
-    /// ([EVENT] ..., Sakit, kartu izin) yang akan menimpa ShowToastNotification biasa di frame yang sama.
+    /// (judul event, Sakit, kartu izin) yang akan menimpa ShowToastNotification biasa di frame yang sama.
     /// </summary>
     public void ShowToastAfterCurrent(string message)
     {
@@ -689,12 +707,32 @@ public class HUDController : MonoBehaviour
 
         if (panelToast != null)
         {
-            if (txtToastMessage != null) txtToastMessage.text = message;
+            if (txtToastMessage != null)
+            {
+                txtToastMessage.text = message;
+                FitToastWidth();
+            }
             panelToast.transform.SetAsLastSibling();
             panelToast.SetActive(true);
             yield return new WaitForSeconds(duration);
             panelToast.SetActive(false);
         }
+    }
+
+    // Toast di tengah layar tidak boleh melewati tepi kiri panel aktivitas; pesan panjang turun baris
+    private void FitToastWidth()
+    {
+        LayoutElement le = txtToastMessage.GetComponent<LayoutElement>();
+        if (le == null) le = txtToastMessage.gameObject.AddComponent<LayoutElement>();
+        float max = 800f;
+        if (panelActivityGrid != null)
+        {
+            RectTransform grid = (RectTransform)panelActivityGrid.transform;
+            float gridLeft = ((RectTransform)transform).rect.width * 0.5f + grid.anchoredPosition.x - grid.rect.width;
+            max = Mathf.Max(240f, 2f * (gridLeft - 24f - 24f)); // jarak ke panel + padding toast
+        }
+        txtToastMessage.textWrappingMode = TextWrappingModes.Normal;
+        le.preferredWidth = Mathf.Min(max, Mathf.Ceil(txtToastMessage.GetPreferredValues(txtToastMessage.text, Mathf.Infinity, Mathf.Infinity).x) + 1f);
     }
 
     private void EnsureToastPanel()

@@ -27,13 +27,13 @@ UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/ingame_bedroom_bg' WHERE no
 
 -- Mid-game, Sapaan Pagi, Milestone NPC & Interaksi Kampus
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_professor_office'
-  WHERE node_id IN (1001, 1100, 1110, 1120, 1130, 3001, 3070, 11002);
+  WHERE node_id IN (1001, 3001, 3070, 11002);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_it_lab'
-  WHERE node_id IN (1200, 1210, 1220, 1230, 3050, 7201);
+  WHERE node_id IN (3050, 7201);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_art_studio'
-  WHERE node_id IN (1300, 1310, 1320, 1330, 3080);
+  WHERE node_id IN (3080);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_walkway'
-  WHERE node_id IN (1400, 1410, 1420, 1430, 2001, 11001);
+  WHERE node_id IN (2001, 11001);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_clinic'
   WHERE node_id IN (3010);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_dorm_room_night'
@@ -58,3 +58,16 @@ UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_autumn_festi
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/campus_gate_bg' WHERE node_id IN (8401);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_auditorium' WHERE node_id IN (8501);
 UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_dorm_room_night' WHERE node_id IN (8601);
+
+-- Kejadian minor, libur, izin tinggal & gagal bahasa (temuan playtest T10, 24 Des 2026):
+-- tanpa baris ini adegan di luar kamar tampil dengan latar kamar tidur.
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_classroom_lecture' WHERE node_id IN (14000, 14510, 15000, 15930, 15950, 16180); -- Kelas & lorong gedung kuliah
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_dorm_lobby' WHERE node_id IN (14020, 14120, 11011, 15231, 15562, 15752, 15780, 16000, 16006, 16060, 16150, 16195); -- Loket izin tinggal, pos paket, lobi & tangga asrama
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_clinic' WHERE node_id IN (11012); -- Klinik kampus
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_canteen' WHERE node_id IN (14540, 16015); -- Kantin
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_library' WHERE node_id IN (15530, 15832, 15970); -- Perpustakaan
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_it_lab' WHERE node_id IN (15863); -- Gedung lab
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_minimarket_evening' WHERE node_id IN (15942); -- Minimarket
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/Backgrounds/bg_campus_walkway' WHERE node_id IN (15791, 15921, 16003, 16005, 16090, 16120); -- Jalan kampus & luar ruangan
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/campus_gate_bg' WHERE node_id IN (16165); -- Pedagang di depan gerbang
+UPDATE tbl_dialogue_nodes SET bg_texture = 'Textures/ingame_bedroom_bg' WHERE node_id IN (15272, 15577, 15793, 15794); -- Kembali ke kamar

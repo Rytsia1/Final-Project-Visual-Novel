@@ -68,6 +68,67 @@ public static class EventActionRunner
         return result;
     }
 
+    // Terisi hanya selama akibat pilihan dijalankan setelah pemain menekan Kirim
+    private static WeChatMessageChoices? _composedMessage;
+
+    /// <summary>
+    /// Bila aksi pilihan memuat penyusun pesan, buka dulu dan jalankan <paramref name="applyChoice"/> setelah Kirim.
+    /// Batal tidak menjalankan apa pun, sehingga flag dan aktivitas pilihan itu tidak ikut tercatat.
+    /// </summary>
+    public static bool TryComposeFirst(string actionCode, Action applyChoice)
+    {
+        if (_composedMessage.HasValue || string.IsNullOrEmpty(actionCode)) return false;
+        var composer = EventActionParser.Parse(actionCode).Find(a => a.type == EventActionType.OpenWeChatComposer);
+        if (composer == null || WeChatComposerUI.Instance == null) return false;
+
+        OpenWeChatComposer(composer, wc =>
+        {
+            _composedMessage = wc;
+            try { applyChoice(); }
+            finally { _composedMessage = null; }
+        });
+        return true;
+    }
+
+    private static bool IsNightBlock => GameManager.Instance == null || GameManager.Instance.currentTimeBlock == TimeBlock.Malam;
+
+    private static bool IsIzinMessage(ParsedEventAction action) =>
+        !string.Equals(action.arg3, "sapa", StringComparison.OrdinalIgnoreCase) &&
+        !string.Equals(action.arg3, "SO-02", StringComparison.OrdinalIgnoreCase);
+
+    private static void OpenWeChatComposer(ParsedEventAction action, Action<WeChatMessageChoices> onSend)
+    {
+        if (WeChatComposerUI.Instance == null) return;
+        int.TryParse(action.arg1, out int passNode);
+        int npcId = action.targetNpcId > 0 ? action.targetNpcId : 101;
+        WeChatComposerUI.Instance.Open(IsNightBlock, IsIzinMessage(action), onSend, npcId, passNode,
+            () => { if (DialogueUIController.Instance != null) DialogueUIController.Instance.ResumeChoice(); });
+    }
+
+    private static void SendWeChatMessage(ParsedEventAction action, WeChatMessageChoices wc, BalanceConfig cfg)
+    {
+        int npcId = action.targetNpcId > 0 ? action.targetNpcId : 101;
+        var wcEval = EtiquetteRules.EvaluateWeChat(wc, IsNightBlock, IsIzinMessage(action), cfg, npcId == 101);
+        if (SocialManager.Instance != null && wcEval.totalGuanxiPenalty != 0)
+        {
+            SocialManager.Instance.ModifyGuanxi(npcId, wcEval.totalGuanxiPenalty);
+        }
+        if (PlayerStats.Instance != null && wcEval.bonusEtiquette != 0)
+        {
+            PlayerStats.Instance.ModifyStats(dEtiquette: wcEval.bonusEtiquette);
+        }
+        if (wcEval.passedAll && !string.IsNullOrEmpty(action.passFlagName) && FlagManager.Instance != null)
+        {
+            FlagManager.Instance.SetFlag(action.passFlagName, 1, "Komposer Tongxin lolos seluruh cek etika");
+        }
+        if (DialogueManager.Instance != null)
+        {
+            int.TryParse(wcEval.passedAll ? action.arg1 : action.arg2, out int nextNode);
+            if (nextNode > 0) DialogueManager.Instance.StartDialogue(nextNode);
+            else DialogueManager.Instance.EndDialogue();
+        }
+    }
+
     private static bool ExecuteSingle(
         ParsedEventAction action,
         BalanceConfig cfg,
@@ -252,6 +313,8 @@ public static class EventActionRunner
                 if (action.targetNpcId > 0 && int.TryParse(action.arg2, out int deadlineDay) && deadlineDay > 0 && PromiseManager.Instance != null)
                 {
                     PromiseManager.Instance.SetActivePromiseDeadline(action.targetNpcId, deadlineDay);
+                    // Satu-satunya pemakai: janji sumber ST-MS2, yang ditepati lewat AK-03 (ActivityExecutor)
+                    PromiseManager.ShowCreatedToast("Kerjakan Belajar Mandiri / Tugas", deadlineDay);
                 }
                 return true;
 
@@ -280,44 +343,10 @@ public static class EventActionRunner
                 return true;
 
             case EventActionType.OpenWeChatComposer:
-            {
-                int passNode = 0, failNode = 0;
-                int.TryParse(action.arg1, out passNode);
-                int.TryParse(action.arg2, out failNode);
-                int npcId = action.targetNpcId > 0 ? action.targetNpcId : 101;
-                bool isNight = GameManager.Instance == null || GameManager.Instance.currentTimeBlock == TimeBlock.Malam;
-                bool isIzin = !string.Equals(action.arg3, "sapa", StringComparison.OrdinalIgnoreCase) &&
-                              !string.Equals(action.arg3, "SO-02", StringComparison.OrdinalIgnoreCase);
-                string passFlag = action.passFlagName;
-
-                if (WeChatComposerUI.Instance != null)
-                {
-                    handledDialogueNavigation = true;
-                    WeChatComposerUI.Instance.Open(isNight, isIzin, wc =>
-                    {
-                        var wcEval = EtiquetteRules.EvaluateWeChat(wc, isNight, isIzin, cfg);
-                        if (SocialManager.Instance != null && wcEval.totalGuanxiPenalty != 0)
-                        {
-                            SocialManager.Instance.ModifyGuanxi(npcId, wcEval.totalGuanxiPenalty);
-                        }
-                        if (PlayerStats.Instance != null && wcEval.bonusEtiquette != 0)
-                        {
-                            PlayerStats.Instance.ModifyStats(dEtiquette: wcEval.bonusEtiquette);
-                        }
-                        if (wcEval.passedAll && !string.IsNullOrEmpty(passFlag) && FlagManager.Instance != null)
-                        {
-                            FlagManager.Instance.SetFlag(passFlag, 1, "Komposer Tongxin lolos seluruh cek etika");
-                        }
-                        if (DialogueManager.Instance != null)
-                        {
-                            int nextNode = wcEval.passedAll ? passNode : failNode;
-                            if (nextNode > 0) DialogueManager.Instance.StartDialogue(nextNode);
-                            else DialogueManager.Instance.EndDialogue();
-                        }
-                    });
-                }
+                handledDialogueNavigation = _composedMessage.HasValue || WeChatComposerUI.Instance != null;
+                if (_composedMessage.HasValue) SendWeChatMessage(action, _composedMessage.Value, cfg);
+                else OpenWeChatComposer(action, wc => SendWeChatMessage(action, wc, cfg));
                 return true;
-            }
 
             case EventActionType.Ms3Jalur:
                 ExecuteMs3Jalur();
@@ -408,6 +437,7 @@ public static class EventActionRunner
         {
             PromiseManager.Instance.CreatePromise(Ms5Rules.XIANG_BAI_NPC_ID, curDay);
             PromiseManager.Instance.SetActivePromiseDeadline(Ms5Rules.XIANG_BAI_NPC_ID, Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY);
+            PromiseManager.ShowCreatedToast("Tulis jawabannya lewat Belajar Mandiri / Tugas", Ms5Rules.WRITTEN_PROMISE_DEADLINE_DAY);
         }
     }
 
@@ -502,6 +532,8 @@ public static class EventActionRunner
             {
                 PromiseManager.Instance.CreatePromise(Ms4Rules.XIANG_BAI_NPC_ID, curDay);
                 PromiseManager.Instance.SetActivePromiseDeadline(Ms4Rules.XIANG_BAI_NPC_ID, Ms4Rules.DEADLINE_DAY);
+                // Daftar aktivitas mengikuti Ms4Rules.IsQualifyingActivity
+                PromiseManager.ShowCreatedToast($"Selesaikan {tp} blok kerja (Belajar Mandiri fokus Praktik, Praktikum di luar jadwal kelas, atau Lembur Lab)", Ms4Rules.DEADLINE_DAY, 6f);
             }
         }
         else

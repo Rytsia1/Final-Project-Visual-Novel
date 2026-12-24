@@ -99,9 +99,15 @@ public class PromiseManager : MonoBehaviour
         }
 
         Debug.Log($"<color=cyan>[PromiseManager]</color> Janji dibuat dengan NPC {npcId} (tenggat Hari {deadline}).");
+        ShowCreatedToast("Tepati dengan aktivitas sosial", deadline);
+    }
+
+    /// <summary>Janji proyek memanggil ini lagi setelah tenggatnya diubah; toast terakhir menggantikan yang sebelumnya.</summary>
+    public static void ShowCreatedToast(string cara, int deadlineDay, float duration = 4f)
+    {
         if (HUDController.Instance != null)
         {
-            HUDController.Instance.ShowToastNotification($"Janji dibuat! Tepati dengan aktivitas sosial sebelum Hari {deadline}.");
+            HUDController.Instance.ShowToastNotification($"Janji dibuat! {cara} paling lambat Hari {deadlineDay}.", duration);
         }
     }
 

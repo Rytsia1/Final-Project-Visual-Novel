@@ -55,6 +55,27 @@ public class ActivityExecutor : MonoBehaviour
         _quickActionCountToday.Clear();
     }
 
+    /// <summary>Batas harian sebagai teks untuk slot simpanan: "@102" = sudah disapa, "UR-02=1" = jumlah aksi cepat.</summary>
+    public string GetDailyTrackingCsv()
+    {
+        var parts = new List<string>();
+        foreach (int id in _wechatGreetedNpcIdsToday) parts.Add("@" + id);
+        foreach (var kv in _quickActionCountToday) parts.Add(kv.Key + "=" + kv.Value);
+        return string.Join(",", parts);
+    }
+
+    /// <summary>Mengganti batas harian dengan isi slot. Slot lama tanpa data ini dianggap belum memakai apa pun.</summary>
+    public void SetDailyTrackingFromCsv(string csv)
+    {
+        ResetDailyTracking();
+        foreach (string part in (csv ?? "").Split(','))
+        {
+            int eq = part.IndexOf('=');
+            if (part.StartsWith("@") && int.TryParse(part.Substring(1), out int npcId)) _wechatGreetedNpcIdsToday.Add(npcId);
+            else if (eq > 0 && int.TryParse(part.Substring(eq + 1), out int count)) _quickActionCountToday[part.Substring(0, eq)] = count;
+        }
+    }
+
     public bool HasGreetedNpcToday(int npcId) => _wechatGreetedNpcIdsToday.Contains(npcId);
 
     public void MarkWeChatGreetedToday(int npcId)
@@ -159,7 +180,10 @@ public class ActivityExecutor : MonoBehaviour
         choice = choice ?? new ActivityChoice { targetNpcId = npcId };
         if (choice.targetNpcId <= 0 && npcId > 0) choice.targetNpcId = npcId;
 
-        return ActivityRules.Resolve(def, BuildRuntimeState(), ActivityCatalog.Instance.Config, choice);
+        ActivityOutcome outcome = ActivityRules.Resolve(def, BuildRuntimeState(), ActivityCatalog.Instance.Config, choice);
+        // Outing: Mental dan Guanxi baru ditentukan oleh tempat dan orangnya (PhoneOutingManager)
+        if (def.IsOuting) outcome.dMh = 0;
+        return outcome;
     }
 
     /// <summary>
@@ -188,7 +212,7 @@ public class ActivityExecutor : MonoBehaviour
         }
 
         var choice = new ActivityChoice { targetNpcId = npcId > 0 ? npcId : def.GetFixedTargetNpcId() };
-        ActivityOutcome preview = ActivityRules.Resolve(def, state, cfg, choice);
+        ActivityOutcome preview = PreviewOutcome(activityCode, 0, choice);
 
         var parts = new List<string>();
         if (preview.dPh != 0) parts.Add($"Fisik {UITheme.Signed(preview.dPh)}");
@@ -208,7 +232,11 @@ public class ActivityExecutor : MonoBehaviour
         if (preview.dAppLiteracy != 0) parts.Add($"Aplikasi Lokal +{preview.dAppLiteracy}");
         if (preview.dSnackStock < 0) parts.Add($"Camilan {UITheme.Signed(preview.dSnackStock)}");
 
-        if (preview.npcDeltas.Count > 0)
+        if (def.GuanxiHint != null)
+        {
+            parts.Add(def.GuanxiHint);
+        }
+        else if (preview.npcDeltas.Count > 0)
         {
             var nd = preview.npcDeltas[0];
             if (nd.deltaGuanxi != 0) parts.Add($"Guanxi {UITheme.Signed(nd.deltaGuanxi)}");
@@ -528,20 +556,23 @@ public class ActivityExecutor : MonoBehaviour
         // Fallback perilaku lama bila belum ada baris event AFTER_ACTIVITY yang cocok di tbl_events
         if (!outcome.succeeded && !string.IsNullOrEmpty(outcome.failEventCode))
         {
-            TriggerFailDialogue(outcome.failEventCode, codeUpper);
+            TriggerFailDialogue(outcome.failEventCode, codeUpper, finishActivity);
+            return true;
         }
         else if (codeUpper == "SO-01" && choice.targetNpcId > 0 && RelationshipProgressionManager.Instance != null)
         {
             // Pertahankan interaksi kasual/milestone saat makan bersama dengan latar kantin kampus
             if (GameManager.Instance != null) GameManager.Instance.SetActivityBackground(codeUpper);
-            RelationshipProgressionManager.Instance.StartCasualInteraction(choice.targetNpcId);
+            // Waktu baru maju setelah dialog ditutup, supaya tidak tertimpa event blok atau hari berikutnya
+            RelationshipProgressionManager.Instance.StartCasualInteraction(choice.targetNpcId, finishActivity);
+            return true;
         }
 
         finishActivity();
         return true;
     }
 
-    private void TriggerFailDialogue(string failEventCode, string activityCode)
+    private void TriggerFailDialogue(string failEventCode, string activityCode, Action onFinished)
     {
         if (GameManager.Instance != null)
         {
@@ -549,13 +580,14 @@ public class ActivityExecutor : MonoBehaviour
         }
         if (DialogueManager.Instance != null)
         {
-            DialogueManager.Instance.StartDialogue(failEventCode);
+            DialogueManager.Instance.StartDialogue(failEventCode, onFinished);
             return;
         }
         if (HUDController.Instance != null)
         {
             HUDController.Instance.ShowToastNotification("Aktivitas gagal karena kendala bahasa. Tingkatkan Bahasa Mandarin atau ajak rekan menemanimu.");
         }
+        onFinished();
     }
 
     private static string FmtSigned(int val) => val > 0 ? $"+{val}" : val.ToString();

@@ -197,7 +197,7 @@ public class TelemetryLogger : MonoBehaviour
                        $"{rumor}, 0, '{EscapeSQL(description)}');";
 
         DatabaseManager.Instance.ExecuteNonQuery(query);
-        Debug.LogWarning($"<color=red>[Telemetry Critical]</color> Log anomali {eventType} tercatat: {description}");
+        Debug.Log($"<color=grey>[Telemetry]</color> {eventType}: {description}");
     }
 
     // Alias metode generik untuk perekaman event khusus

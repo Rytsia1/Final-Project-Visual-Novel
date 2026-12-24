@@ -51,6 +51,14 @@ namespace Tokimemo.Simulation
         public int sortOrder = 100;
         public bool isEnabled = true;
 
+        public bool IsOuting => string.Equals(activityCode, "SO-07", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Teks pratinjau Guanxi bila angkanya baru pasti setelah orang atau tempat dipilih; null = pakai angka.</summary>
+        public string GuanxiHint =>
+            IsOuting ? "Mental dan Guanxi sesuai tempat"
+            : string.Equals(activityCode, "SO-02", StringComparison.OrdinalIgnoreCase) ? $"Guanxi hingga +{deltaGuanxi}"
+            : null;
+
         public bool IsQuickAction => slotsUsed == 0 && !endsDay && !string.Equals(allowedBlocks, "Event", StringComparison.OrdinalIgnoreCase);
 
         public bool IsBlockAllowed(string blockName)
