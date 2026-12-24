@@ -1,0 +1,500 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Tokimemo.Simulation;
+using UnityEngine;
+
+/// <summary>
+/// Fase 7z: ST-MS5B, epilog dan tiga ending (alias 1523, H60, node 17400-17599 dan 19100-19299).
+/// T1-T22 dari Lampiran D events/st_ms5b_epilog.md. T21-T22 menjalankan DialogueManager, FlagManager, dan SaveManager asli.
+/// </summary>
+[TestFixture]
+public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
+{
+    private const int Xb = 101, Lh = 102, Ea = 104;
+    private const int Opener = Ms5bRules.ENDING_OPENER_NODE, E1Start = 17507, E2Start = 17553, E3Start = 17573;
+
+    // ---- Alat ----
+
+    private SimEventRuntime New(params string[] flags)
+    {
+        var rt = NewRuntime(Only(), 60, SimTimeBlock.Pagi, 0, flags);
+        foreach (int id in new[] { Xb, Lh, Ym, Ea }) Near(rt, id, 0);
+        return rt;
+    }
+
+    private static void Near(SimEventRuntime rt, int npcId, int gx)
+    {
+        var rel = rt.state.FindRelation(npcId);
+        rel.affectionState = 1;
+        rel.guanxiScore = gx;
+    }
+
+    /// <summary>Node bertampilan yang dilewati; opsi mengikuti picks, selain itu opsi pertama. Flag opsi ikut disetel.</summary>
+    private List<int> Walk(int start, SimEventRuntime rt, params int[] picks)
+    {
+        var path = new List<int>();
+        for (int cur = start, hop = 0; cur > 0; hop++)
+        {
+            Assert.Less(hop, 512, "Graf berputar.");
+            var node = _dataset.nodesById[cur];
+            if (!string.IsNullOrWhiteSpace(node.conditionExpr)) { cur = RouteNext(cur, rt); continue; }
+            path.Add(cur);
+            if (_dataset.optionsByNode.TryGetValue(cur, out var opts))
+            {
+                var o = opts.FirstOrDefault(x => picks.Contains(x.optionId)) ?? opts[0];
+                rt.flags[o.setFlagName] = 1;
+                cur = o.nextNodeId;
+            }
+            else cur = node.nextDialogueId;
+        }
+        return path;
+    }
+
+    private string Text(IEnumerable<int> path) => string.Join("\n", path.Select(id => _dataset.nodesById[id].dialogueText));
+    private List<string> Speakers(IEnumerable<int> path) => path.Select(id => _dataset.nodesById[id].speakerName).ToList();
+
+    private static List<int> Starts(string sql, Func<DataRow, int> map)
+    {
+        using (var conn = new System.Data.SQLite.SQLiteConnection("Data Source=" + Path.Combine(Application.streamingAssetsPath, "game_database.db") + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = sql;
+                var dt = new DataTable();
+                using (var r = cmd.ExecuteReader()) dt.Load(r);
+                return dt.Rows.Cast<DataRow>().Select(map).ToList();
+            }
+        }
+    }
+
+    private static int Epilogue(int npcId, string status) =>
+        Starts($"SELECT start_node_id FROM tbl_epilogues WHERE npc_id = {npcId} AND arc_status = '{status}';", r => Convert.ToInt32(r[0])).Single();
+
+    // ---- T1-T7: pemilihan ending ----
+
+    [TestCase(2, 3, 1, false, true, EndingRules.E1, TestName = "T1_SemuaBatasTerpenuhi_E1")]
+    [TestCase(1, 3, 1, false, true, EndingRules.E2, TestName = "T2_G1_E2")]
+    [TestCase(2, 2, 1, false, true, EndingRules.E2, TestName = "T3_J2_E2")]
+    [TestCase(2, 3, 2, false, true, EndingRules.E3, TestName = "T4_R2_E3")]
+    [TestCase(0, 3, 0, false, true, EndingRules.E3, TestName = "T5_G0_E3")]
+    [TestCase(4, 10, 0, true, true, EndingRules.E2, TestName = "T6_PernahMeledak_E2")]
+    [TestCase(2, 3, 1, false, false, EndingRules.E2, TestName = "T7_GagalUas_E2")]
+    public void T1_T7_Select(int g, int j, int r, bool exploded, bool uas, string expected) =>
+        Assert.AreEqual(expected, EndingRules.Select(new EndingInputs { g = g, j = j, r = r, rumorExploded = exploded, uasPassed = uas }, _cfg));
+
+    [Test]
+    public void T4_T5_E3_VarianLobiDanTangga()
+    {
+        var rt = New();
+        string sepi = Text(Walk(E3Start, rt));
+        StringAssert.Contains("bergeser untuk pintu", sepi);
+        StringAssert.DoesNotContain("Kok nggak bilang?", sepi);
+
+        rt.state.globalRumorLevel = _cfg.EndingE3MinRumor;
+        Near(rt, Ym, _cfg.EndingGMinGuanxi);
+        string rumor = Text(Walk(E3Start, rt));
+        StringAssert.Contains("setengah nada", rumor);
+        StringAssert.DoesNotContain("bergeser untuk pintu", rumor);
+        StringAssert.Contains("Kok nggak bilang?", rumor);
+    }
+
+    [Test]
+    public void T7_Adegan2_HasilUasMengikutiFlag()
+    {
+        StringAssert.Contains("未通过", Text(Walk(Ms5bRules.SCENES_START_NODE, New())));
+        string lulus = Text(Walk(Ms5bRules.SCENES_START_NODE, New("uas_passed")));
+        StringAssert.Contains("<b>通过</b>", lulus);
+        StringAssert.DoesNotContain("未通过", lulus);
+    }
+
+    // ---- T8-T10: lobi E1 ----
+
+    [Test]
+    public void T8_E1_TanpaNama_KertasDibawaTemanSebaya()
+    {
+        var rt = New();
+        Near(rt, Xb, 50); Near(rt, Lh, 50);
+        var path = Walk(E1Start, rt);
+        CollectionAssert.Contains(path, 17545, "Haoran membawa kertasnya");
+        CollectionAssert.DoesNotContain(path, 17541);
+        CollectionAssert.DoesNotContain(path, 17543);
+
+        Near(rt, Ea, 50);
+        CollectionAssert.Contains(Walk(E1Start, rt), 17543, "104 didahulukan dari 102");
+        Near(rt, Ym, 50);
+        CollectionAssert.Contains(Walk(E1Start, rt), 17541, "103 didahulukan dari 104");
+    }
+
+    [Test]
+    public void T8_E1_CaraMenulisNama()
+    {
+        CollectionAssert.Contains(Walk(E1Start, New("ms5b_ttd_nuo", "d6_nama_ucap")), 17536);
+        CollectionAssert.Contains(Walk(E1Start, New("ms5b_ttd_dua", "d6_nama_ucap")), 17536);
+        CollectionAssert.Contains(Walk(E1Start, New("ms5b_ttd_paspor", "d6_nama_ucap")), 17538);
+        CollectionAssert.Contains(Walk(E1Start, New("ms5b_ttd_paspor")), 17539);
+    }
+
+    [Test]
+    public void T9_E1_EmpatTeman_UrutanDanTanggal()
+    {
+        var rt = New("ms5b_ttd_nuo", "d6_nama_ucap");
+        foreach (int id in new[] { Xb, Lh, Ym, Ea }) Near(rt, id, 50);
+        var sp = Speakers(Walk(E1Start, rt));
+        int[] at = { sp.IndexOf("Edelweiss"), sp.IndexOf("Li Haoran"), sp.IndexOf("Yang Mei"), sp.IndexOf("Xiang Bai (Tongxin)") };
+        Assert.GreaterOrEqual(at[0], 0);
+        CollectionAssert.IsOrdered(at);
+        string t = Text(Walk(E1Start, rt));
+        foreach (string s in new[] { "Juli", "April", "tanggal dua pul", "三月十五号" }) StringAssert.Contains(s, t);
+    }
+
+    [TestCase(49, false)]
+    [TestCase(50, true)]
+    public void T10_E1_BatasGuanxiYangMei(int gx, bool muncul)
+    {
+        var rt = New("ms5b_ttd_nuo", "d6_nama_ucap");
+        Near(rt, Ym, gx);
+        Assert.AreEqual(muncul, Speakers(Walk(E1Start, rt)).Contains("Yang Mei"));
+    }
+
+    [Test]
+    public void T10_E1_BelumKenal_TidakMuncul()
+    {
+        var rt = New("ms5b_ttd_nuo", "d6_nama_ucap");
+        Near(rt, Ym, 80);
+        rt.state.FindRelation(Ym).affectionState = -1;
+        Assert.IsFalse(Speakers(Walk(E1Start, rt)).Contains("Yang Mei"));
+    }
+
+    // ---- T11-T15: epilog ----
+
+    [Test]
+    public void T11_DuaBelasKombinasi_TepatSatuVarianPerNpc()
+    {
+        var semua = new HashSet<int>();
+        foreach (var kv in EndingRules.ArcBeatFlags)
+        {
+            var perStatus = new Dictionary<string, string[]>
+            {
+                [EndingRules.ArcTuntas] = kv.Value.ToArray(),
+                [EndingRules.ArcSebagian] = kv.Value.Take(1).ToArray(),
+                [EndingRules.ArcTerlewat] = new string[0]
+            };
+            foreach (var st in perStatus)
+            {
+                var flags = new HashSet<string>(st.Value) { "ms5a_selesai" };
+                var seq = Ms5bRules.BuildSequence(flags.Contains, Epilogue, E2Start);
+                Assert.AreEqual(7, seq.Count, "Adegan 1-3, empat epilog, pembuka, ending");
+                CollectionAssert.AllItemsAreUnique(seq);
+                Assert.AreEqual(Ms5bRules.SCENES_START_NODE, seq[0]);
+                CollectionAssert.AreEqual(new[] { Opener, E2Start }, seq.Skip(5));
+                int mulai = Epilogue(kv.Key, st.Key);
+                CollectionAssert.Contains(seq, mulai);
+                Assert.IsTrue(semua.Add(mulai), $"NPC {kv.Key} {st.Key} memakai node bersama.");
+                Assert.IsTrue(mulai >= 19100 && mulai <= 19299 && _dataset.nodesById.ContainsKey(mulai));
+                Assert.Greater(Walk(mulai, New(st.Value)).Count, 2);
+            }
+        }
+        Assert.AreEqual(12, semua.Count);
+    }
+
+    [Test]
+    public void T11_UrutanEpilog_XbLhYmEa()
+    {
+        var seq = Ms5bRules.BuildSequence(f => f == Ms5bRules.FlagSelesai, (npc, st) => npc, E1Start);
+        CollectionAssert.AreEqual(new[] { Xb, Lh, Ym, Ea, Opener, E1Start }, seq, "Adegan 1-3 tidak diulang setelah ms5b_selesai");
+    }
+
+    [Test]
+    public void T11_SimpananLama_TanpaMs5a_TetapSampaiEnding()
+    {
+        var seq = Ms5bRules.BuildSequence(f => false, Epilogue, E3Start);
+        CollectionAssert.DoesNotContain(seq, Ms5bRules.SCENES_START_NODE);
+        Assert.AreEqual(E3Start, seq.Last());
+    }
+
+    [TestCase("xb2_ada_nama", 19105)]
+    [TestCase("xb2_rindu", 19108)]
+    [TestCase("xb2_tetap_pensil", 19111)]
+    public void T12_XbTuntas_BarisPensil(string flag, int node)
+    {
+        var path = Walk(Epilogue(Xb, EndingRules.ArcTuntas), New(flag));
+        CollectionAssert.AreEqual(new[] { node }, path.Intersect(new[] { 19105, 19108, 19111 }));
+    }
+
+    [Test]
+    public void T13_YmTuntas_FotoDitunjukkan_HanyaJarak()
+    {
+        string t = Text(Walk(Epilogue(Ym, EndingRules.ArcTuntas), New("ym3_foto_ditunjukkan", "ym3_foto_izin", "ym3_tanpa_foto", "ym3_foto_dibalik")));
+        StringAssert.Contains("Jarak itu sudah ada sejak pameran", t);
+        foreach (string s in new[] { "cetakan foto", "Pitamu miring", "foto KTP" }) StringAssert.DoesNotContain(s, t);
+        StringAssert.Contains("*Tok.*", t);
+    }
+
+    [TestCase("ym3_foto_izin", "cetakan foto")]
+    [TestCase("ym3_tanpa_foto", "Pitamu miring")]
+    [TestCase("ym3_foto_dibalik", "foto KTP")]
+    [TestCase("ym3_suara_tolak", "Ini bukan suaramu")]
+    public void T13_YmTuntas_CabangLain(string flag, string teks) =>
+        StringAssert.Contains(teks, Text(Walk(Epilogue(Ym, EndingRules.ArcTuntas), New(flag))));
+
+    [Test]
+    public void T14_EaTuntas_PenjelasanHitungan()
+    {
+        int s = Epilogue(Ea, EndingRules.ArcTuntas);
+        StringAssert.Contains("Satu apa?", Text(Walk(s, New())));
+        StringAssert.DoesNotContain("Satu apa?", Text(Walk(s, New("ea1_konkret"))));
+        StringAssert.DoesNotContain("Satu apa?", Text(Walk(s, New("ea1_ulang"))));
+    }
+
+    [Test]
+    public void T15_EaTuntas_JemputLaluImpas()
+    {
+        string t = Text(Walk(Epilogue(Ea, EndingRules.ArcTuntas), New("ea3_jemput", "ea3_impas")));
+        int jemput = t.IndexOf("Utang jemputku", StringComparison.Ordinal), impas = t.IndexOf("Yang aku bilang impas", StringComparison.Ordinal);
+        Assert.IsTrue(jemput >= 0 && impas > jemput);
+    }
+
+    // ---- T16-T20: Adegan 3 ----
+
+    [Test]
+    public void T16_TanpaBantuan_KolomKelimaKosong()
+    {
+        var path = Walk(Ms5bRules.SCENES_START_NODE, New("ms5_nama_kosong"));
+        CollectionAssert.Contains(path, 17446);
+        CollectionAssert.DoesNotContain(path, 17454, "Tidak ada Pilihan 2");
+        CollectionAssert.DoesNotContain(path, 17458);
+    }
+
+    [Test]
+    public void T17_NamaBelum_Pilihan2()
+    {
+        string[] f = { "ms5_nama_belum", "ms3_bantu_ym", "ms3_bantu_lh", "ms3_bantu_ea" };
+        var tulis = Walk(Ms5bRules.SCENES_START_NODE, New(f), 17404);
+        CollectionAssert.IsSubsetOf(new[] { 17451, 17454, 17458, 17461, 17464, 17482 }, tulis);
+        CollectionAssert.DoesNotContain(tulis, 17453);
+
+        var biarkan = Walk(Ms5bRules.SCENES_START_NODE, New(f), 17405);
+        CollectionAssert.IsSubsetOf(new[] { 17451, 17454, 17455, 17484 }, biarkan);
+        CollectionAssert.IsEmpty(biarkan.Intersect(new[] { 17458, 17461, 17464, 17482 }), "Nama tidak ditulis");
+    }
+
+    [Test]
+    public void T18_NamaLisan_LangsungDaftarNama()
+    {
+        var path = Walk(Ms5bRules.SCENES_START_NODE, New("ms5_nama_lisan", "ms3_bantu_lh"));
+        CollectionAssert.IsSubsetOf(new[] { 17449, 17461 }, path);
+        CollectionAssert.IsEmpty(path.Intersect(new[] { 17454, 17458, 17464 }));
+
+        CollectionAssert.Contains(Walk(Ms5bRules.SCENES_START_NODE, New("ms5_nama_slide")), 17449);
+        CollectionAssert.Contains(Walk(Ms5bRules.SCENES_START_NODE, New("ms5_nama_slide", "ms5_nama_belum")), 17454);
+    }
+
+    [Test]
+    public void T19_KolomTandaTangan()
+    {
+        var tanpa = Walk(Ms5bRules.SCENES_START_NODE, New());
+        CollectionAssert.DoesNotContain(tanpa, 17468);
+        CollectionAssert.Contains(tanpa, 17472);
+        foreach (string f in Ms5bRules.NameFlags)
+            CollectionAssert.Contains(Walk(Ms5bRules.SCENES_START_NODE, New(f)), 17468, f);
+        foreach (int router in new[] { 17467, 17537 })
+            Assert.AreEqual(string.Join(" || ", Ms5bRules.NameFlags.Select(f => "FLAG:" + f)), _dataset.nodesById[router].conditionExpr, "Sama dengan Ms5bRules.NameFlags");
+    }
+
+    [TestCase(17401, false, new[] { 17405, 17487 })]
+    [TestCase(17402, false, new[] { 17407, 17490 })]
+    [TestCase(17403, false, new[] { 17409, 17497 })]
+    [TestCase(17403, true, new[] { 17409, 17495 })]
+    public void T20_SoalKelima_DibalasDiAdegan3(int option, bool pensil, int[] nodes)
+    {
+        var rt = pensil ? New("xb1_pensil") : New();
+        CollectionAssert.IsSubsetOf(nodes, Walk(Ms5bRules.SCENES_START_NODE, rt, option));
+    }
+
+    [Test]
+    public void T20_TidakAdaEfekSelainFlag()
+    {
+        var opts = _dataset.optionsByNode.Where(k => InRange(k.Key)).SelectMany(k => k.Value).ToList();
+        Assert.AreEqual(8, opts.Count);
+        foreach (var o in opts)
+        {
+            Assert.AreEqual(0, Math.Abs(o.deltaPh) + Math.Abs(o.deltaMh) + Math.Abs(o.deltaTheory) + Math.Abs(o.deltaPractice) + Math.Abs(o.deltaLang)
+                + Math.Abs(o.deltaEtiq) + Math.Abs(o.deltaGuanxi) + Math.Abs(o.deltaLoneliness) + Math.Abs(o.deltaRumor), $"Opsi {o.optionId}");
+            StringAssert.StartsWith("ms5b_", o.setFlagName);
+        }
+        Assert.AreEqual(8, opts.Select(o => o.setFlagName).Distinct().Count());
+        Assert.AreEqual(378, _dataset.nodesById.Keys.Count(InRange));
+    }
+
+    private static bool InRange(int id) => (id >= 17400 && id <= 17599) || (id >= 19100 && id <= 19299);
+
+    [Test]
+    public void T22_Judul_HanyaNodeTerakhirEnding()
+    {
+        string[] judul = { "DÀI WÉNNUÒ", "TAMU YANG SOPAN", "ORANG ASING" };
+        foreach (string j in judul) Assert.AreEqual(1, _dataset.nodesById.Values.Count(n => InRange(n.nodeId) && n.dialogueText.Contains(j)), j);
+        int k = 0;
+        foreach (int s in Starts("SELECT start_node_id FROM tbl_endings WHERE ending_code LIKE 'END_E_' ORDER BY start_node_id;", r => Convert.ToInt32(r[0])))
+            StringAssert.Contains(judul[k++], _dataset.nodesById[Walk(s, New()).Last()].dialogueText);
+        Assert.AreEqual(3, k);
+    }
+
+    // ---- T21-T22 dan S5: manager asli di atas salinan DB ----
+
+    [Test]
+    public void T21_T22_RuntimeAsli_E1_MuatUlangTidakMengulang() => WithRuntime(rt =>
+    {
+        Assert.AreEqual(EndingRules.E1, Prepare(rt, EndingRules.E1));
+        int log0 = rt.EndingLogs();
+
+        // H58: hanya perkiraan; hasil UAS baru ditetapkan di H60 (S5)
+        rt.stats.academicTheoretical = 0;
+        Assert.AreEqual(EndingRules.E2, rt.endings.EvaluateProvisionalEndingAtDay58());
+        Assert.IsFalse(rt.flags.GetAllFlags().ContainsKey(RelationshipProgressionManager.FlagUasPassed));
+        rt.stats.academicTheoretical = 100;
+
+        var selesai = new List<string>();
+        rt.endings.OnEndingReached += (code, title) => selesai.Add(code + "|" + rt.dialogue.currentNodeId);
+
+        rt.endings.PlayEndingAtDay60();
+        Assert.AreEqual(Ms5bRules.SCENES_START_NODE, rt.dialogue.currentNodeId);
+        Assert.IsTrue(rt.flags.HasFlag(RelationshipProgressionManager.FlagUasPassed));
+        Assert.AreEqual(1, rt.EndingLogs() - log0);
+
+        // Adegan 1-3 sampai node epilog pertama, lalu simpan
+        var path = rt.Play(stopAt: id => id >= 19100);
+        CollectionAssert.DoesNotContain(path, 17468);
+        Assert.IsTrue(rt.flags.HasFlag(Ms5bRules.FlagSelesai));
+        Assert.IsTrue(rt.flags.HasFlag(Ms5bRules.FlagTtdPaspor));
+        Assert.IsEmpty(selesai);
+        rt.dialogue.isDialogueActive = false;
+        Assert.IsTrue(rt.save.SaveGame(97, "Uji MS5B"));
+
+        // Muat: keadaan yang sekarang lebih buruk tidak boleh mengubah ending yang sudah ditetapkan
+        Assert.IsTrue(rt.save.LoadGame(97));
+        rt.stats.academicTheoretical = 0;
+        rt.social.globalRumorLevel = 3;
+        int log1 = rt.EndingLogs();
+        rt.endings.PlayEndingAtDay60();
+        Assert.AreEqual(log1, rt.EndingLogs(), "ENDING_REACHED tidak dicatat lagi");
+        Assert.AreEqual(1, log1 - log0);
+
+        path = rt.Play();
+        Assert.IsFalse(path.Any(id => id >= 17400 && id < 17500), "Adegan 1-3 tidak diulang");
+        Assert.IsTrue(path.IndexOf(Opener) > path.FindLastIndex(id => id >= 19100), "Epilog sebelum ending");
+        Assert.Greater(path.IndexOf(E1Start), path.IndexOf(Opener));
+        Assert.AreEqual(17552, path.Last(), "Judul E1 paling akhir");
+        CollectionAssert.AreEqual(new[] { EndingRules.E1 + "|17552" }, selesai);
+        Assert.IsTrue(rt.flags.HasFlag(Ms5bRules.FlagNamaTitip));
+    });
+
+    [TestCase(EndingRules.E2, 17572)]
+    [TestCase(EndingRules.E3, 17597)]
+    public void T22_RuntimeAsli_E2E3_SampaiJudul(string code, int judul) => WithRuntime(rt =>
+    {
+        Assert.AreEqual(code, Prepare(rt, code));
+        rt.flags.SetFlag("d6_nama_ucap", 1, "uji");
+        string selesai = null;
+        rt.endings.OnEndingReached += (c, t) => selesai = c;
+        rt.endings.PlayEndingAtDay60();
+        var path = rt.Play();
+        CollectionAssert.Contains(path, 17468);
+        Assert.AreEqual(judul, path.Last());
+        Assert.AreEqual(code, selesai);
+        Assert.IsFalse(rt.flags.HasFlag(Ms5bRules.FlagNamaTitip));
+        Assert.IsFalse(rt.flags.HasFlag(Ms5bRules.FlagTtdPaspor) && !path.Contains(17469));
+    });
+
+    private static string Prepare(Runtime rt, string code)
+    {
+        rt.game.currentDay = 60;
+        rt.stats.academicTheoretical = 100;
+        rt.stats.academicPractical = 100;
+        rt.social.globalRumorLevel = 0;
+        rt.social.relations.Clear();
+        foreach (int id in new[] { Xb, Lh, Ym, Ea })
+            rt.social.relations.Add(new NPCRelationData { npcId = id, npcName = id.ToString(), affectionState = 1, guanxiScore = code == EndingRules.E3 ? 0 : 60 });
+        rt.promises.promises.Clear();
+        for (int i = 0; i < (code == EndingRules.E1 ? 3 : 0); i++) rt.promises.promises.Add(new SimPromise { npcId = Ym, status = 1 });
+        rt.flags.SetFlag("ms5a_selesai", 1, "uji");
+        return EndingRules.Select(rt.endings.BuildEndingInputs(), new BalanceConfig());
+    }
+
+    private class Runtime
+    {
+        public GameManager game; public PlayerStats stats; public SocialManager social; public FlagManager flags;
+        public PromiseManager promises; public SaveManager save; public RelationshipProgressionManager endings; public DialogueManager dialogue;
+        public SimEventDataset dataset;
+
+        public int EndingLogs() => Convert.ToInt32(DatabaseManager.Instance.ExecuteQuery("SELECT COUNT(*) AS n FROM tbl_telemetry_logs WHERE event_type = 'ENDING_REACHED';").Rows[0]["n"]);
+
+        /// <summary>Menekan "lanjut" seperti UI: opsi pertama, node berikutnya, atau tutup.</summary>
+        public List<int> Play(Func<int, bool> stopAt = null)
+        {
+            var path = new List<int>();
+            while (dialogue.isDialogueActive && !(stopAt != null && stopAt(dialogue.currentNodeId)))
+            {
+                int id = dialogue.currentNodeId;
+                path.Add(id);
+                Assert.Less(path.Count, 512);
+                if (dataset.optionsByNode.TryGetValue(id, out var opts)) dialogue.SelectOption(opts[0].optionId);
+                else if (dataset.nodesById[id].nextDialogueId > 0) dialogue.StartDialogue(dataset.nodesById[id].nextDialogueId);
+                else dialogue.EndDialogue();
+            }
+            return path;
+        }
+    }
+
+    /// <summary>Singleton runtime diganti sementara dan DB disalin, pola yang sama dengan AturanSosial15DesBvaTests.</summary>
+    private void WithRuntime(Action<Runtime> body)
+    {
+        const BindingFlags StaticField = BindingFlags.Static | BindingFlags.NonPublic;
+        var types = new[]
+        {
+            typeof(DatabaseManager), typeof(GameManager), typeof(PlayerStats), typeof(SocialManager), typeof(FlagManager),
+            typeof(EventManager), typeof(PromiseManager), typeof(TelemetryLogger), typeof(DialogueBacklogManager),
+            typeof(ActivityCatalog), typeof(SaveManager), typeof(RelationshipProgressionManager), typeof(DialogueManager)
+        };
+        string dir = Path.Combine(Path.GetTempPath(), "ms5b_test_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string db = Path.Combine(dir, "game_database.db");
+        File.Copy(Path.Combine(Application.streamingAssetsPath, "game_database.db"), db);
+
+        var previous = types.ToDictionary(t => t, t => t.GetField("_instance", StaticField).GetValue(null));
+        var host = new GameObject("Ms5bTest_Host");
+        host.SetActive(false); // Awake tidak berjalan
+        try
+        {
+            foreach (var t in types)
+            {
+                var c = host.AddComponent(t);
+                if (t == typeof(DatabaseManager)) t.GetField("dbPath", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(c, db);
+                t.GetField("_instance", StaticField).SetValue(null, c);
+            }
+            body(new Runtime
+            {
+                game = host.GetComponent<GameManager>(), stats = host.GetComponent<PlayerStats>(), social = host.GetComponent<SocialManager>(),
+                flags = host.GetComponent<FlagManager>(), promises = host.GetComponent<PromiseManager>(), save = host.GetComponent<SaveManager>(),
+                endings = host.GetComponent<RelationshipProgressionManager>(), dialogue = host.GetComponent<DialogueManager>(), dataset = _dataset
+            });
+        }
+        finally
+        {
+            host.GetComponent<DatabaseManager>()?.CloseConnection();
+            foreach (var kv in previous) kv.Key.GetField("_instance", StaticField).SetValue(null, kv.Value);
+            UnityEngine.Object.DestroyImmediate(host);
+            System.Data.SQLite.SQLiteConnection.ClearAllPools();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+}
+#endif
