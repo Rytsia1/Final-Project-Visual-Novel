@@ -79,6 +79,9 @@ public class ArcGateAndEndingE1ReachabilityTests
         return report.finalFlags.TryGetValue(flag, out int v) && v >= 1;
     }
 
+    private static string BeatCell(SimRunReport r, string beat, int eventId) =>
+        HasFlag(r, beat + "_done") ? $"OK({FindEventDay(r, eventId)})" : (HasFlag(r, beat + "_missed") ? "MISS" : "-");
+
     private static int FindEventDay(SimRunReport report, int eventId)
     {
         for (int i = 0; i < report.eventLog.Count; i++)
@@ -148,12 +151,12 @@ public class ArcGateAndEndingE1ReachabilityTests
         // Susun laporan audit terstruktur
         var sb = new StringBuilder();
         sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG ===");
-        sb.AppendLine($"Config aktif: ea1_min_gx={_cfg.Ea1MinGx}, ea2_min_gx={_cfg.Ea2MinGx}, ea3_min_gx={_cfg.Ea3MinGx}, ms2_at_min={_cfg.Ms2AtMin}, ms2_ap_min={_cfg.Ms2ApMin}");
+        sb.AppendLine($"Config aktif: ea1_min_gx={_cfg.Ea1MinGx}, ea2_min_gx={_cfg.Ea2MinGx}, ea3_min_gx={_cfg.Ea3MinGx}, ym1_min_gx={_cfg.Ym1MinGx}, ym2_min_gx={_cfg.Ym2MinGx}, ym3_min_gx={_cfg.Ym3MinGx}, ms2_at_min={_cfg.Ms2AtMin}, ms2_ap_min={_cfg.Ms2ApMin}");
         sb.AppendLine();
 
-        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3) & ENDING E1 (HARI 60) ---");
-        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock");
-        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+---------");
+        sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3) & ENDING E1 (HARI 60) ---");
+        sb.AppendLine("Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H)");
+        sb.AppendLine("------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------");
 
         foreach (var item in runs)
         {
@@ -174,13 +177,13 @@ public class ArcGateAndEndingE1ReachabilityTests
                 $"{ea1,-6} | {ea2,-6} | {ea3,-6} | {miss,-4} | " +
                 $"{e1All,-12} | {e1Peer,-13} | " +
                 $"{(r.utsPassed ? "PASS" : "FAIL"),-4} | " +
-                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8}");
+                $"{r.burnoutCount,7} | {r.maxConsecutiveSoftlockDays,8} | {BeatCell(r, "ym1", 1530),-6} | {BeatCell(r, "ym2", 1531),-6} | {BeatCell(r, "ym3", 1532),-6}");
         }
 
         sb.AppendLine();
         sb.AppendLine("--- TABEL 2: KURVA GUANXI PER-NPC PADA JENDELA BEAT ARC MENDATANG (101 XB / 102 LH / 103 YM / 104 EA) ---");
-        sb.AppendLine("Jendela acuan: H13(EA1), H24(EA2), H25(YM1), H31(XB1), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H60(E1)");
-        int[] milestoneDays = { 13, 24, 25, 31, 41, 43, 48, 50, 60 };
+        sb.AppendLine("Jendela acuan: H13(EA1), H24(EA2), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H55(YM3), H60(E1)");
+        int[] milestoneDays = { 13, 24, 25, 26, 31, 38, 41, 43, 48, 50, 55, 60 };
 
         foreach (var item in runs)
         {

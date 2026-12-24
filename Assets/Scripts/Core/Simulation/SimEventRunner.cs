@@ -510,7 +510,7 @@ namespace Tokimemo.Simulation
         public static void TraverseDialogue(int eventId, int startNodeId, SimEventRuntime rt, List<int> chosenOptionIds = null)
         {
             int currentNodeId = startNodeId;
-            for (int hop = 0; hop < 128 && currentNodeId > 0; hop++)
+            for (int hop = 0; hop < 256 && currentNodeId > 0; hop++)
             {
                 if (!rt.dataset.nodesById.TryGetValue(currentNodeId, out var node))
                     break;
@@ -590,6 +590,10 @@ namespace Tokimemo.Simulation
                 if (nodeId == 16873) { var pick = FindFirstId(visible, 16821); if (pick != null) return pick; }
                 if (nodeId == 16877) { var pick = FindFirstId(visible, 16831); if (pick != null) return pick; }
             }
+            // Arc Yang Mei: YM1 1C/2A/3A (sketsa 1S B), YM2 1A/2A/3B/4C, YM3 1A/2C/3F C atau 3S C/4C/5A
+            if (eventId == 1530) { var pick = FindFirstId(visible, 17603, 17604, 17608, 17610); if (pick != null) return pick; }
+            if (eventId == 1531) { var pick = FindFirstId(visible, 17801, 17804, 17808, 17812); if (pick != null) return pick; }
+            if (eventId == 1532) { var pick = FindFirstId(visible, 18001, 18006, 18011, 18012, 18015, 18018, 18021); if (pick != null) return pick; }
             // ST-MS3 (1502/1520/1521, Lampiran E S14): 1B (jujur), 2A, 3B, 4=penolong pertama tersedia, 5A, 6A
             if (eventId == 1502)
             {

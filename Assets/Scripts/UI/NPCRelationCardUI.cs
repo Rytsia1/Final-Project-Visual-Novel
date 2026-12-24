@@ -63,15 +63,16 @@ public class NPCRelationCardUI : MonoBehaviour
         if (txtNpcRole != null)
         {
             string baseRole = role ?? "";
+            string arc = data.npcId == 103 ? "ym" : "ea";
             string arcBadge = FlagManager.Instance != null
                 ? FormatArcBadge(
                     data.npcId,
-                    FlagManager.Instance.GetFlag("ea1_done", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea1_missed", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea2_done", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea2_missed", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea3_done", 0) >= 1,
-                    FlagManager.Instance.GetFlag("ea3_missed", 0) >= 1)
+                    FlagManager.Instance.GetFlag(arc + "1_done", 0) >= 1,
+                    FlagManager.Instance.GetFlag(arc + "1_missed", 0) >= 1,
+                    FlagManager.Instance.GetFlag(arc + "2_done", 0) >= 1,
+                    FlagManager.Instance.GetFlag(arc + "2_missed", 0) >= 1,
+                    FlagManager.Instance.GetFlag(arc + "3_done", 0) >= 1,
+                    FlagManager.Instance.GetFlag(arc + "3_missed", 0) >= 1)
                 : null;
             txtNpcRole.text = string.IsNullOrEmpty(arcBadge) ? baseRole : $"{baseRole} · {arcBadge}";
 
@@ -150,7 +151,7 @@ public class NPCRelationCardUI : MonoBehaviour
         bool ea2Done, bool ea2Missed,
         bool ea3Done, bool ea3Missed)
     {
-        if (npcId != 104) return null;
+        if (npcId != 103 && npcId != 104) return null;
         if (ea3Done) return "Arc 3/3";
         if (ea2Done && ea3Missed) return "Arc 2/3 (Sebagian)";
         if (ea2Done) return "Arc 2/3";
