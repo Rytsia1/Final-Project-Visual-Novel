@@ -9,7 +9,7 @@ using Tokimemo.Simulation;
 /// Kasus T1-T19 Lampiran D st_ym3_pameran.md.
 /// </summary>
 [TestFixture]
-public class Fase7uStYm3YangMeiBvaTests : YangMeiArcTestBase
+public class Fase7uStYm3YangMeiBvaTests : ArcBvaTestBase
 {
     private static readonly string[] FotoJanji = { "ym1_jalur_foto", "ym1_foto_janji" };
     private static readonly string[] FotoTanpaJanji = { "ym1_jalur_foto", "ym1_foto_tanpa_janji" };

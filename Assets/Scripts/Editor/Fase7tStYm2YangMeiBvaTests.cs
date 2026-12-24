@@ -6,7 +6,7 @@ using Tokimemo.Simulation;
 
 /// <summary>Verifikasi Fase 7t: ST-YM2 Cuaca (1531, fallback 1536) dan tambal 1003. Kasus T1-T16 Lampiran D st_ym2_cuaca.md.</summary>
 [TestFixture]
-public class Fase7tStYm2YangMeiBvaTests : YangMeiArcTestBase
+public class Fase7tStYm2YangMeiBvaTests : ArcBvaTestBase
 {
     private SimEventRuntime Eligible(SimEventDataset ds, params string[] flags) =>
         NewRuntime(ds, 38, SimTimeBlock.Siang, _cfg.Ym2MinGx, flags.Append("ym1_done").ToArray());

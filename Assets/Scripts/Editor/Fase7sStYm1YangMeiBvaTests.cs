@@ -8,7 +8,7 @@ using UnityEngine;
 
 /// <summary>Verifikasi Fase 7s: ST-YM1 Ruang Latihan (1530, fallback 1535). Kasus T1-T25 Lampiran D st_ym1_ruang_latihan.md.</summary>
 [TestFixture]
-public class Fase7sStYm1YangMeiBvaTests : YangMeiArcTestBase
+public class Fase7sStYm1YangMeiBvaTests : ArcBvaTestBase
 {
     private SimEventRuntime Eligible(SimEventDataset ds, params string[] flags) =>
         NewRuntime(ds, 26, SimTimeBlock.Siang, _cfg.Ym1MinGx, flags);
@@ -74,7 +74,7 @@ public class Fase7sStYm1YangMeiBvaTests : YangMeiArcTestBase
 
     /// <summary>
     /// T7/T8: naskah meminta satu story event per hari untuk dua arc. Engine hanya memisahkan arc dari main story,
-    /// jadi YM1 (Siang) dan EA2 (Malam) sama-sama maju di H28, dan LH1 belum ada. Tes ini mengunci perilaku yang ada.
+    /// jadi YM1 (Siang) dan EA2 (Malam) sama-sama maju di H28. LH1 (Malam H25/H27/H28) tidak pernah berebut blok dengan YM1. Tes ini mengunci perilaku yang ada.
     /// </summary>
     [Test]
     public void StYm1_SharingADayWithOtherStoryEvents_T7_T8()
@@ -88,7 +88,9 @@ public class Fase7sStYm1YangMeiBvaTests : YangMeiArcTestBase
         Assert.IsTrue(Fires(rt, 1530, 28, SimTimeBlock.Siang), "T7: YM1 maju di H28 Siang.");
         Assert.IsTrue(Fires(rt, 1511, 28, SimTimeBlock.Malam), "T7: EA2 tetap maju di H28 Malam (perilaku engine sekarang).");
 
-        Assert.IsFalse(_dataset.events.Any(e => e.eventTitle.StartsWith("ST-LH1")), "T8: LH1 belum ada; tinjau ulang aturan penentu bila ditambahkan.");
+        var lh1 = _dataset.eventsById[1540];
+        Assert.AreEqual("Malam", lh1.timeBlock.ToString(), "T8: LH1 di Malam, YM1 di Siang.");
+        Assert.IsFalse(Fires(NewRuntime(Only(1540), 29, SimTimeBlock.Malam, 60), 1540, 29, SimTimeBlock.Malam), "T8: LH1 tidak punya jendela H29.");
         Assert.IsTrue(Fires(NewRuntime(ds, 29, SimTimeBlock.Siang, _cfg.Ym1MinGx), 1530, 29, SimTimeBlock.Siang));
 
         // Aturan yang memang ada: main story di hari yang sama menunda arc

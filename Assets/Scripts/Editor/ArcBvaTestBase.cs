@@ -9,10 +9,13 @@ using NUnit.Framework;
 using Tokimemo.Simulation;
 using UnityEngine;
 
-/// <summary>Alat bersama tiga fixture arc Yang Mei (Fase 7s/7t/7u): muat DB, jalankan event, enumerasi seluruh pilihan.</summary>
-public abstract class YangMeiArcTestBase
+/// <summary>Alat bersama fixture arc karakter (Yang Mei 7s-7u, Li Haoran 7v-7w): muat DB, jalankan event, enumerasi seluruh pilihan.</summary>
+public abstract class ArcBvaTestBase
 {
     protected const int Ym = 103;
+    /// <summary>NPC dan blok utama arc yang diuji.</summary>
+    protected virtual int Npc => Ym;
+    protected virtual SimTimeBlock Block => SimTimeBlock.Siang;
     protected static readonly string[] NameFlags = { "d6_nama_ucap", "d6_nama_tanya", "d6_nama_canda", "d6_nama_duatangan", "d6_nama_perbaiki" };
 
     protected BalanceConfig _cfg;
@@ -76,7 +79,7 @@ public abstract class YangMeiArcTestBase
         state.timeBlock = block;
         state.mh = 60;
         state.globalRumorLevel = 0;
-        var rel = state.FindRelation(Ym);
+        var rel = state.FindRelation(Npc);
         rel.affectionState = 1;
         rel.guanxiScore = gx;
         rel.lonelinessMeter = 10;
@@ -96,7 +99,7 @@ public abstract class YangMeiArcTestBase
     }
 
     protected static bool Has(SimEventRuntime rt, string flag) => rt.flags.TryGetValue(flag, out int v) && v >= 1;
-    protected static int Gx(SimEventRuntime rt) => rt.state.FindRelation(Ym).guanxiScore;
+    protected int Gx(SimEventRuntime rt) => rt.state.FindRelation(Npc).guanxiScore;
 
     protected static List<SimEventLogRecord> Fire(SimEventRuntime rt, int day, SimTimeBlock block)
     {
@@ -185,16 +188,16 @@ public abstract class YangMeiArcTestBase
         var ds = Only(eventId);
         bool F(Action<SimEventRuntime> edit)
         {
-            var rt = NewRuntime(ds, day, SimTimeBlock.Siang, gate, prereq);
+            var rt = NewRuntime(ds, day, Block, gate, prereq);
             edit(rt);
-            return Fires(rt, eventId, day, SimTimeBlock.Siang);
+            return Fires(rt, eventId, day, Block);
         }
-        Assert.IsFalse(F(r => r.state.FindRelation(Ym).guanxiScore = gate - 1), $"T1: GX {gate - 1} tidak boleh memicu {eventId}.");
+        Assert.IsFalse(F(r => r.state.FindRelation(Npc).guanxiScore = gate - 1), $"T1: GX {gate - 1} tidak boleh memicu {eventId}.");
         Assert.IsTrue(F(r => { }), $"T1: GX {gate} wajib memicu {eventId}.");
         Assert.IsTrue(F(r => r.state.globalRumorLevel = 1), "T2: rumor 1 tetap memicu.");
         Assert.IsFalse(F(r => r.state.globalRumorLevel = 2), "T2: rumor 2 menahan.");
-        Assert.IsTrue(F(r => r.state.FindRelation(Ym).lonelinessMeter = 39), "T3: LN 39 tetap memicu.");
-        Assert.IsFalse(F(r => r.state.FindRelation(Ym).lonelinessMeter = 40), "T3: LN 40 menahan.");
+        Assert.IsTrue(F(r => r.state.FindRelation(Npc).lonelinessMeter = 39), "T3: LN 39 tetap memicu.");
+        Assert.IsFalse(F(r => r.state.FindRelation(Npc).lonelinessMeter = 40), "T3: LN 40 menahan.");
         Assert.IsFalse(F(r => r.state.mh = 14), "T4: MH 14 (Menarik Diri) menahan.");
         Assert.IsTrue(F(r => r.state.mh = 15), "T4: MH 15 memicu.");
     }
