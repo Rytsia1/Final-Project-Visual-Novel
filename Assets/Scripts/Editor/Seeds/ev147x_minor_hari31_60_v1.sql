@@ -63,7 +63,7 @@ INSERT INTO tbl_dialogue_nodes (
 -- ==================== 1475 HARI 57 MALAM: PETIR (16075-16089) ====================
 (16075, 16075, 'EV1475_01', '', 'Petir pertama datang pukul sembilan lewat sedikit. Tidak keras, tapi jendela bergetar.', '', 16076, 0, 0, 0, 0, 10, '', 0, ''),
 (16076, 16076, 'EV1475_R1', '', '', '', 16077, 0, 0, 0, 0, 10, 'GX:103 >= @companion_min_guanxi', 16080, ''),
-(16077, 16077, 'EV1475_YM1', '', 'Ponselku menyala hampir bersamaan.', 'Assets/Character/Yang Mei/Yang Mei.png', 16078, 0, 103, 0, 0, 10, '', 0, ''),
+(16077, 16077, 'EV1475_YM1', '', 'Ponselku menyala hampir bersamaan.', 'Assets/Character/Yang Mei/Yang Mei.png', 16086, 0, 103, 0, 0, 10, '', 0, ''),
 (16078, 16078, 'EV1475_YM2', 'Yang Mei (Tongxin)', '……\n打雷了。 *(Dǎ léi le. — "Petir.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16079, 0, 103, 0, 0, 10, '', 0, ''),
 (16079, 16079, 'EV1475_YM3', '', 'Dia tidak menulis lebih dari itu. Aku tahu dia tidak akan.', 'Assets/Character/Yang Mei/Yang Mei.png', 16080, 0, 103, 0, 0, 10, '', 0, ''),
 (16080, 16080, 'EV1475_CH', '', '', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
@@ -72,6 +72,11 @@ INSERT INTO tbl_dialogue_nodes (
 (16083, 16083, 'EV1475_A_FAIL', 'Yang Mei (Tongxin)', '好。 *(Hǎo. — "Baik.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 0, 0, 103, 0, 0, 10, '', 0, ''),
 (16084, 16084, 'EV1475_B1', '', 'Aku tidak ingin mengganggu seseorang yang sedang menahan napas. Aku menaruh ponsel di dada, dan petir terus berbunyi sampai lewat tengah malam.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (16085, 16085, 'EV1475_C1', '', 'Aku menutup tirai dan menyalakan musik. Suara hujan tersisa sebagai desir halus di bawah lagu.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+-- Varian setelah ST-YM3 (Lampiran F st_ym3_pameran.md); tanpa ym3_done alur lama 16078-16079 tetap
+(16086, 16086, 'EV1475_R_YM3', '', '', '', 16087, 0, 0, 0, 0, 10, 'FLAG:ym3_done', 16078, ''),
+(16087, 16087, 'EV1475_YM3D1', 'Yang Mei (Tongxin)', '打雷了。 *(Dǎ léi le. — "Petir.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16088, 0, 103, 0, 0, 10, '', 0, ''),
+(16088, 16088, 'EV1475_YM3D2', 'Yang Mei (Tongxin)', '这个是 E。 *(Zhège shì E. — "Yang ini E.")*', 'Assets/Character/Yang Mei/Yang Mei.png', 16089, 0, 103, 0, 0, 10, '', 0, ''),
+(16089, 16089, 'EV1475_YM3D3', '', 'Beberapa detik kemudian: ''也不准。'' (Yě bù zhǔn. — ''Sumbang juga.'')', 'Assets/Character/Yang Mei/Yang Mei.png', 16080, 0, 103, 0, 0, 10, '', 0, ''),
 
 -- ==================== 1476 HARI 46 PAGI: PAGI MULAI DINGIN (16090-16104) ====================
 (16090, 16090, 'EV1476_01', '', 'Napasku mengepul untuk pertama kalinya di luar ruangan. Aku mengira itu asap dari kedai sarapan, tapi bukan. Di jalan menuju gedung kuliah, mahasiswa lain sudah berganti jaket tebal. Aku masih memakai jaket tipis dari Surabaya.', '', 16091, 0, 0, 0, 0, 10, '', 0, ''),

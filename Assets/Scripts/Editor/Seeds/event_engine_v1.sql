@@ -66,11 +66,17 @@ WHERE event_id IN (6, 7);
 
 UPDATE tbl_events
 SET priority = 60,
-    condition_expr = '!AWAY:103'
+    condition_expr = '!AWAY:103 && DAY <= 33'
 WHERE event_id = 1003;
 
+-- 1003 hanya sebelum ST-YM2 (H38); teks 7302 dari Lampiran F st_ym2_cuaca.md (opsi, flag, dan angka tetap)
+UPDATE tbl_dialogue_nodes
+SET dialogue_text = 'Dia tidak mengatakan apa-apa sampai lagunya hampir habis. ''Ini apa?'' ''Gamelan.'' Dia mengangguk, lalu memutarnya lagi dari awal. Kilat berikutnya tetap membuat bahunya naik.'
+WHERE node_id = 7302;
+
 UPDATE tbl_events SET condition_expr = '!AWAY:102' WHERE event_id = 8;
-UPDATE tbl_events SET condition_expr = '!AWAY:103' WHERE event_id = 10;
+-- Event 10 berhenti di H54, sebelum pameran ST-YM3 (H55-56)
+UPDATE tbl_events SET condition_expr = '!AWAY:103', max_day = 54 WHERE event_id = 10;
 
 -- 6. Nonaktifkan event lama yang bentrok dengan naskah EV-01/EV-02/Hari 4 (07_EVENT.md 6.6, K1-K4)
 --    Baris tidak dihapus sesuai aturan README, hanya is_enabled = 0.
