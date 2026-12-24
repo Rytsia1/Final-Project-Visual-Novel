@@ -149,6 +149,14 @@ public class Fase7jPintuArcBvaTests
         var f4Next = SimEventRunner.TryTrigger(rt4, EventTriggerPoint.BLOCK_START);
         Assert.IsFalse(f4Next.Any(x => x.eventId == 1492 || x.eventId == 1493), "Kasus 4: 1492/1493 ONCE tidak boleh terpicu ulang.");
 
+        // Prioritas 51 (24 Des 2026): pintu menang atas ajakan Tongxin 1410-1412 (50); ajakan menyusul di hari berikutnya
+        var rtAjakan = NewRuntime(39, SimTimeBlock.Siang);
+        foreach (var rel in rtAjakan.state.relations) { rel.affectionState = 1; rel.guanxiScore = _cfg.CompanionMinGuanxi; }
+        rtAjakan.completedEvents.Add(1493);
+        Assert.AreEqual(1492, SimEventRunner.TryTrigger(rtAjakan, EventTriggerPoint.BLOCK_START)[0].eventId, "Pintu 1492 menang atas ajakan Tongxin.");
+        rtAjakan.state.day = 40;
+        Assert.AreEqual(1410, SimEventRunner.TryTrigger(rtAjakan, EventTriggerPoint.BLOCK_START)[0].eventId, "Ajakan Tongxin tetap datang sesudah pintu selesai.");
+
         // Kasus 5: 1494 di H28 (Minggu) -> tidak terpicu
         var rt5 = NewRuntime(28, SimTimeBlock.Siang);
         SetKnown(rt5.state, 101, true);

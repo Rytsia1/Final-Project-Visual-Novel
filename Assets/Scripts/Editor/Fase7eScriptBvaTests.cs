@@ -334,6 +334,7 @@ public class Fase7eScriptBvaTests
 
         // Kasus 9: 1411 diterima (FORCE_ACTIVITY_NEXT_BLOCK:SO-06:npc=103:cancel=15418), pemain Sakit di Malam -> batal tanpa penalti & node 15418 "Please rest well"
         var rt1411 = NewRuntime(day: 10, block: SimTimeBlock.Siang);
+        rt1411.completedEvents.Add(1490); // pintu arc (P=51) sudah tayang di H9
         rt1411.state.FindRelation(103).affectionState = 0;
         rt1411.state.FindRelation(103).guanxiScore = _cfg.CompanionMinGuanxi;
         rt1411.policy.pickOptionOverride = (eid, nid, opts, s, c) => eid == 1411 ? 15401 : (int?)null;

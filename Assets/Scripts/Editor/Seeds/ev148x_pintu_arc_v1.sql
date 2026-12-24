@@ -159,6 +159,7 @@ INSERT INTO tbl_dialogue_options (
 (16313, 16314, 16314, '[Pergi sebelum dia sadar ada orang]', 16320, 16320, NULL, 0, 0, 0, 0, 'dr_xb2_pergi', 'dr_xb2_pergi', 1, 1, '', '', '');
 
 -- ==================== REGISTRASI EVENT 1490-1495 ====================
+-- Prioritas 51 (24 Des 2026): di atas ajakan Tongxin 1410-1412 dan 1002 (50), supaya pintu tidak selalu kalah
 INSERT OR REPLACE INTO tbl_events (
     event_id, event_title, npc_id, min_day, max_day, time_block, day_type,
     min_lang, min_etiq, min_mh, max_mh, min_ph, max_ph, min_theory, min_practice,
@@ -170,31 +171,31 @@ INSERT OR REPLACE INTO tbl_events (
     on_start_action, on_complete_action, is_enabled
 ) VALUES
 (1490, 'Pintu Arc: Tawaran yang Ditolak', 104, 9, 11, 'Siang', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16210, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16210, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 9 && DAY <= 11 && KNOWN:104', '', '', 1),
 
 (1491, 'Pintu Arc: Ruang Latihan', 103, 14, 17, 'Siang', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16230, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16230, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 14 && DAY <= 17 && KNOWN:103', '', '', 1),
 
 (1492, 'Pintu Arc: Yang Tidak Pernah Minta', 104, 37, 40, 'Siang', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16250, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16250, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 37 && DAY <= 40 && KNOWN:104', '', '', 1),
 
 (1493, 'Pintu Arc: Tiga Permintaan Sekaligus', 102, 37, 41, 'Siang', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16270, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16270, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 37 && DAY <= 41 && KNOWN:102', '', '', 1),
 
 (1494, 'Pintu Arc: Pintu yang Tidak Tertutup', 101, 26, 29, 'Siang', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16290, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16290, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 26 && DAY <= 29 && DAY != 28 && KNOWN:101', '', '', 1),
 
 (1495, 'Pintu Arc: Dari Ruang Musik', 101, 41, 43, 'Malam', 'Any',
- 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 50, 16310, 0, 0,
+ 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16310, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 41 && DAY <= 43 && KNOWN:101', '', '', 1);
