@@ -1,27 +1,27 @@
 ﻿=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG ===
-Config aktif: ea1_min_gx=30, ea2_min_gx=45, ea3_min_gx=60, ym1_min_gx=30, ym2_min_gx=45, ym3_min_gx=60, ms2_at_min=38, ms2_ap_min=36
+Config aktif: ea1_min_gx=30, ea2_min_gx=45, ea3_min_gx=60, ym1_min_gx=30, ym2_min_gx=45, ym3_min_gx=60, lh1_min_gx=30, lh2_min_gx=45, ms2_at_min=38, ms2_ap_min=36
 
---- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3) & ENDING E1 (HARI 60) ---
-Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H)
-------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------
-Balanced                |  90/95        | 100/90  | 100/100/100 | 100 | OK(14) | OK(24) | OK(42) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0 | OK(26) | OK(38) | OK(56)
-PureAcademic            |  22/21        |  11/7   |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |      41 |        0 | MISS   | -      | -     
-PureSocial              | 100/100       |  99/98  |  99/ 98/99  |  95 | OK(14) | OK(26) | MISS   | EA3  | YA (3/4)     | YA (3/3)      | FAIL |      33 |        0 | OK(26) | OK(38) | MISS  
-Penyendiri              |  17/17        |  11/7   |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |       1 |        0 | MISS   | -      | -     
-CasualBalanced          |  85/85        | 100/90  |  99/ 99/100 | 100 | OK(13) | OK(24) | OK(41) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0 | OK(26) | OK(38) | OK(55)
-FocusNpc_104_Edelweiss  | 100/100       | 100/100 |  99/ 98/99  |  99 | OK(13) | OK(24) | OK(41) | -    | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0 | OK(26) | MISS   | -     
-FocusNpc_102_Haoran     |  45/45        |  72/62  |  42/ 41/25  |   0 | OK(13) | OK(24) | MISS   | EA3  | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0 | MISS   | -      | -     
+--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2) & ENDING E1 (HARI 60) ---
+Profil                  | GX104 H13/H14 | H24/H28 | H41/H42/H48 | H60 | EA1(H) | EA2(H) | EA3(H) | Miss | E1 All(>=50) | E1 Peer(>=50) | UTS  | Burnout | Softlock | YM1(H) | YM2(H) | YM3(H) | LH1(H) | LH2(H)
+------------------------+---------------+---------+-------------+-----+--------+--------+--------+------+--------------+---------------+------+---------+----------+--------+--------+--------+--------+--------
+Balanced                |  90/95        | 100/90  | 100/100/100 | 100 | OK(14) | OK(24) | OK(42) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0 | OK(26) | OK(38) | OK(56) | OK(25) | OK(43)
+PureAcademic            |  22/21        |  11/7   |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |      41 |        0 | MISS   | -      | -      | MISS   | -     
+PureSocial              | 100/100       |  99/98  |  99/ 99/99  |  95 | OK(14) | OK(26) | OK(42) | -    | YA (3/4)     | YA (3/3)      | FAIL |      33 |        0 | OK(26) | OK(38) | MISS   | OK(27) | OK(43)
+Penyendiri              |  17/17        |  11/7   |   0/  0/0   |   0 | MISS   | -      | -      | EA1  | TIDAK (0/4)  | TIDAK (0/3)   | PASS |       1 |        0 | MISS   | -      | -      | MISS   | -     
+CasualBalanced          |  85/85        | 100/90  | 100/100/100 | 100 | OK(13) | OK(24) | OK(41) | -    | YA (4/4)     | YA (3/3)      | PASS |       0 |        0 | OK(26) | OK(38) | OK(55) | OK(25) | OK(43)
+FocusNpc_104_Edelweiss  | 100/100       | 100/100 |  99/ 98/99  |  99 | OK(13) | OK(24) | OK(41) | -    | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0 | OK(26) | MISS   | -      | MISS   | -     
+FocusNpc_102_Haoran     |  45/45        |  72/62  |  42/ 41/25  |   0 | OK(13) | OK(24) | MISS   | EA3  | TIDAK (1/4)  | TIDAK (1/3)   | PASS |       0 |        0 | MISS   | -      | -      | OK(25) | OK(43)
 
 --- TABEL 2: KURVA GUANXI PER-NPC PADA JENDELA BEAT ARC MENDATANG (101 XB / 102 LH / 103 YM / 104 EA) ---
-Jendela acuan: H13(EA1), H24(EA2), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H55(YM3), H60(E1)
+Jendela acuan: H13(EA1), H24(EA2), H25(LH1), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(LH2), H48(EA3 cad.), H50(XB2), H55(YM3), H60(E1)
 
 [Balanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=32 AvgGX=88.8 MaxRumor=0
   Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
   H13  |            25 |            36 |           85 |            90 |  59.0 |     0 |     0
   H24  |            25 |            90 |           75 |           100 |  72.5 |    20 |     0
-  H25  |            25 |            90 |           88 |            90 |  73.3 |    10 |     0
-  H26  |            25 |            80 |           92 |            90 |  71.8 |    10 |     0
-  H31  |            50 |            93 |           92 |            90 |  81.3 |    25 |     0
+  H25  |            25 |            94 |           75 |            90 |  71.0 |    15 |     0
+  H26  |            25 |            84 |           79 |            90 |  69.5 |    10 |     0
+  H31  |            50 |            84 |           69 |           100 |  75.8 |    20 |     0
   H38  |            50 |           100 |          100 |           100 |  87.5 |    10 |     0
   H41  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
   H43  |            50 |           100 |          100 |           100 |  87.5 |    10 |     0
@@ -45,20 +45,20 @@ Jendela acuan: H13(EA1), H24(EA2), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(L
   H55  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
   H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
 
-[PureSocial] UTS=FAIL (AT:10/AP:36), H60 AT=1 AP=64 LP=33 AvgGX=72.3 MaxRumor=2
+[PureSocial] UTS=FAIL (AT:15/AP:36), H60 AT=15 AP=62 LP=32 AvgGX=72.3 MaxRumor=1
   Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
   H13  |            19 |            56 |          100 |           100 |  68.8 |     0 |     0
   H24  |             3 |            99 |           92 |            99 |  73.3 |    25 |     1
   H25  |             2 |            98 |           91 |            98 |  72.3 |    20 |     1
   H26  |             6 |            97 |           94 |            99 |  74.0 |    15 |     1
-  H31  |             0 |            96 |           97 |            99 |  73.0 |    15 |     1
+  H31  |             0 |            97 |           96 |            99 |  73.0 |    15 |     1
   H38  |             1 |            99 |           99 |            97 |  74.0 |    10 |     1
-  H41  |             0 |            99 |           99 |            99 |  74.3 |     5 |     2
-  H43  |             3 |            98 |           99 |            97 |  74.3 |    10 |     2
-  H48  |             0 |            99 |           99 |            99 |  74.3 |     5 |     2
-  H50  |             3 |            98 |           99 |            97 |  74.3 |    10 |     2
-  H55  |             0 |            99 |           99 |            99 |  74.3 |     5 |     2
-  H60  |             0 |            96 |           98 |            95 |  72.3 |    15 |     2
+  H41  |             0 |            99 |           99 |            99 |  74.3 |     5 |     1
+  H43  |             3 |            99 |           99 |            98 |  74.8 |     5 |     1
+  H48  |             0 |            99 |           99 |            99 |  74.3 |     5 |     1
+  H50  |             3 |            98 |           99 |            97 |  74.3 |    10 |     1
+  H55  |             0 |            99 |           99 |            99 |  74.3 |     5 |     1
+  H60  |             0 |            96 |           98 |            95 |  72.3 |    15 |     1
 
 [Penyendiri] UTS=PASS (AT:73/AP:79), H60 AT=91 AP=91 LP=32 AvgGX=0.0 MaxRumor=3
   Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
@@ -75,19 +75,19 @@ Jendela acuan: H13(EA1), H24(EA2), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(L
   H55  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
   H60  |             0 |             0 |            0 |             0 |   0.0 |   100 |     2
 
-[CasualBalanced] UTS=PASS (AT:59/AP:57), H60 AT=100 AP=100 LP=38 AvgGX=88.8 MaxRumor=0
+[CasualBalanced] UTS=PASS (AT:58/AP:55), H60 AT=100 AP=100 LP=38 AvgGX=88.8 MaxRumor=0
   Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
   H13  |            20 |            26 |           75 |            85 |  51.5 |    10 |     0
   H24  |            21 |            34 |           88 |           100 |  60.8 |    35 |     0
-  H25  |            25 |            47 |           88 |            90 |  62.5 |    30 |     0
-  H26  |            25 |            47 |           92 |            90 |  63.5 |    25 |     0
-  H31  |            50 |            55 |           82 |           100 |  71.8 |    25 |     0
-  H38  |            50 |            80 |          100 |           100 |  82.5 |    20 |     0
-  H41  |            50 |            93 |          100 |            99 |  85.5 |    10 |     0
-  H43  |            50 |            93 |          100 |            99 |  85.5 |    15 |     0
-  H48  |            50 |           100 |          100 |           100 |  87.5 |     5 |     0
-  H50  |            55 |           100 |          100 |           100 |  88.8 |    10 |     0
-  H55  |            55 |           100 |          100 |           100 |  88.8 |    15 |     0
+  H25  |            25 |            38 |           88 |            90 |  60.3 |    30 |     0
+  H26  |            25 |            28 |           92 |            90 |  58.8 |    25 |     0
+  H31  |            50 |            28 |           82 |           100 |  65.0 |    30 |     0
+  H38  |            50 |            48 |          100 |           100 |  74.5 |    20 |     0
+  H41  |            50 |            46 |          100 |           100 |  74.0 |    10 |     0
+  H43  |            50 |            50 |          100 |           100 |  75.0 |    15 |     0
+  H48  |            50 |            85 |          100 |           100 |  83.8 |     5 |     0
+  H50  |            55 |            85 |          100 |           100 |  85.0 |    10 |     0
+  H55  |            55 |            98 |          100 |           100 |  88.3 |    15 |     0
   H60  |            55 |           100 |          100 |           100 |  88.8 |    25 |     0
 
 [FocusNpc_104_Edelweiss] UTS=PASS (AT:64/AP:56), H60 AT=94 AP=94 LP=41 AvgGX=31.5 MaxRumor=1
@@ -105,16 +105,16 @@ Jendela acuan: H13(EA1), H24(EA2), H26(YM1), H31(XB1), H38(YM2), H41(EA3), H43(L
   H55  |            25 |            10 |            7 |            99 |  35.3 |    95 |     1
   H60  |            20 |             5 |            2 |            99 |  31.5 |   100 |     1
 
-[FocusNpc_102_Haoran] UTS=PASS (AT:65/AP:60), H60 AT=94 AP=94 LP=42 AvgGX=23.0 MaxRumor=3
+[FocusNpc_102_Haoran] UTS=PASS (AT:64/AP:58), H60 AT=94 AP=94 LP=42 AvgGX=23.0 MaxRumor=3
   Hari | 101 Xiang Bai | 102 Li Haoran | 103 Yang Mei | 104 Edelweiss | AvgGX | MaxLN | Rumor
   H13  |            15 |            31 |           35 |            45 |  31.5 |    10 |     0
   H24  |            11 |            33 |           25 |            72 |  35.3 |    35 |     0
-  H25  |            11 |            46 |           25 |            62 |  36.0 |    30 |     0
-  H26  |            11 |            54 |           25 |            62 |  38.0 |    35 |     0
-  H31  |            36 |            64 |           25 |            62 |  46.8 |    60 |     0
-  H38  |            34 |            95 |           23 |            55 |  51.8 |    95 |     1
+  H25  |            11 |            37 |           25 |            62 |  33.8 |    30 |     0
+  H26  |            11 |            27 |           25 |            62 |  31.3 |    35 |     0
+  H31  |            36 |            37 |           25 |            62 |  40.0 |    60 |     0
+  H38  |            34 |            81 |           23 |            55 |  48.3 |    95 |     1
   H41  |            31 |            99 |           20 |            42 |  48.0 |   100 |     1
-  H43  |            29 |            97 |           18 |            40 |  46.0 |   100 |     1
+  H43  |            29 |            99 |           18 |            40 |  46.5 |   100 |     1
   H48  |            29 |            99 |           13 |            25 |  41.5 |   100 |     2
   H50  |            27 |            97 |           11 |            23 |  39.5 |   100 |     2
   H55  |            22 |            99 |            6 |            18 |  36.3 |   100 |     2

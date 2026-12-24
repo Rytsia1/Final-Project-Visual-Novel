@@ -1,0 +1,12 @@
+profile,run,avg_gx_h31,avg_gx_h60,min_mh,min_ph,burnout_first_day,burnout_count,max_rumor,max_rumor_first_day,rumor_l1_day,rumor_l2_day,rumor_l3_day,uts,lp_h60,ce_h60,at_h60,ap_h60,softlock,ea_beats,ending,g,j,r,uas,exploded,days_l1,days_l2,days_l3,ym1_day,ym2_day,ym3_day,gx103_h60,lh1_day,lh2_day,gx102_h60
+Balanced,setup_balancing,75.8,88.8,47,48,0,0,0,0,0,0,0,LULUS,32,100,100,100,0,3,END_E1,4,11,0,LULUS,TIDAK,0,0,0,26,38,56,100,25,43,100
+PureAcademic,setup_balancing,5.5,0.0,5,9,2,41,3,33,14,21,33,LULUS,57,0,98,100,0,0,END_E3,0,1,2,LULUS,YA,14,32,1,0,0,0,0,0,0,0
+PureSocial,setup_balancing,73.0,72.3,33,9,7,33,1,16,16,0,0,GAGAL,32,73,15,62,0,3,END_E2,3,5,1,GAGAL,TIDAK,45,0,0,26,38,0,98,27,43,96
+Penyendiri,setup_balancing,5.5,0.0,6,52,25,1,3,38,19,26,38,LULUS,32,12,100,100,0,0,END_E3,0,1,2,LULUS,YA,14,27,1,0,0,0,0,0,0,0
+Balanced,setup_arcgate,75.8,88.8,47,48,0,0,0,0,0,0,0,LULUS,32,100,100,100,0,3,END_E1,4,11,0,LULUS,TIDAK,0,0,0,26,38,56,100,25,43,100
+PureAcademic,setup_arcgate,5.5,0.0,5,9,2,41,3,33,14,21,33,LULUS,57,0,98,100,0,0,END_E3,0,1,2,LULUS,YA,14,32,1,0,0,0,0,0,0,0
+PureSocial,setup_arcgate,73.0,72.3,33,9,7,33,1,16,16,0,0,GAGAL,32,73,15,62,0,3,END_E2,3,5,1,GAGAL,TIDAK,45,0,0,26,38,0,98,27,43,96
+Penyendiri,setup_arcgate,5.5,0.0,6,52,25,1,3,38,19,26,38,LULUS,32,12,100,100,0,0,END_E3,0,1,2,LULUS,YA,14,27,1,0,0,0,0,0,0,0
+CasualBalanced,setup_arcgate,65.0,88.8,47,48,0,0,0,0,0,0,0,LULUS,38,91,100,100,0,3,END_E1,4,11,0,LULUS,TIDAK,0,0,0,26,38,55,100,25,43,100
+FocusNpc_104_Edelweiss,setup_arcgate,47.5,31.5,30,48,0,0,1,40,40,0,0,LULUS,41,83,100,100,0,3,END_E2,1,5,1,LULUS,TIDAK,21,0,0,26,0,0,2,0,0,5
+FocusNpc_102_Haoran,setup_arcgate,40.0,23.0,23,45,0,0,3,56,37,44,56,LULUS,42,67,100,100,0,2,END_E2,1,-1,1,LULUS,YA,11,12,1,0,0,0,0,25,43,89

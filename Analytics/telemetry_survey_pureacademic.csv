@@ -27,7 +27,7 @@ PureAcademic,25,Kamis,35,45,26,0,89,94,0,2.50,100,2,1,"Burnout|Sakit|Menarik Dir
 PureAcademic,26,Jumat,39,45,27,0,92,94,0,2.25,100,2,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","AK-01 -> EVT-1494 -> AK-03 -> AK-04",0,0,0,9,85,100,100,100,0,25,65,65
 PureAcademic,27,Sabtu,43,45,28,0,95,94,0,2.00,100,2,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1441 -> AK-01 -> AK-03 -> AK-04",0,0,0,8,85,100,100,100,0,30,70,70
 PureAcademic,28,Minggu,42,45,29,0,98,100,0,1.75,100,2,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1465 -> AK-05 -> AK-03 -> AK-04",0,0,0,7,95,100,100,100,5,35,75,75
-PureAcademic,29,Senin,46,45,30,0,98,100,0,1.50,100,2,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","AK-01 -> AK-03 -> EVT-1466 -> AK-04",0,0,0,6,95,100,100,100,10,40,80,80
+PureAcademic,29,Senin,46,45,30,0,98,100,0,1.50,100,2,1,"Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1545 -> AK-01 -> AK-03 -> EVT-1466 -> AK-04",0,0,0,6,95,100,100,100,10,40,80,80
 PureAcademic,30,Selasa,25,45,31,0,89,93,0,7.25,100,2,1,"Burnout|Sakit|Menarik Diri|Homesick|Brain Fog","Periode UTS (MH Akademik x1.31)","EVT-1001 -> AK-01 -> AK-02 -> AK-04",24,0,0,5,0,100,100,100,10,45,85,85
 PureAcademic,31,Rabu,12,30,34,0,91,93,0,5.50,100,2,0,"Sakit|Brain Fog","Normal","EVT-1114 -> AK-01 -> UR-06 -> AK-04",18,0,0,4,0,100,100,100,10,50,90,90
 PureAcademic,32,Kamis,9,5,35,1,91,95,0,5.00,100,2,0,"Sakit|Menarik Diri|Homesick|Brain Fog","Normal","IZ-01 -> AK-02 -> EVT-1535 -> AK-04",17,0,0,3,10,100,100,100,10,55,95,95

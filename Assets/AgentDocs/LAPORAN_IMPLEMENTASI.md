@@ -870,7 +870,7 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 - **Konfigurasi:** `ym1_min_gx = 30`, `ym2_min_gx = 45`, `ym3_min_gx = 60`.
 - **Tambalan event lama:** `1003` hanya sampai H33 dan saat Yang Mei hadir, teks node `7302` diganti; event `10` hanya sampai H54; `1475` punya varian pesan bila `ym3_done` (node `16086–16089`).
 - **Simulator dan HUD:** kebijakan pilihan default `1530–1532`; batas lompatan node 128 → 256; badge arc di kartu relasi untuk Yang Mei; kolom YM1–YM3 di laporan audit dan ekspor.
-- **Tes:** `Fase7sStYm1YangMeiBvaTests`, `Fase7tStYm2YangMeiBvaTests`, `Fase7uStYm3YangMeiBvaTests`, dasar bersama `YangMeiArcTestBase`; pemeriksaan tautan di `EventScheduleTests` diperluas sampai node `18299`.
+- **Tes:** `Fase7sStYm1YangMeiBvaTests`, `Fase7tStYm2YangMeiBvaTests`, `Fase7uStYm3YangMeiBvaTests`, dasar bersama `YangMeiArcTestBase` (sekarang `ArcBvaTestBase`); pemeriksaan tautan di `EventScheduleTests` diperluas sampai node `18299`.
 
 ### 28.3 Hasil Verifikasi
 - **EditMode:** **324 / 324 lolos**, 0 gagal, 0 dilewati (sebelumnya 301/301; 23 tes baru).
@@ -902,7 +902,7 @@ Sebelum perubahan ini, tiga tes lama gagal karena arc baru memakai slot Siang.
 | `ArcGateAndEndingE1ReachabilityTests`, `Fase7oStEa3EdelweissBvaTests` T28 | PureSocial wajib menyelesaikan EA3 | Boleh terlewat hanya bila rumor mencapai level 2; Balanced tetap wajib |
 
 ### 28.5 Beda Naskah dan Kode
-- **Event minor di blok yang sama:** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Engine mengizinkan event tambahan dalam satu pemicu, jadi keduanya tetap muncul sesudah event YM. Aturan engine tidak diubah.
+- **Event minor di blok yang sama (dikoreksi di Fase 7v):** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Di game memang begitu: `EventManager` berhenti sesudah satu event cerita. Hanya simulator (`SimEventRunner`) yang masih memutar event kedua di pemicu yang sama. Lihat 29.4.
 - **YM1 T7 dan T8:** engine tidak mencegah dua arc di hari yang sama, dan LH1 belum ada. Tes mencatat perilaku yang ada.
 - **YM1 T17:** naskah memakai batas LP 9/10, kode memakai `lp_tier1` = 25. Dipakai nilai kode.
 - **Judul lokasi adegan** di naskah adalah petunjuk panggung dan tidak dimasukkan sebagai dialog.
@@ -911,3 +911,47 @@ Sebelum perubahan ini, tiga tes lama gagal karena arc baru memakai slot Siang.
 - Play Mode belum dijalankan: tampilan dialog, badge, dan simpan/muat di tengah arc.
 - Latar: ruang latihan musik, koridor Gedung Seni, ruang alat, studio lantai empat (`bg_art_studio`), lobi pameran, ruang persiapan. Sementara memakai latar terdekat yang ada.
 - Potret: Tang Laoshi dan Lin Yue.
+
+---
+
+## 29. Fase 7v–7w: Implementasi Arc Li Haoran `ST-LH1`, `ST-LH2` (`1540`–`1541`)
+
+**Status 24 Des 2026: selesai, 338/338 tes lolos. Play Mode belum diuji.**
+
+### 29.1 Ringkasan Perubahan
+- **Seed baru:** `st_lh1_grup_kelas_v1.sql`, `st_lh2_malam_di_lab_v1.sql` (287 node di `18300–18699`, 20 opsi, event `1540`, `1541` dan fallback `1545`, `1546`), terdaftar di kedua menu migrasi. Teks naskah disalin apa adanya.
+- **Konfigurasi:** `lh1_min_gx = 30`, `lh2_min_gx = 45`.
+- **Simulator:** kebijakan pilihan default mengikuti pola Q11 terbanyak (halus): LH1 1C/2A/3A, LH2 1A/2B/3A. Naskah tidak menentukan ini.
+- **Audit dan ekspor:** kolom LH1, LH2, dan Guanxi Haoran H60.
+- **Tidak perlu diubah:** `MS3_JALUR`, `MS4_INIT`, `MS5_INIT`, dan `EndingRules.ArcBeatFlags` sudah membaca `lh1_done` / `lh2_done`.
+- **Tes:** `Fase7vStLh1LiHaoranBvaTests`, `Fase7wStLh2LiHaoranBvaTests`. `YangMeiArcTestBase` diganti nama menjadi `ArcBvaTestBase` karena dipakai dua arc. Tes YM1 T8 diperbarui: dulu memastikan LH1 belum ada, sekarang memastikan LH1 tidak berebut blok dengan YM1.
+- **Keputusan:** semua default Lampiran E kedua naskah dipakai. Naskah LH1 dipindah ke `events/`.
+
+### 29.2 Hasil Verifikasi
+- **EditMode:** **338 / 338 lolos**, 0 gagal, 0 dilewati (sebelumnya 324; 14 tes baru). Tidak ada tes lama yang dilonggarkan.
+- **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues` (lihat 28.3). Tidak ada baris lama yang berubah di tabel node, opsi, event, dan config.
+- **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
+
+### 29.3 Ekspor Tujuh Profil (`Analytics/2026-12-24-arc-li-haoran/`, dibanding `2026-12-24-arc-yang-mei/`)
+
+| Profil | LH1 / LH2 | GX Haoran H60 | G | J | R | Burnout | UTS | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Balanced | H25 / H43 | 100 | 4 | 11 | 0 | 0 | LULUS | E1 |
+| CasualBalanced | H25 / H43 | 100 | 4 | 14 → 11 | 0 | 0 | LULUS | E1 |
+| PureSocial | H27 / H43 | 96 | 3 | 5 | 2 → 1 | 33 | GAGAL | **E3 → E2** |
+| FocusNpc_102 | H25 / H43 | 89 | 1 | 1 → −1 | 1 | 0 | LULUS | E2 |
+| FocusNpc_104 | terlewat | 5 | 1 | 5 | 1 | 0 | LULUS | E2 |
+| PureAcademic | terlewat | 0 | 0 | 1 | 2 | 41 | LULUS | E3 |
+| Penyendiri | terlewat | 0 | 0 | 1 | 2 | 1 | LULUS | E3 |
+
+Softlock 0 di semua profil. PureSocial kembali menyelesaikan EA3 dan rumornya paling tinggi 1, seperti sebelum arc Yang Mei. Hasil profil ini peka terhadap pergeseran satu slot, jadi kelonggaran tes di 28.4 dibiarkan walau sekarang tidak terpakai.
+
+### 29.4 Beda Naskah dan Kode
+- **Simulator memutar lebih banyak event daripada game.** `EventManager` memutar satu event cerita per pemicu lalu menggeser waktu. `SimEventRunner` memutar sampai `event_max_per_trigger` (2) walau event tidak berantai. Akibatnya LH1 T8 (EA2 lalu LH1 mundur ke H27) dan LH2 T7 (1495 hilang) hanya terjadi di game; di simulator keduanya muncul bersama. Perbedaan ini sudah ada sebelum fase ini. Belum diubah karena semua angka simulasi bisa bergeser.
+- **Proyek pribadi Haoran (LH2 S3):** naskah memakai penghitung kucing. Milestone lama (`tbl_character_events` 3, node `7251`) masih menyebut "engine visual" dan tidak diubah.
+- **Kalimat Mandarin di teks pilihan** (LH1 1A, 1C; LH2 2A, 2B) ditampilkan sekali lagi sebagai ucapan Devano bersama terjemahannya, mengikuti pola event 1401.
+- **Badge arc di kartu relasi** belum ada untuk Haoran. Teksnya "x/3", sedangkan arc ini dua beat, dan tes lama mensyaratkan `null` untuk NPC 102.
+
+### 29.5 Belum Diuji dan Gambar
+- Play Mode belum dijalankan: tampilan pesan grup, tabel penutup LH2, dan simpan/muat di tengah arc.
+- Latar yang dipakai sudah ada (`bg_it_lab`, `bg_dorm_room_night`, `bg_classroom_lecture`). Koridor gedung IT belum punya latar sendiri.
