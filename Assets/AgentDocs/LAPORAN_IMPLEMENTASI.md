@@ -858,11 +858,12 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 
 ## 28. Fase 7s–7u: Implementasi Arc Yang Mei `ST-YM1`, `ST-YM2`, `ST-YM3` (`1530`–`1532`)
 
-**Status 24 Des 2026: isi arc selesai, tetapi 3 tes lama simulasi 60 hari gagal dan menunggu keputusan Dio (28.4).**
+**Status 24 Des 2026: selesai, 324/324 tes lolos. Play Mode belum diuji (28.6).**
 
 ### 28.1 Keputusan Dio
 - `HITUNG_JANJI_CERITA = TIDAK`: janji foto YM3 dan janji ST-MS3 hanya mengubah Guanxi, tidak masuk `EndingRules.PromiseBalance`.
 - `YM3_SAAT_JANJI_INGKAR = SELESAI`: `ym3_done` tetap terset walau janji foto diingkari.
+- Rotasi bot simulator diperbaiki dan harapan tes PureSocial disesuaikan (28.4).
 
 ### 28.2 Ringkasan Perubahan
 - **Seed baru:** `st_ym1_ruang_latihan_v1.sql`, `st_ym2_cuaca_v1.sql`, `st_ym3_pameran_v1.sql` (553 node di `17600–18299`, 47 opsi, event `1530–1532` dan fallback `1535–1537`), terdaftar di kedua menu migrasi.
@@ -872,28 +873,33 @@ Kurva Guanxi per-NPC pada profil acuan **`CasualBalanced`** (`SO-02` 2×/minggu,
 - **Tes:** `Fase7sStYm1YangMeiBvaTests`, `Fase7tStYm2YangMeiBvaTests`, `Fase7uStYm3YangMeiBvaTests`, dasar bersama `YangMeiArcTestBase`; pemeriksaan tautan di `EventScheduleTests` diperluas sampai node `18299`.
 
 ### 28.3 Hasil Verifikasi
-- **EditMode:** 324 tes, **321 lolos, 3 gagal**, 0 dilewati (sebelumnya 301/301). Semua 23 tes baru lolos.
+- **EditMode:** **324 / 324 lolos**, 0 gagal, 0 dilewati (sebelumnya 301/301; 23 tes baru).
 - **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues`. Seed lama menghapus lalu mengisi ulang kedua tabel itu; perilaku ini sudah ada sebelum fase ini dan tidak diubah.
 - **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
 - **Ekspor tujuh profil** (`Analytics/2026-12-24-arc-yang-mei/`, dibanding `2026-12-22-so08-so09/`), softlock 0 di semua profil:
 
 | Profil | YM1 / YM2 / YM3 | GX Yang Mei H60 | G | J | R | Burnout | UTS | Ending |
 |---|---|---|---|---|---|---|---|---|
-| Balanced | H26 / H38 / H56 | 99 | 4 → 3 | 13 → 18 | 0 → 1 | 0 | LULUS → **GAGAL** | E1 |
-| CasualBalanced | H26 / H38 / H55 | 99 | 4 → 3 | 16 → 17 | 0 → 1 | 0 | LULUS → **GAGAL** | E1 |
+| Balanced | H26 / H38 / H56 | 100 | 4 | 13 → 11 | 0 | 0 | LULUS | E1 |
+| CasualBalanced | H26 / H38 / H55 | 100 | 4 | 16 → 14 | 0 | 0 | LULUS | E1 |
 | PureSocial | H26 / H38 / terlewat | 98 | 3 | 5 | 1 → 2 | 34 → 33 | GAGAL | **E2 → E3** |
-| FocusNpc_104 | H26 / terlewat / - | 2 | 1 | 7 → 8 | 1 → 2 | 0 | LULUS → **GAGAL** | **E2 → E3** |
+| FocusNpc_104 | H26 / terlewat / - | 2 | 1 | 7 → 5 | 1 | 0 | LULUS | E2 |
 | FocusNpc_102 | terlewat | 0 | 1 | 1 | 1 | 0 | LULUS | E2 |
 | PureAcademic | terlewat | 0 | 0 | 1 | 2 | 41 | LULUS | E3 |
 | Penyendiri | terlewat | 0 | 0 | 1 | 2 | 1 | LULUS | E3 |
 
-### 28.4 Tiga Tes Lama yang Gagal (terbuka)
-| Tes | Penyebab |
-|---|---|
-| `BalancingTargetVerificationTests.Balancing60Days_...` | YM1 memakai blok Siang H26. Rotasi bot (`freeWorkdaySlotCounter`) tidak maju saat slot dipakai event, jadi H29 menjadi SO-01, bukan AK-03. AP saat UTS 51, ambangnya 52. |
-| `ArcGateAndEndingE1ReachabilityTests.Audit_EA3Gate_...` dan `Fase7oStEa3EdelweissBvaTests...T28` | PureSocial: sesudah YM2 di H38, bot masuk H39 dalam keadaan Sakit (bukan Burnout) lalu bolos (`IZ-03`). RC Xiang Bai 35 → 40, rumor menjadi level 2, dan gate EA3 `RUMOR < 2` tertutup sampai H48. |
+FocusNpc_104 tidak lagi mengalami ledakan rumor (rumor tertinggi 3 → 1).
 
-Percobaan yang sudah dikembalikan: bila slot Siang hari kerja yang dipakai event ikut memajukan rotasi (satu baris di `HeadlessSimulationRunner.cs`), Balanced kembali lulus UTS (AT 59, AP 57), AvgGX 88,8, rumor 0. PureSocial tidak terbantu, dan `BalancingTargetVerificationTests` lalu gagal di batas rumor PureSocial (2, batasnya 1). Aturan, gate, bot, dan tes lama tidak diubah.
+### 28.4 Perubahan Simulator dan Tes Lama (disetujui Dio 24 Des)
+Sebelum perubahan ini, tiga tes lama gagal karena arc baru memakai slot Siang.
+
+- **Rotasi bot (`HeadlessSimulationRunner.cs`, satu baris):** slot Siang bebas yang dipakai event sekarang ikut memajukan rotasi mingguan, sama seperti aktivitas paksa. Sebelumnya YM1 di H26 menggeser AK-03 di H29 menjadi SO-01, sehingga AP Balanced saat UTS 51 dari ambang 52. Sekarang AT 59, AP 57. Aturan game tidak berubah; ini hanya jadwal bot.
+- **PureSocial:** sesudah YM2 di H38, bot masuk H39 dalam keadaan Sakit (bukan Burnout) lalu bolos (`IZ-03`). RC Xiang Bai 35 → 40, rumor menjadi level 2, dan gate EA3 `RUMOR < 2` tertutup sampai H48. Ini akibat aturan yang ada, jadi harapan tesnya yang diubah:
+
+| Tes | Sebelumnya | Sekarang |
+|---|---|---|
+| `BalancingTargetVerificationTests` | Rumor PureSocial paling tinggi 1 | Paling tinggi 2; ledakan (3) tetap dilarang |
+| `ArcGateAndEndingE1ReachabilityTests`, `Fase7oStEa3EdelweissBvaTests` T28 | PureSocial wajib menyelesaikan EA3 | Boleh terlewat hanya bila rumor mencapai level 2; Balanced tetap wajib |
 
 ### 28.5 Beda Naskah dan Kode
 - **Event minor di blok yang sama:** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Engine mengizinkan event tambahan dalam satu pemicu, jadi keduanya tetap muncul sesudah event YM. Aturan engine tidak diubah.
