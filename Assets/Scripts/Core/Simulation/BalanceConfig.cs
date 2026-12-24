@@ -414,6 +414,8 @@ namespace Tokimemo.Simulation
         public int Ym1MinGx => GetInt("ym1_min_gx", 30);
         public int Ym2MinGx => GetInt("ym2_min_gx", 45);
         public int Ym3MinGx => GetInt("ym3_min_gx", 60);
+        public int Lh1MinGx => GetInt("lh1_min_gx", 30);
+        public int Lh2MinGx => GetInt("lh2_min_gx", 45);
         public int GateEv01dRead => ContainsKey("gate_lp_kuaidi") ? GateLpKuaidi : GetInt("gate_ev01d_read", 15);
         public int CardLateGxPenalty => GetInt("card_late_gx_penalty", -5);
         public int CardDueOffsetDays => GetInt("card_due_offset_days", 14);
@@ -477,6 +479,7 @@ namespace Tokimemo.Simulation
             ["ms4_slot_penuh"] = 3, ["ms4_slot_inti"] = 1, ["ms5_at_min"] = 70, ["ms5_ap_min"] = 70,
             ["ea1_min_gx"] = 30, ["ea2_min_gx"] = 45, ["ea3_min_gx"] = 60,
             ["ym1_min_gx"] = 30, ["ym2_min_gx"] = 45, ["ym3_min_gx"] = 60,
+            ["lh1_min_gx"] = 30, ["lh2_min_gx"] = 45,
             ["gate_hanzi_read"] = 25, ["gate_ev01d_read"] = 15,
             ["card_late_gx_penalty"] = -5, ["card_due_offset_days"] = 14,
             ["event_max_per_trigger"] = 2, ["ev_status_cooldown_days"] = 0,

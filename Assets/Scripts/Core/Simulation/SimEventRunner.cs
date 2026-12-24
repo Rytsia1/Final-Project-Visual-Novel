@@ -594,6 +594,9 @@ namespace Tokimemo.Simulation
             if (eventId == 1530) { var pick = FindFirstId(visible, 17603, 17604, 17608, 17610); if (pick != null) return pick; }
             if (eventId == 1531) { var pick = FindFirstId(visible, 17801, 17804, 17808, 17812); if (pick != null) return pick; }
             if (eventId == 1532) { var pick = FindFirstId(visible, 18001, 18006, 18011, 18012, 18015, 18018, 18021); if (pick != null) return pick; }
+            // Arc Li Haoran, pola Q11 terbanyak (halus): LH1 1C/2A/3A, LH2 1A/2B/3A
+            if (eventId == 1540) { var pick = FindFirstId(visible, 18303, 18305, 18308); if (pick != null) return pick; }
+            if (eventId == 1541) { var pick = FindFirstId(visible, 18501, 18505, 18508); if (pick != null) return pick; }
             // ST-MS3 (1502/1520/1521, Lampiran E S14): 1B (jujur), 2A, 3B, 4=penolong pertama tersedia, 5A, 6A
             if (eventId == 1502)
             {
