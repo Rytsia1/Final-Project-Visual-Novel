@@ -632,6 +632,8 @@ namespace Tokimemo.Simulation
                             rt.consumedSlotByEventAction = false;
                             rt.consumedEveningByEventAction = false;
                             actionsExecutedToday++;
+                            // Slot bebas yang dipakai event tetap memajukan rotasi mingguan, sama seperti aktivitas paksa
+                            if (state.IsWorkday && !state.IsTuesdayOrThursday) freeWorkdaySlotCounter++;
                         }
                         if (malamConsumedBySiangEvent)
                         {

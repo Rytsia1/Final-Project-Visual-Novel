@@ -470,7 +470,9 @@ public class Fase7oStEa3EdelweissBvaTests
 
             if (arc == SurveyArchetype.Balanced || arc == SurveyArchetype.PureSocial)
             {
-                Assert.IsTrue(ea3Done,
+                // Arc Yang Mei 24 Des (keputusan Dio): PureSocial boleh melewatkan EA3, hanya bila gate RUMOR < 2 yang menutupnya.
+                bool ea3BlockedByRumor = arc == SurveyArchetype.PureSocial && res.maxGlobalRumorLevel >= 2;
+                Assert.IsTrue(ea3Done || ea3BlockedByRumor,
                     $"T28 [{arc}]: Arketipe sosial/seimbang wajib menuntaskan EA3 (GX104 H40={r40.finalGuanxi[idxEd]}, H41={r41.finalGuanxi[idxEd]}, H48={r48.finalGuanxi[idxEd]}, gate={_cfg.Ea3MinGx}).");
             }
         }

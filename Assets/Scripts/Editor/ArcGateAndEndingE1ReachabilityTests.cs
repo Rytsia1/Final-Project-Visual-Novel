@@ -136,7 +136,9 @@ public class ArcGateAndEndingE1ReachabilityTests
             var r = reports[socialArc];
             Assert.IsTrue(HasFlag(r, "ea1_done"), $"[{socialArc}] wajib menyelesaikan ST-EA1.");
             Assert.IsTrue(HasFlag(r, "ea2_done"), $"[{socialArc}] wajib menyelesaikan ST-EA2.");
-            Assert.IsTrue(HasFlag(r, "ea3_done"), $"[{socialArc}] wajib menyelesaikan ST-EA3 (gate {_cfg.Ea3MinGx}).");
+            // Arc Yang Mei 24 Des (keputusan Dio): PureSocial boleh melewatkan EA3, hanya bila gate RUMOR < 2 yang menutupnya.
+            bool ea3BlockedByRumor = socialArc == "PureSocial" && r.maxGlobalRumorLevel >= 2;
+            Assert.IsTrue(HasFlag(r, "ea3_done") || ea3BlockedByRumor, $"[{socialArc}] wajib menyelesaikan ST-EA3 (gate {_cfg.Ea3MinGx}).");
             Assert.IsTrue(r.meetsEndingE1, $"[{socialArc}] wajib memenuhi Ending E1 (G >= 2 dengan GX >= 50).");
             Assert.IsTrue(r.meetsEndingE1PeersOnly, $"[{socialArc}] wajib memenuhi Ending E1 peer-only (G_peer >= 2).");
         }

@@ -203,7 +203,9 @@ public class BalancingTargetVerificationTests
         Assert.AreEqual(0, soc.day60NpcsLonelinessGe75, "PureSocial NPC LN>=75 harus 0");
         // Revisi 15 Des: level dari RC tertinggi (RC 1-39 = level 1). PureSocial membolos (IZ-03) di H16 -> RC +5 ke semua NPC,
         // dan RC hanya turun lewat aktivitas Tabel 3.7. Dulu (level dari LN) target ini 0.
-        Assert.LessOrEqual(soc.maxGlobalRumorLevel, 1, "PureSocial max rumor <= 1 (tidak sampai menyebar/meledak)");
+        // Arc Yang Mei 24 Des (keputusan Dio): sesudah ST-YM2 H38, PureSocial membolos lagi di H39 -> RC Xiang Bai 40 = level 2.
+        // Dulu batasnya 1. Ledakan (level 3) tetap dilarang.
+        Assert.LessOrEqual(soc.maxGlobalRumorLevel, 2, "PureSocial max rumor <= 2 (tidak sampai meledak)");
         Assert.IsTrue(soc.ur01SucceededBeforeDay7, "PureSocial UR-01 <= Hari 7 harus ya");
         Assert.Less(soc.maxConsecutiveSoftlockDays, 2, "PureSocial tidak boleh softlock");
 
