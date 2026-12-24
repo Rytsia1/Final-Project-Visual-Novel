@@ -1086,7 +1086,7 @@ Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang.
 
 ## 33. Fase 7z: Implementasi Epilog dan Ending `ST-MS5B` (`1523`)
 
-**Status 24 Des 2026: selesai di branch `feat/ms5b-epilog`, 396/396 tes lolos. Play Mode belum diuji.**
+**Status 24 Des 2026: selesai, 397/397 tes lolos. Play Mode belum diuji.**
 
 ### 33.1 Ringkasan Perubahan
 - **Seed baru:** `st_ms5b_epilog_v1.sql` (378 node di `17400–17597` dan `19100–19279`, 8 opsi `17401–17408`), terdaftar di kedua daftar migrasi. Teks naskah disalin apa adanya.
@@ -1095,10 +1095,10 @@ Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang.
 - **UAS pindah hari (S5):** `uas_passed` ditetapkan di awal H60, bukan H58. Rumus sama. Di H58 hanya ada ending sementara dengan perkiraan UAS. Simulator ikut berubah.
 - **`tbl_endings` dan `tbl_epilogues`:** menunjuk ke node baru, dan `[placeholder]` dihapus dari deskripsi. Node lama 8101–8402 dan 8701–8743 tidak dihapus.
 - **Ambang rumor varian E3** membaca `@ending_e3_min_rumor` (nilainya tetap 2).
-- **Tes:** `Fase7zStMs5bEpilogBvaTests` (41 tes, T1–T22). T21 dan T22 menjalankan `DialogueManager`, `FlagManager`, dan `SaveManager` asli di atas salinan database. Pemeriksaan tautan graf diperluas sampai node 19299.
+- **Tes:** `Fase7zStMs5bEpilogBvaTests` (42 tes, T1–T22 dan S2). T21 dan T22 menjalankan `DialogueManager`, `FlagManager`, dan `SaveManager` asli di atas salinan database. Pemeriksaan tautan graf diperluas sampai node 19299.
 
 ### 33.2 Hasil Verifikasi
-- **EditMode:** **396 / 396 lolos** (sebelumnya 355). Tidak ada tes lama yang dilonggarkan.
+- **EditMode:** **397 / 397 lolos** (sebelumnya 355). Tidak ada tes lama yang dilonggarkan.
 - **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues`. Lima node Xiang Bai (`18705`, `19019`, `19022`–`19024`) hanya berganti akhir baris; teksnya sama.
 - **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
 
@@ -1112,7 +1112,7 @@ Ending, G, J, R, dan lulus/gagal UAS ketujuh profil **tidak berubah**, dan semua
 - **Tabel buku catatan Haoran** ditampilkan sebagai baris "kolom: isi", mengikuti pola LH2.
 
 ### 33.5 Menunggu Keputusan
-- **S2:** Hari 0 node `9023` masih "Sebulan doang kan di sini?", padahal permainan 60 hari. README melarang agen mengubah Hari 0.
+- **S2: selesai, disetujui Dio 24 Des.** Hari 0 node `9023` menjadi "Dua bulan doang kan di sini?". Diubah di `day0_prologue.sql`, `Tools/gen_day0_prologue.py`, dan `day0_kedatangan_vn_v2.md`; `st_ms5b_epilog_v1.sql` membawanya ke database lewat migrasi, karena seed Hari 0 tidak ikut migrasi.
 - **S10:** halaman penutup "Cerita ini disusun dari jawaban 32 mahasiswa Indonesia…" belum dibuat.
 
 ### 33.6 Belum Diuji dan Gambar

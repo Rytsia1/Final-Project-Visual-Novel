@@ -346,6 +346,10 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         Assert.AreEqual(3, k);
     }
 
+    [Test]
+    public void S2_Hari0_MenyebutDuaBulan() =>
+        Assert.AreEqual("Kamu excited nggak? Dua bulan doang kan di sini?", _dataset.nodesById[9023].dialogueText);
+
     // ---- T21-T22 dan S5: manager asli di atas salinan DB ----
 
     [Test]

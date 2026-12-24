@@ -24,7 +24,7 @@ INSERT INTO tbl_dialogue_nodes (node_id, dialogue_id, dialogue_code, speaker_nam
 (9020, 9020, 'D_PROLOGUE_9020', '', 'Jalan menuju asrama melewati deretan pohon yang belum kukenal namanya, lalu kantin yang lampunya baru menyala satu per satu, lalu papan pengumuman penuh kertas warna-warni yang sebagian sudah sobek di ujung.', '', 9021, 0, 0, 0, 0, 10),
 (9021, 9021, 'D_PROLOGUE_9021', '', 'Aku belum sempat memotret apa pun, tapi mataku sudah bekerja sendiri, menyusun komposisi. Siluet gedung asrama dengan lampu koridor yang menyala bergiliran. Lebih menarik daripada gedungnya sendiri.', '', 9022, 0, 0, 0, 0, 10),
 (9022, 9022, 'D_PROLOGUE_9022', '', 'Edelweiss melirik ke arahku. Langkahnya melambat, menyesuaikan langkahku yang masih menyeret koper.', 'Assets/Character/Edelweiss/Edelweiss.png', 9023, 0, 0, 0, 0, 10),
-(9023, 9023, 'D_PROLOGUE_9023', 'Edelweiss', 'Kamu excited nggak? Sebulan doang kan di sini?', 'Assets/Character/Edelweiss/Edelweiss.png', 9024, 0, 104, 0, 0, 10),
+(9023, 9023, 'D_PROLOGUE_9023', 'Edelweiss', 'Kamu excited nggak? Dua bulan doang kan di sini?', 'Assets/Character/Edelweiss/Edelweiss.png', 9024, 0, 104, 0, 0, 10),
 (9024, 9024, 'D_PROLOGUE_9024', '', '', 'Assets/Character/Edelweiss/Edelweiss.png', 0, 1, 0, 0, 0, 10),
 (9025, 9025, 'D_PROLOGUE_9025', 'Edelweiss', 'Ih, nanti kutunjukin spot-spot bagus deh. Aku udah lama di sini soalnya.', 'Assets/Character/Edelweiss/Edelweiss.png', 9026, 0, 104, 0, 0, 10),
 (9026, 9026, 'D_PROLOGUE_9026', 'Devano', 'Boleh.', '', 9027, 0, 0, 0, 0, 10),

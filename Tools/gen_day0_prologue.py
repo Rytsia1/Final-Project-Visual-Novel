@@ -83,7 +83,7 @@ SCRIPT = [
     n('Jalan menuju asrama melewati deretan pohon yang belum kukenal namanya, lalu kantin yang lampunya baru menyala satu per satu, lalu papan pengumuman penuh kertas warna-warni yang sebagian sudah sobek di ujung.'),
     n('Aku belum sempat memotret apa pun, tapi mataku sudah bekerja sendiri, menyusun komposisi. Siluet gedung asrama dengan lampu koridor yang menyala bergiliran. Lebih menarik daripada gedungnya sendiri.'),
     n('Edelweiss melirik ke arahku. Langkahnya melambat, menyesuaikan langkahku yang masih menyeret koper.', E),
-    ed('Kamu excited nggak? Sebulan doang kan di sini?'),
+    ed('Kamu excited nggak? Dua bulan doang kan di sini?'),
     c('Perasaan', [
         ('[Antusias] "Banget. Aku udah nyiapin daftar tempat yang mau kufoto."', 'd0_excited_antusias', [
             dv('Banget. Aku udah nyiapin daftar tempat yang mau kufoto.'),

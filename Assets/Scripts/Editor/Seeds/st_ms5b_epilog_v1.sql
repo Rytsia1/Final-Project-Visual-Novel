@@ -421,3 +421,7 @@ INSERT INTO tbl_dialogue_options (
 (17406, 17468, 17468, '[Devano Baskara Pratama]', 17469, 17469, NULL, 0, 0, 0, 0, 'ms5b_ttd_paspor', 'ms5b_ttd_paspor', 1, 1, '', '', ''),
 (17407, 17468, 17468, '[戴文诺]', 17470, 17470, NULL, 0, 0, 0, 0, 'ms5b_ttd_nuo', 'ms5b_ttd_nuo', 1, 1, '', '', ''),
 (17408, 17468, 17468, '[戴文诺 (Devano Baskara Pratama)]', 17471, 17471, NULL, 0, 0, 0, 0, 'ms5b_ttd_dua', 'ms5b_ttd_dua', 1, 1, '', '', '');
+
+-- Keputusan S2 (Dio, 24 Des 2026): permainan 60 hari, jadi Hari 0 menyebut dua bulan. day0_prologue.sql memuat teks yang sama,
+-- tetapi berkas itu hanya dijalankan pengisi database awal, bukan migrasi ini.
+UPDATE tbl_dialogue_nodes SET dialogue_text = 'Kamu excited nggak? Dua bulan doang kan di sini?' WHERE node_id = 9023;

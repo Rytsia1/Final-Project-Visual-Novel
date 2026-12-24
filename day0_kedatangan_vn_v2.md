@@ -94,7 +94,7 @@ Jalan menuju asrama melewati deretan pohon yang belum kukenal namanya, lalu kant
 
 Edelweiss melirik ke arahku. Langkahnya melambat, menyesuaikan langkahku yang masih menyeret koper.
 
-EDELWEISS: "Kamu excited nggak? Sebulan doang kan di sini?"
+EDELWEISS: "Kamu excited nggak? Dua bulan doang kan di sini?"
 
 ### ▸ PILIHAN 3 — Perasaan
 
