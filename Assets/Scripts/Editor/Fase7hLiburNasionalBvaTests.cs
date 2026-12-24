@@ -70,7 +70,8 @@ public class Fase7hLiburNasionalBvaTests
             catalog = _catalog,
             cfg = _cfg,
             dataset = _dataset,
-            policy = new SimEventPolicy { archetype = SurveyArchetype.Balanced }
+            policy = new SimEventPolicy { archetype = SurveyArchetype.Balanced },
+            completedEvents = { 104, 1050, 1112 } // event awal sudah lewat; satu titik cek = satu event cerita
         };
     }
 

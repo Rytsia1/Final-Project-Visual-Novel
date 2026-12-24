@@ -71,7 +71,8 @@ public class Fase7pStMs3KrisisTengahBvaTests
             cfg = _cfg,
             catalog = _catalog,
             dataset = _dataset,
-            policy = new SimEventPolicy { archetype = arch }
+            policy = new SimEventPolicy { archetype = arch },
+            completedEvents = { 104, 1050, 1112 } // event awal sudah lewat; satu titik cek = satu event cerita
         };
     }
 
@@ -531,6 +532,26 @@ public class Fase7pStMs3KrisisTengahBvaTests
         rt14.state.day = 36;
         rt14.state.timeBlock = SimTimeBlock.Siang;
         Assert.IsTrue(SimEventRunner.TryTrigger(rt14, EventTriggerPoint.BLOCK_START).Any(f => f.eventId == 1521), "T14: Bab C tetap jalan pasca Burnout.");
+    }
+
+    /// <summary>Ledakan rumor (event 1, P=90) menunggu blok berikutnya di slot satu-kesempatan MS3 (keputusan Dio 24 Des 2026, pola S7 H58).</summary>
+    [Test]
+    public void RumorExplosion_DoesNotDisplaceMs3Slots()
+    {
+        foreach (var (day, block, eventId, flag) in new[]
+        {
+            (34, SimTimeBlock.Malam, 1502, "ms2_selesai"), (35, SimTimeBlock.Pagi, 1520, "ms3a_selesai"), (36, SimTimeBlock.Siang, 1521, "ms3b_selesai")
+        })
+        {
+            var rt = NewRuntime(day, block);
+            rt.flags[flag] = 1;
+            rt.state.globalRumorLevel = 3;
+            CollectionAssert.AreEqual(new[] { eventId }, SimEventRunner.TryTrigger(rt, EventTriggerPoint.BLOCK_START).Select(f => f.eventId).ToArray(),
+                $"H{day} {block}: hanya {eventId} yang tayang.");
+        }
+        var later = NewRuntime(37, SimTimeBlock.Pagi);
+        later.state.globalRumorLevel = 3;
+        Assert.IsTrue(SimEventRunner.TryTrigger(later, EventTriggerPoint.BLOCK_START).Any(f => f.eventId == 1), "Ledakan rumor tetap tayang di blok lain.");
     }
 
     [Test]

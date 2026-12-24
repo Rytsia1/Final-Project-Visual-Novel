@@ -149,12 +149,13 @@ public class EventScheduleTests
                         }
                     }
 
-                    // 2. Bila tidak ada rantai, evaluasi kandidat reguler (tanpa chain_after)
+                    // 2. Bila tidak ada rantai, evaluasi kandidat reguler (tanpa chain_after); sesudah satu event cerita hanya minor
                     if (chosen == null)
                     {
                         foreach (var e in events)
                         {
                             if (e.chainAfter.HasValue && e.chainAfter.Value > 0) continue;
+                            if (playedFullHere > 0 && e.countsTowardCap) continue;
                             if (!EventTriggerMatcher.Matches(e.GetTriggerPoint(), e.triggerParam, tp, param)) continue;
                             if (!em.EvaluateConditions(e, ctx)) continue;
                             if (!EventRepeatRules.CanTrigger(e.eventId, EventTriggerMatcher.ParseRepeatMode(e.repeatMode, e.isRepeatable), completed.Contains(e.eventId), tp, e.cooldownDays, state.day, history, cfg, out EventLogMode mode)) continue;
@@ -166,7 +167,7 @@ public class EventScheduleTests
 
                     if (chosen == null) break;
 
-                    if (chosenMode == EventLogMode.FULL && playedFullHere >= cap)
+                    if (chosenMode == EventLogMode.FULL && chosen.countsTowardCap && playedFullHere >= cap)
                     {
                         res.log.Add(new SimEventLogEntry
                         {
@@ -196,13 +197,13 @@ public class EventScheduleTests
 
                     if (chosenMode == EventLogMode.FULL)
                     {
-                        playedFullHere++;
+                        if (chosen.countsTowardCap) playedFullHere++;
                         lastFiredInChain = chosen.eventId;
                     }
                     else
                     {
-                        // TOAST tidak memakan slot cap FULL dan tidak memutus rantai
-                        continue;
+                        // TOAST mengakhiri titik cek (sama dengan EventManager)
+                        break;
                     }
 
                     // Terapkan efek minimal deklaratif yang memengaruhi jadwal/flag simulasi

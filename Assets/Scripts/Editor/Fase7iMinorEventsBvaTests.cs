@@ -74,7 +74,8 @@ public class Fase7iMinorEventsBvaTests
             cfg = _cfg,
             catalog = _catalog,
             dataset = _dataset,
-            policy = new SimEventPolicy { archetype = arch }
+            policy = new SimEventPolicy { archetype = arch },
+            completedEvents = { 104, 1050, 1112 } // event awal sudah lewat; satu titik cek = satu event cerita
         };
     }
 
@@ -408,6 +409,35 @@ public class Fase7iMinorEventsBvaTests
         Assert.AreEqual(16197, RouteNext(16196, rt15), "T15: dengan mn47_paket ke 16197.");
     }
 
+    /// <summary>Kesetaraan SimEventRunner dengan EventManager: jatah satu titik cek (07_EVENT.md 3.2).</summary>
+    [Test]
+    public void TriggerPoint_PlaysOneCappedEvent_PlusMinorsAndChain()
+    {
+        SimEventDef Ev(int id, int prio, bool counts = true, int? chain = null, string onComplete = "") => new SimEventDef
+        {
+            eventId = id, priority = prio, minDay = 1, maxDay = 60, timeBlock = "Any", dayType = "Any", maxMh = 100, maxPh = 100,
+            triggerPoint = "BLOCK_START", repeatMode = "ONCE", conditionExpr = "DAY == 40", onCompleteAction = onComplete, isEnabled = true, countsTowardCap = counts, chainAfter = chain
+        };
+        int[] Run(params SimEventDef[] defs)
+        {
+            var ds = new SimEventDataset();
+            foreach (var d in defs) ds.AddEvent(d);
+            ds.SortEvents();
+            var rt = NewRuntime(day: 40, block: SimTimeBlock.Siang);
+            rt.dataset = ds;
+            return SimEventRunner.TryTrigger(rt, EventTriggerPoint.BLOCK_START).Where(x => x.mode == EventLogMode.FULL).Select(x => x.eventId).ToArray();
+        }
+
+        CollectionAssert.AreEqual(new[] { 9901 }, Run(Ev(9901, 60), Ev(9902, 50)), "Dua event cerita: hanya prioritas tertinggi.");
+        CollectionAssert.AreEqual(new[] { 9901, 9903 }, Run(Ev(9901, 60), Ev(9902, 55), Ev(9903, 50, counts: false)), "Minor menyusul event cerita yang tidak memakan blok.");
+        CollectionAssert.AreEqual(new[] { 9901 }, Run(Ev(9901, 60, onComplete: "CONSUME_SLOT_ON_COMPLETE"), Ev(9902, 50, counts: false)), "Minor tidak menyusul bila blok dimakan event cerita.");
+        CollectionAssert.AreEqual(new[] { 9901 }, Run(Ev(9901, 60, onComplete: "ADVANCE_TO:Malam"), Ev(9902, 50, counts: false)), "Minor tidak menyusul bila waktu sudah digeser.");
+        CollectionAssert.AreEqual(new[] { 1503 }, Run(Ev(1503, 60), Ev(9902, 50, counts: false)), "Minor tidak menyusul bab cerita utama.");
+        CollectionAssert.AreEqual(new[] { 9902, 9901 }, Run(Ev(9901, 50), Ev(9902, 60, counts: false), Ev(9903, 40)), "Minor tidak memakan jatah.");
+        CollectionAssert.AreEqual(new[] { 9901, 9902 }, Run(Ev(9901, 60), Ev(9902, 50, chain: 9901), Ev(9903, 55)), "Event berantai menyusul induknya.");
+        CollectionAssert.AreEqual(new[] { 9901, 9902 }, Run(Ev(9901, 60), Ev(9902, 50, chain: 9901), Ev(9903, 50, chain: 9902)), "Rantai dibatasi event_max_per_trigger = 2.");
+    }
+
     [Test]
     public void Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass()
     {
@@ -421,7 +451,7 @@ public class Fase7iMinorEventsBvaTests
         rtT16.completedEvents.Add(1410);
         rtT16.completedEvents.Add(1411);
         rtT16.completedEvents.Add(1412);
-        // Tambahkan 2 event sementara P=80 pada Hari 55 Siang agar cap event_max_per_trigger=2 penuh -> 1482 tertunda ke Malam
+        // Tambahkan 2 event sementara P=80 pada Hari 55 Siang; yang pertama memakan blok -> 1482 tertunda ke Malam
         var dsCap = new SimEventDataset();
         foreach (var ev in _dataset.events) dsCap.AddEvent(ev);
         foreach (var nd in _dataset.nodesById.Values) dsCap.AddNode(nd);
@@ -429,12 +459,13 @@ public class Fase7iMinorEventsBvaTests
         {
             foreach (var opt in list) dsCap.AddOption(opt);
         }
-        dsCap.AddEvent(new SimEventDef { eventId = 9901, priority = 80, minDay = 55, maxDay = 55, timeBlock = "Siang", dayType = "Any", minMh = 0, maxMh = 100, minPh = 0, maxPh = 100, triggerPoint = "BLOCK_START", repeatMode = "ONCE", conditionExpr = "DAY == 55", isEnabled = true });
+        dsCap.AddEvent(new SimEventDef { eventId = 9901, priority = 80, minDay = 55, maxDay = 55, timeBlock = "Siang", dayType = "Any", minMh = 0, maxMh = 100, minPh = 0, maxPh = 100, triggerPoint = "BLOCK_START", repeatMode = "ONCE", conditionExpr = "DAY == 55", onCompleteAction = "CONSUME_SLOT_ON_COMPLETE", isEnabled = true });
         dsCap.AddEvent(new SimEventDef { eventId = 9902, priority = 80, minDay = 55, maxDay = 55, timeBlock = "Siang", dayType = "Any", minMh = 0, maxMh = 100, minPh = 0, maxPh = 100, triggerPoint = "BLOCK_START", repeatMode = "ONCE", conditionExpr = "DAY == 55", isEnabled = true });
         dsCap.SortEvents();
         rtT16.dataset = dsCap;
         var f16Siang = SimEventRunner.TryTrigger(rtT16, EventTriggerPoint.BLOCK_START);
-        Assert.AreEqual(EventLogMode.SKIPPED_CAP, f16Siang.First(x => x.eventId == 1482).mode, "T16: 1482 ditunda saat cap Siang penuh.");
+        // Satu titik cek = satu event cerita (07_EVENT.md 3.2); 9901 memakan blok Siang, jadi 1482 menunggu Malam
+        CollectionAssert.AreEqual(new[] { 9901 }, f16Siang.Select(x => x.eventId).ToArray(), "T16: 1482 ditunda saat blok Siang dimakan event cerita.");
         rtT16.state.timeBlock = SimTimeBlock.Malam;
         var f16Malam = SimEventRunner.TryTrigger(rtT16, EventTriggerPoint.BLOCK_START);
         Assert.IsTrue(f16Malam.Any(x => x.eventId == 1482 && x.mode == EventLogMode.FULL), "T16: 1482 tetap jalan FULL di Malam tanpa dibuang.");

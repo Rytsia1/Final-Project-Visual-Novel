@@ -290,6 +290,7 @@ public class Fase7eScriptBvaTests
         // Kasus 4: 1401 opsi B (15302) kirim malam ("sekarang") -> DECLINE_PUBLIC_YES + penalti larut malam
         var rt1401B = NewRuntime(day: 10, block: SimTimeBlock.Malam);
         rt1401B.completedEvents.Add(1130);
+        rt1401B.completedEvents.Add(104); // Hari 4 sudah lewat; satu titik cek = satu event cerita
         rt1401B.state.FindRelation(102).affectionState = 0;
         int gx101StartB = rt1401B.state.FindRelation(101).guanxiScore;
         rt1401B.policy.pickOptionOverride = (eid, nid, opts, s, c) => eid == 1401 ? 15302 : (int?)null;

@@ -234,13 +234,15 @@ namespace Tokimemo.Simulation
                     }
                 }
 
-                void FireEvents(EventTriggerPoint tp, string param = null)
+                void FireEvents(EventTriggerPoint tp, string param = null, StatusFlag onset = StatusFlag.None)
                 {
                     if (rt == null) return;
                     bool prevBo = state.isBurnedOut;
                     bool hadLateBefore = rt.flags.TryGetValue("residence_late", out int lv) && lv >= 1;
 
-                    var fired = SimEventRunner.TryTrigger(rt, tp, param);
+                    var checks = new List<(EventTriggerPoint tp, string param)> { (tp, param) };
+                    if (onset != StatusFlag.None) checks.Add((EventTriggerPoint.STATUS_ONSET, EventTriggerMatcher.FormatStatusFlagsParam(onset)));
+                    var fired = SimEventRunner.TryTriggerMulti(rt, checks, tp);
                     for (int fi = 0; fi < fired.Count; fi++)
                     {
                         if (fired[fi].mode == EventLogMode.FULL)
@@ -324,13 +326,8 @@ namespace Tokimemo.Simulation
                     if (rt != null)
                     {
                         StatusFlag postActStatuses = state.GetStatuses(cfg);
-                        CheckStatusOnsetEvents(preActStatuses, postActStatuses);
-                        string afterParam = outc.succeeded ? code : $"{code}:FAIL";
-                        FireEvents(EventTriggerPoint.AFTER_ACTIVITY, afterParam);
-                        if (!outc.succeeded)
-                        {
-                            FireEvents(EventTriggerPoint.AFTER_ACTIVITY, code);
-                        }
+                        // Satu titik cek untuk aktivitas + status baru, sama dengan EventManager.EndActivityScopeAndTriggerAfterActivity
+                        FireEvents(EventTriggerPoint.AFTER_ACTIVITY, $"{code}:{(outc.succeeded ? "OK" : "FAIL")}", postActStatuses & ~preActStatuses);
                     }
                     return true;
                 }

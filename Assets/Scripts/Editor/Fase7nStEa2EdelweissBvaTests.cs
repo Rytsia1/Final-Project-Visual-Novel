@@ -79,7 +79,8 @@ public class Fase7nStEa2EdelweissBvaTests
             cfg = _cfg,
             catalog = _catalog,
             dataset = _dataset,
-            policy = new SimEventPolicy { archetype = SurveyArchetype.Balanced }
+            policy = new SimEventPolicy { archetype = SurveyArchetype.Balanced },
+            completedEvents = { 104 } // event awal sudah lewat; satu titik cek = satu event cerita
         };
         rt.flags["ur01_admin_done"] = 1;
         rt.flags["card_collected"] = 1;

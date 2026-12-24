@@ -16,7 +16,8 @@ WHERE is_repeatable = 1 AND (repeat_mode IS NULL OR repeat_mode = '' OR repeat_m
 UPDATE tbl_events
 SET priority = 90,
     repeat_mode = 'ONCE_PER_ONSET',
-    condition_expr = '!(DAY == 58 && BLOCK:Pagi)',
+    -- Slot satu-kesempatan cerita utama dicadangkan: MS3A H34 Malam, MS3B H35 Pagi, MS3C H36 Siang (24 Des 2026), MS5A H58 Pagi (S7)
+    condition_expr = '!(DAY == 34 && BLOCK:Malam) && !(DAY == 35 && BLOCK:Pagi) && !(DAY == 36 && BLOCK:Siang) && !(DAY == 58 && BLOCK:Pagi)',
     on_start_action = 'RUMOR_RESET:2'
 WHERE event_id = 1;
 

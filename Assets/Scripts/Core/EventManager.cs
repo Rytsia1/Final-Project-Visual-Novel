@@ -266,7 +266,8 @@ public class EventManager : MonoBehaviour
         EventTriggerPoint primaryTriggerPoint,
         string primaryTriggerParam,
         Action onSequenceFinished,
-        bool mainStoryOnly = false)
+        bool mainStoryOnly = false,
+        bool minorOnly = false)
     {
         if (DatabaseManager.Instance == null) return false;
         if (_activeEvent != null) return false;
@@ -289,6 +290,7 @@ public class EventManager : MonoBehaviour
             {
                 GameEvent candidate = candidates[i];
                 if (candidate == null || !candidate.isEnabled) continue;
+                if (minorOnly && candidate.countsTowardCap) continue;
 
                 // Event berantai (chain_after != null) hanya boleh jalan setelah induknya selesai di CompleteEvent
                 if (candidate.chainAfter.HasValue && candidate.chainAfter.Value > 0) continue;
@@ -376,7 +378,7 @@ public class EventManager : MonoBehaviour
             _currentTriggerParam = primaryTriggerParam;
             _currentTriggerChecks = triggerChecks;
             _currentMainStoryOnly = mainStoryOnly;
-            _eventsPlayedInCurrentTrigger = top.evt.countsTowardCap ? 1 : 0;
+            if (!minorOnly) _eventsPlayedInCurrentTrigger = top.evt.countsTowardCap ? 1 : 0;
             _pendingSequenceCallback = onSequenceFinished;
 
             ExecuteEvent(top.evt, top.matchedTp);
@@ -751,9 +753,13 @@ public class EventManager : MonoBehaviour
             return;
         }
 
-        // Minor event tidak memakan jatah: evaluasi ulang titik cek yang sama untuk event berikutnya (sama dengan SimEventRunner)
-        if (!e.countsTowardCap && _currentTriggerChecks != null &&
-            TryTriggerInternal(_currentTriggerChecks, _currentTriggerPoint, _currentTriggerParam, _pendingSequenceCallback, _currentMainStoryOnly))
+        // Minor event tidak memakan jatah (07_EVENT.md 3.2, sama dengan SimEventRunner): titik cek yang sama dievaluasi ulang.
+        // Bila jatah event cerita sudah terpakai, hanya minor yang boleh menyusul, dan hanya selama bloknya tidak dimakan event cerita itu.
+        // Bab cerita utama selalu berdiri sendiri (keputusan S2 ST-MS4: 1503 mengalahkan 1476 di H46).
+        bool slotUsed = _pendingConsumeSlotOnComplete || completeActions.handledTimeTransition || EventHistorySnapshot.IsMainStoryEvent(e.eventId);
+        if ((!e.countsTowardCap || !slotUsed) && _currentTriggerChecks != null &&
+            TryTriggerInternal(_currentTriggerChecks, _currentTriggerPoint, _currentTriggerParam, _pendingSequenceCallback, _currentMainStoryOnly,
+                minorOnly: _eventsPlayedInCurrentTrigger > 0))
         {
             return;
         }

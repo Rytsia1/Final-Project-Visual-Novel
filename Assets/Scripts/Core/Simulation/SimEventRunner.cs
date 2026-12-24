@@ -320,6 +320,8 @@ namespace Tokimemo.Simulation
             int cap = Math.Max(1, rt.cfg.EventMaxPerTrigger);
             int playedFullHere = 0;
             int lastFiredInChain = 0;
+            bool slotFree = true;
+            SimTimeBlock blockAtStart = rt.state.timeBlock;
 
             for (int guard = 0; guard < 12; guard++)
             {
@@ -339,11 +341,14 @@ namespace Tokimemo.Simulation
                     }
                 }
 
-                if (chosen == null)
+                // Sama dengan EventManager (07_EVENT.md 3.2): sesudah satu event cerita hanya event berantai yang menyusul,
+                // atau minor event selama bloknya tidak dimakan event cerita itu dan event itu bukan bab cerita utama (S2 ST-MS4)
+                if (chosen == null && slotFree)
                 {
                     foreach (var e in rt.dataset.events)
                     {
                         if (!e.isEnabled || (e.chainAfter.HasValue && e.chainAfter.Value > 0)) continue;
+                        if (playedFullHere > 0 && e.countsTowardCap) continue;
                         if (mainStoryOnly && !EventHistorySnapshot.IsMainStoryEvent(e.eventId)) continue;
                         if (!MatchesAnyCheck(e, checks, out matchedTp)) continue;
                         if (!CheckCandidateEligibility(e, matchedTp, rt, out chosenMode)) continue;
@@ -354,7 +359,7 @@ namespace Tokimemo.Simulation
 
                 if (chosen == null) break;
 
-                if (chosenMode == EventLogMode.FULL && playedFullHere >= cap)
+                if (chosenMode == EventLogMode.FULL && chosen.countsTowardCap && playedFullHere >= cap)
                 {
                     var skipped = new SimEventLogRecord
                     {
@@ -387,7 +392,7 @@ namespace Tokimemo.Simulation
                     rt.eventTriggerCounts[chosen.eventId] = (rt.eventTriggerCounts.TryGetValue(chosen.eventId, out int tc) ? tc : 0) + 1;
                     ExecuteActions(chosen.onStartAction, rt);
                     ExecuteActions(chosen.onCompleteAction, rt);
-                    continue;
+                    break; // EventManager: TOAST mengakhiri titik cek
                 }
 
                 int startNode = ResolveStartNode(chosen, rt.state);
@@ -424,6 +429,8 @@ namespace Tokimemo.Simulation
                     rt.pendingConsumeSlotOnComplete = false;
                     rt.consumedSlotByEventAction = true;
                 }
+
+                if (chosen.countsTowardCap) slotFree = !rt.consumedSlotByEventAction && rt.state.timeBlock == blockAtStart && !EventHistorySnapshot.IsMainStoryEvent(chosen.eventId);
 
                 // Jika event menutup sisa hari (ADVANCE_TO:EndOfDay, mis. ST-EA3 2-blok), hentikan evaluasi titik cek ini
                 if (rt.consumedEveningByEventAction)

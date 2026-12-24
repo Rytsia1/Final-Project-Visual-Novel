@@ -73,7 +73,8 @@ public class Fase7jPintuArcBvaTests
             cfg = _cfg,
             catalog = _catalog,
             dataset = _dataset,
-            policy = new SimEventPolicy { archetype = arch }
+            policy = new SimEventPolicy { archetype = arch },
+            completedEvents = { 104, 1050, 1112, 1515 } // event awal sudah lewat; satu titik cek = satu event cerita
         };
     }
 
@@ -133,15 +134,18 @@ public class Fase7jPintuArcBvaTests
                 $"Kasus 3: 1491 di H{day} Siang harus {(expected ? "terpicu" : "tidak terpicu")}.");
         }
 
-        // Kasus 4: 1492 dan 1493 di H37 Siang -> keduanya boleh terpicu (event_max_per_trigger = 2), masing-masing ONCE
+        // Kasus 4: 1492 dan 1493 di H37 Siang -> satu titik cek = satu event cerita (07_EVENT.md 3.2): 1492 di H37, 1493 di H38, masing-masing ONCE
         var rt4 = NewRuntime(37, SimTimeBlock.Siang);
         SetKnown(rt4.state, 104, true);
         SetKnown(rt4.state, 102, true);
         var f4 = SimEventRunner.TryTrigger(rt4, EventTriggerPoint.BLOCK_START);
         Assert.IsTrue(f4.Any(x => x.eventId == 1492 && x.mode == EventLogMode.FULL), "Kasus 4: 1492 harus terpicu di H37 Siang.");
-        Assert.IsTrue(f4.Any(x => x.eventId == 1493 && x.mode == EventLogMode.FULL), "Kasus 4: 1493 harus terpicu di H37 Siang.");
-        // Uji ONCE pada H38 Siang
+        Assert.IsFalse(f4.Any(x => x.eventId == 1493), "Kasus 4: 1493 menunggu titik cek berikutnya.");
         rt4.state.day = 38;
+        Assert.IsTrue(SimEventRunner.TryTrigger(rt4, EventTriggerPoint.BLOCK_START).Any(x => x.eventId == 1493 && x.mode == EventLogMode.FULL),
+            "Kasus 4: 1493 harus terpicu di H38 Siang.");
+        // Uji ONCE pada H39 Siang
+        rt4.state.day = 39;
         var f4Next = SimEventRunner.TryTrigger(rt4, EventTriggerPoint.BLOCK_START);
         Assert.IsFalse(f4Next.Any(x => x.eventId == 1492 || x.eventId == 1493), "Kasus 4: 1492/1493 ONCE tidak boleh terpicu ulang.");
 
@@ -260,6 +264,9 @@ public class Fase7jPintuArcBvaTests
     public void Simulation60Days_AllFourArchetypes_ZeroStatDriftAndZeroSoftlock_Case14()
     {
         var pintuIds = new HashSet<int> { 1490, 1491, 1492, 1493, 1494, 1495 };
+        // Pintu tidak membawa angka, tetapi memakan jatah titik cek sehingga bisa menggeser event lain.
+        // Jatahnya dimatikan di sini supaya yang diukur hanya angka milik pintu itu sendiri.
+        foreach (int pid in pintuIds) _dataset.eventsById[pid].countsTowardCap = false;
 
         var filteredDataset = new SimEventDataset();
         foreach (var ev in _dataset.events)
