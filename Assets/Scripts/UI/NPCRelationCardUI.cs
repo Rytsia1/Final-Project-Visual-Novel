@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using Tokimemo.Simulation;
 
 public class NPCRelationCardUI : MonoBehaviour
 {
@@ -122,11 +124,47 @@ public class NPCRelationCardUI : MonoBehaviour
             txtGuanxiValue.text = $"{data.guanxiScore} / 100";
         }
 
+        ShowPromise(data.npcId);
+
         // 3. Status Afeksi Emosional (Heart / Flower State)
         UpdateAffectionDisplay(data.affectionState);
 
         // 4. Status Bom Emosional (Bakudan Indicator)
         UpdateBakudanDisplay(data.lonelinessMeter);
+    }
+
+    // Baris janji disalin dari teks Guanxi saat dibutuhkan; kartu dibuat ulang setiap jendela dibuka.
+    private void ShowPromise(int npcId)
+    {
+        if (txtGuanxiValue == null || PromiseManager.Instance == null) return;
+        int today = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+        FlagManager flags = FlagManager.Instance;
+        bool project = npcId == Ms4Rules.XIANG_BAI_NPC_ID && flags != null &&
+            (flags.GetFlag("ms2_janji_sumber", 0) >= 1 || flags.GetFlag("ms4_promise_active", 0) >= 1 || flags.GetFlag("ms5_promise_active", 0) >= 1);
+        string label = FormatPromise(PromiseManager.Instance.promises, npcId, today, project);
+        if (label == null) return;
+
+        TextMeshProUGUI line = Instantiate(txtGuanxiValue, txtGuanxiValue.transform.parent);
+        line.name = "Txt_Promise";
+        line.transform.SetSiblingIndex(txtGuanxiValue.transform.GetSiblingIndex() + 1);
+        line.text = label;
+        line.color = UITheme.Accent;
+        line.textWrappingMode = TextWrappingModes.NoWrap; // mengecil sedikit, bukan turun baris
+        line.fontSizeMax = line.fontSize;
+        line.fontSizeMin = 13f;
+        line.enableAutoSizing = true;
+    }
+
+    /// <summary>Janji aktif dengan tenggat terdekat untuk NPC ini; null bila tidak ada.</summary>
+    public static string FormatPromise(List<SimPromise> promises, int npcId, int today, bool project)
+    {
+        int deadline = int.MaxValue;
+        foreach (var p in promises)
+        {
+            if (p.status == 0 && p.npcId == npcId && p.deadlineDay < deadline) deadline = p.deadlineDay;
+        }
+        if (deadline == int.MaxValue) return null;
+        return (project ? "Janji proyek" : "Janji bertemu") + (deadline <= today ? " · hari ini" : $" · s.d. Hari {deadline}");
     }
 
     /// <summary>Label NPC yang menyumbang rumor (RC > 0); RC tertinggi menentukan level rumor (Tabel 3.6).</summary>

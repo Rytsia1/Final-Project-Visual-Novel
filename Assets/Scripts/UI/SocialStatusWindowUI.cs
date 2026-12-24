@@ -113,7 +113,8 @@ public class SocialStatusWindowUI : MonoBehaviour
             if (txtRumorLevelHeader != null)
             {
                 string rumorLabel = GetRumorLabel(SocialManager.Instance.globalRumorLevel);
-                txtRumorLevelHeader.text = $"Level Rumor Kampus: {rumorLabel}";
+                string promises = PromiseManager.Instance != null ? FormatPromiseSummary(PromiseManager.Instance.promises) : null;
+                txtRumorLevelHeader.text = $"Level Rumor Kampus: {rumorLabel}" + (promises != null ? $"   |   {promises}" : "");
             }
         }
 
@@ -181,6 +182,15 @@ public class SocialStatusWindowUI : MonoBehaviour
         {
             gameObject.SetActive(false);
         }
+    }
+
+    /// <summary>Jumlah janji yang sudah selesai; null sebelum pemain pernah berjanji.</summary>
+    public static string FormatPromiseSummary(List<Tokimemo.Simulation.SimPromise> promises)
+    {
+        if (promises.Count == 0) return null;
+        int kept = promises.FindAll(p => p.status == 1).Count;
+        int broken = promises.FindAll(p => p.status == 2).Count;
+        return $"Janji: {kept} ditepati · {broken} diingkari";
     }
 
     private string GetRumorLabel(int level)
