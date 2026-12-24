@@ -174,6 +174,10 @@ Di dekat tangga, bibi asrama sedang mengepel. Dia menaruh papan kuning kecil di 
 > Aku berjinjit melewati lantai itu. Di belakangku suara pel terus bergerak pelan.
 > `flag: mn49_lewat`
 
+**C. [Etika] Tunggu sampai lantainya kering, lalu bantu angkat embernya** · *syarat: `CE >= @gate_d4_ce_high`; tampil terkunci bila kurang*
+> Aku berhenti di anak tangga sampai lantainya kering, lalu mengangkat ember itu dengan dua tangan ke lantai atas. "哎呀，这孩子。" *(Āiyā, zhè háizi. — "Aduh, anak ini.")* Sejak pagi itu, bibi asrama selalu menyapaku lebih dulu.
+> `flag: mn49_bantu`
+
 *(Event selesai.)*
 
 ---
@@ -350,6 +354,11 @@ Peta di ponselku tidak mencatat jalan apa pun.
 > Toko buku itu akan tetap di sana. Aku pulang dan membuka tab aplikasi yang belum kupasang.
 > `flag: mn35_pulang`
 
+**C. [Bahasa] Tanya bus nomor berapa yang ke toko buku** · *syarat: `LP >= @lp_tier1`; tampil terkunci bila kurang*
+> AKU: 请问，去书店坐几路车？ *(Qǐngwèn, qù shūdiàn zuò jǐ lù chē? — "Permisi, ke toko buku naik bus nomor berapa?")*
+> Nenek di sebelahku memiringkan kepala, lalu tersenyum. "十一路，三站就到。" *(Shíyī lù, sān zhàn jiù dào. — "Nomor sebelas, tiga halte sampai.")* Bus itu datang sebelum aku selesai berterima kasih.
+> `flag: mn35_bahasa`
+
 *(Event selesai. Tidak ada efek angka.)*
 
 ---
@@ -377,6 +386,11 @@ Sabtu siang. Aku terlalu malas turun ke kantin. Di ponsel, aplikasi pesan antar 
 **B. [Balas dengan pesan teks]**
 > Aku mengetik "我在三楼" lalu menekan kirim. Beberapa saat kemudian seseorang mengetuk pintu. Makanannya masih hangat.
 > `flag: mn41_pesan`
+
+**C. [Bahasa] Minta kurir menaruhnya di lobi** · *syarat: `LP >= @lp_tier1`; tampil terkunci bila kurang*
+> AKU: 放楼下就行，我马上来拿。谢谢！ *(Fàng lóuxià jiù xíng, wǒ mǎshàng lái ná. Xièxie! — "Taruh di bawah saja, saya segera ambil. Terima kasih!")*
+> "好嘞！" *(Hǎo lei! — "Siap!")* Kurir itu menutup telepon. Aku hanya menangkap 楼下 dari kalimatnya tadi, dan ternyata itu cukup. Kantongnya sudah menunggu di meja lobi ketika aku turun.
+> `flag: mn41_bahasa`
 
 **[SELAIN ITU]**
 > Aku menutup aplikasi itu. Halamannya meminta metode pembayaran yang belum kupunya. Siang itu aku makan mi instan.
@@ -419,6 +433,11 @@ paket diberi label.
 > zhǎo. — "Lain kali cari sendiri.")*
 > `flag: mn47_tanya_penjaga`
 
+**C. [Bahasa] Tanya di mana rak 3B, lalu ambil sendiri** · *syarat: `LP >= @lp_tier1`; tampil terkunci bila kurang*
+> AKU: 你好，请问3B架在哪儿？ *(Nǐ hǎo, qǐngwèn sān B jià zài nǎr? — "Halo, permisi, rak 3B di mana?")*
+> Penjaga menoleh dari layarnya. "最里面，左手边。" *(Zuì lǐmiàn, zuǒshǒu biān. — "Paling dalam, sebelah kiri.")* Aku menemukannya dalam sekali jalan. Waktu aku keluar, dia mengangkat dagu sedikit, seperti menyapa orang yang sudah biasa ke sini.
+> `flag: mn47_bahasa`
+
 *(Event selesai. Tidak ada efek angka. `mn47_paket` dibaca oleh 1483.)*
 
 ---
@@ -448,6 +467,11 @@ PEDAGANG: "扫码。" *(Sǎomǎ. — "Pindai kodenya.")*
 > Pedagang itu menggeleng pelan dan menunjuk kode QR sekali lagi. Aku mengangguk, tersenyum, dan menunggu
 > pelanggan berikutnya untuk melihat bagaimana mereka melakukannya.
 > `flag: mn51_tunai`
+
+**C. [Bahasa] Pesan tanpa daun bawang, ekstra pedas** · *syarat: `LP >= @lp_tier1`; tampil terkunci bila kurang*
+> AKU: 老板，不要葱，多放点辣。 *(Lǎobǎn, bú yào cōng, duō fàng diǎn là. — "Bos, jangan pakai daun bawang, pedasnya ditambah.")*
+> Pedagang itu mengangkat wajah untuk pertama kalinya. "能吃辣？" *(Néng chī là? — "Kuat pedas?")* Aku mengangguk dan memindai kodenya. 煎饼 yang kuterima merah sampai ke lipatannya, dan hampir terasa seperti sambal di rumah.
+> `flag: mn51_bahasa`
 
 **[SELAIN ITU]**
 > Aku merogoh dompet. Pedagang itu menggeleng sopan dan menunjuk kode QR itu lagi.

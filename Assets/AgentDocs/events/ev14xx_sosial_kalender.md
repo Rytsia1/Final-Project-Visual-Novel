@@ -265,7 +265,7 @@ Di meja panjang lantai tiga, catatan orang-orang bertumpuk lebih tinggi daripada
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
 > Di meja sebelahnya, Edelweiss sedang menggarisbawahi buku dengan tiga warna stabilo berbeda. Dia tidak melihatku. Dia tidak melihat apa pun selain halaman di depannya.
 
-Sepuluh hari lagi.
+Ujian pertama hari ini.
 
 ---
 
@@ -290,7 +290,7 @@ dengan rumus Q10 yang sama (`−round(10 × pct)`). Kunci sudah ada di config; y
 | 1401 | B | `DECLINE_PUBLIC_YES` ke 101 + penyusun pesan Tongxin |
 | 1401 | C | — |
 | 1401 | D | `DECLINE_SILENT` ke 101; Guanxi Haoran +2; DS Haoran direset |
-| 1410–1412 | Terima | Aktivitas katalog (SO-01 / SO-06 / SO-05) |
+| 1410–1412 | Terima | Aktivitas katalog (SO-01 / SO-06 / SO-05), dan satu janji ditepati saat aktivitasnya dijalani (25 Des 2026) |
 | 1410–1412 | Tolak | Dari `response_code` |
 | 1420–1422 | — | Badge HUD saja |
 

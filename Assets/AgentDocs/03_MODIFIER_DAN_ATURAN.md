@@ -94,6 +94,8 @@ mengambil delta GX dari config.
 
 Janji (`DECLINE_SOFT_PROMISE`): buat entri janji ke NPC itu dengan tenggat 3 hari. Bila pemain melakukan
 aktivitas sosial slot (SO-01/03/04/05/06/07) dengan NPC itu sebelum tenggat → GX +5; bila lewat → GX −10.
+Ajakan yang diterima (EV-02g, 1410–1412) dihitung sebagai janji yang ditepati saat dijalani (GX +5, J +1). Bila batal
+karena Sakit atau Burnout, janji tidak pernah dibuat, jadi tanpa penalti.
 Simpan di tabel baru `tbl_promises` (+ tabel save paralel), lihat `04`.
 
 Untuk dosen (Xiang Bai), nilainya **belum diputuskan** — lihat `06` #2. Sediakan kunci config terpisah

@@ -31,11 +31,15 @@ Semua gambar 1920×1080, PNG, diambil 24 Desember 2026 dari Play Mode setelah pe
 | [23_ending_e1_dai_wennuo.png](23_ending_e1_dai_wennuo.png) | Ending E1: Dài Wénnuò (戴文诺) |
 | [24_ending_e2_tamu_yang_sopan.png](24_ending_e2_tamu_yang_sopan.png) | Ending E2: Tamu yang Sopan (客人) |
 | [25_ending_e3_orang_asing.png](25_ending_e3_orang_asing.png) | Ending E3: Orang Asing (陌生人) |
+| [26_pilihan_terkunci_etika.png](26_pilihan_terkunci_etika.png) | Pilihan dialog yang terkunci karena Etika belum cukup |
+| [27_pilihan_bahasa.png](27_pilihan_bahasa.png) | Hasil pilihan yang terbuka lewat Bahasa: memesan dalam bahasa Mandarin |
+| [28_dua_ajakan_satu_siang.png](28_dua_ajakan_satu_siang.png) | Dua ajakan makan di jam yang sama: pemain harus memilih salah satu (Hari 42) |
 
 ## Catatan
 
-- Gambar 04–10, 13–15, dan 23–25 dibuka langsung pada adegan atau kondisi yang dituju, bukan ditangkap saat bermain urut. Teks, gambar, dan tampilannya asli dari game.
+- Gambar 04–10, 13–15, dan 23–28 dibuka langsung pada adegan atau kondisi yang dituju, bukan ditangkap saat bermain urut. Teks, gambar, dan tampilannya asli dari game.
 - Pada gambar 15, nilai Fisik (12) dan Mental (22) kusetel manual agar statusnya muncul.
 - Pada putaran uji, ending yang tercapai lewat permainan penuh adalah E2 dan E3. E1 belum pernah dicapai lewat permainan penuh, jadi sebaiknya gambar 23 tidak disebut sebagai hasil bermain.
-- Gerbang kampus di gambar 01, 02, 03, 04, dan 05 memuat nama universitas asli (山东科技大学). Periksa apakah boleh ditampilkan di buku.
+- Pada gambar 26 dan 27, nilai Etika (20) dan Bahasa (26) kusetel manual.
+- Gerbang kampus di gambar 01, 02, 03, 04, 05, dan 27 memuat nama universitas asli (山东科技大学). Periksa apakah boleh ditampilkan di buku.
 - Perbandingan sebelum dan sesudah perbaikan kartu tugas ada di `../playtest_2026-12-24/`, gambar 02 dan 09.

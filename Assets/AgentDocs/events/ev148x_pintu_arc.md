@@ -210,6 +210,14 @@ Aku melihat kaus kakinya. Satu biru, satu abu-abu. Di sebelah laptop ada bungkus
 > Aku menarik kursi di meja sebelah dan mengerjakan tugasku sendiri. Dari sudut mataku Haoran mengetik cepat, lalu berhenti, lalu mengetik lagi, seolah-olah kehilangan tempat.
 > `flag: dr_lh2_pergi`
 
+**D. [Etika] Jadi alasan supaya dia bisa mundur tanpa menolak** · *syarat: `CE >= @gate_d4_ce_high`; tampil terkunci bila kurang*
+> AKU: Maaf, malam ini Haoran sudah kupinjam. Besok pagi, ya?
+> Ketiganya saling pandang, lalu mundur satu per satu sambil mengangguk. Haoran tidak menolak siapa pun, dan tidak ada yang kehilangan muka.
+> HAORAN: Wait. You didn't borrow me for anything.
+> AKU: Memang tidak. Lain kali kamu juga boleh bilang tidak, kok.
+> Dia tertawa pendek, lalu diam lebih lama dari biasanya. Kaleng kopi di sebelah laptopnya akhirnya dia buang.
+> `flag: dr_lh2_tanya`
+
 *(Event selesai. Tidak ada efek angka. Haoran tidak dinyatakan "sakit" atau "burnout" di pintu ini; itu urusan ST-LH2.)*
 
 ---
@@ -248,6 +256,11 @@ Aku tidak pernah melihatnya sepelan ini.
 > XIANG BAI: "Ada apa, Devano."
 > Dia tidak marah. Itu yang membuatnya lebih buruk.
 > `flag: dr_xb1_bangunkan`
+
+**D. [Etika] Taruh tugas di luar, lalu jaga supaya tidak ada yang mengetuk** · *syarat: `CE >= @gate_d4_ce_high`; tampil terkunci bila kurang*
+> Aku menaruh lembar tugas di kantong di luar pintu dan menutup pintunya inci demi inci. Lalu aku membalik papan kecil di gagangnya: *请勿打扰.* *(Qǐng wù dǎrǎo — "Mohon jangan diganggu.")*
+> Dua mahasiswa datang membawa map. Aku menunjuk papan itu dan menempelkan telunjuk ke bibir. Mereka mengangguk, dan kami bertiga menjauh dengan ujung sepatu.
+> `flag: dr_xb1_pergi`
 
 *(Event selesai. Tidak ada efek angka. Opsi C sengaja tidak mengubah Guanxi di pintu; konsekuensinya dibaca ST-XB1.)*
 

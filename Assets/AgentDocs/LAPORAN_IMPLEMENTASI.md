@@ -1131,3 +1131,75 @@ Ending, G, J, R, dan lulus/gagal UAS ketujuh profil **tidak berubah**, dan semua
 - **Tetap memakai ambang UTS:** syarat dialog ST-XB1 (`@pass_theory`, `@pass_practice`).
 - **Batasan:** semua profil yang belajar tetap mencapai 98–100 di H60, jadi ambang ini menambah sasaran, bukan membuat UAS sulit bagi pemain yang rajin.
 - **Tes:** 411 tes EditMode lolos. Play Mode: 84/100 dan 100/82 gagal, 85/83 lulus.
+
+---
+
+## 35. Ajakan yang Diterima Menambah J (25 Desember 2026)
+
+- **Masalah:** pada ajakan EV-02g dan 1410–1412, `DECLINE_SOFT_PROMISE` bisa menambah J, sedangkan menerima dan datang tidak. Pemain yang selalu datang justru lebih sulit mencapai E1.
+- **Aturan baru:** ajakan yang dijalani dicatat sebagai janji yang ditepati (J +1, GX +5). 1410 dan event 106 (outing EV-02g) memakai `CREATE_PROMISE:104` sebelum `APPLY_ACTIVITY`; 1411 dan 1412 mencatatnya saat aktivitas paksa dijalankan. Batal karena Sakit atau Burnout tetap tanpa penalti.
+- **Janji ganda:** `PromiseManager.CreatePromise` sekarang memperbarui tenggat janji aktif ke NPC yang sama, seperti di simulator. Dulu game menumpuk dua baris.
+- **Jalur cadangan `APPLY_ACTIVITY`** (mis. outing saat Burnout) sekarang ikut menepati janji, di game dan simulator.
+- **Bug lama yang ditemukan:** aktivitas paksa yang belum bisa jalan (UR-01 yang tertunda ke siang) menahan ajakan malam yang sudah diterima, dan keduanya berbagi satu flag pendamping. `TryFindRunnableForcedActivity` melewati yang belum bisa jalan; nilai flag sekarang menyimpan pendampingnya. Simpanan lama tetap terbaca.
+
+### 35.1 Ekspor (`Analytics/2026-12-25-janji-ajakan/`, dibanding `2026-12-24-ambang-uas/`)
+
+| Profil | J | Ending |
+|---|---|---|
+| Balanced | 10 → 11 | E1 |
+| CasualBalanced | 8 → 9 | E1 |
+| PureSocial | 5 → 10 | E3 |
+| FocusNpc_104 | 6 → 7 | E2 |
+| FocusNpc_102 | 3 → 4 | E2 |
+| PureAcademic, Penyendiri | 1 (tetap) | E3 |
+
+Tidak ada ending yang berubah. Selain J, yang berubah hanya Guanxi Edelweiss dan rata-rata Guanxi. **Folder ini menggantikan `2026-12-24-ambang-uas/` untuk angka Bab 4.**
+
+- **Tes:** 413 tes EditMode lolos, termasuk dua tes baru. Play Mode: 1410 diterima, 1411 batal karena Sakit, 1411 dijalani saat UR-01 tertunda, dan jalur cadangan outing.
+
+---
+
+## 36. Pilihan Dialog yang Dibuka Bahasa dan Etika (25 Desember 2026)
+
+- **Masalah:** opsi bersyarat disembunyikan bila stat kurang, jadi pemain tidak tahu Bahasa dan Etika membuka sesuatu. Sesudah Hari 13 juga hampir tidak ada opsi yang memakai kedua stat itu.
+- **Tampilan:** opsi berlabel `[Bahasa]` atau `[Etika]` yang syaratnya belum terpenuhi tetap tampil, redup, dengan label "Terkunci · Etika 20/25", dan tidak bisa dipilih. Opsi dengan syarat lain (Guanxi, flag, kenal tokoh) tetap disembunyikan seperti semula.
+- **Cara menambah:** awali `option_text` dengan `[Bahasa]` atau `[Etika]` dan isi `condition_expr` dengan `LP >= @kunci` atau `CE >= @kunci`. Node itu harus tetap punya minimal satu opsi tanpa syarat.
+
+| Event | Hari | Pilihan baru | Syarat | Flag |
+|---|---|---|---|---|
+| 1494 Xiang Bai tertidur | 26–29 | Menjaga supaya tidak ada yang mengetuk | Etika 25 | `dr_xb1_pergi` (dibaca ST-XB1) |
+| 1493 Tiga permintaan | 37–41 | Menjadi alasan supaya Haoran bisa mundur | Etika 25 | `dr_lh2_tanya` (dibaca ST-LH2) |
+| 1478 Halte | 40 | Bertanya nomor bus | Bahasa 25 | `mn35_bahasa` |
+| 1479 Kurir | 41 | Meminta kurir menaruh di lobi | Bahasa 25 | `mn41_bahasa` |
+| 1480 Pos paket | 47 | Bertanya letak rak | Bahasa 25 | `mn47_bahasa` |
+| 1473 Bibi asrama | 49 | Mengangkatkan ember | Etika 25 | `mn49_bantu` |
+| 1481 Pedagang | 51 | Memesan sesuai selera | Bahasa 25 | `mn51_bahasa` |
+
+- **Tanpa efek angka**, sesuai aturan event minor dan pintu arc. Imbalannya adegan yang berbeda.
+- **Bab 4 tidak berubah:** bot simulasi tidak memilih opsi baru ini, dan ekspor ulang ke `Analytics/2026-12-25-janji-ajakan/` identik di 15 berkas.
+- **Tes:** 414 tes EditMode lolos. Tes pintu arc sekarang mengharapkan 20 opsi, bukan 18. Di Play Mode, ketujuh opsi dicek pada stat 24 (terkunci) dan 25 (terbuka).
+
+---
+
+## 37. Mengisi Hari Kosong (25 Desember 2026)
+
+- **Masalah:** di paruh kedua ada hari yang hanya berisi rutinitas. Dari 7 profil simulasi, tidak ada event sama sekali di Hari 21 (7 profil), 52 (6), 48 (5), 42 dan 43 (4).
+- **Isi baru:** lima event kecil. Di tiap event dua hal yang sama-sama layak berebut satu blok, dan ada satu pilihan netral. Naskah: `events/ev1484_hari_kosong.md`; seed: `ev1484_hari_kosong_v1.sql` (node dan opsi 16330–16399, 16480–16499).
+
+| Event | Hari | Yang berebut (berteman) | Yang berebut (tanpa teman) |
+|---|---|---|---|
+| 1467 Pangsit di Lobi | 21 Siang | Membungkus pangsit dengan bibi asrama / belajar | sama |
+| 1484 Dua Kursi | 42 Siang | Makan dengan Haoran / dengan Yang Mei | Belajar / istirahat |
+| 1485 Belum Rapi | 43 Siang | Menemani Edelweiss / merapikan proyek | Istirahat / merapikan proyek |
+| 1486 Dua Layar | 48 Malam | Telepon keluarga / lari dengan Yang Mei | Telepon keluarga / latihan UAS |
+| 1487 Dua Tumpukan | 52 Malam | Main dengan Haoran / belajar dengan Edelweiss | Materi kuliah / kosakata |
+
+- **Tanpa angka baru:** efeknya aktivitas katalog yang sudah ada. Bila hanya kenal sebagian tokoh, ajakannya berebut dengan rencana Devano sendiri.
+- **Perbaikan mesin:**
+  - Event kecil yang memakan blok tidak lagi bisa disusul event lain di blok yang sama (`EventManager`, `SimEventRunner`).
+  - Ajakan yang sudah diterima dan pesan tertunda tetap berjalan sesudah event yang tidak memakan blok. Dulu di game keduanya mundur ke hari berikutnya, sedangkan simulator sudah benar.
+- **Perbaikan teks lama:** node 15536 (UAS hari pertama, Hari 54) berbunyi "Sepuluh hari lagi.", padahal ujian mulai hari itu. Sekarang "Ujian pertama hari ini."
+- **Bab 4 tidak berubah:** bot memilih opsi netral. Ekspor ulang ke `Analytics/2026-12-25-janji-ajakan/` hanya berbeda di kolom `Actions` (39 sel); ringkasan, metrik, dan regresi identik.
+- **Uji kepekaan** (bot dipaksa mengambil pilihan yang berisi): tidak ada kemacetan, kelulusan UTS tetap. Perubahan terbesar: Bahasa Penyendiri 32 → 28 dengan burnout 1 → 2, Balanced sakit 0 → 2.
+- **Tes:** 420 tes EditMode lolos. Play Mode: 30 jalur (5 event × berteman/tidak × 3 pilihan), ajakan malam yang sudah diterima, dan panjang teks semua dialog.
+- **Belum dicek:** bahasa Mandarin belum dibaca penutur asli. Gambar bibi asrama (`Assets/Character/Minor/Ayi_Dorm.png`) dirujuk oleh basis data tetapi berkasnya belum ada, jadi ia tampil tanpa potret.
