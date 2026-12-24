@@ -301,3 +301,29 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY == 59 && !BLOCK:Pagi', '', '', 1);
 
+-- ==================== PILIHAN BAHASA / ETIKA (25 Des 2026) ====================
+INSERT INTO tbl_dialogue_nodes (
+    node_id, dialogue_id, dialogue_code, speaker_name, dialogue_text, character_sprite_path,
+    next_dialogue_id, has_options, npc_id, req_language, req_etiquette, priority,
+    condition_expr, alt_next_node_id, bg_texture
+) VALUES
+(16126, 16126, 'EV1478_C1', 'Devano', '请问，去书店坐几路车？ *(Qǐngwèn, qù shūdiàn zuò jǐ lù chē? — "Permisi, ke toko buku naik bus nomor berapa?")*', '', 16127, 0, 0, 0, 0, 10, '', 0, ''),
+(16127, 16127, 'EV1478_C2', '', 'Nenek di sebelahku memiringkan kepala, lalu tersenyum. "十一路，三站就到。" *(Shíyī lù, sān zhàn jiù dào. — "Nomor sebelas, tiga halte sampai.")* Bus itu datang sebelum aku selesai berterima kasih.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16142, 16142, 'EV1479_C1', 'Devano', '放楼下就行，我马上来拿。谢谢！ *(Fàng lóuxià jiù xíng, wǒ mǎshàng lái ná. Xièxie! — "Taruh di bawah saja, saya segera ambil. Terima kasih!")*', '', 16143, 0, 0, 0, 0, 10, '', 0, ''),
+(16143, 16143, 'EV1479_C2', '', '"好嘞！" *(Hǎo lei! — "Siap!")* Kurir itu menutup telepon. Aku hanya menangkap 楼下 dari kalimatnya tadi, dan ternyata itu cukup. Kantongnya sudah menunggu di meja lobi ketika aku turun.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16157, 16157, 'EV1480_C1', 'Devano', '你好，请问3B架在哪儿？ *(Nǐ hǎo, qǐngwèn sān B jià zài nǎr? — "Halo, permisi, rak 3B di mana?")*', '', 16158, 0, 0, 0, 0, 10, '', 0, ''),
+(16158, 16158, 'EV1480_C2', '', 'Penjaga menoleh dari layarnya. "最里面，左手边。" *(Zuì lǐmiàn, zuǒshǒu biān. — "Paling dalam, sebelah kiri.")* Aku menemukannya dalam sekali jalan. Waktu aku keluar, dia mengangkat dagu sedikit, seperti menyapa orang yang sudah biasa ke sini.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16172, 16172, 'EV1481_C1', 'Devano', '老板，不要葱，多放点辣。 *(Lǎobǎn, bú yào cōng, duō fàng diǎn là. — "Bos, jangan pakai daun bawang, pedasnya ditambah.")*', '', 16173, 0, 0, 0, 0, 10, '', 0, ''),
+(16173, 16173, 'EV1481_C2', '', 'Pedagang itu mengangkat wajah untuk pertama kalinya. "能吃辣？" *(Néng chī là? — "Kuat pedas?")* Aku mengangguk dan memindai kodenya. 煎饼 yang kuterima merah sampai ke lipatannya, dan hampir terasa seperti sambal di rumah.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(16053, 16053, 'EV1473_C1', '', 'Aku berhenti di anak tangga sampai lantainya kering, lalu mengangkat ember itu dengan dua tangan ke lantai atas. "哎呀，这孩子。" *(Āiyā, zhè háizi. — "Aduh, anak ini.")* Sejak pagi itu, bibi asrama selalu menyapaku lebih dulu.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+
+INSERT INTO tbl_dialogue_options (
+    option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    response_code, condition_expr, action_code
+) VALUES
+(16047, 16050, 16050, '[Etika] Tunggu sampai lantainya kering, lalu bantu angkat embernya', 16053, 16053, NULL, 0, 0, 0, 0, 'mn49_bantu', 'mn49_bantu', 1, 1, '', 'CE >= @gate_d4_ce_high', ''),
+(16123, 16123, 16123, '[Bahasa] Tanya bus nomor berapa yang ke toko buku', 16126, 16126, NULL, 0, 0, 0, 0, 'mn35_bahasa', 'mn35_bahasa', 1, 1, '', 'LP >= @lp_tier1', ''),
+(16137, 16138, 16138, '[Bahasa] Minta kurir menaruhnya di lobi', 16142, 16142, NULL, 0, 0, 0, 0, 'mn41_bahasa', 'mn41_bahasa', 1, 1, '', 'LP >= @lp_tier1', ''),
+(16153, 16154, 16154, '[Bahasa] Tanya di mana rak 3B, lalu ambil sendiri', 16157, 16157, NULL, 0, 0, 0, 0, 'mn47_bahasa', 'mn47_bahasa', 1, 1, '', 'LP >= @lp_tier1', ''),
+(16167, 16168, 16168, '[Bahasa] Pesan tanpa daun bawang, ekstra pedas', 16172, 16172, NULL, 0, 0, 0, 0, 'mn51_bahasa', 'mn51_bahasa', 1, 1, '', 'LP >= @lp_tier1', '');

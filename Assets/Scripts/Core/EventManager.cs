@@ -774,7 +774,7 @@ public class EventManager : MonoBehaviour
         // Bila jatah event cerita sudah terpakai, hanya minor yang boleh menyusul, dan hanya selama bloknya tidak dimakan event cerita itu.
         // Bab cerita utama selalu berdiri sendiri (keputusan S2 ST-MS4: 1503 mengalahkan 1476 di H46).
         bool slotUsed = _pendingConsumeSlotOnComplete || completeActions.handledTimeTransition || EventHistorySnapshot.IsMainStoryEvent(e.eventId);
-        if ((!e.countsTowardCap || !slotUsed) && _currentTriggerChecks != null &&
+        if (!slotUsed && _currentTriggerChecks != null &&
             TryTriggerInternal(_currentTriggerChecks, _currentTriggerPoint, _currentTriggerParam, _pendingSequenceCallback, _currentMainStoryOnly,
                 minorOnly: _eventsPlayedInCurrentTrigger > 0))
         {
@@ -813,9 +813,15 @@ public class EventManager : MonoBehaviour
         {
             GameManager.Instance.LanjutRutinitasPagi();
         }
-        else if (HUDController.Instance != null)
+        else
         {
-            HUDController.Instance.UpdateHUD();
+            if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
+            // GameManager berhenti begitu ada event di awal blok. Ajakan yang sudah diterima dan pesan tertunda
+            // untuk blok ini dilanjutkan di sini, supaya tidak mundur ke hari berikutnya (sama dengan simulator).
+            // Dialog tertunda dibuat ajakan Siang untuk Malam, jadi di Siang ia baru saja dibuat dan belum gilirannya.
+            if (finishedTp == EventTriggerPoint.BLOCK_START && !EventActionRunner.TryExecutePendingForcedActivity() &&
+                GameManager.Instance != null && GameManager.Instance.currentTimeBlock == TimeBlock.Malam)
+                EventActionRunner.TryExecutePendingDeferredDialogue();
         }
     }
 

@@ -305,6 +305,6 @@ INSERT OR REPLACE INTO tbl_events (
     NULL, 1, 88, 13001, 0, 0,
     0, 0,
     'BLOCK_START', NULL, 'ONCE', 0, NULL, NULL,
-    NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
+    NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'CREATE_PROMISE:104; APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
 );
 

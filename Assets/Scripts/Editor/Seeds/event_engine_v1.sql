@@ -96,7 +96,7 @@ WHERE event_id = 104;
 UPDATE tbl_events
 SET condition_expr = 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted',
     on_start_action = 'BG_PROLOGUE',
-    on_complete_action = 'APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam'
+    on_complete_action = 'CREATE_PROMISE:104; APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam'
 WHERE event_id = 106;
 
 -- 9. Event 107 (Evaluasi Mingguan Hari 7): evaluasi otomatis sebelum node 10701

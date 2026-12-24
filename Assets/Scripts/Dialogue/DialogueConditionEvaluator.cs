@@ -198,4 +198,19 @@ public static class DialogueConditionEvaluator
         SimConditionData data = ctx != null ? ctx.ToSimConditionData() : new SimConditionData();
         return SimConditionEvaluator.Evaluate(expression, data);
     }
+
+    /// <summary>
+    /// Opsi berlabel "[Bahasa]" / "[Etika]" yang syaratnya belum terpenuhi tetap ditampilkan terkunci, supaya pemain
+    /// tahu stat itu membuka sesuatu. Mengembalikan "Bahasa 20/25", atau null bila opsi harus disembunyikan.
+    /// </summary>
+    public static string StatLockLabel(string optionText, string expression, DialogueConditionContext ctx)
+    {
+        bool lang = optionText.StartsWith("[Bahasa]");
+        if (!lang && !optionText.StartsWith("[Etika]")) return null;
+        string[] parts = expression.Split(new[] { ">=" }, StringSplitOptions.None);
+        if (parts.Length != 2 || parts[0].Trim() != (lang ? "LP" : "CE")) return null;
+        BalanceConfig cfg = ctx.config ?? BalanceConfig.CreateDefaults(suppressWarnings: true);
+        if (!EventActionParser.TryResolveIntOrConfig(parts[1].Trim(), cfg, out int need, ctx.warnLogger)) return null;
+        return lang ? $"Bahasa {ctx.lp}/{need}" : $"Etika {ctx.ce}/{need}";
+    }
 }

@@ -254,12 +254,12 @@ public static class EventActionRunner
                 if (!string.IsNullOrEmpty(action.arg1) && FlagManager.Instance != null)
                 {
                     string flagKey = FORCED_ACTIVITY_FLAG_PREFIX + action.arg1.ToUpperInvariant();
-                    FlagManager.Instance.SetFlag(flagKey, 1, $"Aktivitas paksa blok berikutnya: {action.arg1}");
-                    FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, action.targetNpcId, $"Pendamping aktivitas paksa ({action.arg1})");
+                    // Nilai flag = pendampingnya, supaya dua aktivitas paksa yang tertunda tidak saling menimpa
+                    FlagManager.Instance.SetFlag(flagKey, Mathf.Max(1, action.targetNpcId), $"Aktivitas paksa blok berikutnya: {action.arg1}");
                     int cancelNode = 0;
                     if (!string.IsNullOrEmpty(action.arg2))
                         int.TryParse(action.arg2, out cancelNode);
-                    FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, cancelNode, $"Node batal aktivitas paksa ({action.arg1})");
+                    if (cancelNode > 0) FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, cancelNode, $"Node batal aktivitas paksa ({action.arg1})");
                 }
                 return true;
 
@@ -760,6 +760,15 @@ public static class EventActionRunner
                 SocialManager.Instance.TambahGuanxi(resolvedNpcId, def.deltaGuanxi, 0);
             }
 
+            // Jalur cadangan tetap berarti pemain datang, jadi janjinya ikut ditepati
+            if (!outcome.valid && outcome.isSocialSlot && PromiseManager.Instance != null)
+            {
+                int curDay = GameManager.Instance != null ? GameManager.Instance.currentDay : 1;
+                if (resolvedNpcId > 0) PromiseManager.Instance.FulfillPromisesForNpc(resolvedNpcId, curDay);
+                if (action.partyNpcIds != null)
+                    foreach (int pid in action.partyNpcIds) PromiseManager.Instance.FulfillPromisesForNpc(pid, curDay);
+            }
+
             if (outcome.valid && outcome.globalRumorAdd > 0)
             {
                 SocialManager.Instance.TambahRumor(outcome.globalRumorAdd);
@@ -797,30 +806,13 @@ public static class EventActionRunner
         if (tb != TimeBlock.Pagi && tb != TimeBlock.Siang && tb != TimeBlock.Malam)
             return false;
 
-        string pendingFlagName = null;
-        string pendingCode = null;
-        foreach (var kv in FlagManager.Instance.GetAllFlags())
-        {
-            if (kv.Value >= 1 && kv.Key.StartsWith(FORCED_ACTIVITY_FLAG_PREFIX, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(kv.Key, FORCED_CANCEL_NODE_FLAG, StringComparison.OrdinalIgnoreCase))
-            {
-                pendingFlagName = kv.Key;
-                pendingCode = kv.Key.Substring(FORCED_ACTIVITY_FLAG_PREFIX.Length).Trim().ToUpperInvariant();
-                break;
-            }
-        }
-
-        if (string.IsNullOrEmpty(pendingCode)) return false;
+        if (!TryFindRunnableForcedActivity(FlagManager.Instance.GetAllFlags(),
+                c => ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get(c) : null,
+                tb.ToString(), GameManager.Instance.IsWorkday(),
+                out string pendingFlagName, out string pendingCode, out int companionId))
+            return false;
 
         var def = ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Get(pendingCode) : null;
-        if (def != null && !def.IsBlockAllowed(tb.ToString()))
-            return false;
-
-        if (def != null && string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase) && !GameManager.Instance.IsWorkday())
-            return false;
-
-        int companionId = FlagManager.Instance.GetFlag(FORCED_COMPANION_FLAG, 0);
         int cancelNodeId = FlagManager.Instance.GetFlag(FORCED_CANCEL_NODE_FLAG, 0);
 
         StatusFlag st = PlayerStats.Instance != null ? PlayerStats.Instance.GetActiveStatuses() : StatusFlag.None;
@@ -856,7 +848,43 @@ public static class EventActionRunner
             companionNpcId = isUr ? companionId : 0,
             forceSuccess = isUr
         };
+        // Ajakan yang diterima dicatat sebagai janji saat dijalani, lalu ditepati oleh aktivitasnya.
+        // Ajakan yang batal (Sakit/Burnout) tidak pernah sampai ke sini, jadi tetap tanpa penalti.
+        if (!isUr && companionId > 0 && PromiseManager.Instance != null)
+        {
+            PromiseManager.Instance.CreatePromise(companionId, GameManager.Instance.currentDay);
+        }
         return ActivityExecutor.Instance.TryExecute(pendingCode, choice: choice, advanceTime: true);
+    }
+
+    /// <summary>
+    /// Aktivitas paksa pertama yang bisa jalan di blok ini. Yang belum bisa jalan dilewati, supaya UR-01 yang
+    /// tertunda ke siang tidak menahan ajakan malam yang sudah diterima.
+    /// </summary>
+    public static bool TryFindRunnableForcedActivity(IEnumerable<KeyValuePair<string, int>> flags, Func<string, ActivityDefinition> getDef,
+        string block, bool isWorkday, out string flagName, out string code, out int companionId)
+    {
+        flagName = code = null;
+        companionId = 0;
+        int legacyCompanion = 0; // simpanan lama: nilai flag selalu 1, pendamping di flag terpisah
+        foreach (var kv in flags)
+        {
+            if (string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase)) legacyCompanion = kv.Value;
+            if (flagName != null || kv.Value < 1
+                || !kv.Key.StartsWith(FORCED_ACTIVITY_FLAG_PREFIX, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(kv.Key, FORCED_COMPANION_FLAG, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(kv.Key, FORCED_CANCEL_NODE_FLAG, StringComparison.OrdinalIgnoreCase)) continue;
+
+            string c = kv.Key.Substring(FORCED_ACTIVITY_FLAG_PREFIX.Length).Trim().ToUpperInvariant();
+            var def = getDef(c);
+            if (def != null && !def.IsBlockAllowed(block)) continue;
+            if (def != null && !isWorkday && string.Equals(def.dayType, "Workday", StringComparison.OrdinalIgnoreCase)) continue;
+            flagName = kv.Key;
+            code = c;
+            companionId = kv.Value;
+        }
+        if (companionId == 1) companionId = legacyCompanion;
+        return flagName != null;
     }
 
     private static void ClearForcedActivityFlags(string pendingFlagName, string reason)
@@ -864,7 +892,9 @@ public static class EventActionRunner
         if (FlagManager.Instance == null) return;
         FlagManager.Instance.SetFlag(pendingFlagName, 0, reason);
         FlagManager.Instance.SetFlag(FORCED_COMPANION_FLAG, 0, "Reset pendamping aktivitas paksa");
-        FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, 0, "Reset node batal aktivitas paksa");
+        // Hanya ajakan (SO-*) yang punya node batal; tugas UR-* tidak boleh menghapus milik ajakan yang masih menunggu
+        if (pendingFlagName.IndexOf("SO-", StringComparison.OrdinalIgnoreCase) >= 0)
+            FlagManager.Instance.SetFlag(FORCED_CANCEL_NODE_FLAG, 0, "Reset node batal aktivitas paksa");
     }
 
     /// <summary>

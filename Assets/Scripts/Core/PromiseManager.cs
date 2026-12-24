@@ -79,7 +79,12 @@ public class PromiseManager : MonoBehaviour
         BalanceConfig cfg = ActivityCatalog.Instance.Config;
         int deadline = currentDay + cfg.PromiseWindowDays;
 
-        if (DatabaseManager.Instance != null)
+        // Janji aktif ke NPC yang sama diperbarui, bukan ditumpuk (sama dengan SimEventRunner.AddOrRenewPromise)
+        if (promises.Exists(p => p.status == 0 && p.npcId == npcId))
+        {
+            SetActivePromiseDeadline(npcId, deadline);
+        }
+        else if (DatabaseManager.Instance != null)
         {
             string q = $"INSERT INTO tbl_promises (player_id, npc_id, created_day, deadline_day, status) " +
                        $"VALUES ({playerId}, {npcId}, {currentDay}, {deadline}, 0);";

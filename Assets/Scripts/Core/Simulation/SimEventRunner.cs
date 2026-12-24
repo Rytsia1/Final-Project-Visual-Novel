@@ -186,6 +186,8 @@ namespace Tokimemo.Simulation
             };
 
             foreach (var kv in flags) data.flags[kv.Key] = kv.Value;
+            // Di game, ajakan yang sudah diterima disimpan sebagai flag forced_activity_<kode>
+            if (!string.IsNullOrEmpty(state.forcedActivityCode)) data.flags["forced_activity_" + state.forcedActivityCode] = 1;
             foreach (var r in state.relations)
             {
                 data.npcDaysSinceInteract[r.npcId] = r.daysSinceLastInteract;
@@ -430,7 +432,7 @@ namespace Tokimemo.Simulation
                     rt.consumedSlotByEventAction = true;
                 }
 
-                if (chosen.countsTowardCap) slotFree = !rt.consumedSlotByEventAction && rt.state.timeBlock == blockAtStart && !EventHistorySnapshot.IsMainStoryEvent(chosen.eventId);
+                slotFree = !rt.consumedSlotByEventAction && rt.state.timeBlock == blockAtStart && !EventHistorySnapshot.IsMainStoryEvent(chosen.eventId);
 
                 // Jika event menutup sisa hari (ADVANCE_TO:EndOfDay, mis. ST-EA3 2-blok), hentikan evaluasi titik cek ini
                 if (rt.consumedEveningByEventAction)
@@ -918,8 +920,8 @@ namespace Tokimemo.Simulation
         }
 
         /// <summary>
-        /// Pemetaan seragam opsi minor event 1460-1466 & 1470-1483 agar 0 perubahan stat pada simulasi 60 hari
-        /// (1465/1466/1475 memilih opsi flag-only netral; event lain memilih flag sesuai kepribadian arketipe).
+        /// Pemetaan seragam opsi minor event 1460-1467 & 1470-1487 agar 0 perubahan stat pada simulasi 60 hari
+        /// (1465/1466/1467/1475/1484-1487 memilih opsi flag-only netral; event lain memilih flag sesuai kepribadian arketipe).
         /// </summary>
         private static bool TryPickMinorEventOption(
             int eventId,
@@ -928,7 +930,7 @@ namespace Tokimemo.Simulation
             out SimDialogueOptionDef picked)
         {
             picked = null;
-            if ((eventId < 1460 || eventId > 1466) && (eventId < 1470 || eventId > 1483))
+            if ((eventId < 1460 || eventId > 1467) && (eventId < 1470 || eventId > 1487))
                 return false;
 
             bool isSolitary = arch == SurveyArchetype.PureAcademic || arch == SurveyArchetype.Penyendiri;
@@ -936,6 +938,11 @@ namespace Tokimemo.Simulation
             {
                 case 1465: picked = FindFirstId(visible, 15972) ?? visible[visible.Count - 1]; break;
                 case 1466: picked = FindFirstId(visible, 15983) ?? visible[visible.Count - 1]; break;
+                case 1467: picked = FindByFlag(visible, "lb21_lewat"); break;
+                case 1484: picked = FindByFlag(visible, "mn42_lewat"); break;
+                case 1485: picked = FindByFlag(visible, "mn43_tunda"); break;
+                case 1486: picked = FindByFlag(visible, "mn48_senyap"); break;
+                case 1487: picked = FindByFlag(visible, "mn52_tutup"); break;
                 case 1475: picked = FindFirstId(visible, 16076) ?? visible[visible.Count - 1]; break;
                 case 1460: picked = isSolitary ? FindFirstId(visible, 15901, 15902) : FindFirstId(visible, 15902, 15901); break;
                 case 1461: picked = isSolitary ? FindFirstId(visible, 15912, 15911) : FindFirstId(visible, 15911, 15912); break;
@@ -1680,6 +1687,12 @@ namespace Tokimemo.Simulation
             else
             {
                 // Fallback seperti EventActionRunner jika blok sementara berbeda
+                if (outcome.isSocialSlot)
+                {
+                    if (resolvedNpcId > 0) ActivityRules.FulfillPromisesForNpc(s, resolvedNpcId, cfg);
+                    if (a.partyNpcIds != null)
+                        foreach (int pid in a.partyNpcIds) ActivityRules.FulfillPromisesForNpc(s, pid, cfg);
+                }
                 var cal = CalendarModifiers.For(s.day, cfg);
                 int dPh = def.deltaPh < 0 ? BalanceConfig.CeilCost(def.deltaPh, cal.phAllMult) : def.deltaPh;
                 int dMh = def.deltaMh < 0 ? BalanceConfig.CeilCost(def.deltaMh, cal.GetEffectiveMhMult(def.category)) : def.deltaMh;
@@ -1728,7 +1741,7 @@ namespace Tokimemo.Simulation
             return best != null ? best.npcId : 104;
         }
 
-        private static void AddOrRenewPromise(SimState s, int npcId, BalanceConfig cfg)
+        internal static void AddOrRenewPromise(SimState s, int npcId, BalanceConfig cfg)
         {
             int nextId = 1;
             foreach (var p in s.promises)

@@ -514,6 +514,157 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
     }
 
     [Test]
+    public void Playtest_AjakanYangDijalaniMenambahJanji()
+    {
+        SimEventRuntime Ajakan(int eventId, int opsi, int day, SimTimeBlock block, params string[] flags)
+        {
+            var rt = NewRuntime(Only(eventId), day, block, 0, flags);
+            foreach (var r in rt.state.relations) { r.affectionState = 1; r.guanxiScore = _cfg.CompanionMinGuanxi; }
+            rt.policy.pickOptionOverride = (eid, nid, opts, s, c) => opts.Any(o => o.optionId == opsi) ? opsi : (int?)null;
+            Assert.IsTrue(Fire(rt, day, block).Any(x => x.eventId == eventId), "Event " + eventId);
+            return rt;
+        }
+
+        // Diterima dan langsung dijalani: +1, tanpa janji yang menggantung
+        var langsung = Ajakan(1410, 15351, 13, SimTimeBlock.Siang).state;
+        Assert.AreEqual(1, EndingRules.PromiseBalance(langsung.promises));
+        Assert.IsFalse(langsung.promises.Any(p => p.status == 0));
+
+        // Ditolak lugas: tetap 0
+        Assert.AreEqual(0, Ajakan(1410, 15353, 13, SimTimeBlock.Siang).state.promises.Count);
+
+        // Diterima untuk nanti malam: belum ada janji, jadi batal karena Sakit tidak bisa menjadi janji yang diingkari
+        var malam = Ajakan(1411, 15401, 13, SimTimeBlock.Siang).state;
+        Assert.AreEqual("SO-06", malam.forcedActivityCode);
+        Assert.AreEqual(0, malam.promises.Count);
+
+        // Outing H6 saat Burnout memakai jalur cadangan; janjinya tetap ditepati
+        var outing = NewRuntime(Only(106), 6, SimTimeBlock.Pagi, 20, "d6_outing_accepted");
+        outing.state.isBurnedOut = true;
+        Assert.IsTrue(Fire(outing, 6, SimTimeBlock.Pagi).Any(x => x.eventId == 106));
+        Assert.AreEqual(1, EndingRules.PromiseBalance(outing.state.promises));
+        Assert.IsFalse(outing.state.promises.Any(p => p.status == 0));
+    }
+
+    [Test]
+    public void Playtest_TugasTertundaTidakMenahanAjakanMalam()
+    {
+        ActivityDefinition Def(string code) => _catalog.TryGetValue(code, out var d) ? d : null;
+        var flags = new Dictionary<string, int>
+        {
+            ["forced_activity_UR-01"] = 101, ["forced_activity_cancel_node"] = 15418, ["forced_activity_SO-06"] = 103
+        };
+        Assert.IsTrue(EventActionRunner.TryFindRunnableForcedActivity(flags, Def, "Malam", true, out _, out string code, out int teman));
+        Assert.AreEqual(("SO-06", 103), (code, teman));
+        Assert.IsTrue(EventActionRunner.TryFindRunnableForcedActivity(flags, Def, "Siang", true, out _, out code, out teman));
+        Assert.AreEqual(("UR-01", 101), (code, teman));
+        Assert.IsFalse(EventActionRunner.TryFindRunnableForcedActivity(flags, Def, "Siang", false, out _, out _, out _), "UR-01 hanya hari kerja.");
+
+        // Simpanan lama: nilai flag 1, pendamping di flag terpisah
+        var lama = new Dictionary<string, int> { ["forced_activity_SO-05"] = 1, ["forced_activity_companion"] = 102 };
+        Assert.IsTrue(EventActionRunner.TryFindRunnableForcedActivity(lama, Def, "Malam", true, out _, out code, out teman));
+        Assert.AreEqual(("SO-05", 102), (code, teman));
+    }
+
+    [Test]
+    public void Playtest_PilihanBahasaDanEtikaTerkunciDenganSyarat()
+    {
+        int jumlah = 0;
+        foreach (var kv in _dataset.optionsByNode)
+            foreach (var o in kv.Value.Where(x => x.optionText.StartsWith("[Bahasa]") || x.optionText.StartsWith("[Etika]")))
+            {
+                jumlah++;
+                bool bahasa = o.optionText.StartsWith("[Bahasa]");
+                int perlu = _cfg.GetInt(bahasa ? "lp_tier1" : "gate_d4_ce_high", 0);
+                DialogueConditionContext Ctx(int n) => new DialogueConditionContext { lp = bahasa ? n : 0, ce = bahasa ? 0 : n, config = _cfg };
+                Assert.IsFalse(DialogueConditionEvaluator.Evaluate(o.conditionExpr, Ctx(perlu - 1)), $"Opsi {o.optionId} di bawah ambang.");
+                Assert.IsTrue(DialogueConditionEvaluator.Evaluate(o.conditionExpr, Ctx(perlu)), $"Opsi {o.optionId} di ambang.");
+                Assert.AreEqual($"{(bahasa ? "Bahasa" : "Etika")} {perlu - 1}/{perlu}", DialogueConditionEvaluator.StatLockLabel(o.optionText, o.conditionExpr, Ctx(perlu - 1)));
+                Assert.IsTrue(kv.Value.Any(x => string.IsNullOrEmpty(x.conditionExpr)), $"Node {kv.Key} harus punya pilihan tanpa syarat.");
+                Assert.IsTrue(_dataset.nodesById.ContainsKey(o.nextNodeId), $"Opsi {o.optionId} menuju node yang ada.");
+            }
+        Assert.AreEqual(7, jumlah);
+        Assert.IsNull(DialogueConditionEvaluator.StatLockLabel("[Balas Edelweiss]", "GX:104 >= 30", new DialogueConditionContext()), "Syarat lain tetap tersembunyi.");
+    }
+
+    /// <summary>Hari kosong: tiap kombinasi teman punya dua pilihan berisi yang memakan blok dan satu pilihan netral.</summary>
+    [TestCase(1467, 21, SimTimeBlock.Siang, "lb21_lewat")]
+    [TestCase(1484, 42, SimTimeBlock.Siang, "mn42_lewat")]
+    [TestCase(1485, 43, SimTimeBlock.Siang, "mn43_tunda")]
+    [TestCase(1486, 48, SimTimeBlock.Malam, "mn48_senyap")]
+    [TestCase(1487, 52, SimTimeBlock.Malam, "mn52_tutup")]
+    public void Playtest_HariKosongDuaHalBerebutSatuBlok(int eventId, int hari, SimTimeBlock blok, string flagNetral)
+    {
+        string Stat(SimState s) => $"{s.ph}|{s.mh}|{s.at}|{s.ap}|{s.lp}|{s.ce}|{string.Join(",", s.relations.Select(r => r.guanxiScore))}";
+        SimEventRuntime Main(int teman, int? opsi, List<SimDialogueOptionDef> terlihat)
+        {
+            var rt = NewRuntime(Only(eventId, 1410), hari, blok, 0);
+            int i = 0;
+            foreach (int id in new[] { Lh, Ym, Ea }) Near(rt, id, (teman & (1 << i++)) != 0 ? _cfg.CompanionMinGuanxi : _cfg.CompanionMinGuanxi - 1);
+            rt.state.ph = rt.state.mh = 60;
+            rt.policy.pickOptionOverride = (eid, nid, opts, s, c) =>
+            {
+                if (eid != eventId) return null;
+                terlihat?.AddRange(opts);
+                return opsi ?? opts.Single(o => o.setFlagName == flagNetral).optionId;
+            };
+            string awal = Stat(rt.state);
+            var jalan = Fire(rt, hari, blok);
+            Assert.AreEqual(eventId, jalan[0].eventId, $"{eventId} teman={teman}");
+            if (opsi == null)
+            {
+                Assert.IsFalse(rt.consumedSlotByEventAction && jalan.Count == 1, "Pilihan netral tidak memakan blok.");
+                if (jalan.Count == 1) Assert.AreEqual(awal, Stat(rt.state), "Pilihan netral tanpa angka.");
+            }
+            else
+            {
+                Assert.IsTrue(rt.consumedSlotByEventAction, $"Opsi {opsi} memakan blok.");
+                Assert.AreNotEqual(awal, Stat(rt.state), $"Opsi {opsi} berefek.");
+                Assert.AreEqual(1, jalan.Count, "Tidak ada ajakan lain setelah bloknya terpakai.");
+            }
+            return rt;
+        }
+
+        for (int teman = 0; teman < 8; teman++)
+        {
+            var terlihat = new List<SimDialogueOptionDef>();
+            Main(teman, null, terlihat);
+            Assert.AreEqual(3, terlihat.Count, $"{eventId} teman={teman}: dua hal yang berebut dan satu netral.");
+            foreach (var o in terlihat.Where(o => o.setFlagName != flagNetral))
+                Assert.AreEqual(1, Main(teman, o.optionId, null).flags.GetValueOrDefault(o.setFlagName), "Flag " + o.setFlagName);
+        }
+
+        // Ajakan yang sudah diterima untuk malam itu didahulukan
+        if (blok != SimTimeBlock.Malam) return;
+        var sibuk = NewRuntime(Only(eventId), hari, blok, 0);
+        sibuk.state.forcedActivityCode = "SO-06";
+        Assert.IsEmpty(Fire(sibuk, hari, blok));
+    }
+
+    [Test]
+    public void Playtest_HariKosongDipilihTidakMerusakAkhirCerita()
+    {
+        // Tanpa opsi netral, bot terpaksa mengambil salah satu pilihan yang berisi
+        var ds = new SimEventDataset();
+        foreach (var e in _dataset.events) ds.AddEvent(e);
+        ds.SortEvents();
+        foreach (var nd in _dataset.nodesById.Values) ds.AddNode(nd);
+        var netral = new HashSet<string> { "lb21_lewat", "mn42_lewat", "mn43_tunda", "mn48_senyap", "mn52_tutup" };
+        foreach (var o in _dataset.optionsByNode.Values.SelectMany(x => x).Where(o => !netral.Contains(o.setFlagName))) ds.AddOption(o);
+
+        foreach (SurveyArchetype arc in Enum.GetValues(typeof(SurveyArchetype)))
+        {
+            var lama = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, _dataset);
+            var baru = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, ds);
+            UnityEngine.Debug.Log($"[HARI KOSONG] {arc}: AT {lama.day60At}->{baru.day60At} AP {lama.day60Ap}->{baru.day60Ap} LP {lama.day60Lp}->{baru.day60Lp} " +
+                $"GX {lama.day60AvgGuanxi:0.0}->{baru.day60AvgGuanxi:0.0} burnout {lama.burnoutCount}->{baru.burnoutCount} sakit {lama.sickCount}->{baru.sickCount} UTS {lama.utsPassed}->{baru.utsPassed}");
+            Assert.AreEqual(0, baru.maxConsecutiveSoftlockDays, arc + ": softlock");
+            Assert.AreEqual(lama.utsPassed, baru.utsPassed, arc + ": UTS");
+            Assert.LessOrEqual(baru.burnoutCount, lama.burnoutCount + 1, arc + ": burnout");
+        }
+    }
+
+    [Test]
     public void Playtest_TargetPindahKeUasSetelahUts()
     {
         var db = _cfg;

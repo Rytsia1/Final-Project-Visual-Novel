@@ -441,8 +441,9 @@ public class Fase7iMinorEventsBvaTests
     [Test]
     public void Ev146xCase15_And_Ev147x_T16_T17_T18_Full60DaySimulation_Pass()
     {
-        var minorIds = new HashSet<int>(Enumerable.Range(1460, 7).Concat(Enumerable.Range(1470, 14)));
-        Assert.AreEqual(21, minorIds.Count);
+        var minorIds = new HashSet<int>(Enumerable.Range(1460, 8).Concat(Enumerable.Range(1470, 18)));
+        Assert.AreEqual(26, minorIds.Count);
+        Assert.IsTrue(minorIds.All(_dataset.eventsById.ContainsKey), "Semua minor event ada di dataset.");
 
         // T16 terisolasi: Hari 54-59 dengan UAS (1422 P=66) + cap blok Siang penuh -> 1482 & 1483 tertunda ke Malam, 0 event dibuang, 0 duplikat
         Assert.Greater(_dataset.eventsById[1422].priority, _dataset.eventsById[1482].priority, "T16: Prioritas UAS 1422 > 1482.");
@@ -491,7 +492,7 @@ public class Fase7iMinorEventsBvaTests
                 Assert.AreEqual(1, rFull.eventLog.Count(e => e.eventId == 1483 && e.mode == EventLogMode.FULL), $"T16 [{arc}]: 1483 wajib berjalan 1x.");
             }
 
-            // Bandingkan dengan dataset tanpa minor events 1460-1466 & 1470-1483: 0 perubahan stat
+            // Bandingkan dengan dataset tanpa minor events 1460-1467 & 1470-1487: 0 perubahan stat
             var filteredDataset = new SimEventDataset();
             foreach (var ev in _dataset.events)
             {

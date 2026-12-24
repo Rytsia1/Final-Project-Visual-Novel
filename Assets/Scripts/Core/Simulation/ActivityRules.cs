@@ -436,7 +436,8 @@ namespace Tokimemo.Simulation
                 endsDay = def.endsDay,
                 statusesBefore = statuses,
                 calendarMods = cal,
-                isSocialSlot = def.isSocial && def.slotsUsed > 0
+                // SO-09 (telepon) bukan tatap muka: janji bertemu tidak terpenuhi
+                isSocialSlot = def.isSocial && def.slotsUsed > 0 && !string.Equals(def.activityCode, "SO-09", StringComparison.OrdinalIgnoreCase)
             };
 
             if (!avail.isAvailable)
@@ -446,7 +447,6 @@ namespace Tokimemo.Simulation
 
             string code = def.activityCode.ToUpperInvariant();
             bool isPhoneCall = code == "SO-09"; // satu-satunya reduksi rumor tanpa tatap muka (Tabel 3.7)
-            if (isPhoneCall) outcome.isSocialSlot = false; // janji bertemu tidak terpenuhi lewat telepon
 
             // 1. Delta dasar
             int dPh = def.deltaPh;

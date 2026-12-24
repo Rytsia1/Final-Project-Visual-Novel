@@ -624,7 +624,7 @@ public class EventScheduleTests
         var reads = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var writes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        var flagRegex = new Regex(@"FLAG:([A-Za-z0-9_]+)", RegexOptions.IgnoreCase);
+        var flagRegex = new Regex(@"FLAG:([A-Za-z0-9_\-]+)", RegexOptions.IgnoreCase);
         var setFlagActionRegex = new Regex(@"SET_FLAG:([A-Za-z0-9_]+)", RegexOptions.IgnoreCase);
 
         using (var conn = new SQLiteConnection("Data Source=" + DbPath + ";Version=3;"))
@@ -644,6 +644,12 @@ public class EventScheduleTests
             CollectColumn(conn, "SELECT on_start_action FROM tbl_events WHERE on_start_action LIKE '%SET_FLAG:%';", writes, setFlagActionRegex);
             CollectColumn(conn, "SELECT on_complete_action FROM tbl_events WHERE on_complete_action LIKE '%SET_FLAG:%';", writes, setFlagActionRegex);
             CollectColumn(conn, "SELECT action_code FROM tbl_dialogue_options WHERE action_code LIKE '%SET_FLAG:%';", writes, setFlagActionRegex);
+
+            // Ajakan yang diterima disimpan mesin sebagai flag forced_activity_<kode aktivitas>
+            var forced = new HashSet<string>();
+            CollectColumn(conn, "SELECT action_code FROM tbl_dialogue_options WHERE action_code LIKE '%FORCE_ACTIVITY_NEXT_BLOCK:%';", forced,
+                new Regex(@"FORCE_ACTIVITY_NEXT_BLOCK:([A-Za-z0-9\-]+)"));
+            foreach (string kode in forced) writes.Add("forced_activity_" + kode);
         }
 
         // 3. Kumpulkan semua flag yang DITULIS oleh kode runtime C# (SetFlag("..."))

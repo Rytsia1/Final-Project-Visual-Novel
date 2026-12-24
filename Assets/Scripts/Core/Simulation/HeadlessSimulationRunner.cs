@@ -371,6 +371,8 @@ namespace Tokimemo.Simulation
                     state.forcedNextBlockNpcId = 0;
                     state.forcedActivityCancelNodeId = 0;
                     if (forcedCode == "UR-01") state.forcedUr01Pending = false;
+                    // Sama dengan EventActionRunner.TryExecutePendingForcedActivity: ajakan yang dijalani = janji yang ditepati
+                    if (!isUr && npcArg > 0) SimEventRunner.AddOrRenewPromise(state, npcArg, cfg);
 
                     return DoAct(forcedCode, new ActivityChoice
                     {

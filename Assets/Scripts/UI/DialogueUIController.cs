@@ -852,7 +852,8 @@ public class DialogueUIController : MonoBehaviour
         if (choiceScrim != null) choiceScrim.SetActive(false);
     }
 
-    public void CreateOptionButton(int optionId, string optionText)
+    /// <summary>lockLabel terisi = opsi terkunci: tampil redup dengan syaratnya dan tidak bisa dipilih.</summary>
+    public void CreateOptionButton(int optionId, string optionText, string lockLabel = null)
     {
         if (optionButtonPrefab == null || optionsContainer == null) return;
 
@@ -881,11 +882,19 @@ public class DialogueUIController : MonoBehaviour
             label = raw.Trim().Trim('[', ']');
             tone = null;
         }
+        if (lockLabel != null) tone = "Terkunci · " + lockLabel;
         SetOptionContent(newBtn, label, tone);
 
         FitOptionButtons();
 
         Button btnComp = newBtn.GetComponent<Button>();
+        if (lockLabel != null)
+        {
+            if (btnComp != null) btnComp.interactable = false;
+            DialogueOptionButtonUI lockedUi = newBtn.GetComponent<DialogueOptionButtonUI>();
+            if (lockedUi != null && lockedUi.txtOption != null) lockedUi.txtOption.color = UITheme.TextDim;
+            return;
+        }
         if (btnComp != null)
         {
             btnComp.onClick.AddListener(() =>

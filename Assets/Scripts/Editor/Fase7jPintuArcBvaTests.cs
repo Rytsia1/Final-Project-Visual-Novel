@@ -234,7 +234,7 @@ public class Fase7jPintuArcBvaTests
         Assert.AreEqual(1, rt13.flags.GetValueOrDefault("dr_ea3_tawar"), "Kasus 13: opsi 1492-A wajib menyetel dr_ea3_tawar.");
         Assert.AreEqual(promisesBefore, rt13.state.promises.Count, "Kasus 13: dr_ea3_tawar tidak boleh membuat entri di tbl_promises.");
 
-        // Aturan keras #2: seluruh 18 opsi 1490-1495 wajib 0 perubahan angka & 0 action_code
+        // Aturan keras #2: seluruh 20 opsi 1490-1495 wajib 0 perubahan angka & 0 action_code
         int optionCount = 0;
         foreach (var kv in _dataset.optionsByNode)
         {
@@ -255,7 +255,7 @@ public class Fase7jPintuArcBvaTests
                 Assert.IsFalse(string.IsNullOrWhiteSpace(o.setFlagName), $"Opsi {o.optionId} wajib menyetel flag.");
             }
         }
-        Assert.AreEqual(18, optionCount, "Event 1490-1495 wajib memiliki tepat 18 opsi (3 per event).");
+        Assert.AreEqual(20, optionCount, "Event 1490-1495 wajib memiliki tepat 20 opsi (3 per event, ditambah opsi Etika di 1493 dan 1494).");
 
         // Kasus 9: tidak ada event lain yang mensyaratkan flag dr_* sebagai gate
         foreach (var ev in _dataset.events)

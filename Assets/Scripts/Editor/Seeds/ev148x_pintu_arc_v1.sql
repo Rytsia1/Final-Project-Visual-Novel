@@ -199,3 +199,25 @@ INSERT OR REPLACE INTO tbl_events (
  0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 51, 16310, 0, 0,
  0, 0,
  'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, 'DAY >= 41 && DAY <= 43 && KNOWN:101', '', '', 1);
+
+-- ==================== PILIHAN BAHASA / ETIKA (25 Des 2026) ====================
+INSERT INTO tbl_dialogue_nodes (
+    node_id, dialogue_id, dialogue_code, speaker_name, dialogue_text, character_sprite_path,
+    next_dialogue_id, has_options, npc_id, req_language, req_etiquette, priority,
+    condition_expr, alt_next_node_id, bg_texture
+) VALUES
+(16284, 16284, 'EV1493_D1', 'Devano', 'Maaf, malam ini Haoran sudah kupinjam. Besok pagi, ya?', '', 16285, 0, 0, 0, 0, 10, '', 0, ''),
+(16285, 16285, 'EV1493_D2', '', 'Ketiganya saling pandang, lalu mundur satu per satu sambil mengangguk. Haoran tidak menolak siapa pun, dan tidak ada yang kehilangan muka.', '', 16286, 0, 0, 0, 0, 10, '', 0, ''),
+(16286, 16286, 'EV1493_D3', 'Li Haoran', 'Wait. You didn''t borrow me for anything.', 'Assets/Character/Li Haoran/Li Haoran.png', 16287, 0, 102, 0, 0, 10, '', 0, ''),
+(16287, 16287, 'EV1493_D4', 'Devano', 'Memang tidak. Lain kali kamu juga boleh bilang tidak, kok.', '', 16288, 0, 0, 0, 0, 10, '', 0, ''),
+(16288, 16288, 'EV1493_D5', '', 'Dia tertawa pendek, lalu diam lebih lama dari biasanya. Kaleng kopi di sebelah laptopnya akhirnya dia buang.', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
+(16302, 16302, 'EV1494_D1', '', 'Aku menaruh lembar tugas di kantong di luar pintu dan menutup pintunya inci demi inci. Lalu aku membalik papan kecil di gagangnya: *请勿打扰.* *(Qǐng wù dǎrǎo — "Mohon jangan diganggu.")*', '', 16303, 0, 0, 0, 0, 10, '', 0, ''),
+(16303, 16303, 'EV1494_D2', '', 'Dua mahasiswa datang membawa map. Aku menunjuk papan itu dan menempelkan telunjuk ke bibir. Mereka mengangguk, dan kami bertiga menjauh dengan ujung sepatu.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+
+INSERT INTO tbl_dialogue_options (
+    option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
+    target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val,
+    response_code, condition_expr, action_code
+) VALUES
+(16274, 16276, 16276, '[Etika] Jadi alasan supaya dia bisa mundur tanpa menolak', 16284, 16284, NULL, 0, 0, 0, 0, 'dr_lh2_tanya', 'dr_lh2_tanya', 1, 1, '', 'CE >= @gate_d4_ce_high', ''),
+(16294, 16294, 16294, '[Etika] Taruh tugas di luar, lalu jaga supaya tidak ada yang mengetuk', 16302, 16302, NULL, 0, 0, 0, 0, 'dr_xb1_pergi', 'dr_xb1_pergi', 1, 1, '', 'CE >= @gate_d4_ce_high', '');

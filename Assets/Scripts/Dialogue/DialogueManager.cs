@@ -235,6 +235,9 @@ public class DialogueManager : MonoBehaviour
                         if (condCtx == null) condCtx = DialogueConditionContext.CreateFromRuntime();
                         if (!DialogueConditionEvaluator.Evaluate(condExpr, condCtx))
                         {
+                            string lockLabel = DialogueConditionEvaluator.StatLockLabel(row["option_text"].ToString(), condExpr, condCtx);
+                            if (lockLabel != null && DialogueUIController.Instance != null)
+                                DialogueUIController.Instance.CreateOptionButton(Convert.ToInt32(row["option_id"]), row["option_text"].ToString(), lockLabel);
                             continue;
                         }
                     }

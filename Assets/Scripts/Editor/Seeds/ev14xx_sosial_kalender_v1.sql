@@ -135,7 +135,7 @@ INSERT INTO tbl_dialogue_nodes (
 (15533, 15533, 'EV1422_HR', '', 'Di meja seberang, Haoran melambai kecil tanpa mengangkat kepala dari laptopnya. Gelas kopinya ada tiga, dan dua di antaranya kosong.', 'Assets/Character/Li Haoran/Li Haoran.png', 15534, 0, 102, 0, 0, 10, '', 0, ''),
 (15534, 15534, 'EV1422_REDEL', '', '', '', 15535, 0, 0, 0, 0, 10, 'GX:104 >= @companion_min_guanxi', 15536, ''),
 (15535, 15535, 'EV1422_EDEL', '', 'Di meja sebelahnya, Edelweiss sedang menggarisbawahi buku dengan tiga warna stabilo berbeda. Dia tidak melihatku. Dia tidak melihat apa pun selain halaman di depannya.', 'Assets/Character/Edelweiss/Edelweiss.png', 15536, 0, 104, 0, 0, 10, '', 0, ''),
-(15536, 15536, 'EV1422_03', '', 'Sepuluh hari lagi.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+(15536, 15536, 'EV1422_03', '', 'Ujian pertama hari ini.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id,
@@ -152,7 +152,7 @@ INSERT INTO tbl_dialogue_options (
 (15311, 15322, 15322, 'Susun pesan Tongxin pribadi ke Dosen Xiang Bai', 15323, 15323, 101, 0, 0, 0, 0, '', '', 1, 1, '', '', 'OPEN_WECHAT_COMPOSER:101:15323:15324'),
 
 -- Pilihan 1410 Ajakan Edelweiss (node 15360)
-(15351, 15360, 15360, 'Otw.', 15361, 15361, 104, 0, 0, 0, 0, '', '', 1, 1, '', '', 'APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
+(15351, 15360, 15360, 'Otw.', 15361, 15361, 104, 0, 0, 0, 0, '', '', 1, 1, '', '', 'CREATE_PROMISE:104; APPLY_ACTIVITY:SO-01:npc=104; CONSUME_SLOT_ON_COMPLETE'),
 (15352, 15360, 15360, 'Siang ini ada tugas. Minggu ini kita ke sana ya, aku yang traktir.', 15362, 15362, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_SOFT_PROMISE', '', ''),
 (15353, 15360, 15360, 'Nggak dulu.', 15363, 15363, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_BLUNT', '', ''),
 (15354, 15360, 15360, 'Boleh, bentar ya. (batalkan satu blok kemudian)', 15364, 15364, 104, 0, 0, 0, 0, '', '', 1, 1, 'DECLINE_PUBLIC_YES', '', 'DEFER_DIALOGUE_NEXT_BLOCK:15365'),
