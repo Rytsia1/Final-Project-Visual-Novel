@@ -948,7 +948,7 @@ Softlock 0 di semua profil. PureSocial kembali menyelesaikan EA3 dan rumornya pa
 
 ### 29.4 Beda Naskah dan Kode
 - **Simulator memutar lebih banyak event daripada game.** `EventManager` memutar satu event cerita per pemicu lalu menggeser waktu. `SimEventRunner` memutar sampai `event_max_per_trigger` (2) walau event tidak berantai. Akibatnya LH1 T8 (EA2 lalu LH1 mundur ke H27) dan LH2 T7 (1495 hilang) hanya terjadi di game; di simulator keduanya muncul bersama. Perbedaan ini sudah ada sebelum fase ini. **Disamakan di bagian 30.**
-- **Proyek pribadi Haoran (LH2 S3):** naskah memakai penghitung kucing. Milestone lama (`tbl_character_events` 3, node `7251`) masih menyebut "engine visual" dan tidak diubah.
+- **Proyek pribadi Haoran (LH2 S3):** naskah memakai penghitung kucing. Milestone lama (`tbl_character_events` 3, node `7251`) masih menyebut "engine visual" dan tidak diubah. **Dinonaktifkan di 32.6.**
 - **Kalimat Mandarin di teks pilihan** (LH1 1A, 1C; LH2 2A, 2B) ditampilkan sekali lagi sebagai ucapan Devano bersama terjemahannya, mengikuti pola event 1401.
 - **Badge arc di kartu relasi** belum ada untuk Haoran. Teksnya "x/3", sedangkan arc ini dua beat, dan tes lama mensyaratkan `null` untuk NPC 102.
 
@@ -1040,7 +1040,7 @@ Softlock 0 dan tidak ada ending yang berubah. **Pakai folder ini untuk angka Bab
 - **Audit dan ekspor:** kolom XB1, XB2, dan Guanxi Xiang Bai H60.
 - **Tidak perlu diubah:** `MS3_JALUR`, `MS4_INIT`, dan `EndingRules.ArcBeatFlags` sudah membaca flag XB.
 - **Tes:** `Fase7xStXb1XiangBaiBvaTests`, `Fase7yStXb2XiangBaiBvaTests` (14 tes). Pemeriksaan tautan graf diperluas sampai node 19099. Tes LH1 T8 diperketat: H25 Malam sekarang harus berisi EA2 saja, sesuai aturan pemicu di bagian 30.
-- **Keputusan:** default Lampiran E kedua naskah dipakai, kecuali XB2 S3 yang menunggu Dio (32.4).
+- **Keputusan:** default Lampiran E kedua naskah dipakai, termasuk XB2 S3 (32.6).
 
 ### 32.2 Hasil Verifikasi
 - **EditMode:** **354 / 354 lolos**, 0 gagal, 0 dilewati (sebelumnya 340). Tidak ada tes lama yang dilonggarkan.
@@ -1065,7 +1065,7 @@ Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang.
 - **PureSocial melewatkan XB1** karena Guanxi Xiang Bai 0 sesudah gagal UTS. FocusNpc melewatkan XB2 karena Guanxi 28–33 pada H50–52, di bawah 35.
 
 ### 32.4 Beda Naskah dan Kode
-- **Milestone lama `tbl_character_events` 1–5 masih aktif.** XB2 S3 mengusulkan kelimanya dinonaktifkan setelah keempat arc diseed. Event 1 (node `7101`) paling bertentangan: Xiang Bai sudah mengakui pianonya dan memuji Devano secara terbuka. Ini mengubah perilaku lama, jadi **menunggu keputusan Dio**. Simulator tidak menjalankan milestone ini, sehingga angka di 32.3 tidak memuatnya.
+- **Milestone lama `tbl_character_events` 1–5 dinonaktifkan** (XB2 S3, keputusan Dio 24 Des). Lihat 32.6.
 - **XB2 T9** meminta baris minggu keempat dan kelima tampil bila hanya `xb1_done` yang ada. Baris minggu kelima bergantung pada Pilihan 2 XB1, jadi dengan `xb1_done` saja hanya minggu keempat yang tampil. Di permainan nyata keduanya selalu tampil, karena XB1 selalu menyetel salah satu flag itu.
 - **Lembar karakter (XB1 S6, XB2 S7)** sudah dicocokkan dengan `向白(Xiàng Bái).md`: tidak ada pertentangan soal usia, pakaian, buku catatan, brass band, kepekaan suara, dan topik tabu. Lembar itu tidak menyebut asal Xiang Bai, dan naskah juga tidak.
 - **Kalimat Mandarin di teks pilihan** (XB1 1A, 1C, 2A; XB2 3A, 3B) ditampilkan sekali lagi bersama terjemahannya, mengikuti pola arc Li Haoran.
@@ -1074,3 +1074,10 @@ Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang.
 ### 32.5 Belum Diuji dan Gambar
 - Play Mode belum dijalankan: buku catatan XB2, pesan Tongxin, dan simpan/muat di tengah arc.
 - XB2 memakai `bg_campus_walkway` karena halaman ginkgo belum punya latar. Fallback XB1 memakai `bg_professor_office` karena lorong dosen belum punya latar.
+
+### 32.6 Milestone Karakter Lama Dinonaktifkan
+- **Perubahan:** kolom baru `is_enabled` di `tbl_character_events` (default 1), disetel 0 untuk event 1–5 oleh `event_engine_v1.sql`. `RelationshipProgressionManager` hanya membuka dan memutar milestone dengan `is_enabled = 1`. Baris dan nodenya tidak dihapus.
+- **Save lama aman:** save yang menyimpan milestone dalam keadaan terbuka tidak lagi memutarnya sesudah dimuat. Ini diperiksa `TokimekiIntegrityValidator` pada uji simpan/muat.
+- **Akibat di game:** obrolan santai dan `SO-90` langsung memutar dialog biasa, notifikasi "[EVENT BARU]" milestone tidak muncul, dan bonus Guanxi +25 per milestone hilang.
+- **Tidak ikut berubah:** event `1002` dan `1003` memakai node yang sama (`7201`, `7301`) dan tetap aktif.
+- **Verifikasi:** **355 / 355 tes lolos** (1 tes baru), validator lolos, migrasi dua kali sama. File hasil simulasi tidak berubah, jadi tabel 32.3 tetap berlaku. Play Mode belum diuji.
