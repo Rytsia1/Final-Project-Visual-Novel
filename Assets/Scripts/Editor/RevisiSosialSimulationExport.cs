@@ -19,7 +19,7 @@ using UnityEngine;
 /// </summary>
 public static class RevisiSosialSimulationExport
 {
-    public const string OutFolder = "Analytics/2026-12-24-arc-xiang-bai";
+    public const string OutFolder = "Analytics/2026-12-24-ms5b-epilog";
 
     [MenuItem("Tokimeki TA/Simulasi 60 Hari Revisi Sosial (15 Des)")]
     public static void Run()
@@ -65,7 +65,7 @@ public static class RevisiSosialSimulationExport
 
         // 1. Empat arketipe, setup BalancingTargetVerificationTests (dataset default dari SimEventDatasetEditorRegistrar)
         var summary = new StringBuilder();
-        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — ARC XIANG BAI 24 DES 2026 ===");
+        summary.AppendLine("=== HASIL SIMULASI BALANCING 60 HARI (4 ARKETIPE) — MS5B EPILOG 24 DES 2026 ===");
         foreach (var arc in new[] { SurveyArchetype.Balanced, SurveyArchetype.PureAcademic, SurveyArchetype.PureSocial, SurveyArchetype.Penyendiri })
         {
             var r = HeadlessSimulationRunner.Run60Days(arc, catalog, cfg, 60);
@@ -181,7 +181,7 @@ public static class RevisiSosialSimulationExport
     private static string BuildAudit(List<string> names, Dictionary<string, SimRunReport> reports, BalanceConfig cfg)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — ARC XIANG BAI 24 DES 2026 ===");
+        sb.AppendLine("=== AUDIT KETERCAPAIAN GATE EA3, ENDING E1 (G >= 2, GX >= 50), & JENDELA BEAT ARC MENDATANG — MS5B EPILOG 24 DES 2026 ===");
         sb.AppendLine($"Config aktif: ea1_min_gx={cfg.Ea1MinGx}, ea2_min_gx={cfg.Ea2MinGx}, ea3_min_gx={cfg.Ea3MinGx}, ym1_min_gx={cfg.Ym1MinGx}, ym2_min_gx={cfg.Ym2MinGx}, ym3_min_gx={cfg.Ym3MinGx}, lh1_min_gx={cfg.Lh1MinGx}, lh2_min_gx={cfg.Lh2MinGx}, xb1_min_gx={cfg.Xb1MinGx}, xb2_min_gx={cfg.Xb2MinGx}, ms2_at_min={cfg.Ms2AtMin}, ms2_ap_min={cfg.Ms2ApMin}");
         sb.AppendLine();
         sb.AppendLine("--- TABEL 1: STATUS ARC EDELWEISS (EA1/EA2/EA3), YANG MEI (YM1/YM2/YM3), LI HAORAN (LH1/LH2), XIANG BAI (XB1/XB2) & ENDING E1 (HARI 60) ---");
@@ -229,7 +229,7 @@ public static class RevisiSosialSimulationExport
 
         sb.AppendLine();
         sb.AppendLine("--- TABEL 3: RUMOR (RC TERTINGGI) & ENDING TABEL 3.11 ---");
-        sb.AppendLine("Profil                  | L1   | L2   | L3/ledakan | Max | Hari L1/L2/L3 | G | J  | R | Meledak | UAS (AT/AP H58) | Ending sementara H58 | Ending H60");
+        sb.AppendLine("Profil                  | L1   | L2   | L3/ledakan | Max | Hari L1/L2/L3 | G | J  | R | Meledak | UAS (AT/AP H60) | Ending sementara H58 | Ending H60");
         sb.AppendLine("------------------------+------+------+------------+-----+---------------+---+----+---+---------+-----------------+----------------------+-----------");
         foreach (var name in names)
         {

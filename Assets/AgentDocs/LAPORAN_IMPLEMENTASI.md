@@ -1081,3 +1081,41 @@ Softlock 0, tidak ada ending yang berubah, dan tidak ada event lama yang hilang.
 - **Akibat di game:** obrolan santai dan `SO-90` langsung memutar dialog biasa, notifikasi "[EVENT BARU]" milestone tidak muncul, dan bonus Guanxi +25 per milestone hilang.
 - **Tidak ikut berubah:** event `1002` dan `1003` memakai node yang sama (`7201`, `7301`) dan tetap aktif.
 - **Verifikasi:** **355 / 355 tes lolos** (1 tes baru), validator lolos, migrasi dua kali sama. File hasil simulasi tidak berubah, jadi tabel 32.3 tetap berlaku. Play Mode belum diuji.
+
+---
+
+## 33. Fase 7z: Implementasi Epilog dan Ending `ST-MS5B` (`1523`)
+
+**Status 24 Des 2026: selesai di branch `feat/ms5b-epilog`, 396/396 tes lolos. Play Mode belum diuji.**
+
+### 33.1 Ringkasan Perubahan
+- **Seed baru:** `st_ms5b_epilog_v1.sql` (378 node di `17400–17597` dan `19100–19279`, 8 opsi `17401–17408`), terdaftar di kedua daftar migrasi. Teks naskah disalin apa adanya.
+- **Urutan H60:** hitung ending tanpa tampilan, Adegan 1–3, epilog Xiang Bai, Haoran, Yang Mei, Edelweiss (satu varian tiap NPC), pembuka ending, E1 / E2 / E3, judul, lalu menu utama.
+- **`RelationshipProgressionManager`:** `EvaluateEndingAtDay60` hanya menghitung dan mencatat; `PlayEndingAtDay60` memutar. `ending_final` menjadi pengaman, jadi memuat simpanan H60 tidak menghitung atau mencatat ulang. `Ms5bRules` memusatkan urutan putar dan daftar flag nama.
+- **UAS pindah hari (S5):** `uas_passed` ditetapkan di awal H60, bukan H58. Rumus sama. Di H58 hanya ada ending sementara dengan perkiraan UAS. Simulator ikut berubah.
+- **`tbl_endings` dan `tbl_epilogues`:** menunjuk ke node baru, dan `[placeholder]` dihapus dari deskripsi. Node lama 8101–8402 dan 8701–8743 tidak dihapus.
+- **Ambang rumor varian E3** membaca `@ending_e3_min_rumor` (nilainya tetap 2).
+- **Tes:** `Fase7zStMs5bEpilogBvaTests` (41 tes, T1–T22). T21 dan T22 menjalankan `DialogueManager`, `FlagManager`, dan `SaveManager` asli di atas salinan database. Pemeriksaan tautan graf diperluas sampai node 19299.
+
+### 33.2 Hasil Verifikasi
+- **EditMode:** **396 / 396 lolos** (sebelumnya 355). Tidak ada tes lama yang dilonggarkan.
+- **Migrasi dua kali:** isi sama, kecuali nomor `AUTOINCREMENT` di `tbl_endings` dan `tbl_epilogues`. Lima node Xiang Bai (`18705`, `19019`, `19022`–`19024`) hanya berganti akhir baris; teksnya sama.
+- **Database:** `PRAGMA integrity_check = ok` di dua database, 0 `[TODO-NARASI]`. `TokimekiIntegrityValidator` lolos.
+
+### 33.3 Ekspor Tujuh Profil (`Analytics/2026-12-24-ms5b-epilog/`, dibanding `2026-12-24-arc-xiang-bai/`)
+Ending, G, J, R, dan lulus/gagal UAS ketujuh profil **tidak berubah**, dan semua file CSV identik. Yang berbeda hanya judul berkas, label kolom, dan AT/AP PureSocial saat UAS: 3/58 di H58 menjadi 0/62 di H60, tetap GAGAL. Tabel 32.3 tetap berlaku. **Pakai folder baru ini untuk angka Bab 4**, karena UAS di sini dihitung di H60.
+
+### 33.4 Beda Naskah dan Kode
+- **Toast `[HARI 60 - TAMAT]` dihapus, bukan dipindah.** Judul ending sudah menjadi layar terakhir adegan ending, jadi toast hanya mengulangnya.
+- **Simpanan lama tanpa `ms5a_selesai`** melewati Adegan 1–3 dan langsung ke epilog dan ending. Naskah mensyaratkan flag itu; tanpa jalan ini, pemain akan terhenti di H60.
+- **Simpan sesudah Adegan 3 (T21):** `SaveManager` menolak menyimpan saat dialog berjalan, jadi pemain tidak bisa melakukannya di tengah H60. Pengamannya tetap dipasang dan diuji.
+- **Tabel buku catatan Haoran** ditampilkan sebagai baris "kolom: isi", mengikuti pola LH2.
+
+### 33.5 Menunggu Keputusan
+- **S2:** Hari 0 node `9023` masih "Sebulan doang kan di sini?", padahal permainan 60 hari. README melarang agen mengubah Hari 0.
+- **S10:** halaman penutup "Cerita ini disusun dari jawaban 32 mahasiswa Indonesia…" belum dibuat.
+
+### 33.6 Belum Diuji dan Gambar
+- Play Mode belum dijalankan: ukuran teks judul, pergantian latar antaradegan, dan kembali ke menu utama.
+- Gerbang kampus memakai `Textures/campus_gate_bg` yang sudah ada. Lobi Gedung Seni belum punya latar dan memakai `bg_campus_walkway`.
+- Wang Siyuan, Dr. Shen, dan anak 507 tampil tanpa potret.
