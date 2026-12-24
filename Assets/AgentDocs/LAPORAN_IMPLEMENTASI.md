@@ -1119,3 +1119,15 @@ Ending, G, J, R, dan lulus/gagal UAS ketujuh profil **tidak berubah**, dan semua
 - Play Mode belum dijalankan: ukuran teks judul, pergantian latar antaradegan, dan kembali ke menu utama.
 - Gerbang kampus memakai `Textures/campus_gate_bg` yang sudah ada. Lobi Gedung Seni belum punya latar dan memakai `bg_campus_walkway`.
 - Wang Siyuan, Dr. Shen, dan anak 507 tampil tanpa potret.
+
+---
+
+## 34. Ambang UAS Terpisah dari UTS (24 Desember 2026)
+
+- **Masalah:** UAS memakai ambang UTS (54/52). Balanced sudah melewatinya di H30, jadi paruh kedua tidak punya sasaran akademik.
+- **Perubahan:** kunci baru `uas_pass_theory = 85` dan `uas_pass_practice = 83` di `tbl_balance_config`, `BalanceConfig`, dan `balance_config_v1.sql`. Ambang UTS tetap 54/52. `EndingRules.IsUasPassed` memakai ambang baru; HUD dan ponsel menampilkannya sejak H31 lewat `BalanceConfig.NextExamPass`.
+- **Dasar angka:** pilihan desain, bukan data survei. Balanced melewati 85/83 sekitar H46, sekitar dua minggu sebelum UAS. Pada ambang 80/78 sampai 95/93, hasil UAS dan ending ke-11 simulasi sama.
+- **Ekspor (`Analytics/2026-12-24-ambang-uas/`, dibanding `2026-12-24-ms5b-epilog/`):** semua CSV identik; ending, G, J, R, dan lulus/gagal UAS tidak berubah. Yang berbeda hanya judul berkas dan ambang di baris "Aturan". **Pakai folder ini untuk Bab 4.**
+- **Tetap memakai ambang UTS:** syarat dialog ST-XB1 (`@pass_theory`, `@pass_practice`).
+- **Batasan:** semua profil yang belajar tetap mencapai 98–100 di H60, jadi ambang ini menambah sasaran, bukan membuat UAS sulit bagi pemain yang rajin.
+- **Tes:** 411 tes EditMode lolos. Play Mode: 84/100 dan 100/82 gagal, 85/83 lulus.

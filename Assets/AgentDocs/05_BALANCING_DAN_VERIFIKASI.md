@@ -16,7 +16,7 @@ Nilai v1 di sheet dikalibrasi dengan simulasi kasar **~28 hari**. Kalender game 
 - Besaran absolut gain LP / AT / AP / CE di `tbl_activities`.
 - Besaran pemulihan (`rest_recover_*`, `late_recover_*`, `nap_recover_*`).
 - Nilai absolut gerbang LP (urutannya tidak).
-- `PASS_THEORETICAL` / `PASS_PRACTICAL` — pindahkan ke `tbl_balance_config` (`pass_theory`, `pass_practice`).
+- `PASS_THEORETICAL` / `PASS_PRACTICAL` — pindahkan ke `tbl_balance_config` (`pass_theory`, `pass_practice`). Sejak 24 Des 2026 keduanya hanya untuk UTS; UAS memakai `uas_pass_theory` dan `uas_pass_practice`.
 - Rentang AT/AP: pilih salah satu dan catat (`06` #4).
 
 ## Invarian (TIDAK boleh berubah — ini klaim metodologis skripsi)

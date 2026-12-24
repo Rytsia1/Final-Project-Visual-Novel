@@ -17,11 +17,13 @@ Semua gambar 1920×1080, PNG, diambil 24 Desember 2026 dari Play Mode setelah pe
 | [11_riwayat_dialog.png](11_riwayat_dialog.png) | Riwayat dialog |
 | [12_hud_pagi.png](12_hud_pagi.png) | Layar utama blok Pagi: status, daftar aktivitas, dan kartu tugas |
 | [13_hud_siang.png](13_hud_siang.png) | Layar utama blok Siang |
+| [13b_petunjuk_hari1.png](13b_petunjuk_hari1.png) | Petunjuk Hari 1 tentang blok waktu (stat di gambar diambil dari simpanan Hari 12) |
 | [14_hud_malam.png](14_hud_malam.png) | Layar utama blok Malam |
 | [15_hud_status_buruk.png](15_hud_status_buruk.png) | Status Sakit, Homesick, dan Brain Fog saat Fisik dan Mental rendah |
 | [16_pratinjau_biaya_aktivitas.png](16_pratinjau_biaya_aktivitas.png) | Pratinjau biaya dan hasil sebelum memilih aktivitas |
 | [17_pilih_teman.png](17_pilih_teman.png) | Popup memilih teman untuk aktivitas sosial |
 | [18_status_relasi.png](18_status_relasi.png) | Status Relasi: Guanxi tiap tokoh dan level rumor |
+| [18b_status_relasi_janji.png](18b_status_relasi_janji.png) | Status Relasi dengan janji aktif, tenggat, dan jumlah janji yang ditepati (contoh janji dibuat untuk gambar ini) |
 | [19_ponsel_beranda.png](19_ponsel_beranda.png) | Beranda ponsel dengan kalender dan target UTS |
 | [20_ponsel_tongxin.png](20_ponsel_tongxin.png) | Aplikasi pesan Tongxin |
 | [21_ponsel_akhir_pekan.png](21_ponsel_akhir_pekan.png) | Aplikasi Akhir Pekan untuk mengajak teman |
