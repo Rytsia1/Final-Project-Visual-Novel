@@ -514,6 +514,41 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
     }
 
     [Test]
+    public void Playtest_TargetPindahKeUasSetelahUts()
+    {
+        var db = _cfg;
+        Assert.AreEqual((db.PassTheory, db.PassPractice), db.NextExamPass(db.CalUtsEnd));
+        Assert.AreEqual((db.UasPassTheory, db.UasPassPractice), db.NextExamPass(db.CalUtsEnd + 1));
+        Assert.Greater(db.UasPassTheory, db.PassTheory);
+        Assert.Greater(db.UasPassPractice, db.PassPractice);
+    }
+
+    [Test]
+    public void Playtest_PetunjukHanyaHari1Sampai3()
+    {
+        for (int hari = 0; hari <= 60; hari++)
+        {
+            bool ada = HUDController.FormatEarlyHint(hari, out string judul, out string isi);
+            Assert.AreEqual(hari >= 1 && hari <= 3, ada, "Hari " + hari);
+            Assert.AreEqual(ada, !string.IsNullOrEmpty(judul) && !string.IsNullOrEmpty(isi), "Hari " + hari);
+        }
+    }
+
+    [Test]
+    public void Playtest_JanjiTampilDiRelasi()
+    {
+        SimPromise P(int npc, int tenggat, int status) => new SimPromise { npcId = npc, deadlineDay = tenggat, status = status };
+        var janji = new System.Collections.Generic.List<SimPromise> { P(104, 20, 0), P(104, 15, 0), P(104, 11, 1), P(102, 12, 2), P(101, 53, 0) };
+
+        Assert.AreEqual("Janji bertemu · s.d. Hari 15", NPCRelationCardUI.FormatPromise(janji, 104, 14, false));
+        Assert.AreEqual("Janji bertemu · hari ini", NPCRelationCardUI.FormatPromise(janji, 104, 15, false));
+        Assert.AreEqual("Janji proyek · s.d. Hari 53", NPCRelationCardUI.FormatPromise(janji, 101, 45, true));
+        Assert.IsNull(NPCRelationCardUI.FormatPromise(janji, 102, 12, false), "Janji yang sudah selesai tidak tampil di kartu.");
+        Assert.AreEqual("Janji: 1 ditepati · 1 diingkari", SocialStatusWindowUI.FormatPromiseSummary(janji));
+        Assert.IsNull(SocialStatusWindowUI.FormatPromiseSummary(new System.Collections.Generic.List<SimPromise>()));
+    }
+
+    [Test]
     public void Playtest_BatasHarianIkutSimpanan()
     {
         var go = new UnityEngine.GameObject("TesBatasHarian");

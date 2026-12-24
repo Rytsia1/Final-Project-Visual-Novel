@@ -391,9 +391,9 @@ public class AturanSosial15DesBvaTests
         s.promises.Add(new SimPromise { status = 0 });
         Assert.AreEqual(1, EndingRules.PromiseBalance(s.promises));
 
-        Assert.IsTrue(EndingRules.IsUasPassed(_cfg.PassTheory, _cfg.PassPractice, _cfg));
-        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.PassTheory - 1, _cfg.PassPractice, _cfg));
-        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.PassTheory, _cfg.PassPractice - 1, _cfg));
+        Assert.IsTrue(EndingRules.IsUasPassed(_cfg.UasPassTheory, _cfg.UasPassPractice, _cfg));
+        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.UasPassTheory - 1, _cfg.UasPassPractice, _cfg));
+        Assert.IsFalse(EndingRules.IsUasPassed(_cfg.UasPassTheory, _cfg.UasPassPractice - 1, _cfg));
 
         var flags = new HashSet<string> { "ea1_done", "ea2_done", "ea3_done", "lh1_done" };
         Assert.AreEqual(EndingRules.ArcTuntas, EndingRules.ArcStatus(EA, flags.Contains));

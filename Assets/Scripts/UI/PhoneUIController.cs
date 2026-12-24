@@ -224,8 +224,9 @@ public class PhoneUIController : MonoBehaviour
             int left = examDay - gm.currentDay;
             string when = left > 0 ? $"{left} hari lagi" : "Hari ini";
             PlayerStats ps = PlayerStats.Instance;
+            var pass = cfg.NextExamPass(gm.currentDay);
             txtNextExamSub.text = ps == null ? when
-                : $"{when} · Teori {ps.academicTheoretical}/{GameManager.PassTheoretical} · Praktik {ps.academicPractical}/{GameManager.PassPractical}";
+                : $"{when} · Teori {ps.academicTheoretical}/{pass.theory} · Praktik {ps.academicPractical}/{pass.practice}";
         }
     }
 

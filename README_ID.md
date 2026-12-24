@@ -59,7 +59,7 @@ Setiap hari terdiri dari tiga blok: Pagi, Siang, dan Malam. Aktivitas dibagi men
 | Kesehatan mental (MH) | 70 | Menentukan sebagian besar status efek |
 | Bahasa (LP) | 5 | Kemampuan Mandarin, ditampilkan sebagai tingkat HSK; menjadi syarat urusan, dan hasil praktikum dipotong setengah bila di bawah 30 |
 | Etika (CE) | 10 | Etika budaya; menjadi syarat dialog dan hasil cerita |
-| Teori (AT) / Praktik (AP) | 20 / 20 | Batas lulus ujian: AT ≥ 54 dan AP ≥ 52 |
+| Teori (AT) / Praktik (AP) | 20 / 20 | UTS (Hari 30): AT ≥ 54 dan AP ≥ 52. UAS (Hari 60): AT ≥ 85 dan AP ≥ 83 |
 
 | Status | Syarat | Efek utama |
 | :--- | :---: | :--- |

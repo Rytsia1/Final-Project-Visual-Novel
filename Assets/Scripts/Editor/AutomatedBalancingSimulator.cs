@@ -464,14 +464,12 @@ public class AutomatedBalancingSimulator : EditorWindow
             if (snap.day == 60) result.uasRecord = rec;
         }
 
-        if (report.day60At >= 80 && report.day60Ap >= 75 && report.day60Lp >= 60)
-            result.uasVerdict = "Sangat Memuaskan (Cum Laude)";
-        else if (report.day60At >= 65 && report.day60Ap >= 60)
-            result.uasVerdict = "Lulus Memuaskan";
-        else if (report.day60At >= cfg.PassTheory && report.day60Ap >= cfg.PassPractice)
-            result.uasVerdict = "Lulus Bersyarat";
-        else
+        if (!report.uasPassed)
             result.uasVerdict = "Academic Probation / Tidak Lulus";
+        else if (report.day60Lp >= 60)
+            result.uasVerdict = "Sangat Memuaskan (Cum Laude)";
+        else
+            result.uasVerdict = "Lulus Memuaskan";
 
         for (int i = 0; i < 4; i++)
         {

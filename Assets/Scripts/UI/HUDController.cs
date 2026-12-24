@@ -182,12 +182,13 @@ public class HUDController : MonoBehaviour
         SetCaption(STAT_PH, StatusCaption(flags, StatusFlag.Burnout, StatusFlag.Sick), true);
         SetCaption(STAT_MH, StatusCaption(flags, StatusFlag.Burnout, StatusFlag.Withdrawn, StatusFlag.Homesick, StatusFlag.BrainFog), true);
 
-        // Penanda ambang ujian (UTS lalu evaluasi akhir memakai ambang lulus yang sama)
+        // Penanda ambang ujian berikutnya (UTS, lalu evaluasi akhir yang lebih tinggi)
         string examName = GameManager.Instance.currentDay <= cfg.CalUtsEnd ? "UTS" : "Evaluasi akhir";
-        RenderTarget(targetTheory, GameManager.PassTheoretical);
-        RenderTarget(targetPractice, GameManager.PassPractical);
-        SetCaption(STAT_AT, $"Target {examName} {GameManager.PassTheoretical}", false);
-        SetCaption(STAT_AP, $"Target {examName} {GameManager.PassPractical}", false);
+        var pass = cfg.NextExamPass(GameManager.Instance.currentDay);
+        RenderTarget(targetTheory, pass.theory);
+        RenderTarget(targetPractice, pass.practice);
+        SetCaption(STAT_AT, $"Target {examName} {pass.theory}", false);
+        SetCaption(STAT_AP, $"Target {examName} {pass.practice}", false);
 
         ClearStatPreview();
         UpdateStatusAndMetaBadges(ps, flags, cfg);
@@ -440,13 +441,40 @@ public class HUDController : MonoBehaviour
         tmp.enableAutoSizing = false;
     }
 
+    /// <summary>Petunjuk singkat Hari 1-3, memakai kartu tugas yang baru terisi proyek sejak Hari 9.</summary>
+    public static bool FormatEarlyHint(int day, out string header, out string text)
+    {
+        switch (day)
+        {
+            case 1:
+                header = "Blok waktu";
+                text = "Sehari ada tiga blok: Pagi, Siang, dan Malam. Kebanyakan aktivitas memakai satu blok. Hasil dan biayanya tertulis di sebelah kanan.";
+                return true;
+            case 2:
+                header = "Istirahat";
+                text = "Tidur Lebih Awal memulihkan jauh lebih banyak daripada begadang. Makan bersama teman juga menaikkan Mental.";
+                return true;
+            case 3:
+                header = "Burnout";
+                text = "Kalau Fisik atau Mental habis, Devano ambruk dan hanya bisa beristirahat. Minggu pertama lebih menguras Mental, jadi cek angkanya sebelum memilih.";
+                return true;
+            default:
+                header = text = null;
+                return false;
+        }
+    }
+
     private void UpdateProjectTaskCard()
     {
         bool isActive = FlagManager.Instance != null &&
             (FlagManager.Instance.GetFlag("ms_proyek_aktif", 0) >= 1 ||
              FlagManager.Instance.GetFlag(EventActionRunner.HUD_BADGE_FLAG_PREFIX + "PROYEK", 0) >= 1);
 
-        if (!isActive || _isHUDLockedHidden)
+        string hintHeader = null, hintText = null;
+        bool hasHint = !isActive && GameManager.Instance != null &&
+            FormatEarlyHint(GameManager.Instance.currentDay, out hintHeader, out hintText);
+
+        if ((!isActive && !hasHint) || _isHUDLockedHidden)
         {
             if (panelProjectTaskCard != null) panelProjectTaskCard.SetActive(false);
             return;
@@ -455,6 +483,19 @@ public class HUDController : MonoBehaviour
         if (panelProjectTaskCard == null)
         {
             EnsureProjectTaskCard();
+        }
+
+        if (hasHint)
+        {
+            if (panelProjectTaskCard == null) return;
+            if (txtProjectTaskHeader != null) txtProjectTaskHeader.text = $"Petunjuk · {hintHeader}";
+            if (txtProjectTaskTitle != null)
+            {
+                ConfigureProjectTaskLabel(txtProjectTaskTitle);
+                txtProjectTaskTitle.text = hintText;
+            }
+            panelProjectTaskCard.SetActive(true);
+            return;
         }
 
         string proposalStatus = FlagManager.Instance != null

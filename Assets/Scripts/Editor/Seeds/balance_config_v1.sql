@@ -118,6 +118,8 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('lp_tier3', 75, '01_STAT.md (HSK 5-6)', 'Batas bawah LP untuk HSK 5-6'),
 ('pass_theory', 54, '05_BALANCING / Rebalance 60d (57->54 pasca EV-01c Hari 8)', 'Ambang kelulusan AT saat UTS Hari 30'),
 ('pass_practice', 52, '05_BALANCING / Rebalance 60d (Fase 7f pasca event)', 'Ambang kelulusan AP saat UTS Hari 30'),
+('uas_pass_theory', 85, 'Playtest 24 Des 2026', 'Ambang kelulusan AT saat UAS Hari 60'),
+('uas_pass_practice', 83, 'Playtest 24 Des 2026', 'Ambang kelulusan AP saat UAS Hari 60'),
 
 -- 12. Gerbang Naskah & Engine Event Terkondisi (07_EVENT.md 5.1)
 ('gate_d4_lp', 9, 'Naskah Hari 4: start_lp + 2 * delta_lang(AK-04)', 'Fallback rumus dinamis gerbang Mandarin Hari 4 & 6 (Keputusan K7)'),

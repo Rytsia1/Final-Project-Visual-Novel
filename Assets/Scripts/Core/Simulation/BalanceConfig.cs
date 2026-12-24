@@ -387,6 +387,12 @@ namespace Tokimemo.Simulation
         public int LpTier3 => GetInt("lp_tier3", 75);
         public int PassTheory => GetInt("pass_theory", 54);
         public int PassPractice => GetInt("pass_practice", 52);
+        public int UasPassTheory => GetInt("uas_pass_theory", 85);
+        public int UasPassPractice => GetInt("uas_pass_practice", 83);
+
+        /// <summary>Ambang ujian berikutnya untuk ditampilkan ke pemain: UTS sampai Hari cal_uts_end, sesudahnya UAS.</summary>
+        public (int theory, int practice) NextExamPass(int day) =>
+            day <= CalUtsEnd ? (PassTheory, PassPractice) : (UasPassTheory, UasPassPractice);
 
         // Gerbang naskah & konfigurasi engine event (07_EVENT.md 5.1)
         public int GateD4Lp => _ak04DeltaLang.HasValue
@@ -475,7 +481,7 @@ namespace Tokimemo.Simulation
             ["bolos_at_penalty"] = -5, ["bolos_gx_penalty"] = -10, ["bolos_rumor"] = 5,
             ["admin_deadline_day"] = 7, ["admin_late_gx_penalty"] = -5, ["admin_late_mh_penalty"] = -10, ["admin_reminder_every_days"] = 3,
             ["lp_tier1"] = 25, ["lp_tier2"] = 50, ["lp_tier3"] = 75,
-            ["pass_theory"] = 54, ["pass_practice"] = 52,
+            ["pass_theory"] = 54, ["pass_practice"] = 52, ["uas_pass_theory"] = 85, ["uas_pass_practice"] = 83,
             ["gate_d4_lp"] = 9, ["gate_d4_ce"] = 15, ["gate_d4_ce_high"] = 25, ["gate_d6_ce_high"] = 25,
             ["ms2_at_min"] = 38, ["ms2_ap_min"] = 36, ["ms3_mh_solo"] = -15, ["ms3_mh_dibantu"] = -5, ["ms3_mh_bantu"] = 6,
             ["ms4_slot_penuh"] = 3, ["ms4_slot_inti"] = 1, ["ms5_at_min"] = 70, ["ms5_ap_min"] = 70,

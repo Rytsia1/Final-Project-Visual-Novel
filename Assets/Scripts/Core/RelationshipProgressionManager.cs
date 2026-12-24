@@ -413,7 +413,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         {
             bool uas = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
             // Nama ditulis literal (= FlagUasPassed): EventScheduleTests.T6 mencari penulis flag dari teks SetFlag("...")
-            FlagManager.Instance.SetFlag("uas_passed", uas ? 1 : 0, $"UAS (AK-06 akhir) Hari 60: AT >= {cfg.PassTheory} && AP >= {cfg.PassPractice}");
+            FlagManager.Instance.SetFlag("uas_passed", uas ? 1 : 0, $"UAS (AK-06 akhir) Hari 60: AT >= {cfg.UasPassTheory} && AP >= {cfg.UasPassPractice}");
         }
 
         var x = BuildEndingInputs();

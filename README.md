@@ -61,7 +61,7 @@ Each day has three blocks: *Pagi* (morning), *Siang* (afternoon), and *Malam* (e
 | Mental health (MH) | 70 | Drives most status effects |
 | Language (LP) | 5 | Mandarin level, shown as an HSK tier; gates errands and halves lab gains below 30 |
 | Etiquette (CE) | 10 | Cultural etiquette; gates dialogue and story outcomes |
-| Theory (AT) / Practice (AP) | 20 / 20 | Exam pass marks: AT ≥ 54 and AP ≥ 52 |
+| Theory (AT) / Practice (AP) | 20 / 20 | Midterm (Day 30): AT ≥ 54 and AP ≥ 52. Final (Day 60): AT ≥ 85 and AP ≥ 83 |
 
 | Status | Condition | Main effect |
 | :--- | :---: | :--- |
