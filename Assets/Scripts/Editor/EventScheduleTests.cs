@@ -779,7 +779,7 @@ public class EventScheduleTests
                 Assert.AreEqual(0L, Convert.ToInt64(cmd.ExecuteScalar()));
             }
 
-            // Integritas tautan graf node 14000-18699 + 11010-11012
+            // Integritas tautan graf node 14000-19099 + 11010-11012
             var allNodeIds = new HashSet<int>();
             using (var cmd = conn.CreateCommand())
             {
@@ -792,7 +792,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 18699) OR node_id IN (11010, 11011, 11012);";
+                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 19099) OR node_id IN (11010, 11011, 11012);";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -808,7 +808,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 18699;";
+                cmd.CommandText = "SELECT option_id, node_id, next_node_id FROM tbl_dialogue_options WHERE option_id BETWEEN 14000 AND 19099;";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())

@@ -96,11 +96,9 @@ public class Fase7vStLh1LiHaoranBvaTests : ArcBvaTestBase
             return rt;
         }
 
-        // T8: prioritas sama, ID kecil dulu. EventManager (game) berhenti sesudah satu event cerita, jadi LH1 mundur ke H27;
-        // SimEventRunner masih bisa memutar event kedua di pemicu yang sama. Yang dikunci di sini hanya urutannya.
+        // T8: prioritas sama, ID kecil dulu. Satu titik cek = satu event cerita, jadi LH1 mundur ke H27.
         var fired = Fire(WithEa(25, SimTimeBlock.Malam), 25, SimTimeBlock.Malam).Select(x => x.eventId).ToList();
-        Assert.AreEqual(1511, fired.First(), "T8: EA2 lebih dulu.");
-        Debug.Log("[LH1 T8] H25 Malam (simulator): " + string.Join(",", fired));
+        CollectionAssert.AreEqual(new[] { 1511 }, fired, "T8: hanya EA2 di H25 Malam.");
         Assert.IsTrue(Fires(Eligible(Only(1540)), 1540, 27, SimTimeBlock.Malam), "T8: LH1 masih bisa di H27.");
 
         // T9: YM1 Siang dan LH1 Malam boleh jatuh di hari yang sama

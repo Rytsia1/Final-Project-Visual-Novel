@@ -9,7 +9,7 @@ using NUnit.Framework;
 using Tokimemo.Simulation;
 using UnityEngine;
 
-/// <summary>Alat bersama fixture arc karakter (Yang Mei 7s-7u, Li Haoran 7v-7w): muat DB, jalankan event, enumerasi seluruh pilihan.</summary>
+/// <summary>Alat bersama fixture arc karakter (Yang Mei 7s-7u, Li Haoran 7v-7w, Xiang Bai 7x-7y): muat DB, jalankan event, enumerasi seluruh pilihan.</summary>
 public abstract class ArcBvaTestBase
 {
     protected const int Ym = 103;
