@@ -902,7 +902,7 @@ Sebelum perubahan ini, tiga tes lama gagal karena arc baru memakai slot Siang.
 | `ArcGateAndEndingE1ReachabilityTests`, `Fase7oStEa3EdelweissBvaTests` T28 | PureSocial wajib menyelesaikan EA3 | Boleh terlewat hanya bila rumor mencapai level 2; Balanced tetap wajib |
 
 ### 28.5 Beda Naskah dan Kode
-- **Event minor di blok yang sama (dikoreksi di Fase 7v):** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Di game memang begitu: `EventManager` berhenti sesudah satu event cerita. Hanya simulator (`SimEventRunner`) yang masih memutar event kedua di pemicu yang sama. Lihat 29.4.
+- **Event minor di blok yang sama (dikoreksi di Fase 7v):** naskah menulis 1471 hilang (YM2 T9) dan 1482 pindah ke Malam (YM3 T7). Di game memang begitu: `EventManager` berhenti sesudah satu event cerita. Dulu simulator (`SimEventRunner`) memutar event kedua di pemicu yang sama; sudah disamakan di bagian 30.
 - **YM1 T7 dan T8:** engine tidak mencegah dua arc di hari yang sama, dan LH1 belum ada. Tes mencatat perilaku yang ada.
 - **YM1 T17:** naskah memakai batas LP 9/10, kode memakai `lp_tier1` = 25. Dipakai nilai kode.
 - **Judul lokasi adegan** di naskah adalah petunjuk panggung dan tidak dimasukkan sebagai dialog.
@@ -947,7 +947,7 @@ Sebelum perubahan ini, tiga tes lama gagal karena arc baru memakai slot Siang.
 Softlock 0 di semua profil. PureSocial kembali menyelesaikan EA3 dan rumornya paling tinggi 1, seperti sebelum arc Yang Mei. Hasil profil ini peka terhadap pergeseran satu slot, jadi kelonggaran tes di 28.4 dibiarkan walau sekarang tidak terpakai.
 
 ### 29.4 Beda Naskah dan Kode
-- **Simulator memutar lebih banyak event daripada game.** `EventManager` memutar satu event cerita per pemicu lalu menggeser waktu. `SimEventRunner` memutar sampai `event_max_per_trigger` (2) walau event tidak berantai. Akibatnya LH1 T8 (EA2 lalu LH1 mundur ke H27) dan LH2 T7 (1495 hilang) hanya terjadi di game; di simulator keduanya muncul bersama. Perbedaan ini sudah ada sebelum fase ini. Belum diubah karena semua angka simulasi bisa bergeser.
+- **Simulator memutar lebih banyak event daripada game.** `EventManager` memutar satu event cerita per pemicu lalu menggeser waktu. `SimEventRunner` memutar sampai `event_max_per_trigger` (2) walau event tidak berantai. Akibatnya LH1 T8 (EA2 lalu LH1 mundur ke H27) dan LH2 T7 (1495 hilang) hanya terjadi di game; di simulator keduanya muncul bersama. Perbedaan ini sudah ada sebelum fase ini. **Disamakan di bagian 30.**
 - **Proyek pribadi Haoran (LH2 S3):** naskah memakai penghitung kucing. Milestone lama (`tbl_character_events` 3, node `7251`) masih menyebut "engine visual" dan tidak diubah.
 - **Kalimat Mandarin di teks pilihan** (LH1 1A, 1C; LH2 2A, 2B) ditampilkan sekali lagi sebagai ucapan Devano bersama terjemahannya, mengikuti pola event 1401.
 - **Badge arc di kartu relasi** belum ada untuk Haoran. Teksnya "x/3", sedangkan arc ini dua beat, dan tes lama mensyaratkan `null` untuk NPC 102.
@@ -955,3 +955,47 @@ Softlock 0 di semua profil. PureSocial kembali menyelesaikan EA3 dan rumornya pa
 ### 29.5 Belum Diuji dan Gambar
 - Play Mode belum dijalankan: tampilan pesan grup, tabel penutup LH2, dan simpan/muat di tengah arc.
 - Latar yang dipakai sudah ada (`bg_it_lab`, `bg_dorm_room_night`, `bg_classroom_lecture`). Koridor gedung IT belum punya latar sendiri.
+
+---
+
+## 30. Penyamaan Pemicu Event antara Simulator dan Game (24 Des 2026)
+
+**Status: selesai, 340/340 tes lolos. Perubahan di `EventManager` belum dicoba di Play Mode.**
+
+### 30.1 Simulator Mengikuti Game
+- Satu titik cek memutar satu event cerita. Event kedua hanya lewat `chain_after`, atau minor event (30.2). Sebelumnya simulator memutar sampai dua event yang tidak berantai.
+- TOAST mengakhiri titik cek.
+- Selesai aktivitas dan status baru (`AFTER_ACTIVITY` + `STATUS_ONSET`) dievaluasi dalam satu titik cek. Sebelumnya terpisah.
+- **Belum sama persis:** status baru di akhir hari tetap diperiksa satu per satu di simulator.
+
+### 30.2 Bug Game yang Terungkap (diperbaiki dengan persetujuan Dio)
+- **Rantai cerita utama bisa putus.** Ledakan rumor (event `1`, prioritas 90) di H35 Pagi mengalahkan MS3B (`1520`, prioritas 88) yang hanya punya satu kesempatan. MS3C, MS4, dan MS5A ikut hilang. Terjadi di profil PureAcademic. Event `1` sekarang menunggu bila jatuh di H34 Malam, H35 Pagi, atau H36 Siang, sama dengan keputusan S7 untuk H58 Pagi.
+- **Minor event hilang.** `1464` (H25 Pagi) tidak pernah bisa muncul karena selalu kalah dari `1420`. Minor sekarang menyusul event cerita yang tidak memakan blok. `1471` tetap hilang saat YM2 dan `1482` tetap pindah ke Malam saat YM3, sesuai naskah. Minor tidak menyusul bab cerita utama, supaya keputusan S2 ST-MS4 (1503 mengalahkan 1476) tetap berlaku.
+
+### 30.3 Tes yang Berubah
+Aturan yang berubah hanya "dua event cerita boleh bertumpuk di satu titik cek".
+
+| Tes | Perubahan |
+|---|---|
+| Fixture 7e, 7h, 7i, 7j, 7m, 7n, 7o, 7p | Event awal (mis. Hari 4, tenggat izin) ditandai sudah tayang; dulu ikut tampil di hari akhir dan tertutup oleh penumpukan |
+| 7j Kasus 4 | `1492` di H37 lalu `1493` di H38; dulu keduanya di H37. Naskah `ev148x` Kasus 4 masih menulis aturan lama |
+| 7j Kasus 14 | Pintu dibuat tidak memakan jatah selama pengukuran, supaya yang diuji hanya angka milik pintu |
+| 7i T16 | `1482` tertunda karena blok Siang dimakan event cerita, bukan karena batas dua event |
+| Tes baru | `TriggerPoint_PlaysOneCappedEvent_PlusMinorsAndChain`, `RumorExplosion_DoesNotDisplaceMs3Slots` |
+
+### 30.4 Ekspor Tujuh Profil (`Analytics/2026-12-24-pemicu-event/`, dibanding `2026-12-24-arc-li-haoran/`)
+
+| Profil | G | J | R | Burnout | UTS | Ending |
+|---|---|---|---|---|---|---|
+| Balanced | 4 | 11 → 15 | 0 | 0 | LULUS | E1 |
+| CasualBalanced | 4 | 11 → 13 | 0 | 0 | LULUS | E1 |
+| PureSocial | 3 | 5 → 6 | 1 → 2 | 33 → 32 | GAGAL | **E2 → E3** |
+| FocusNpc_102 | 1 | −1 → 1 | 1 | 0 | LULUS | E2 |
+| FocusNpc_104 | 1 | 5 | 1 | 0 | LULUS | E2 |
+| PureAcademic | 0 | 1 | 2 | 41 → 40 | LULUS | E3 |
+| Penyendiri | 0 | 1 | 2 | 1 | LULUS | E3 |
+
+Hari tayang YM dan LH tidak berubah. Softlock 0 di semua profil, dan semua profil menuntaskan MS3 sampai MS5A. **Pakai folder ini untuk angka Bab 4**; folder tanggal sebelumnya memakai simulator dengan aturan lama.
+
+### 30.5 Catatan Terbuka
+- **Pintu arc sering tidak terlihat oleh pemain yang akrab dengan semua orang.** Ajakan Tongxin (`1410`–`1412`) berprioritas sama (50) dan nomornya lebih kecil, jadi selalu menang. Di Balanced, pintu `1491`, `1492`, dan `1493` tidak muncul; di PureSocial juga `1495`. Pintu bukan syarat gate, jadi alur arc tidak terganggu.

@@ -101,6 +101,11 @@ yang tidak disebut di katalog dipertahankan.
   (EV-02a). Tanpa `chain_after`, satu titik cek = satu event; sisanya menunggu titik cek berikutnya.
 - Implementasi: di `CompleteEvent`, sebelum `LanjutRutinitasPagi`/`UpdateHUD`, cek kandidat dengan
   `chain_after = e.eventId` di titik cek yang sama. Kalau ada, jalankan dan kembali.
+- **Minor event** (`counts_toward_cap = 0`; keputusan Dio 24 Des 2026): boleh menyusul event cerita di titik cek yang sama,
+  selama event cerita itu tidak memakan bloknya (`CONSUME_SLOT_ON_COMPLETE`, `ADVANCE_TO`) dan bukan bab cerita utama
+  (1500–1509, 1520–1529; keputusan S2 ST-MS4). `EventManager` dan `SimEventRunner` memakai aturan yang sama.
+- **Slot satu-kesempatan cerita utama** dicadangkan dari ledakan rumor (event `1`): H34 Malam, H35 Pagi, H36 Siang (24 Des 2026)
+  dan H58 Pagi (S7 ST-MS5). Ledakan rumor menunggu blok berikutnya.
 
 ### 3.3 Penundaan
 
