@@ -124,6 +124,7 @@ namespace Tokimemo.Simulation
 
         public List<SimEventLogRecord> eventLog = new List<SimEventLogRecord>();
         public Dictionary<string, int> finalFlags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public SimState finalState;                      // state setelah hari terakhir, sebelum penalti ringkasan Hari 60
 
         public SimDailySnapshot? GetSnapshotForDay(int day)
         {
@@ -1024,6 +1025,8 @@ namespace Tokimemo.Simulation
                     rc101 = GetRc(101), rc102 = GetRc(102), rc103 = GetRc(103), rc104 = GetRc(104)
                 });
             }
+
+            report.finalState = state.Clone();
 
             // Ringkasan Hari 60 (penalti ketinggalan info juga berlaku saat evaluasi akhir)
             int missInfoEnd = ActivityRules.CountPeersMissingInfo(state, cfg);

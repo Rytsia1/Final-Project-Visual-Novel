@@ -124,6 +124,10 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+#if UNITY_EDITOR
+        if (StoryJumpWindow.TryRunPendingJump()) return; // putar event pilihan, lewati MulaiHari()
+#endif
+
         // 3. Cek apakah ini sesi New Game atau prolog belum selesai
         bool isNewGamePrologue = PlayerPrefs.GetInt("IsNewGamePrologue", 0) == 1;
         int prologueCompleted = FlagManager.Instance != null ? FlagManager.Instance.GetFlag("prologue_completed", 0) : 0;

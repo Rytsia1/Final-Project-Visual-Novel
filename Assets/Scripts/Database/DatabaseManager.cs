@@ -49,7 +49,7 @@ public class DatabaseManager : MonoBehaviour
         }
     }
 
-    private void InitializeDatabase()
+    internal void InitializeDatabase()
     {
         dbPath = Path.Combine(Application.persistentDataPath, dbFileName);
         string sourcePath = Path.Combine(Application.streamingAssetsPath, dbFileName);
@@ -124,7 +124,7 @@ public class DatabaseManager : MonoBehaviour
         foreach (string suffix in DbFileSuffixes) File.Delete(path + suffix);
     }
 
-    private static void MoveDatabaseFiles(string from, string to)
+    internal static void MoveDatabaseFiles(string from, string to)
     {
         DeleteDatabaseFiles(to);
         foreach (string suffix in DbFileSuffixes)
@@ -741,7 +741,7 @@ public class DatabaseManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [UnityEditor.MenuItem("Game Debug/Reset Local Database")]
+    [UnityEditor.MenuItem("Game Debug/Data/Reset Local Database")]
     public static void ResetDatabaseEditor()
     {
         string path = Path.Combine(Application.persistentDataPath, dbFileName);
@@ -771,7 +771,7 @@ public class DatabaseManager : MonoBehaviour
         }
     }
 
-    [UnityEditor.MenuItem("Game Database/Terapkan Migrasi Skema Save/Load")]
+    [UnityEditor.MenuItem("Game Debug/Data/Migrasi Skema Save-Load")]
     public static void ApplySaveSchemaMigrationEditor()
     {
         string[] dbPaths = new string[]
