@@ -2,7 +2,7 @@
 
 **Konvensi naskah** sama dengan `day4_dua_wajah_v2.md` dan `ev146x_minor_hari01_30.md`. Gerbang dan angka memakai nama kunci config.
 
-**Apa itu pintu:** adegan 1–2 node dengan satu pilihan, `ONCE`, prioritas 50, dipicu deterministik oleh jendela hari. Pintu adalah lapisan "minor membuka pintu, story adalah ruangnya" di `story_bible_dan_tabel_gate.md` §1 dan §12. Setiap pintu menunjuk satu beat arc (ST-*), dan **hanya menulis flag**.
+**Apa itu pintu:** adegan 1–2 node dengan satu pilihan, `ONCE`, prioritas 51, dipicu deterministik oleh jendela hari. Pintu adalah lapisan "minor membuka pintu, story adalah ruangnya" di `story_bible_dan_tabel_gate.md` §1 dan §12. Setiap pintu menunjuk satu beat arc (ST-*), dan **hanya menulis flag**.
 
 **Aturan keras:**
 1. **Pintu bukan syarat.** Gate ST-* tidak membaca pintu. Pintu yang terlewat tidak menutup arc.
@@ -14,12 +14,12 @@ Node: 16210–16329 (20 per event). Event 1490–1495, `npc_id` = NPC tokoh, `bl
 
 | Event | Isi | Beat tujuan | Trigger | Kondisi | Prioritas | Node |
 |---|---|---|---|---|---|---|
-| 1490 | Tawaran yang ditolak | ST-EA1 | `BLOCK_START` Siang | `DAY >= 9 && DAY <= 11 && KNOWN:104` | 50 | 16210–16229 |
-| 1491 | Ruang latihan | ST-YM1 | `BLOCK_START` Siang | `DAY >= 14 && DAY <= 17 && KNOWN:103` | 50 | 16230–16249 |
-| 1492 | Yang tidak pernah minta | ST-EA3 | `BLOCK_START` Siang | `DAY >= 37 && DAY <= 40 && KNOWN:104` | 50 | 16250–16269 |
-| 1493 | Tiga permintaan sekaligus | ST-LH2 | `BLOCK_START` Siang | `DAY >= 37 && DAY <= 41 && KNOWN:102` | 50 | 16270–16289 |
-| 1494 | Pintu yang tidak tertutup | ST-XB1 | `BLOCK_START` Siang | `DAY >= 26 && DAY <= 29 && DAY != 28 && KNOWN:101` | 50 | 16290–16309 |
-| 1495 | Dari ruang musik | ST-XB2 | `BLOCK_START` Malam | `DAY >= 41 && DAY <= 43 && KNOWN:101` | 50 | 16310–16329 |
+| 1490 | Tawaran yang ditolak | ST-EA1 | `BLOCK_START` Siang | `DAY >= 9 && DAY <= 11 && KNOWN:104` | 51 | 16210–16229 |
+| 1491 | Ruang latihan | ST-YM1 | `BLOCK_START` Siang | `DAY >= 14 && DAY <= 17 && KNOWN:103` | 51 | 16230–16249 |
+| 1492 | Yang tidak pernah minta | ST-EA3 | `BLOCK_START` Siang | `DAY >= 37 && DAY <= 40 && KNOWN:104` | 51 | 16250–16269 |
+| 1493 | Tiga permintaan sekaligus | ST-LH2 | `BLOCK_START` Siang | `DAY >= 37 && DAY <= 41 && KNOWN:102` | 51 | 16270–16289 |
+| 1494 | Pintu yang tidak tertutup | ST-XB1 | `BLOCK_START` Siang | `DAY >= 26 && DAY <= 29 && DAY != 28 && KNOWN:101` | 51 | 16290–16309 |
+| 1495 | Dari ruang musik | ST-XB2 | `BLOCK_START` Malam | `DAY >= 41 && DAY <= 43 && KNOWN:101` | 51 | 16310–16329 |
 
 **Pintu yang memakai event lama** (tidak ditulis ulang, hanya diberi flag):
 
@@ -333,7 +333,7 @@ Contoh arah baris callback; teks akhirnya ditulis bersama naskah ST-* masing-mas
 | 1 | 1490 di H8 vs H9 vs H11 vs H12 | Tidak terpicu vs terpicu vs terpicu vs tidak |
 | 2 | 1490 tanpa `KNOWN:104` | Tidak terpicu |
 | 3 | 1491 di H13, H14, H17, H18 | Tidak, terpicu, terpicu, tidak (Yang Mei pergi H18) |
-| 4 | 1492 dan 1493 di H37 | Keduanya boleh terpicu; masing-masing `ONCE`; `event_max_per_trigger = 2` |
+| 4 | 1492 dan 1493 di H37 | 1492 di H37, 1493 di kesempatan berikutnya (H38); masing-masing `ONCE`. Satu titik cek = satu event cerita (24 Des 2026) |
 | 5 | 1494 di H28 | Tidak terpicu (hari Minggu, bukan hari kerja) |
 | 6 | 1494 di H26, H27, H29 | Terpicu pada hari pertama yang memenuhi |
 | 7 | 1495 di H40 vs H41 vs H43 vs H44 | Tidak, terpicu, terpicu, tidak |

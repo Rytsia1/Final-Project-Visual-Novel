@@ -995,7 +995,34 @@ Aturan yang berubah hanya "dua event cerita boleh bertumpuk di satu titik cek".
 | PureAcademic | 0 | 1 | 2 | 41 → 40 | LULUS | E3 |
 | Penyendiri | 0 | 1 | 2 | 1 | LULUS | E3 |
 
-Hari tayang YM dan LH tidak berubah. Softlock 0 di semua profil, dan semua profil menuntaskan MS3 sampai MS5A. **Pakai folder ini untuk angka Bab 4**; folder tanggal sebelumnya memakai simulator dengan aturan lama.
+Hari tayang YM dan LH tidak berubah. Softlock 0 di semua profil, dan semua profil menuntaskan MS3 sampai MS5A. Angka ini digantikan oleh ekspor di bagian 31.
 
-### 30.5 Catatan Terbuka
+### 30.5 Catatan Terbuka (diselesaikan di bagian 31)
 - **Pintu arc sering tidak terlihat oleh pemain yang akrab dengan semua orang.** Ajakan Tongxin (`1410`–`1412`) berprioritas sama (50) dan nomornya lebih kecil, jadi selalu menang. Di Balanced, pintu `1491`, `1492`, dan `1493` tidak muncul; di PureSocial juga `1495`. Pintu bukan syarat gate, jadi alur arc tidak terganggu.
+
+---
+
+## 31. Prioritas Pintu Arc `1490`–`1495` Naik dari 50 ke 51 (24 Des 2026)
+
+**Status: selesai atas keputusan Dio, 340/340 tes lolos. Play Mode belum diuji.**
+
+- **Perubahan:** seed `ev148x_pintu_arc_v1.sql`. Pintu sekarang menang atas ajakan Tongxin (`1410`–`1412`) dan `1002`, yang tetap 50. Fallback arc (55) dan event arc (60) tetap di atas pintu.
+- **Tes:** 7j menguji bahwa pintu menang dan ajakan tetap datang sesudahnya. Fixture 7e Kasus 9 menandai `1490` sudah tayang.
+- **Hasil:** keenam pintu muncul di semua profil. Sebelumnya Balanced kehilangan tiga, PureSocial empat, CasualBalanced dua, dan FocusNpc_102 satu.
+
+### 31.1 Ekspor Tujuh Profil (`Analytics/2026-12-24-prioritas-pintu/`, dibanding `2026-12-24-pemicu-event/`)
+
+| Profil | YM1 / YM2 / YM3 | LH1 / LH2 | G | J | R | Burnout | UTS | Ending |
+|---|---|---|---|---|---|---|---|---|
+| Balanced | H26 / H38 / H56 | H25 / H43 | 4 | 15 → 12 | 0 | 0 | LULUS | E1 |
+| CasualBalanced | H26 / H38 / H55 | H25 / H43 | 4 | 13 → 10 | 0 | 0 | LULUS | E1 |
+| PureSocial | H26 / **H38 → terlewat** / - | H27 / **H43 → terlewat** | 3 | 6 → 5 | 2 | 32 | GAGAL | E3 |
+| FocusNpc_102 | terlewat | H25 / H43 | 1 | 1 → 3 | 1 | 0 | LULUS | E2 |
+| FocusNpc_104 | H26 / terlewat / - | terlewat | 1 | 5 → 6 | 1 | 0 | LULUS | E2 |
+| PureAcademic | terlewat | terlewat | 0 | 1 | 2 | 40 | LULUS | E3 |
+| Penyendiri | terlewat | terlewat | 0 | 1 | 2 | 1 | LULUS | E3 |
+
+Softlock 0 dan tidak ada ending yang berubah. **Pakai folder ini untuk angka Bab 4.**
+
+- **PureSocial kehilangan YM2, LH2, dan EA3.** Pergeseran satu slot membuat bot membolos di H37, sehingga RC Xiang Bai mencapai 40 dan rumor naik ke level 2 mulai H37 (dulu H45). Gate ketiganya mensyaratkan `RUMOR < 2`. Aturannya tidak berubah, dan kelonggaran tes di 28.4 terpakai lagi.
+- **J turun** di Balanced dan CasualBalanced karena sebagian ajakan Tongxin tergeser oleh pintu.
