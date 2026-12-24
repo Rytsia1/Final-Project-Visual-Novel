@@ -59,7 +59,7 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
     private string Text(IEnumerable<int> path) => string.Join("\n", path.Select(id => _dataset.nodesById[id].dialogueText));
     private List<string> Speakers(IEnumerable<int> path) => path.Select(id => _dataset.nodesById[id].speakerName).ToList();
 
-    private static List<int> Starts(string sql, Func<DataRow, int> map)
+    private static List<T> Starts<T>(string sql, Func<DataRow, T> map)
     {
         using (var conn = new System.Data.SQLite.SQLiteConnection("Data Source=" + Path.Combine(Application.streamingAssetsPath, "game_database.db") + ";Version=3;"))
         {
@@ -416,6 +416,178 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         Assert.IsFalse(rt.flags.HasFlag(Ms5bRules.FlagTtdPaspor) && !path.Contains(17469));
     });
 
+    // ---- Perbaikan playtest 24 Des 2026: manager asli di atas salinan DB ----
+
+    [Test]
+    public void Playtest_B1_MuatSimpananTidakMemutarProlog() => WithRuntime(rt =>
+    {
+        rt.game.currentDay = 12;
+        DatabaseManager.Instance.ExecuteNonQuery("DELETE FROM tbl_story_flags WHERE flag_name = 'prologue_completed';");
+        rt.flags.LoadAllFlagsFromDatabase();
+        Assert.IsTrue(rt.save.SaveGame(97, "Slot lama tanpa flag prolog"));
+        PlayerPrefs.SetInt("IsNewGamePrologue", 1); // tertinggal dari Cerita Baru yang ditutup di tengah prolog
+
+        Assert.IsTrue(rt.save.LoadGame(97));
+
+        Assert.AreEqual(0, PlayerPrefs.GetInt("IsNewGamePrologue", 0));
+        Assert.IsTrue(rt.flags.HasFlag("prologue_completed"));
+        Assert.AreEqual(12, rt.game.currentDay);
+    });
+
+    [Test]
+    public void Playtest_B2_DialogStatusMalamMenahanPergantianHari() => WithRuntime(rt =>
+    {
+        SiapkanMalam(rt);
+        rt.stats.mentalHealth = 27; // -5 tanpa interaksi sosial -> 22, di bawah ambang Homesick 25
+
+        rt.game.EvaluasiAkhirHari(false);
+
+        Assert.AreEqual(15120, rt.dialogue.currentNodeId, "Dialog Homesick tayang");
+        Assert.AreEqual(2, rt.game.currentDay, "Hari belum berganti selama dialog");
+        Assert.AreEqual(TimeBlock.Malam, rt.game.currentTimeBlock);
+        rt.Play(stopAt: id => id < 15100 || id > 15199);
+        Assert.AreEqual(3, rt.game.currentDay, "Hari berganti tepat sekali setelah dialog");
+    });
+
+    [Test]
+    public void Playtest_B3_WaktuMajuSetelahDialogMakanBersama() => WithRuntime(rt =>
+    {
+        SiapkanMalam(rt);
+        Assert.IsTrue(ActivityExecutor.Instance.TryExecute("SO-01", npcId: Lh));
+
+        Assert.IsTrue(rt.dialogue.isDialogueActive, "Dialog SO-01 tayang");
+        int awal = rt.dialogue.currentNodeId;
+        Assert.That(awal, Is.InRange(1100, 1999));
+        Assert.AreEqual(2, rt.game.currentDay);
+        Assert.AreEqual(TimeBlock.Malam, rt.game.currentTimeBlock);
+        rt.Play(stopAt: id => id < 1100 || id > 1999);
+        Assert.AreEqual(3, rt.game.currentDay, "Hari berganti tepat sekali setelah dialog");
+    });
+
+    [Test]
+    public void Playtest_T3_TandaBintangJadiHurufMiring()
+    {
+        Assert.AreEqual("坐。 <i>(Zuò.)</i> Aku <i>duduk</i>.", DialogueUIController.MarkdownKeTmp("坐。 *(Zuò.)* Aku *duduk*."));
+        foreach (string teks in Starts("SELECT dialogue_text FROM tbl_dialogue_nodes WHERE dialogue_text LIKE '%*%'", r => r[0].ToString()))
+            StringAssert.DoesNotContain("*", DialogueUIController.MarkdownKeTmp(teks));
+    }
+
+    [Test]
+    public void Playtest_T4_TeksPemainTanpaKodePengembang()
+    {
+        Assert.AreEqual("Yang Selalu Hadir", new GameEvent { eventTitle = "fb_ST-EA1: Yang Selalu Hadir (Terlewat)" }.displayTitle);
+        Assert.AreEqual("Krisis Tengah (Sabtu)", new GameEvent { eventTitle = "ST-MS3A: Krisis Tengah (Sabtu)" }.displayTitle);
+        Assert.AreEqual("Hari 6: Kota Lama", new GameEvent { eventTitle = "Hari 6: Kota Lama" }.displayTitle);
+        foreach (string mentah in Starts("SELECT event_title FROM tbl_events", r => r[0].ToString()))
+        {
+            string judul = new GameEvent { eventTitle = mentah }.displayTitle;
+            Assert.IsNotEmpty(judul);
+            StringAssert.DoesNotMatch(@"fb_|\b[A-Z]{2}-\w|\([A-Z]+-?\d+\)|Minor:|Onset|Penanda|Pintu Arc|Terlewat", judul);
+        }
+        Assert.IsEmpty(Starts("SELECT node_id FROM tbl_dialogue_nodes WHERE dialogue_text LIKE '[Rute%' OR dialogue_text LIKE '%Flag%' OR dialogue_text LIKE '%MS1%' OR dialogue_text LIKE '[LEDAKAN%'", r => Convert.ToInt32(r[0])));
+    }
+
+    [Test]
+    public void Playtest_B5_SetiapPenyusunPesanPunyaIsiSendiri()
+    {
+        var aksi = Starts("SELECT action_code FROM tbl_dialogue_options WHERE action_code LIKE '%OPEN_WECHAT_COMPOSER%'", r => r[0].ToString());
+        Assert.IsNotEmpty(aksi);
+        foreach (var a in aksi.SelectMany(EventActionParser.Parse).Where(x => x.type == EventActionType.OpenWeChatComposer))
+            Assert.IsTrue(WeChatComposerUI.HasEventMessage(int.Parse(a.arg1)), $"Node {a.arg1} belum punya isi pesan, akan jatuh ke izin sakit.");
+    }
+
+    [Test]
+    public void Playtest_B11_PesanKeTemanTanpaPenaltiLaoshi()
+    {
+        var santai = new WeChatMessageChoices { sendLateAtNight = true, useCasualNi = true };
+        var teman = EtiquetteRules.EvaluateWeChat(santai, true, false, _cfg, isLaoshi: false);
+        Assert.IsTrue(teman.passedAll);
+        Assert.AreEqual(0, teman.totalGuanxiPenalty);
+        Assert.AreEqual(_cfg.WeChatLatePenalty + _cfg.WeChatNiPenalty, EtiquetteRules.EvaluateWeChat(santai, true, false, _cfg).totalGuanxiPenalty);
+
+        foreach (var dingin in new[] { new WeChatMessageChoices { skipGreetingAndIdentity = true }, new WeChatMessageChoices { useVoiceNote = true } })
+        {
+            var r = EtiquetteRules.EvaluateWeChat(dingin, true, false, _cfg, isLaoshi: false);
+            Assert.IsFalse(r.passedAll);
+            Assert.AreEqual(0, r.totalGuanxiPenalty);
+        }
+    }
+
+    [Test]
+    public void Playtest_BatasHarianIkutSimpanan()
+    {
+        var go = new UnityEngine.GameObject("TesBatasHarian");
+        try
+        {
+            var ex = go.AddComponent<ActivityExecutor>();
+            ex.MarkWeChatGreetedToday(102);
+            string simpanan = ex.GetDailyTrackingCsv();
+
+            ex.MarkWeChatGreetedToday(104);
+            ex.SetDailyTrackingFromCsv(simpanan + ",UR-02=1");
+            Assert.IsTrue(ex.HasGreetedNpcToday(102));
+            Assert.IsFalse(ex.HasGreetedNpcToday(104), "Sapaan setelah menyimpan tidak ikut terbawa.");
+            Assert.AreEqual("@102,UR-02=1", ex.GetDailyTrackingCsv());
+
+            ex.SetDailyTrackingFromCsv(""); // slot lama tanpa data
+            Assert.IsFalse(ex.HasGreetedNpcToday(102));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(go); }
+    }
+
+    [Test]
+    public void Playtest_B4_DialogMakanBersamaBerlatarKantin()
+    {
+        string db = System.IO.Path.Combine(UnityEngine.Application.streamingAssetsPath, "game_database.db");
+        using (var conn = new System.Data.SQLite.SQLiteConnection("Data Source=" + db + ";Version=3;Read Only=True;"))
+        {
+            conn.Open();
+            using (var cmd = conn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT COUNT(*) FROM tbl_dialogue_nodes WHERE node_id BETWEEN 1100 AND 1999 " +
+                                  "AND COALESCE(bg_texture, '') <> 'Textures/Backgrounds/bg_campus_canteen'";
+                Assert.AreEqual(0, System.Convert.ToInt32(cmd.ExecuteScalar()));
+            }
+        }
+    }
+
+    [Test]
+    public void Playtest_B8_PratinjauTidakMenjanjikanAngkaTetap()
+    {
+        var katalog = ActivityDefinition.CreateDefaultV1Catalog();
+        foreach (var (kode, isi) in new[] { ("SO-02", "Guanxi hingga +5"), ("SO-07", "Mental dan Guanxi sesuai tempat") })
+        {
+            DynamicActivityMenuUI.DescribeEffects(katalog[kode], null, out string hasil, out _);
+            StringAssert.Contains(isi, hasil);
+            StringAssert.DoesNotContain("Mental +", hasil);
+        }
+        DynamicActivityMenuUI.DescribeEffects(katalog["SO-01"], null, out string makan, out _);
+        StringAssert.Contains("Guanxi +10", makan);
+    }
+
+    [Test]
+    public void Playtest_B6_TenggatJanjiProyek() => WithRuntime(rt =>
+    {
+        rt.promises.promises.Clear();
+        rt.game.currentDay = 45;
+        rt.flags.SetFlag("ms4_ta", 3, "tes");
+        EventActionRunner.Run("MS4_RENCANA:penuh");
+        var janji = rt.promises.promises.Where(p => p.status == 0 && p.npcId == 101).ToList();
+        Assert.AreEqual(1, janji.Count);
+        Assert.AreEqual(Ms4Rules.DEADLINE_DAY, janji[0].deadlineDay);
+        Assert.AreEqual(3, rt.flags.GetFlag("ms4_tp", 0));
+    });
+
+    private static void SiapkanMalam(Runtime rt)
+    {
+        rt.game.currentDay = 2;
+        rt.game.currentTimeBlock = TimeBlock.Malam;
+        rt.stats.physicalHealth = 80;
+        rt.stats.mentalHealth = 80;
+        rt.social.relations.Clear();
+        rt.social.relations.Add(new NPCRelationData { npcId = Lh, npcName = "Li Haoran", affectionState = 0, guanxiScore = 20 });
+    }
+
     private static string Prepare(Runtime rt, string code)
     {
         rt.game.currentDay = 60;
@@ -464,13 +636,14 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         {
             typeof(DatabaseManager), typeof(GameManager), typeof(PlayerStats), typeof(SocialManager), typeof(FlagManager),
             typeof(EventManager), typeof(PromiseManager), typeof(TelemetryLogger), typeof(DialogueBacklogManager),
-            typeof(ActivityCatalog), typeof(SaveManager), typeof(RelationshipProgressionManager), typeof(DialogueManager)
+            typeof(ActivityCatalog), typeof(SaveManager), typeof(RelationshipProgressionManager), typeof(DialogueManager), typeof(ActivityExecutor)
         };
         string dir = Path.Combine(Path.GetTempPath(), "ms5b_test_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         string db = Path.Combine(dir, "game_database.db");
         File.Copy(Path.Combine(Application.streamingAssetsPath, "game_database.db"), db);
 
+        int prologPref = PlayerPrefs.GetInt("IsNewGamePrologue", 0); // LoadGame menyetelnya ke 0
         var previous = types.ToDictionary(t => t, t => t.GetField("_instance", StaticField).GetValue(null));
         var host = new GameObject("Ms5bTest_Host");
         host.SetActive(false); // Awake tidak berjalan
@@ -491,6 +664,7 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         }
         finally
         {
+            PlayerPrefs.SetInt("IsNewGamePrologue", prologPref);
             host.GetComponent<DatabaseManager>()?.CloseConnection();
             foreach (var kv in previous) kv.Key.GetField("_instance", StaticField).SetValue(null, kv.Value);
             UnityEngine.Object.DestroyImmediate(host);
