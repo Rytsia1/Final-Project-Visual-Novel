@@ -204,7 +204,7 @@ public static class PhoneSceneBuilder
 
     private static TMP_FontAsset _phFont, _phFontRegular, _phFontChat;
 
-    [MenuItem("Game Debug/Build Smartphone (Functional)")]
+    [MenuItem("Game Debug/Bangun UI/Smartphone")]
     public static void BuildFunctionalPhoneMenu()
     {
         BuildFunctionalPhone();

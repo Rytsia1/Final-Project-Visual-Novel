@@ -172,7 +172,7 @@ The profiles do not use `SO-08` or `SO-09`, so these numbers say nothing about t
 > The BVA report (44 cases) and the four-archetype simulation in [`Documents/`](Documents/README.md) describe an earlier version of the rules. They are kept as a record.
 
 ### Running the tests
-In the Unity Editor, use **Tokimeki TA → Run All EditMode Tests**. From the command line, close the Editor first and adjust the path to your Unity installation:
+In the Unity Editor, use **Game Debug → Tes → Run All EditMode Tests**. From the command line, close the Editor first and adjust the path to your Unity installation:
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\6000.3.16f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults test-results.xml
@@ -184,11 +184,12 @@ Running the tests rewrites some tracked files in `Analytics/`. Check `git status
 
 | Menu | Use |
 | :--- | :--- |
-| Tokimeki TA → Simulasi 60 Hari Revisi Sosial (15 Des) | Export the seven-profile simulation |
-| Tokimeki TA → Event Condition Test Runner | Check event conditions in a window |
-| Tokimeki TA → Balancing Analytics Reporter | View telemetry |
-| Game Debug → Build Semua UI (Remodel) | Rebuild all UI |
-| Game Debug → Reset Local Database | Discard the local runtime database |
+| Game Debug → Lompat Cerita | Jump straight to any story event or day, with stats and flags filled in by the simulator. The database is restored when Play stops, so quick saves made during a jump are discarded |
+| Game Debug → Simulasi → Simulasi 60 Hari Revisi Sosial (15 Des) | Export the seven-profile simulation |
+| Game Debug → Tes → Event Condition Test Runner | Check event conditions in a window |
+| Game Debug → Simulasi → Balancing Analytics Reporter | View telemetry |
+| Game Debug → Bangun UI → Semua UI | Rebuild all UI |
+| Game Debug → Data → Reset Local Database | Discard the local runtime database |
 
 ---
 
@@ -225,10 +226,9 @@ On first launch the game copies the master database to `Application.persistentDa
 
 | Key | Action |
 | :---: | :--- |
-| <kbd>1</kbd> | Run `AK-04` (study Mandarin vocabulary) |
-| <kbd>2</kbd> | Run `SO-01` (shared meal) with Li Haoran |
-| <kbd>Space</kbd> | Skip the current block |
-| <kbd>D</kbd> | Open the advisor dialogue (node 1001) |
+| <kbd>Shift</kbd>+<kbd>1</kbd> | Run `AK-04` (study Mandarin vocabulary) |
+| <kbd>Shift</kbd>+<kbd>2</kbd> | Run `SO-01` (shared meal) with Li Haoran |
+| <kbd>Shift</kbd>+<kbd>Space</kbd> | Skip the current block |
 | <kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd> | Stat presets for dialogue routes C / B / A |
 | <kbd>F4</kbd> | Trigger burnout |
 | <kbd>F8</kbd> | Evaluate events now |

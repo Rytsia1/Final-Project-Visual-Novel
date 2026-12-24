@@ -170,7 +170,7 @@ Profil simulasi tidak memakai `SO-08` atau `SO-09`, jadi angka ini tidak menunju
 > Laporan BVA (44 kasus) dan simulasi empat arketipe di [`Documents/`](Documents/README.md) menggambarkan versi aturan yang lebih lama. Keduanya disimpan sebagai arsip.
 
 ### Menjalankan tes
-Di Unity Editor, pilih **Tokimeki TA → Run All EditMode Tests**. Dari command line, tutup Editor lebih dulu dan sesuaikan path dengan lokasi instalasi Unity:
+Di Unity Editor, pilih **Game Debug → Tes → Run All EditMode Tests**. Dari command line, tutup Editor lebih dulu dan sesuaikan path dengan lokasi instalasi Unity:
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\6000.3.16f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults test-results.xml
@@ -182,11 +182,12 @@ Menjalankan tes menulis ulang beberapa berkas terlacak di `Analytics/`. Periksa 
 
 | Menu | Kegunaan |
 | :--- | :--- |
-| Tokimeki TA → Simulasi 60 Hari Revisi Sosial (15 Des) | Mengekspor simulasi tujuh profil |
-| Tokimeki TA → Event Condition Test Runner | Memeriksa syarat event lewat jendela Editor |
-| Tokimeki TA → Balancing Analytics Reporter | Melihat telemetri |
-| Game Debug → Build Semua UI (Remodel) | Membangun ulang seluruh UI |
-| Game Debug → Reset Local Database | Membuang basis data runtime lokal |
+| Game Debug → Lompat Cerita | Melompat langsung ke event cerita atau hari mana pun; stat dan flag diisi oleh simulator. Basis data dikembalikan setelah Play berhenti, jadi simpan cepat selama lompatan ikut dibuang |
+| Game Debug → Simulasi → Simulasi 60 Hari Revisi Sosial (15 Des) | Mengekspor simulasi tujuh profil |
+| Game Debug → Tes → Event Condition Test Runner | Memeriksa syarat event lewat jendela Editor |
+| Game Debug → Simulasi → Balancing Analytics Reporter | Melihat telemetri |
+| Game Debug → Bangun UI → Semua UI | Membangun ulang seluruh UI |
+| Game Debug → Data → Reset Local Database | Membuang basis data runtime lokal |
 
 ---
 
@@ -223,10 +224,9 @@ Saat pertama dijalankan, gim menyalin basis data utama ke `Application.persisten
 
 | Tombol | Aksi |
 | :---: | :--- |
-| <kbd>1</kbd> | Menjalankan `AK-04` (belajar kosakata Mandarin) |
-| <kbd>2</kbd> | Menjalankan `SO-01` (makan bersama) dengan Li Haoran |
-| <kbd>Spasi</kbd> | Melewati blok waktu |
-| <kbd>D</kbd> | Membuka dialog dosen pembimbing (node 1001) |
+| <kbd>Shift</kbd>+<kbd>1</kbd> | Menjalankan `AK-04` (belajar kosakata Mandarin) |
+| <kbd>Shift</kbd>+<kbd>2</kbd> | Menjalankan `SO-01` (makan bersama) dengan Li Haoran |
+| <kbd>Shift</kbd>+<kbd>Spasi</kbd> | Melewati blok waktu |
 | <kbd>F1</kbd> / <kbd>F2</kbd> / <kbd>F3</kbd> | Preset stat untuk rute dialog C / B / A |
 | <kbd>F4</kbd> | Memicu burnout |
 | <kbd>F8</kbd> | Mengevaluasi event sekarang |

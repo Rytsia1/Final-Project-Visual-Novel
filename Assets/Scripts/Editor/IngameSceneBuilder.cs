@@ -29,7 +29,7 @@ public static class IngameSceneBuilder
     private const float LEFT_WIDTH = 406f;
     private const float RIGHT_WIDTH = 620f;
 
-    [MenuItem("Game Debug/Build Ingame Home Scene (Ver 1)")]
+    [MenuItem("Game Debug/Bangun UI/Ingame Home")]
     public static void BuildHomeMenu()
     {
         BuildIngameScene();

@@ -19,11 +19,11 @@ public class ActivitySimulator : MonoBehaviour
 #if UNITY_EDITOR
         // =====================================================================
         // AKSI CEPAT MANUAL (mirror aksi UI ActivityButtonHandler, untuk playtest
-        // tanpa perlu klik tombol). CATATAN: Alpha2 & D adalah versi singkat yang
+        // tanpa perlu klik tombol). CATATAN: Alpha2 adalah versi singkat yang
         // TIDAK menjalankan seluruh cabang narasi milik tombol UI aslinya — lihat
-        // ActivityButtonHandler.OnClick_LunchWithLiHaoran / OnClick_ReportToLecturer.
+        // ActivityButtonHandler.OnClick_LunchWithLiHaoran.
         // =====================================================================
-        // Keempat pintasan ini menjalankan aksi atau melompati waktu, jadi harus ditekan bersama Shift
+        // Ketiga pintasan ini menjalankan aksi atau melompati waktu, jadi harus ditekan bersama Shift
         // agar tidak terpicu tanpa sengaja saat demo dari Editor.
         // =====================================================================
         bool aksiCepat = IsShiftHeld() && !IsDialogOpen();
@@ -48,20 +48,6 @@ public class ActivitySimulator : MonoBehaviour
             Debug.Log("<color=white>[Input Aksi]</color> Melewatkan waktu tanpa interaksi sosial.");
             if (TelemetryLogger.Instance != null) TelemetryLogger.Instance.LogActionSnapshot("Lewatkan Waktu");
             GameManager.Instance.GeserWaktu();
-        }
-
-        // Tekan Shift+D: Mulai Dialog Laporan Progres ke Dosen Xiang Bai (Node 1001)
-        if (aksiCepat && IsKeyPressed(KeyCode.D))
-        {
-            DialogueManager.Instance.StartDialogue(1001);
-        }
-
-        // Tekan Enter: Pilih Opsi Respon Pertama (Evaluasi Stat) — hanya saat dialog uji 1001
-        // (yang dibuka tombol D) sedang tampil; opsi ID 1 memang milik node itu.
-        if (IsKeyPressed(KeyCode.Return) && DialogueManager.Instance != null
-            && DialogueManager.Instance.isDialogueActive && DialogueManager.Instance.currentNodeId == 1001)
-        {
-            DialogueManager.Instance.SelectOption(1);
         }
 
         // =====================================================================
@@ -225,70 +211,7 @@ public class ActivitySimulator : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [UnityEditor.MenuItem("Game Debug/Test Route C (Bahasa 20, Etika 15)")]
-    public static void TestRouteC()
-    {
-        if (!Application.isPlaying)
-        {
-            Debug.LogWarning("[Test] Jalankan Play Mode terlebih dahulu sebelum menjalankan pengujian rute.");
-            return;
-        }
-
-        // Pulihkan status ke kondisi aman dan target stat Rute C
-        PlayerStats.Instance.physicalHealth = 100;
-        PlayerStats.Instance.mentalHealth = 80;
-        PlayerStats.Instance.languageProficiency = 20;
-        PlayerStats.Instance.culturalEtiquette = 15;
-        PlayerStats.Instance.SaveStatsToDatabase();
-
-        Debug.Log("<color=magenta>[DEBUG STAT]</color> Diatur ke: PH 100, MH 80, Bahasa 20, Etika 15 (Target: Rute C)");
-        DialogueManager.Instance.StartDialogue(1001);
-        DialogueManager.Instance.SelectOption(1);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Test Route B (Bahasa 40, Etika 20)")]
-    public static void TestRouteB()
-    {
-        if (!Application.isPlaying)
-        {
-            Debug.LogWarning("[Test] Jalankan Play Mode terlebih dahulu sebelum menjalankan pengujian rute.");
-            return;
-        }
-
-        // Pulihkan status ke kondisi aman dan target stat Rute B (Mianzi)
-        PlayerStats.Instance.physicalHealth = 100;
-        PlayerStats.Instance.mentalHealth = 80;
-        PlayerStats.Instance.languageProficiency = 40;
-        PlayerStats.Instance.culturalEtiquette = 20;
-        PlayerStats.Instance.SaveStatsToDatabase();
-
-        Debug.Log("<color=magenta>[DEBUG STAT]</color> Diatur ke: PH 100, MH 80, Bahasa 40, Etika 20 (Target: Rute B / Mianzi)");
-        DialogueManager.Instance.StartDialogue(1001);
-        DialogueManager.Instance.SelectOption(1);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Test Route A (Bahasa 40, Etika 60)")]
-    public static void TestRouteA()
-    {
-        if (!Application.isPlaying)
-        {
-            Debug.LogWarning("[Test] Jalankan Play Mode terlebih dahulu sebelum menjalankan pengujian rute.");
-            return;
-        }
-
-        // Pulihkan status ke kondisi sehat dan etika tinggi
-        PlayerStats.Instance.physicalHealth = 100;
-        PlayerStats.Instance.mentalHealth = 80;
-        PlayerStats.Instance.languageProficiency = 40;
-        PlayerStats.Instance.culturalEtiquette = 60;
-        PlayerStats.Instance.SaveStatsToDatabase();
-
-        Debug.Log("<color=magenta>[DEBUG STAT]</color> Diatur ke: PH 100, MH 80, Bahasa 40, Etika 60 (Target: Rute A)");
-        DialogueManager.Instance.StartDialogue(1001);
-        DialogueManager.Instance.SelectOption(1);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Trigger Burnout Test (PH 0, MH 0)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Burnout (PH 0, MH 0)")]
     public static void TestBurnout()
     {
         if (!Application.isPlaying)
@@ -301,7 +224,7 @@ public class ActivitySimulator : MonoBehaviour
         PlayerStats.Instance.ModifyStats(0, 0, -100, -100, 0, 0);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Midterm Eval — Simulasi LULUS (Teori 60, Praktis 55)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Midterm — LULUS (Teori 60, Praktis 55)")]
     public static void TestMidtermLulus()
     {
         if (!Application.isPlaying)
@@ -325,7 +248,7 @@ public class ActivitySimulator : MonoBehaviour
         GameManager.Instance.EksekusiEvaluasiTengahSemester();
     }
 
-    [UnityEditor.MenuItem("Game Debug/Midterm Eval — Simulasi PROBATION (Teori 30, Praktis 25)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Midterm — PROBATION (Teori 30, Praktis 25)")]
     public static void TestMidtermProbation()
     {
         if (!Application.isPlaying)
@@ -349,32 +272,7 @@ public class ActivitySimulator : MonoBehaviour
         GameManager.Instance.EksekusiEvaluasiTengahSemester();
     }
 
-    // Label sebelumnya mengklaim hotkey (F6)/(F7)/(F8) — keliru: F6 adalah Quick Load
-    // (SaveManager) dan hotkey Update() sesungguhnya untuk arketipe ini adalah F9/F10/F11.
-    // Menu item ini sendiri TIDAK terikat ke tombol apa pun (hanya dapat diklik lewat
-    // menu Editor); label diperbaiki agar tidak menyesatkan.
-    [UnityEditor.MenuItem("Game Debug/Simulation: Pure Academic (Instant, sama seperti F9)")]
-    public static void MenuSimPureAcademic()
-    {
-        if (!Application.isPlaying) { Debug.LogWarning("[Simulasi] Jalankan Play Mode terlebih dahulu."); return; }
-        if (BalancingSimulator.Instance != null) BalancingSimulator.Instance.JalankanSimulasi(PlayerArchetype.PureAcademic, instant: true);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Simulation: Pure Social (Instant, sama seperti F10)")]
-    public static void MenuSimPureSocial()
-    {
-        if (!Application.isPlaying) { Debug.LogWarning("[Simulasi] Jalankan Play Mode terlebih dahulu."); return; }
-        if (BalancingSimulator.Instance != null) BalancingSimulator.Instance.JalankanSimulasi(PlayerArchetype.PureSocial, instant: true);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Simulation: Balanced (Instant, sama seperti F11)")]
-    public static void MenuSimBalanced()
-    {
-        if (!Application.isPlaying) { Debug.LogWarning("[Simulasi] Jalankan Play Mode terlebih dahulu."); return; }
-        if (BalancingSimulator.Instance != null) BalancingSimulator.Instance.JalankanSimulasi(PlayerArchetype.Balanced, instant: true);
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Sleep (Advance Day)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Sleep (Advance Day)")]
     public static void MenuSleep()
     {
         if (!Application.isPlaying)
@@ -387,7 +285,7 @@ public class ActivitySimulator : MonoBehaviour
         GameManager.Instance.EvaluasiAkhirHari();
     }
 
-    [UnityEditor.MenuItem("Game Debug/Export Telemetry Logs to CSV")]
+    [UnityEditor.MenuItem("Game Debug/Simulasi/Export Telemetry Logs to CSV")]
     public static void MenuExportTelemetryCSV()
     {
         if (TelemetryLogger.Instance != null)
@@ -430,59 +328,49 @@ public class ActivitySimulator : MonoBehaviour
         }
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Edelweiss Intel: Li Haoran (102)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Edelweiss Intel: Li Haoran (102)")]
     public static void MenuPhoneEdelweissLi()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.CallEdelweissIntel(102);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Edelweiss Intel: Yang Mei (103)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Edelweiss Intel: Yang Mei (103)")]
     public static void MenuPhoneEdelweissYang()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.CallEdelweissIntel(103);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Edelweiss Intel: Xiang Bai (101)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Edelweiss Intel: Xiang Bai (101)")]
     public static void MenuPhoneEdelweissXiang()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.CallEdelweissIntel(101);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Set Calendar to Weekend (Day 6 - Sabtu)")]
-    public static void MenuSetWeekend()
-    {
-        if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
-        GameManager.Instance.currentDay = 6;
-        GameManager.Instance.currentTimeBlock = TimeBlock.Siang;
-        if (HUDController.Instance != null) HUDController.Instance.UpdateHUD();
-        Debug.Log("<color=cyan>[Calendar Debug]</color> Kalender diset ke Hari 6 (Sabtu / Weekend, Siang).");
-    }
-
-    [UnityEditor.MenuItem("Game Debug/Phone/Weekend Outing: Li Haoran -> Distrik Elektronik (Favorite)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Weekend Outing: Li Haoran -> Distrik Elektronik (Favorite)")]
     public static void MenuOutingLiFav()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.AjakHangout(102, 2);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Weekend Outing: Li Haoran -> Kedai Teh (Hated)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Weekend Outing: Li Haoran -> Kedai Teh (Hated)")]
     public static void MenuOutingLiHated()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.AjakHangout(102, 3);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Phone/Weekend Outing: Yang Mei -> Halal Street (Favorite)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Phone/Weekend Outing: Yang Mei -> Halal Street (Favorite)")]
     public static void MenuOutingYangFav()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Phone] Jalankan Play Mode terlebih dahulu."); return; }
         if (PhoneOutingManager.Instance != null) PhoneOutingManager.Instance.AjakHangout(103, 1);
     }
 
-    [UnityEditor.MenuItem("Game Debug/Greeting/Set Li Haoran Guanxi 85 (Tokimeki) & Trigger Pagi")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Greeting/Set Li Haoran Guanxi 85 (Tokimeki) & Trigger Pagi")]
     public static void MenuGreetingLiTokimeki()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Greeting Debug] Jalankan Play Mode terlebih dahulu."); return; }
@@ -504,7 +392,7 @@ public class ActivitySimulator : MonoBehaviour
         }
     }
 
-    [UnityEditor.MenuItem("Game Debug/Greeting/Set Yang Mei Guanxi 70 (Sahabat) & Trigger Pagi")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Greeting/Set Yang Mei Guanxi 70 (Sahabat) & Trigger Pagi")]
     public static void MenuGreetingYangSahabat()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Greeting Debug] Jalankan Play Mode terlebih dahulu."); return; }
@@ -526,7 +414,7 @@ public class ActivitySimulator : MonoBehaviour
         }
     }
 
-    [UnityEditor.MenuItem("Game Debug/Greeting/Reset All Guanxi 40 & Trigger Pagi (No Greeting)")]
+    [UnityEditor.MenuItem("Game Debug/Tes/Greeting/Reset All Guanxi 40 & Trigger Pagi (No Greeting)")]
     public static void MenuGreetingResetNone()
     {
         if (!Application.isPlaying) { Debug.LogWarning("[Greeting Debug] Jalankan Play Mode terlebih dahulu."); return; }

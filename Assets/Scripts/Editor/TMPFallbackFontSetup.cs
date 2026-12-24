@@ -7,7 +7,7 @@ using TMPro;
 
 public static class TMPFallbackFontSetup
 {
-    [MenuItem("Game Debug/Setup TMP Fallback Fonts (Chinese, Japanese & Emoji)")]
+    [MenuItem("Game Debug/Bangun UI/TMP Fallback Fonts (Mandarin, Jepang, Emoji)")]
     public static void SetupFonts()
     {
         Debug.Log("<color=cyan>=== MEMULAI KONFIGURASI TMP FALLBACK FONTS ===</color>");

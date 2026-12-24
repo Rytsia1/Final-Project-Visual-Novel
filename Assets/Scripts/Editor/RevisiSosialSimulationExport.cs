@@ -21,7 +21,7 @@ public static class RevisiSosialSimulationExport
 {
     public const string OutFolder = "Analytics/2026-12-24-ambang-uas";
 
-    [MenuItem("Tokimeki TA/Simulasi 60 Hari Revisi Sosial (15 Des)")]
+    [MenuItem("Game Debug/Simulasi/Simulasi 60 Hari Revisi Sosial (15 Des)")]
     public static void Run()
     {
         try

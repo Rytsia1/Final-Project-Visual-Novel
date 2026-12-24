@@ -28,8 +28,7 @@ public class EventConditionTestRunner : EditorWindow
     private string exportStatusMessage = "";
     private DateTime lastExecutionTime;
 
-    [MenuItem("Tokimeki TA/Event Condition Test Runner")]
-    [MenuItem("Game Database/Automated BVA Test Suite")]
+    [MenuItem("Game Debug/Tes/Event Condition Test Runner")]
     public static void ShowWindow()
     {
         var window = GetWindow<EventConditionTestRunner>("Event Condition Test Runner");

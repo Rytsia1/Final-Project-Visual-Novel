@@ -24,9 +24,12 @@ public static class VerticalSliceDatabaseSeeder
     private const string CHARA_GIRL_SPRITE_PATH = "Assets/Textures/chara_girl_sprite.png";
     private const string PROLOGUE_SQL_PATH = "Assets/Scripts/Editor/Seeds/day0_prologue.sql";
 
-    [MenuItem("Tokimeki TA/Seed Vertical Slice (Day 1-7)")]
+    [MenuItem("Game Debug/Data/Seed Vertical Slice (Hari 1-7)")]
     public static void SeedVerticalSlice()
     {
+        if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Seed Vertical Slice",
+                "Event 101-107 dan dialognya akan ditimpa di StreamingAssets dan DB runtime. Lanjutkan?", "Timpa", "Batal")) return;
+
         Debug.Log("<color=cyan>[VerticalSliceDatabaseSeeder]</color> Memulai proses Seeding Vertical Slice (Hari 1-7)...");
 
         // 1. Konfigurasi Texture Importer untuk Aset Sprite Yang Mei
@@ -63,7 +66,7 @@ public static class VerticalSliceDatabaseSeeder
         }
     }
 
-    [MenuItem("Tokimeki TA/Configure Character Textures")]
+    [MenuItem("Game Debug/Data/Configure Character Textures")]
     public static void ConfigureCharacterTexturesMenu()
     {
         ConfigureSpriteAssets();

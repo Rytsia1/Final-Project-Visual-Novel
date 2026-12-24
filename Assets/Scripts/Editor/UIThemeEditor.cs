@@ -33,7 +33,7 @@ public static class UIThemeEditor
     }
 
     /// <summary>Bangun ulang HUD/dialog, ponsel (di atas SampleScene yang sama), lalu main menu, plus render pratinjau.</summary>
-    [MenuItem("Game Debug/Build Semua UI (Remodel)")]
+    [MenuItem("Game Debug/Bangun UI/Semua UI")]
     public static void BuildAll()
     {
         IngameSceneBuilder.BuildIngameScene();

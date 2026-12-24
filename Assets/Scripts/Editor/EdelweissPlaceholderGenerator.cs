@@ -14,7 +14,7 @@ public static class EdelweissPlaceholderGenerator
     public const string EDELWEISS_RESOURCES_DIR = "Assets/Resources/Character/Edelweiss";
     public const string EDELWEISS_RESOURCES_PNG_PATH = "Assets/Resources/Character/Edelweiss/Edelweiss.png";
 
-    [MenuItem("Tokimeki TA/Generate Edelweiss Placeholder")]
+    [MenuItem("Game Debug/Data/Generate Edelweiss Placeholder")]
     public static void GenerateEdelweissPlaceholderMenu()
     {
         Debug.Log("<color=cyan>[EdelweissGenerator]</color> Memulai pembuatan placeholder sprite Edelweiss...");

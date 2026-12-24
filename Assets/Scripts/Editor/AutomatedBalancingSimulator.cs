@@ -84,8 +84,7 @@ public class AutomatedBalancingSimulator : EditorWindow
     private Dictionary<SimulationArchetype, ArchetypeSimulationResult> simulationResults = new Dictionary<SimulationArchetype, ArchetypeSimulationResult>();
     private bool hasSimulated = false;
 
-    [MenuItem("Tokimeki TA/Headless Balancing Simulator")]
-    [MenuItem("Game Database/Headless Balancing Simulator")]
+    [MenuItem("Game Debug/Simulasi/Headless Balancing Simulator")]
     public static void ShowWindow()
     {
         AutomatedBalancingSimulator window = GetWindow<AutomatedBalancingSimulator>("Headless Balancing Simulator");
@@ -579,8 +578,7 @@ public class AutomatedBalancingSimulator : EditorWindow
         }
     }
 
-    [MenuItem("Tokimeki TA/Export All Archetype Datasets (Batch Headless)")]
-    [MenuItem("Game Debug/Export All Archetype Datasets (Batch Headless)")]
+    [MenuItem("Game Debug/Simulasi/Export All Archetype Datasets (Batch Headless)")]
     public static void ExportAllArchetypesHeadless()
     {
         Debug.Log("<color=cyan>=== MENJALANKAN BATCH HEADLESS BALANCING SIMULATOR (4 ARTIKETIPE x 60 HARI) ===</color>");

@@ -1,84 +1,11 @@
-using System.IO;
-using System.Data.SQLite;
 using UnityEngine;
 using UnityEditor;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
-using UnityEditor.SceneManagement;
 
 public static class CanvasHierarchyBuilder
 {
-    [MenuItem("Game Debug/Attach TelemetryLogger to GAME_CORE")]
-    public static void AttachTelemetryLogger()
-    {
-        GameObject gameCore = GameObject.Find("GAME_CORE") ?? GameObject.Find("[GAME_CORE]");
-        if (gameCore == null)
-        {
-            var gm = Object.FindFirstObjectByType<GameManager>();
-            if (gm != null) gameCore = gm.gameObject;
-        }
-
-        if (gameCore != null)
-        {
-            if (gameCore.GetComponent<TelemetryLogger>() == null)
-            {
-                gameCore.AddComponent<TelemetryLogger>();
-                EditorUtility.SetDirty(gameCore);
-                var scene = EditorSceneManager.GetActiveScene();
-                EditorSceneManager.MarkSceneDirty(scene);
-                EditorSceneManager.SaveScene(scene);
-                Debug.Log("<color=green>[TelemetryLogger]</color> TelemetryLogger berhasil dipasang pada " + gameCore.name);
-            }
-            else
-            {
-                Debug.Log("<color=yellow>[TelemetryLogger]</color> TelemetryLogger sudah terpasang pada " + gameCore.name);
-            }
-        }
-    }
-
-    [MenuItem("Game Debug/Migrate Kenzo To Devano In Databases")]
-    public static void MigrateKenzoToDevano()
-    {
-        string[] paths = new string[]
-        {
-            Path.Combine(Application.streamingAssetsPath, "game_database.db"),
-            Path.Combine(Application.persistentDataPath, "game_database.db")
-        };
-
-        foreach (var path in paths)
-        {
-            if (File.Exists(path))
-            {
-                try
-                {
-                    using (var conn = new SQLiteConnection($"Data Source={path};Version=3;"))
-                    {
-                        conn.Open();
-                        using (var cmd = conn.CreateCommand())
-                        {
-                            cmd.CommandText = @"
-                                UPDATE tbl_player_profile SET player_name = 'Devano Baskara Pratama' WHERE player_id = 1;
-                                UPDATE tbl_dialogue_nodes SET dialogue_text = REPLACE(dialogue_text, 'Kenzo Pratama', 'Devano Baskara Pratama');
-                                UPDATE tbl_dialogue_nodes SET dialogue_text = REPLACE(dialogue_text, 'Kenzo', 'Devano');
-                            ";
-                            int affected = cmd.ExecuteNonQuery();
-                            Debug.Log($"<color=green>[Migration]</color> Berhasil migrasi nama Kenzo -> Devano di: {path}. Rows affected: {affected}");
-                        }
-                    }
-                }
-                catch (System.Exception ex)
-                {
-                    Debug.LogError($"<color=red>[Migration Error]</color> Gagal migrasi di {path}: {ex.Message}");
-                }
-            }
-            else
-            {
-                Debug.LogWarning($"<color=yellow>[Migration]</color> File tidak ditemukan: {path}");
-            }
-        }
-    }
-
     private static GameObject CreateUIObject(string name, Transform parent)
     {
         GameObject go = new GameObject(name, typeof(RectTransform));
@@ -364,25 +291,6 @@ public static class CanvasHierarchyBuilder
         tmp.text = label;
         tmp.alignment = TextAlignmentOptions.Center;
         return btn;
-    }
-
-    [MenuItem("Game Debug/Build Social Status Window UI")]
-    public static void BuildSocialStatusWindowUIMenu()
-    {
-        Canvas canvas = Object.FindFirstObjectByType<Canvas>();
-        if (canvas == null)
-        {
-            Debug.LogError("[SocialUI Setup] Canvas tidak ditemukan!");
-            return;
-        }
-
-        HUDController hud = canvas.GetComponent<HUDController>();
-        BuildSocialStatusWindowUI(canvas.gameObject, hud, hud != null ? hud.btnOpenSocialWindow : null);
-
-        var scene = EditorSceneManager.GetActiveScene();
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-        Debug.Log("<color=green>[SocialUI Setup]</color> Berhasil menyusun hierarki Social Status Window UI dan mengaitkannya ke scene!");
     }
 
     public static void BuildSocialStatusWindowUI(GameObject canvasGO, HUDController hud, Button btnOpenSocial = null)

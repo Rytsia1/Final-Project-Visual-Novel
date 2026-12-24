@@ -6,13 +6,13 @@ using UnityEngine;
 
 public static class TokimekiIntegrityValidator
 {
-    [MenuItem("Game Debug/Jalankan Headless Balancing Simulation Batch")]
+    [MenuItem("Game Debug/Simulasi/Jalankan Headless Batch")]
     public static void RunHeadlessSimulationBatch()
     {
         AutomatedBalancingSimulator.ExportAllArchetypesHeadless();
     }
 
-    [MenuItem("Game Debug/Jalankan Validasi Integritas Tokimeki")]
+    [MenuItem("Game Debug/Tes/Validasi Integritas")]
     public static void RunAllValidations()
     {
         Debug.Log("<color=cyan>==================================================</color>");
@@ -198,7 +198,7 @@ public static class TokimekiIntegrityValidator
         {
             if (!TableHasColumn(table, column))
             {
-                Debug.LogError($"[DB Check] Kolom '{column}' belum ditemukan di tabel '{table}'! Jalankan 'Game Database/Terapkan Migrasi Skema Save/Load'.");
+                Debug.LogError($"[DB Check] Kolom '{column}' belum ditemukan di tabel '{table}'! Jalankan 'Game Debug/Data/Migrasi Skema Save-Load'.");
                 return false;
             }
         }
@@ -261,27 +261,6 @@ public static class TokimekiIntegrityValidator
 
         Debug.Log("<color=green>[PASS]</color> Data-Driven Event Condition Engine (tbl_events & tbl_story_flags) terverifikasi valid.");
         return true;
-    }
-
-    [MenuItem("Game Database/Debug: Evaluasi & Picu Event Sekarang (Engine)")]
-    public static void DebugTriggerEventEngine()
-    {
-        if (EventManager.Instance != null)
-        {
-            bool triggered = EventManager.Instance.TryTriggerEligibleEvent();
-            if (triggered)
-            {
-                Debug.Log("<color=green>[DEBUG EVENT ENGINE]</color> Event berhasil dipicu via Menu Editor!");
-            }
-            else
-            {
-                Debug.Log("<color=yellow>[DEBUG EVENT ENGINE]</color> Tidak ada event yang memenuhi syarat pada kondisi saat ini.");
-            }
-        }
-        else
-        {
-            Debug.LogError("[DEBUG EVENT ENGINE] EventManager.Instance tidak ditemukan di scene!");
-        }
     }
 
     private static bool ValidateRuntimeInteractedTodayAndTransitions()

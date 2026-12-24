@@ -22,7 +22,7 @@ public static class MainMenuSceneBuilder
     private const string GAME_TITLE = "Under the Same Sky";
     private const float COLUMN_WIDTH = 440f;
 
-    [MenuItem("Game Debug/Build Main Menu Scene (Model 3)")]
+    [MenuItem("Game Debug/Bangun UI/Main Menu")]
     public static void BuildSceneMenu()
     {
         BuildMainMenuScene();

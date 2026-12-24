@@ -6,7 +6,7 @@ using System.Data.SQLite;
 
 public class DatabaseMigrationEditor : Editor
 {
-    [MenuItem("Game Database/Terapkan Migrasi Fitur Smartphone & Hangout")]
+    [MenuItem("Game Debug/Data/Migrasi Smartphone dan Hangout")]
     public static void ApplyTokiMemoMigration()
     {
         string ddlVenues = @"
@@ -234,13 +234,7 @@ public class DatabaseMigrationEditor : Editor
         Debug.Log("<color=green>[Migrasi Sukses]</color> Tabel tbl_venues, tbl_npc_preferences, tbl_hangout_events, dan tbl_morning_greetings berhasil disuntikkan ke SQLite!");
     }
 
-    [MenuItem("Game Database/Terapkan Migrasi Dynamic Morning Greeting")]
-    public static void ApplyMorningGreetingsMigrationOnly()
-    {
-        ApplyTokiMemoMigration();
-    }
-
-    [MenuItem("Game Database/Terapkan Migrasi Aktivitas Survei (v1)")]
+    [MenuItem("Game Debug/Data/Terapkan Semua Seed")]
     public static void ApplySurveyActivitiesMigrationV1()
     {
         string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
@@ -323,195 +317,6 @@ public class DatabaseMigrationEditor : Editor
         if (ActivityCatalog.Instance != null)
         {
             ActivityCatalog.Instance.ReloadFromDatabase();
-        }
-    }
-
-    /// <summary>
-    /// Aturan sosial Bab 3 revisi 15 Des 2026: key config baru, deprecated, loneliness_reduction = 0,
-    /// kolom indirect_contact_today, tbl_endings E1/E2/E3, tbl_epilogues. Bisa dipanggil lewat -executeMethod.
-    /// </summary>
-    [MenuItem("Game Database/Terapkan Migrasi Aturan Sosial (15 Des 2026)")]
-    public static void ApplySocialRules15DesMigration()
-    {
-        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
-        string[] seedFiles = { Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql") };
-        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
-        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
-
-        foreach (string dbPath in new[] { streamingDb, persistentDb })
-        {
-            if (!File.Exists(dbPath)) continue;
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
-                Debug.Log($"<color=green>[Migrasi Aturan Sosial 15 Des]</color> Berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Migrasi Aturan Sosial 15 Des Error]</color> Gagal pada {dbPath}: {ex.Message}");
-                if (Application.isBatchMode) EditorApplication.Exit(1);
-            }
-        }
-
-        if (ActivityCatalog.Instance != null)
-        {
-            ActivityCatalog.Instance.ReloadFromDatabase();
-        }
-    }
-
-    [MenuItem("Game Database/Terapkan Migrasi Event Engine (Fase 7a)")]
-    public static void ApplyEventEngineMigrationPhase7a()
-    {
-        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
-        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
-
-        if (File.Exists(streamingDb))
-        {
-            string stamp = System.DateTime.Now.ToString("yyyyMMdd");
-            string backupPath = Path.Combine(Directory.CreateDirectory(Path.Combine(Application.dataPath, "..", "DbBackups")).FullName, $"game_database.backup_{stamp}.db");
-            if (!File.Exists(backupPath))
-            {
-                File.Copy(streamingDb, backupPath, false);
-                Debug.Log($"<color=cyan>[Migrasi Fase 7a]</color> Cadangan DB dibuat di: {backupPath}");
-            }
-        }
-
-        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
-        string[] seedFiles = new string[]
-        {
-            Path.Combine(seedsDir, "activities_v1.sql"),
-            Path.Combine(seedsDir, "balance_config_v1.sql"),
-            Path.Combine(seedsDir, "weather_calendar_v1.sql"),
-            Path.Combine(seedsDir, "calendar_days_v1.sql"),
-            Path.Combine(seedsDir, "npc_presence_v1.sql"),
-            Path.Combine(seedsDir, "survey_events_placeholders_v1.sql"),
-            Path.Combine(seedsDir, "day4_dua_wajah.sql"),
-            Path.Combine(seedsDir, "day6_kota_lama.sql"),
-            Path.Combine(seedsDir, "ev01_izin_tinggal_v1.sql"),
-            Path.Combine(seedsDir, "ev02_culture_shock_v1.sql"),
-            Path.Combine(seedsDir, "ev1130_debut_haoran_v1.sql"),
-            Path.Combine(seedsDir, "ev120x_status_onset_v1.sql"),
-            Path.Combine(seedsDir, "ev130x_gagal_bahasa_v1.sql"),
-            Path.Combine(seedsDir, "ev14xx_sosial_kalender_v1.sql"),
-            Path.Combine(seedsDir, "ev143x_zhongqiu_v1.sql"),
-            Path.Combine(seedsDir, "ev144x_tiaoxiu_v1.sql"),
-            Path.Combine(seedsDir, "ev145x_libur_nasional_v1.sql"),
-            Path.Combine(seedsDir, "ev146x_minor_hari01_30_v1.sql"),
-            Path.Combine(seedsDir, "ev147x_minor_hari31_60_v1.sql"),
-            Path.Combine(seedsDir, "ev148x_pintu_arc_v1.sql"),
-            Path.Combine(seedsDir, "st_ms1_penugasan_v1.sql"),
-            Path.Combine(seedsDir, "st_ms2_presentasi_proposal_v1.sql"),
-            Path.Combine(seedsDir, "st_ms3_krisis_tengah_v1.sql"),
-            Path.Combine(seedsDir, "st_ms4_pemeriksaan_ii_v1.sql"),
-            Path.Combine(seedsDir, "st_ms5_presentasi_akhir_v1.sql"),
-            Path.Combine(seedsDir, "st_ea1_yang_selalu_hadir_v1.sql"),
-            Path.Combine(seedsDir, "st_ea2_kabar_dari_rumah_v1.sql"),
-            Path.Combine(seedsDir, "st_ea3_dijemput_v1.sql"),
-            Path.Combine(seedsDir, "st_ym1_ruang_latihan_v1.sql"),
-            Path.Combine(seedsDir, "st_ym2_cuaca_v1.sql"),
-            Path.Combine(seedsDir, "st_ym3_pameran_v1.sql"),
-            Path.Combine(seedsDir, "st_lh1_grup_kelas_v1.sql"),
-            Path.Combine(seedsDir, "st_lh2_malam_di_lab_v1.sql"),
-            Path.Combine(seedsDir, "st_xb1_jam_konsultasi_v1.sql"),
-            Path.Combine(seedsDir, "st_xb2_menjelang_uas_v1.sql"),
-            Path.Combine(seedsDir, "st_ms5b_epilog_v1.sql"),
-            Path.Combine(seedsDir, "event_engine_v1.sql"),
-            Path.Combine(seedsDir, "balancing_60d_events_v1.sql"),
-            Path.Combine(seedsDir, "background_textures_v1.sql"),
-            Path.Combine(seedsDir, "character_sprites_v1.sql"),
-            Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql")
-        };
-
-        foreach (string dbPath in new[] { streamingDb, persistentDb })
-        {
-            if (!File.Exists(dbPath)) continue;
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
-                Debug.Log($"<color=green>[Migrasi Fase 7a]</color> Skema event engine, kalender cuaca, & config berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Migrasi Fase 7a Error]</color> Gagal pada {dbPath}: {ex.Message}");
-            }
-        }
-
-        if (ActivityCatalog.Instance != null)
-        {
-            ActivityCatalog.Instance.ReloadFromDatabase();
-        }
-    }
-
-    [MenuItem("Game Database/Terapkan Seed Cerita Hari 4 & Hari 6")]
-    public static void ApplyDay4AndDay6StorySeeds()
-    {
-        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
-        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
-        string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
-        string[] seedFiles = new string[]
-        {
-            Path.Combine(seedsDir, "day4_dua_wajah.sql"),
-            Path.Combine(seedsDir, "day6_kota_lama.sql"),
-            Path.Combine(seedsDir, "background_textures_v1.sql"),
-            Path.Combine(seedsDir, "character_sprites_v1.sql")
-        };
-
-        foreach (string dbPath in new[] { streamingDb, persistentDb })
-        {
-            if (!File.Exists(dbPath)) continue;
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
-                Debug.Log($"<color=green>[Seed Cerita Hari 4 & 6]</color> Berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Seed Cerita Hari 4 & 6 Error]</color> Gagal pada {dbPath}: {ex.Message}");
-            }
-        }
-    }
-
-    [MenuItem("Game Debug/Migrate Background Textures")]
-    public static void MigrateBackgroundTextures()
-    {
-        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
-        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
-        string sqlFile = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds", "background_textures_v1.sql");
-
-        foreach (string dbPath in new[] { streamingDb, persistentDb })
-        {
-            if (!File.Exists(dbPath)) continue;
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, new[] { sqlFile });
-                Debug.Log($"<color=green>[Migrasi Background Textures]</color> Berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Migrasi Background Textures Error]</color> Gagal pada {dbPath}: {ex.Message}");
-            }
-        }
-    }
-
-    [MenuItem("Game Debug/Migrate Character Sprites")]
-    public static void MigrateCharacterSprites()
-    {
-        string streamingDb = Path.Combine(Application.streamingAssetsPath, "game_database.db");
-        string persistentDb = Path.Combine(Application.persistentDataPath, "game_database.db");
-        string sqlFile = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds", "character_sprites_v1.sql");
-
-        foreach (string dbPath in new[] { streamingDb, persistentDb })
-        {
-            if (!File.Exists(dbPath)) continue;
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, new[] { sqlFile });
-                Debug.Log($"<color=green>[Migrasi Character Sprites]</color> Berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Migrasi Character Sprites Error]</color> Gagal pada {dbPath}: {ex.Message}");
-            }
         }
     }
 

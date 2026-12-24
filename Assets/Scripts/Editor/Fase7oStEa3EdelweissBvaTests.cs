@@ -516,7 +516,7 @@ public class Fase7oStEa3EdelweissBvaTests
         }
     }
 
-    [MenuItem("Tokimeki TA/Run All EditMode Tests")]
+    [MenuItem("Game Debug/Tes/Run All EditMode Tests")]
     public static void RunAllEditModeTestsFromMenu()
     {
         var api = ScriptableObject.CreateInstance<TestRunnerApi>();

@@ -55,8 +55,7 @@ public class BalancingAnalyticsWindow : EditorWindow
     private Vector2 scrollPos;
     private string statusMessage = "";
 
-    [MenuItem("Tokimeki TA/Balancing Analytics Reporter")]
-    [MenuItem("Game Database/Balancing Analytics Reporter")]
+    [MenuItem("Game Debug/Simulasi/Balancing Analytics Reporter")]
     public static void ShowWindow()
     {
         var win = GetWindow<BalancingAnalyticsWindow>("Balancing Analytics Reporter");
