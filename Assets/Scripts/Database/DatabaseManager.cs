@@ -490,7 +490,9 @@ public class DatabaseManager : MonoBehaviour
         { "tbl_npc_relations",      "indirect_contact_today INTEGER DEFAULT 0" },
         { "tbl_save_npc_relations", "indirect_contact_today INTEGER DEFAULT 0" },
         // Minor event tidak memakan jatah event_max_per_trigger (keputusan 20 Des 2026)
-        { "tbl_events",             "counts_toward_cap INTEGER DEFAULT 1" }
+        { "tbl_events",             "counts_toward_cap INTEGER DEFAULT 1" },
+        // Milestone lama bisa dimatikan tanpa menghapus barisnya (keputusan 24 Des 2026)
+        { "tbl_character_events",   "is_enabled INTEGER NOT NULL DEFAULT 1" }
     };
 
     /// <summary>

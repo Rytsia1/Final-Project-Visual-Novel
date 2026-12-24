@@ -114,6 +114,11 @@ UPDATE tbl_events
 SET is_npc_initiative = 1
 WHERE event_id IN (8, 9, 10, 1002, 1050);
 
+-- 11b. Milestone karakter lama 1-5 dimatikan: digantikan arc EA/YM/LH/XB (Lampiran F st_xb2_menjelang_uas.md, keputusan Dio 24 Des 2026)
+UPDATE tbl_character_events
+SET is_enabled = 0
+WHERE event_id IN (1, 2, 3, 4, 5);
+
 -- 12. Status awal NPC belum dikenal (-1): Yang Mei (103) sampai Hari 4 (PREP_D4),
 --     Li Haoran (102) sampai Debut Hari 8+ (Event 1130: INIT_NPC:102:10).
 UPDATE tbl_npc_relations

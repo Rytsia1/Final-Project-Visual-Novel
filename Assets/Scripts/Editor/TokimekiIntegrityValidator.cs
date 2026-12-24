@@ -501,6 +501,8 @@ public static class TokimekiIntegrityValidator
             ok &= AssertEqual("interactedToday", expected.interactedToday, actual.interactedToday);
             ok &= AssertEqual("storyFlagValue", expected.flagValue, actual.flagValue);
             ok &= AssertEqual("milestoneUnlocked", expected.milestoneUnlocked, actual.milestoneUnlocked);
+            // Save lama menyimpan milestone 1-5 dalam keadaan terbuka; sejak 24 Des 2026 is_enabled = 0 menahannya
+            ok &= AssertEqual("milestoneLamaDiputar", false, RelationshipProgressionManager.Instance.HasPendingMilestoneEvent(102, out _, out _, out _));
 
             if (!ok)
             {

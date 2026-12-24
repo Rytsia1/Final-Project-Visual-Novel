@@ -138,6 +138,17 @@ public class DatabaseRefreshTests
     }
 
     [Test]
+    public void LegacyCharacterMilestones_AreDisabled()
+    {
+        string template = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        Assert.AreEqual(5L, Scalar(template, "SELECT COUNT(*) FROM tbl_character_events;"));
+        Assert.AreEqual(0L, Scalar(template, "SELECT COUNT(*) FROM tbl_character_events WHERE is_enabled = 1;"),
+            "Milestone lama digantikan arc EA/YM/LH/XB.");
+        Assert.AreEqual(2L, Scalar(template, "SELECT COUNT(*) FROM tbl_events WHERE event_id IN (1002, 1003) AND is_enabled = 1;"),
+            "Event yang berbagi node 7201/7301 tetap aktif.");
+    }
+
+    [Test]
     public void ApplySaveSchema_LegacyColumns_FoldedThenDropped_Idempotent()
     {
         // Fase B: kolom ganda lama dilipat ke kolom yang dibaca runtime (hanya bila kolom itu kosong), lalu dibuang.

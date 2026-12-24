@@ -66,7 +66,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         try
         {
             string query = $"SELECT event_id, event_title, req_affection_state FROM tbl_character_events " +
-                           $"WHERE npc_id = {npcId} AND req_affection_state <= {currentAffectionState} AND is_unlocked = 0;";
+                           $"WHERE npc_id = {npcId} AND req_affection_state <= {currentAffectionState} AND is_unlocked = 0 AND is_enabled = 1;";
             DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
 
             if (dt != null && dt.Rows.Count > 0)
@@ -116,7 +116,7 @@ public class RelationshipProgressionManager : MonoBehaviour
         try
         {
             string query = $"SELECT event_id, event_title, start_node_id FROM tbl_character_events " +
-                           $"WHERE npc_id = {npcId} AND is_unlocked = 1 AND is_completed = 0 " +
+                           $"WHERE npc_id = {npcId} AND is_unlocked = 1 AND is_completed = 0 AND is_enabled = 1 " +
                            $"ORDER BY req_affection_state ASC LIMIT 1;";
             DataTable dt = DatabaseManager.Instance.ExecuteQuery(query);
 
