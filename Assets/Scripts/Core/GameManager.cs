@@ -513,22 +513,24 @@ public class GameManager : MonoBehaviour
         // Sinkronkan latar kamar asrama dengan blok waktu aktif sebelum evaluasi event
         SetBedroomBackground();
 
-        // 0. Prioritas Tertinggi: Evaluasi Akhir Semester & Multi-Ending (Hari ke-60)
+        // 0. Prioritas Tertinggi: ST-MS5B, epilog dan ending (Hari ke-60); memakai seluruh hari
         if (currentDay == 60 && currentTimeBlock == TimeBlock.Pagi)
         {
             if (RelationshipProgressionManager.Instance != null)
             {
-                RelationshipProgressionManager.Instance.EvaluateEndingAtDay60();
+                RelationshipProgressionManager.Instance.OnEndingReached -= KembaliKeMenuSetelahEnding;
+                RelationshipProgressionManager.Instance.OnEndingReached += KembaliKeMenuSetelahEnding;
+                RelationshipProgressionManager.Instance.PlayEndingAtDay60();
             }
             return;
         }
 
-        // 0b. Awal ST-MS5 (Hari 58 Pagi): hasil UAS & ending sementara Tabel 3.11 (sekali)
+        // 0b. Awal ST-MS5 (Hari 58 Pagi): ending sementara Tabel 3.11 (sekali)
         if (currentDay == Tokimemo.Simulation.Ms5Rules.PRESENTATION_DAY && currentTimeBlock == TimeBlock.Pagi &&
             RelationshipProgressionManager.Instance != null && FlagManager.Instance != null &&
             !FlagManager.Instance.GetAllFlags().ContainsKey(RelationshipProgressionManager.FlagEndingProvisional))
         {
-            RelationshipProgressionManager.Instance.EvaluateUasAndProvisionalEndingAtDay58();
+            RelationshipProgressionManager.Instance.EvaluateProvisionalEndingAtDay58();
         }
 
         // 1. Evaluasi Data-Driven Event Condition Engine (tbl_events)
@@ -550,6 +552,8 @@ public class GameManager : MonoBehaviour
         // 3. Rutinitas Normal: Kelas Wajib di Hari Kerja / Otonomi Pemain di Akhir Pekan
         LanjutRutinitasPagi();
     }
+
+    private static void KembaliKeMenuSetelahEnding(string code, string title) => LoadingScreen.Load("MainMenuScene");
 
     // Melanjutkan jadwal pagi setelah sapaan atau interupsi selesai
     public void LanjutRutinitasPagi()

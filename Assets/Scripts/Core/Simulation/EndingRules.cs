@@ -9,7 +9,7 @@ namespace Tokimemo.Simulation
         public int j;            // janji ditepati - janji diingkari
         public int r;            // global_rumor_level
         public bool rumorExploded; // ledakan rumor pernah terjadi (flag rumor_exploded), walau levelnya sudah turun lagi
-        public bool uasPassed;   // AK-06 akhir: AT >= pass_theory && AP >= pass_practice (dihitung awal Hari 58)
+        public bool uasPassed;   // AK-06 akhir: AT >= pass_theory && AP >= pass_practice (dihitung awal Hari 60)
     }
 
     /// <summary>

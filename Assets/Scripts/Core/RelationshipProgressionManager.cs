@@ -337,11 +337,13 @@ public class RelationshipProgressionManager : MonoBehaviour
 
     // =========================================================================
     // 3. ENDING TABEL 3.11 (E1 / E2 / E3) + EPILOG PER NPC (OPSI A)
-    //    Dihitung di awal ST-MS5 (Hari 58), hasil final ditetapkan di Hari 60.
+    //    Sementara di awal ST-MS5A (Hari 58); UAS dan ending final di awal Hari 60, diputar oleh ST-MS5B.
     // =========================================================================
 
-    private static int EndingIndex(string code) =>
-        code == Tokimemo.Simulation.EndingRules.E1 ? 1 : (code == Tokimemo.Simulation.EndingRules.E2 ? 2 : 3);
+    private static readonly string[] EndingCodes =
+        { Tokimemo.Simulation.EndingRules.E1, Tokimemo.Simulation.EndingRules.E2, Tokimemo.Simulation.EndingRules.E3 };
+
+    private static int EndingIndex(string code) => Array.IndexOf(EndingCodes, code) + 1;
 
     private static Tokimemo.Simulation.BalanceConfig Cfg =>
         ActivityCatalog.Instance != null ? ActivityCatalog.Instance.Config : Tokimemo.Simulation.BalanceConfig.CreateDefaults();
@@ -377,16 +379,10 @@ public class RelationshipProgressionManager : MonoBehaviour
         return x;
     }
 
-    /// <summary>Awal Hari 58 (ST-MS5): tetapkan hasil UAS (AK-06 akhir) dan ending sementara.</summary>
-    public string EvaluateUasAndProvisionalEndingAtDay58()
+    /// <summary>Awal Hari 58 (ST-MS5A): ending sementara, dengan perkiraan UAS dari AT/AP saat itu.</summary>
+    public string EvaluateProvisionalEndingAtDay58()
     {
         var cfg = Cfg;
-        if (PlayerStats.Instance != null && FlagManager.Instance != null)
-        {
-            bool uas = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
-            FlagManager.Instance.SetFlag(FlagUasPassed, uas ? 1 : 0, $"UAS (AK-06 akhir) Hari 58: AT >= {cfg.PassTheory} && AP >= {cfg.PassPractice}");
-        }
-
         var x = BuildEndingInputs();
         string code = Tokimemo.Simulation.EndingRules.Select(x, cfg);
         if (FlagManager.Instance != null)
@@ -397,35 +393,26 @@ public class RelationshipProgressionManager : MonoBehaviour
         return code;
     }
 
-    /// <summary>Hari 60 (Pagi): tetapkan ending final, lalu putar epilog per NPC sesuai status arc.</summary>
+    /// <summary>
+    /// Awal Hari 60: tetapkan hasil UAS dan ending final, tanpa menampilkan apa pun. Hanya sekali per permainan;
+    /// panggilan berikutnya (memuat ulang H60) mengembalikan hasil yang sama tanpa mencatat ulang.
+    /// </summary>
     public string EvaluateEndingAtDay60()
     {
+        int final = FlagManager.Instance != null ? FlagManager.Instance.GetFlag(FlagEndingFinal, 0) : 0;
+        if (final >= 1 && final <= 3) return EndingCodes[final - 1];
+
         var cfg = Cfg;
+        if (PlayerStats.Instance != null && FlagManager.Instance != null)
+        {
+            bool uas = Tokimemo.Simulation.EndingRules.IsUasPassed(PlayerStats.Instance.academicTheoretical, PlayerStats.Instance.academicPractical, cfg);
+            // Nama ditulis literal (= FlagUasPassed): EventScheduleTests.T6 mencari penulis flag dari teks SetFlag("...")
+            FlagManager.Instance.SetFlag("uas_passed", uas ? 1 : 0, $"UAS (AK-06 akhir) Hari 60: AT >= {cfg.PassTheory} && AP >= {cfg.PassPractice}");
+        }
+
         var x = BuildEndingInputs();
         string code = Tokimemo.Simulation.EndingRules.Select(x, cfg);
-
-        string title = code;
-        int startNodeId = 0;
-        DataTable dtEnding = DatabaseManager.Instance != null
-            ? DatabaseManager.Instance.ExecuteQuery($"SELECT ending_title, start_node_id FROM tbl_endings WHERE ending_code = '{code}';")
-            : null;
-        if (dtEnding != null && dtEnding.Rows.Count > 0)
-        {
-            title = dtEnding.Rows[0]["ending_title"].ToString();
-            startNodeId = Convert.ToInt32(dtEnding.Rows[0]["start_node_id"]);
-        }
-
-        var epilogNodes = new List<int>();
-        foreach (int npcId in Tokimemo.Simulation.EndingRules.ArcBeatFlags.Keys)
-        {
-            string status = Tokimemo.Simulation.EndingRules.ArcStatus(npcId,
-                flag => FlagManager.Instance != null && FlagManager.Instance.HasFlag(flag, 1));
-            DataTable dtEp = DatabaseManager.Instance != null
-                ? DatabaseManager.Instance.ExecuteQuery($"SELECT start_node_id FROM tbl_epilogues WHERE npc_id = {npcId} AND arc_status = '{status}';")
-                : null;
-            if (dtEp != null && dtEp.Rows.Count > 0) epilogNodes.Add(Convert.ToInt32(dtEp.Rows[0]["start_node_id"]));
-            Debug.Log($"[EPILOG] NPC {npcId}: {status}");
-        }
+        LoadEndingRow(code, out string title, out _);
 
         if (FlagManager.Instance != null)
         {
@@ -433,30 +420,78 @@ public class RelationshipProgressionManager : MonoBehaviour
         }
 
         Debug.Log($"<color=gold>[ENDING FINAL H60]</color> {code} ({title}) | G={x.g} J={x.j} R={x.r} MELEDAK={(x.rumorExploded ? "YA" : "TIDAK")} UAS={(x.uasPassed ? "LULUS" : "GAGAL")}");
-
-        if (HUDController.Instance != null)
-        {
-            HUDController.Instance.ShowToastNotification($"[HARI 60 - TAMAT] {title}");
-        }
         if (TelemetryLogger.Instance != null)
         {
             TelemetryLogger.Instance.RecordCriticalEvent("ENDING_REACHED",
                 $"Pemain mencapai ending '{code}' ({title}); G={x.g}, J={x.j}, R={x.r}, MELEDAK={(x.rumorExploded ? 1 : 0)}, UAS={(x.uasPassed ? 1 : 0)}");
         }
-
-        OnEndingReached?.Invoke(code, title);
-
-        if (DialogueManager.Instance != null && startNodeId > 0)
-        {
-            DialogueManager.Instance.StartDialogue(startNodeId, () => PlayEpilogChain(epilogNodes, 0));
-        }
-
         return code;
     }
 
-    private void PlayEpilogChain(List<int> nodes, int index)
+    /// <summary>
+    /// ST-MS5B: hitung ending, lalu putar Adegan 1-3, empat epilog, dan adegan ending. Judul ending adalah node
+    /// terakhir adegan ending. <see cref="OnEndingReached"/> dipanggil sesudah semuanya selesai.
+    /// </summary>
+    public void PlayEndingAtDay60()
     {
-        if (DialogueManager.Instance == null || index >= nodes.Count) return;
-        DialogueManager.Instance.StartDialogue(nodes[index], () => PlayEpilogChain(nodes, index + 1));
+        string code = EvaluateEndingAtDay60();
+        LoadEndingRow(code, out string title, out int endingStart);
+        var nodes = Tokimemo.Simulation.Ms5bRules.BuildSequence(HasFlag, LoadEpilogueStart, endingStart);
+        PlayChain(nodes, 0, () =>
+        {
+            if (code == Tokimemo.Simulation.EndingRules.E1 && !Tokimemo.Simulation.Ms5bRules.HasName(HasFlag) && FlagManager.Instance != null)
+            {
+                FlagManager.Instance.SetFlag(Tokimemo.Simulation.Ms5bRules.FlagNamaTitip, 1, "ST-MS5B, Ending E1: kertas nama titipan");
+            }
+            OnEndingReached?.Invoke(code, title);
+        });
+    }
+
+    private void PlayChain(List<int> nodes, int index, Action onFinished)
+    {
+        if (DialogueManager.Instance == null || index >= nodes.Count)
+        {
+            onFinished();
+            return;
+        }
+        DialogueManager.Instance.StartDialogue(nodes[index], () =>
+        {
+            if (nodes[index] == Tokimemo.Simulation.Ms5bRules.SCENES_START_NODE) MarkScenesDone();
+            PlayChain(nodes, index + 1, onFinished);
+        });
+    }
+
+    private void MarkScenesDone()
+    {
+        if (FlagManager.Instance == null) return;
+        // Tanpa nama Tionghoa kolom tanda tangan tidak punya pilihan: nama paspor
+        if (!Tokimemo.Simulation.Ms5bRules.HasName(HasFlag))
+        {
+            FlagManager.Instance.SetFlag(Tokimemo.Simulation.Ms5bRules.FlagTtdPaspor, 1, "ST-MS5B, Adegan 3: tanda tangan nama paspor");
+        }
+        FlagManager.Instance.SetFlag(Tokimemo.Simulation.Ms5bRules.FlagSelesai, 1, "ST-MS5B, Adegan 1-3 selesai");
+    }
+
+    private static bool HasFlag(string flag) => FlagManager.Instance != null && FlagManager.Instance.HasFlag(flag, 1);
+
+    private static void LoadEndingRow(string code, out string title, out int startNodeId)
+    {
+        title = code;
+        startNodeId = 0;
+        DataTable dt = DatabaseManager.Instance != null
+            ? DatabaseManager.Instance.ExecuteQuery($"SELECT ending_title, start_node_id FROM tbl_endings WHERE ending_code = '{code}';")
+            : null;
+        if (dt == null || dt.Rows.Count == 0) return;
+        title = dt.Rows[0]["ending_title"].ToString();
+        startNodeId = Convert.ToInt32(dt.Rows[0]["start_node_id"]);
+    }
+
+    private static int LoadEpilogueStart(int npcId, string arcStatus)
+    {
+        Debug.Log($"[EPILOG] NPC {npcId}: {arcStatus}");
+        DataTable dt = DatabaseManager.Instance != null
+            ? DatabaseManager.Instance.ExecuteQuery($"SELECT start_node_id FROM tbl_epilogues WHERE npc_id = {npcId} AND arc_status = '{arcStatus}';")
+            : null;
+        return dt != null && dt.Rows.Count > 0 ? Convert.ToInt32(dt.Rows[0]["start_node_id"]) : 0;
     }
 }

@@ -113,7 +113,7 @@ namespace Tokimemo.Simulation
         // Aturan sosial revisi 15 Des 2026
         public int[] firstDayRumorLevel = new int[4];   // indeks 1..3: hari pertama level itu tercapai (0 = tidak pernah)
         public int rumorExplosionDay;
-        public bool uasPassed;                           // AK-06 akhir, dievaluasi awal Hari 58
+        public bool uasPassed;                           // AK-06 akhir, dievaluasi awal Hari 60
         public int uasAt;
         public int uasAp;
         public string provisionalEndingCode;             // Tabel 3.11 di awal Hari 58
@@ -398,16 +398,17 @@ namespace Tokimemo.Simulation
                     }
                 }
 
-                // Ending Tabel 3.11: sementara di awal ST-MS5 (Hari 58, sekaligus hasil UAS), final di Hari 60
+                // Ending Tabel 3.11: sementara di awal ST-MS5A (Hari 58), UAS dan ending final di awal Hari 60 (ST-MS5B)
                 if (day == Ms5Rules.PRESENTATION_DAY)
+                {
+                    bool uasForecast = EndingRules.IsUasPassed(state.at, state.ap, cfg);
+                    report.provisionalEndingCode = EndingRules.Select(BuildEndingInputs(state, uasForecast, cfg), cfg);
+                }
+                if (day == 60)
                 {
                     report.uasAt = state.at;
                     report.uasAp = state.ap;
                     report.uasPassed = EndingRules.IsUasPassed(state.at, state.ap, cfg);
-                    report.provisionalEndingCode = EndingRules.Select(BuildEndingInputs(state, report.uasPassed, cfg), cfg);
-                }
-                if (day == 60)
-                {
                     var ei = BuildEndingInputs(state, report.uasPassed, cfg);
                     report.endingG = ei.g;
                     report.endingJ = ei.j;

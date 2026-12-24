@@ -61,6 +61,7 @@ VALUES
 
 -- 4. Tiga ending Tabel 3.11 (Opsi A). Ending per NPC lama menjadi sumber epilog; teks lama disimpan
 --    di Assets/AgentDocs/catatan_ending_lama_15des.md. Node 8101-8602 dibiarkan di tbl_dialogue_nodes.
+--    Sejak 24 Des 2026 ending dan epilog memakai naskah ST-MS5B (st_ms5b_epilog_v1.sql); node 8701-8743 tidak dipakai lagi.
 INSERT OR REPLACE INTO tbl_dialogue_nodes (node_id, npc_id, speaker_name, dialogue_text, next_dialogue_id, has_options) VALUES
 (8701, 0, 'Narator', '[ENDING E1 – Dài Wénnuò]', 0, 0),
 (8702, 0, 'Narator', '[ENDING E2 – Tamu yang Sopan]', 0, 0),
@@ -80,9 +81,9 @@ INSERT OR REPLACE INTO tbl_dialogue_nodes (node_id, npc_id, speaker_name, dialog
 
 DELETE FROM tbl_endings;
 INSERT INTO tbl_endings (ending_code, ending_title, npc_id, start_node_id, description) VALUES
-('END_E1', 'Dài Wénnuò', NULL, 8701, 'Tabel 3.11: G >= 2 dan J >= 3 dan R <= 1 dan rumor tidak pernah meledak dan lulus UAS. [placeholder]'),
-('END_E2', 'Tamu yang Sopan', NULL, 8702, 'Tabel 3.11: selain E1 dan E3. [placeholder]'),
-('END_E3', 'Orang Asing', NULL, 8703, 'Tabel 3.11: R >= 2 atau G = 0. [placeholder]');
+('END_E1', 'Dài Wénnuò', NULL, 17507, 'Tabel 3.11: G >= 2 dan J >= 3 dan R <= 1 dan rumor tidak pernah meledak dan lulus UAS.'),
+('END_E2', 'Tamu yang Sopan', NULL, 17553, 'Tabel 3.11: selain E1 dan E3.'),
+('END_E3', 'Orang Asing', NULL, 17573, 'Tabel 3.11: R >= 2 atau G = 0.');
 
 CREATE TABLE IF NOT EXISTS tbl_epilogues (
     epilogue_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,10 +95,10 @@ CREATE TABLE IF NOT EXISTS tbl_epilogues (
 );
 
 INSERT OR REPLACE INTO tbl_epilogues (npc_id, arc_status, source_ending_code, start_node_id) VALUES
-(101, 'TUNTAS', 'END_XIANG_BAI', 8711), (101, 'SEBAGIAN', 'END_XIANG_BAI', 8712), (101, 'TERLEWAT', 'END_XIANG_BAI', 8713),
-(102, 'TUNTAS', 'END_LI_HAORAN', 8721), (102, 'SEBAGIAN', 'END_LI_HAORAN', 8722), (102, 'TERLEWAT', 'END_LI_HAORAN', 8723),
-(103, 'TUNTAS', 'END_YANG_MEI',  8731), (103, 'SEBAGIAN', 'END_YANG_MEI',  8732), (103, 'TERLEWAT', 'END_YANG_MEI',  8733),
-(104, 'TUNTAS', 'END_EDELWEISS', 8741), (104, 'SEBAGIAN', 'END_EDELWEISS', 8742), (104, 'TERLEWAT', 'END_EDELWEISS', 8743);
+(101, 'TUNTAS', 'END_XIANG_BAI', 19100), (101, 'SEBAGIAN', 'END_XIANG_BAI', 19118), (101, 'TERLEWAT', 'END_XIANG_BAI', 19128),
+(102, 'TUNTAS', 'END_LI_HAORAN', 19138), (102, 'SEBAGIAN', 'END_LI_HAORAN', 19158), (102, 'TERLEWAT', 'END_LI_HAORAN', 19167),
+(103, 'TUNTAS', 'END_YANG_MEI',  19174), (103, 'SEBAGIAN', 'END_YANG_MEI',  19204), (103, 'TERLEWAT', 'END_YANG_MEI',  19215),
+(104, 'TUNTAS', 'END_EDELWEISS', 19220), (104, 'SEBAGIAN', 'END_EDELWEISS', 19263), (104, 'TERLEWAT', 'END_EDELWEISS', 19276);
 
 -- ---------------------------------------------------------------------------
 -- Keputusan 20 Des 2026: minor event tidak memakan jatah event_max_per_trigger
