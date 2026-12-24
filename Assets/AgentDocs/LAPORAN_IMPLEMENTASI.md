@@ -1111,9 +1111,9 @@ Ending, G, J, R, dan lulus/gagal UAS ketujuh profil **tidak berubah**, dan semua
 - **Simpan sesudah Adegan 3 (T21):** `SaveManager` menolak menyimpan saat dialog berjalan, jadi pemain tidak bisa melakukannya di tengah H60. Pengamannya tetap dipasang dan diuji.
 - **Tabel buku catatan Haoran** ditampilkan sebagai baris "kolom: isi", mengikuti pola LH2.
 
-### 33.5 Menunggu Keputusan
+### 33.5 Keputusan Dio
 - **S2: selesai, disetujui Dio 24 Des.** Hari 0 node `9023` menjadi "Dua bulan doang kan di sini?". Diubah di `day0_prologue.sql`, `Tools/gen_day0_prologue.py`, dan `day0_kedatangan_vn_v2.md`; `st_ms5b_epilog_v1.sql` membawanya ke database lewat migrasi, karena seed Hari 0 tidak ikut migrasi.
-- **S10:** halaman penutup "Cerita ini disusun dari jawaban 32 mahasiswa Indonesia…" belum dibuat.
+- **S10: tidak dipakai (keputusan Dio 24 Des).** Halaman penutup survei tidak dibuat; permainan berakhir di judul ending.
 
 ### 33.6 Belum Diuji dan Gambar
 - Play Mode belum dijalankan: ukuran teks judul, pergantian latar antaradegan, dan kembali ke menu utama.
