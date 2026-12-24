@@ -49,7 +49,7 @@ orang perlu izin, walaupun subjeknya teman) dan Hari 4 (nama). Konsep yang diaja
 | Syarat (gate) | `KNOWN:103` **dan** `GX:103 >= @ym1_min_gx` (= 30) **dan** `rumor_level < 2` **dan** `LN:103 < 40` **dan** `MH >= @withdrawn_mh_below` **dan** `PRESENT:103`. Tanpa `prereq` |
 | NPC | Yang Mei (103) |
 | Lokasi | Gedung Seni, lantai dua: percabangan tangga, koridor buntu, ruang latihan paling ujung |
-| Node | 17600–17699 (fallback di 17690) |
+| Node | 17600–17799 (fallback di 17790) |
 | Saat event mulai | membaca `dr_ym1_diam` / `dr_ym1_pujian_keras` / `dr_ym1_pergi`, `d6_foto_yangmei`, `d6_biarkan_momen`, `helped_yang_mei_art`, `lb24_oleh_yangmei`, `d6_nama_*`, dan LP; tidak ada perubahan stat |
 | Saat event selesai | `SET_FLAG ym1_done = 1` dan `ym1_pintu_celah = 1` (bila hanya fallback: `ym1_missed = 1`, tanpa `ym1_done`) |
 | Blok | Event memakai satu blok. Efek aktivitas tidak diterapkan; hanya efek di Lampiran B |
@@ -529,7 +529,7 @@ berlaku sampai H55–56. Lihat Lampiran E, S6.
 |---|---|---|
 | S1 | Blok dan hari | Utama: Siang **H26**. Cadangan: Siang H28, H29, lalu jendela cadangan bible §6 (Siang H31–32). Malam H29 sengaja dihindari (malam sebelum UTS). Bible §4 menulis jendela H25–29; H25 dilepas karena Siang H25 sering terkunci AK-02 |
 | S2 | Angka Guanxi | −2 s.d. +5. Kunci config baru hanya `ym1_min_gx` = 30 (tabel gate bible §4). LAPORAN_IMPLEMENTASI menyarankan ambang aman 50–65 untuk YM2/YM3 dibanding bible 45/60; itu kalibrasi, bukan keputusan cerita, dan tidak menyentuh YM1 |
-| S3 | ID dan node | Alias `1530` (fallback `1535`); node 17600–17699, fallback 17690. Mengikuti klasifikasi Character Arc `1530–1549` di LAPORAN dan pola EA (`1510`–`1512`, fallback `1515`–`1517`). MS5B tetap memegang 17400–17599. Usulan penyusun; sesuaikan bila `07_EVENT.md` memutuskan lain |
+| S3 | ID dan node | Alias `1530` (fallback `1535`); node 17600–17799, fallback 17790. Mengikuti klasifikasi Character Arc `1530–1549` di LAPORAN dan pola EA (`1510`–`1512`, fallback `1515`–`1517`). MS5B tetap memegang 17400–17599. Usulan penyusun; sesuaikan bila `07_EVENT.md` memutuskan lain |
 | S4 | Lokasi: ruang latihan, bukan studio | **Diterima secara garis besar, belum dikonfirmasi.** Alasan: ST-MS3 menampilkan studio lukis lantai empat sebagai tempat yang baru pertama kali dilihat Devano; pintu 1491 sudah menaruhnya di koridor ruang latihan. Judul bible "Studio" diganti "Ruang Latihan" |
 | S5 | Jalur tanpa foto | Bible §4 menulis "bila tidak ada foto, dia bertanya soal kamera". Naskah menggantinya dengan **halaman sketsa** yang jatuh terbuka: kamera bukan masalah bila tidak ada fotonya, dan halaman itu membawa tema yang sama (gambar tentangnya di tangan orang lain). Usulan penyusun; perlu persetujuan, dan bible §4 diperbarui bila disetujui |
 | S6 | Janji foto berumur panjang | **Diterima secara garis besar, belum dikonfirmasi.** Pilihan 2 A/B mencatat `ym1_foto_janji` sampai H55–56. Tidak masuk `tbl_promises` karena tabel itu bertenggat tiga hari. Dua opsi: (a) hanya flag, YM3 membaca tanpa efek ke J; (b) YM3 menulis satu janji ditepati/diingkari ke J (perubahan kecil di perhitungan J; E1 butuh J ≥ 3, dan janji ini satu-satunya yang diucapkan pemain tanpa tenggat). Penyusun condong ke (b); perlu keputusan sebelum YM3 |
