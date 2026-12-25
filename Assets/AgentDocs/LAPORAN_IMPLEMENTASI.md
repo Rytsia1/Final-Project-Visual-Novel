@@ -1237,7 +1237,7 @@ Tidak ada ending yang berubah. Selain J, yang berubah hanya Guanxi Edelweiss dan
 | Penyendiri | 9 → 0 | 92 → 85 | 62 → 60 | Bahasa 32 → 30, Brain Fog 22 → 23 hari |
 | PureAcademic, PureSocial | 0 → 0 | tetap | tetap | – |
 
-Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh profil. **Folder ini menggantikan `2026-12-25-janji-ajakan/` untuk angka Bab 4.** Bahasa Penyendiri (30) sekarang tepat di batas bawah target 30–45.
+Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh profil. Folder ini menggantikan `2026-12-25-janji-ajakan/` untuk angka Bab 4, dan sejak itu digantikan lagi oleh ekspor di bagian 42. Bahasa Penyendiri (30) sekarang tepat di batas bawah target 30–45.
 
 - **Yang belum selesai:** pemain yang selalu tidur awal masih bisa mencapai E1. Biayanya ada di nilai UTS (57 dibanding 77) dan Bahasa (22 dibanding 32), dan keduanya belum memengaruhi ending.
 - **Tes:** satu tes baru (batas 89/90/91, awal dan larut, pratinjau sama dengan hasil, Burnout). Play Mode: pratinjau, pemulihan, dan satu malam penuh sampai pagi berikutnya.
@@ -1270,7 +1270,7 @@ Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh
 | PureAcademic | 55 → 53 | 86/87 → 86/84 |
 | PureSocial | 33 → 34 | 11/31 → 11/31 |
 
-- **Perlu diperhatikan:** Brain Fog PureSocial naik dari 4 ke 5 hari, tepat di batas target. **Data Bab 4 belum diekspor ulang**, jadi `Analytics/2026-12-25-batas-tidur/` belum mencerminkan perubahan ini.
+- **Perlu diperhatikan:** Brain Fog PureSocial naik dari 4 ke 5 hari, tepat di batas target. Data Bab 4 sudah diekspor ulang; lihat bagian 42.
 - **Tes:** `KeseimbanganPilihanTests` gagal bila ada titik baru dengan satu jawaban terbaik di luar daftar yang disengaja. Dua tes lama disesuaikan (jalur penuh Hari 6 dan kombinasi LH1).
 
 ---
@@ -1321,3 +1321,24 @@ Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh
 - **Data Bab 4:** tidak terpengaruh; baris baru tidak mengubah angka apa pun.
 - **Perlu divalidasi:** 都对吗？, 韭菜鸡蛋。, dan 没有猪油。 oleh penutur asli.
 - **Tes:** setiap baris diuji dengan dan tanpa catatannya, sisa adegannya harus sama persis, dan setiap nama catatan harus benar-benar disetel oleh sebuah opsi. Tes jumlah node MS5B disesuaikan dari 406 ke 465.
+
+---
+
+## 42. Ekspor Ulang Data Bab 4 (25 Desember 2026)
+
+**Folder `Analytics/2026-12-25-pilihan-dialog/` menggantikan `2026-12-25-batas-tidur/` untuk angka Bab 4.** Ending, kelulusan UTS/UAS, dan level rumor tertinggi tidak berubah di ketujuh profil; softlock tetap 0.
+
+| Profil | Ending | Perubahan dibanding `2026-12-25-batas-tidur/` |
+|---|---|---|
+| Balanced | E1 | Bahasa 32 → 34, UTS 58/55 → 59/57 |
+| CasualBalanced | E1 | Etika 91 → 93 |
+| FocusNpc_104 | E2 | J 7 → 6, Guanxi Haoran 15 → 6, Bahasa 41 → 42, Etika 77 → 79 |
+| FocusNpc_102 | E2 | J 4 → 3, Etika 65 → 73, Bahasa 40 → 42 |
+| PureAcademic | E3 | Bahasa 55 → 53, burnout 40 → 39, UTS 86/87 → 86/84 |
+| PureSocial | E3 | J 10 → 9, Brain Fog 4 → 5 hari, Bahasa 33 → 34, Etika 30 → 27 |
+| Penyendiri | E3 | UTS 73/79 → 82/77, Brain Fog 23 → 26 hari, rumor level 2 H26 → H34, meledak H38 → H46 |
+
+- **Sumber perubahan:** penyeimbangan pilihan dialog (bagian 39) dan perbaikan syarat peringatan Edelweiss (event 4). Pengaruh keduanya tidak dipisahkan. Bagian 40 dan 41 tidak mengubah angka simulasi.
+- **Tepat di batas target:** Brain Fog PureSocial (5 hari) dan Bahasa Penyendiri (30).
+- **Isi folder:** 15 berkas seperti ekspor sebelumnya, ditambah `test_results_editmode.xml` (486 dari 486 tes lolos). Keempat CSV survei dihitung ulang oleh tes dan hasilnya sama persis.
+- **Kode:** hanya folder tujuan dan judul laporan di `RevisiSosialSimulationExport.cs`.
