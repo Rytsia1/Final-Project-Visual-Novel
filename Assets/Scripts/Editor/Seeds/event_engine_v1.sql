@@ -48,9 +48,16 @@ WHERE event_id = 3;
 
 -- 4. Event 4 (Peringatan Dini Edelweiss — 07_EVENT.md 6.5): perbaiki npc_id 101 -> 104, P=78,
 --    serta set flag edelweiss_warning_given yang dibaca node 7531 (perbaikan T6).
+--    Peringatan NPC Pemandu mengikuti rumor (level >= 1), bukan kedekatan (25 Des 2026). Pagi penanda UTS/musim dingin/UAS
+--    (1420-1422, P=66, satu kesempatan) dilewati; peringatan menunggu pagi berikutnya.
 UPDATE tbl_events
 SET npc_id = 104,
     priority = 78,
+    min_day = 1,
+    max_day = 60,
+    min_affection_state = 0,
+    min_rumor_level = 1,
+    condition_expr = 'DAY != @cal_uts_start && DAY != @cal_winter_start && DAY != @cal_uas_start',
     on_complete_action = 'SET_FLAG:edelweiss_warning_given=1'
 WHERE event_id = 4;
 

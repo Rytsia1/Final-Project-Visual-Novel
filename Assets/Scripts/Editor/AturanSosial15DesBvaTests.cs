@@ -517,6 +517,65 @@ public class AturanSosial15DesBvaTests
         Assert.AreEqual(expected, SocialRules.RumorRiseMessage(before, after));
     }
 
+    // Event 4 (Peringatan Dini Edelweiss, NPC Pemandu): mengikuti rumor, bukan kedekatan. Baris dibaca dari DB gim.
+    [TestCase(15, 0, 80, false, TestName = "EdelweissWarning_NoRumor_No")]
+    [TestCase(15, 1, 80, true, TestName = "EdelweissWarning_Rumor1_Yes")]
+    [TestCase(15, 2, 80, true, TestName = "EdelweissWarning_Rumor2_Yes")]
+    [TestCase(15, 1, 0, true, TestName = "EdelweissWarning_Guanxi0_Yes")]
+    [TestCase(15, 1, 29, true, TestName = "EdelweissWarning_Guanxi29_Yes")]
+    [TestCase(1, 1, 0, true, TestName = "EdelweissWarning_Day1_Yes")]
+    [TestCase(21, 1, 0, true, TestName = "EdelweissWarning_Day21_Yes")]
+    [TestCase(60, 1, 0, true, TestName = "EdelweissWarning_Day60_Yes")]
+    [TestCase(25, 1, 0, false, TestName = "EdelweissWarning_UtsMarkerDay_Waits")]
+    [TestCase(26, 1, 0, true, TestName = "EdelweissWarning_DayAfterUtsMarker_Yes")]
+    [TestCase(50, 1, 0, false, TestName = "EdelweissWarning_WinterMarkerDay_Waits")]
+    [TestCase(54, 1, 0, false, TestName = "EdelweissWarning_UasMarkerDay_Waits")]
+    public void EdelweissWarning_FollowsRumor_RuntimeAndSimulationAgree(int day, int rumor, int guanxi, bool eligible)
+    {
+        string db = Path.Combine(Application.streamingAssetsPath, "game_database.db");
+        int affection = guanxi >= 80 ? 3 : 0;
+
+        var s = NewAllKnownState(day);
+        s.timeBlock = SimTimeBlock.Pagi;
+        s.globalRumorLevel = rumor;
+        s.FindRelation(EA).guanxiScore = guanxi;
+        s.FindRelation(EA).affectionState = affection;
+        var simEvent = SimEventDatasetLoader.LoadFromSqliteFile(db).eventsById[4];
+        Assert.AreEqual(eligible, SimEventRunner.EvaluateEventConditions(simEvent, new SimEventRuntime { state = s, cfg = _cfg }), "Simulasi");
+
+        var dt = new DataTable();
+        using (var conn = new SQLiteConnection("Data Source=" + db + ";Version=3;Read Only=True;"))
+        using (var da = new SQLiteDataAdapter("SELECT * FROM tbl_events WHERE event_id = 4;", conn)) da.Fill(dt);
+        var host = new GameObject("EdelweissWarningTest_Host");
+        try
+        {
+            host.SetActive(false);
+            var ctx = new EventEvaluationContext { currentDay = day, currentTimeBlock = TimeBlock.Pagi, globalRumorLevel = rumor, config = _cfg };
+            ctx.npcRelations[EA] = (guanxi, affection);
+            Assert.AreEqual(eligible, host.AddComponent<EventManager>().EvaluateConditions(GameEvent.FromDataRow(dt.Rows[0]), ctx), "Runtime");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(host);
+        }
+    }
+
+    [TestCase(SurveyArchetype.PureAcademic, true)]
+    [TestCase(SurveyArchetype.Penyendiri, true)]
+    [TestCase(SurveyArchetype.Balanced, false)]
+    public void EdelweissWarning_60Days_OnceAfterRumorBeforeExplosion(SurveyArchetype arc, bool getsRumor)
+    {
+        var dataset = SimEventDatasetLoader.LoadFromSqliteFile(Path.Combine(Application.streamingAssetsPath, "game_database.db"));
+        var r = HeadlessSimulationRunner.Run60Days(arc, _catalog, _cfg, 60, dataset);
+        var days = r.eventLog.Where(x => x.eventId == 4).Select(x => x.day).ToList();
+
+        Assert.AreEqual(getsRumor, r.firstDayRumorLevel[1] > 0, "Prasyarat skenario: profil ini kena rumor atau tidak");
+        Assert.AreEqual(getsRumor ? 1 : 0, days.Count, "Jumlah peringatan");
+        if (!getsRumor) return;
+        Assert.Greater(days[0], r.firstDayRumorLevel[1], "Level rumor dihitung di akhir hari, jadi peringatan paling cepat pagi berikutnya");
+        Assert.Greater(r.rumorExplosionDay, days[0], "Peringatan harus datang sebelum ledakan");
+    }
+
     [TestCase(false, 1, EndingRules.E1, TestName = "Ending_NeverExploded_IsE1")]
     [TestCase(true, 1, EndingRules.E2, TestName = "Ending_Exploded_IsE2NotE3")]
     [TestCase(true, 2, EndingRules.E3, TestName = "Ending_ExplodedAndR2_IsE3")]
