@@ -11,7 +11,7 @@ using UnityEngine;
 
 /// <summary>
 /// Fase 7z: ST-MS5B, epilog dan tiga ending (alias 1523, H60, node 17400-17599 dan 19100-19399).
-/// T1-T22 dari Lampiran D events/st_ms5b_epilog.md. T21-T22 menjalankan DialogueManager, FlagManager, dan SaveManager asli.
+/// T1-T25 dari Lampiran D events/st_ms5b_epilog.md. T21-T22 menjalankan DialogueManager, FlagManager, dan SaveManager asli.
 /// </summary>
 [TestFixture]
 public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
@@ -167,6 +167,71 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         Assert.AreEqual(nodeUts == 5003, rt.flags.HasFlag("ms5b_surat_dibaca"));
         Assert.AreEqual(17572, path.Last(), "Judul E2 tetap paling akhir");
     });
+
+    // ---- T25, usulan nomor 7: pilihan yang diingat lagi ----
+
+    private static bool Ingat(int id) => id >= 19328 && id <= 19399;
+
+    [TestCase("EA", "", "d0_permen_tulus", "19329,19330", "Kantin yang di sana buka sampai malam.")]
+    [TestCase("EA", "", "d0_permen_goda", "19332,19333", "Pokoknya terima aja.")]
+    [TestCase("EA", "", "d0_permen_singkat", "19335", "Yang ini kubuka di situ juga.")]
+    [TestCase("EA", "", "d6_maaf", "19337", "Bukan karena nggak butuh. Aku inget.")]
+    [TestCase("LH", "", "lh2_lugas", "19339", "Checked by: nobody yet")]
+    [TestCase("LH", "", "lh2_halus", "19341", "EVERYBODY SAYS OK")]
+    [TestCase("LH", "", "lh2_jangan_jawab", "19343", "face down for an HOUR")]
+    [TestCase("LH", "", "lh2_tidak_pertama", "19345", "the no is mine too")]
+    [TestCase("LH-", "", "mn53_payung_haoran", "19347,19348,19349,19350", "payung hitam besar")]
+    [TestCase("YM", "", "ym1_sketsa_tanya", "19352,19354,19356", "Satu halaman lagi saja.")]
+    [TestCase("YM", "ym3_foto_dibalik", "ym1_sketsa_tanya", "19352,19354,19356", "Satu halaman lagi saja.")]
+    [TestCase("YM", "ym3_foto_izin", "ym1_sketsa_biar", "19352,19355,19356", "Kali ini kubilang duluan.")]
+    [TestCase("XB", "", "xb1_zaima", "19358", "butuh empat menit")]
+    [TestCase("XB", "", "xb2_semua_benar", "19364,19365,19366", "都对吗？")]
+    [TestCase("XB", "", "xb2_minta_hapus", "19368", "kuminta tidak dikirim")]
+    [TestCase("XB", "", "xb2_koreksi", "19370", "留校")]
+    [TestCase("XB-", "", "xb1_pesan_lengkap", "19360", "juga dibuka dengan *nín hǎo*")]
+    [TestCase("XB-", "", "xb1_zaima", "19362", "Tidak memakai nama juga.")]
+    [TestCase("END0", "uts_lulus,uas_passed", "mn48_keluarga", "19372,19373", "tudung saji")]
+    [TestCase("END0", "uts_lulus", "mn48_keluarga", "19372,19373", "tudung saji")]
+    [TestCase("END0", "uts_gagal", "mn48_keluarga", "19372,19373", "tudung saji")]
+    [TestCase("E2", "", "mn49_bantu", "19375", "Waktu sampai di ember")]
+    [TestCase("E2", "", "lb21_pangsit", "19379,19380", "没有猪油。")]
+    [TestCase("E3", "", "mn49_bantu", "19377", "sejak ember itu")]
+    [TestCase("E3", "", "d0_reg_lugas", "19382", "不对")]
+    [TestCase("E3", "", "d0_reg_beri_muka", "19384", "不好意思. Sisanya kertas.")]
+    [TestCase("E3", "", "d0_reg_diam", "19386", "ada yang membetulkannya untukku")]
+    [TestCase("E3", "", "d0_reg_perantara", "19386", "ada yang membetulkannya untukku")]
+    public void T25_PilihanDiingat_DenganDanTanpaCatatan(string adegan, string dasar, string flag, string nodes, string cuplikan)
+    {
+        int start = adegan switch
+        {
+            "EA" => Epilogue(Ea, EndingRules.ArcTuntas),
+            "LH" => Epilogue(Lh, EndingRules.ArcTuntas), "LH-" => Epilogue(Lh, EndingRules.ArcSebagian),
+            "YM" => Epilogue(Ym, EndingRules.ArcTuntas),
+            "XB" => Epilogue(Xb, EndingRules.ArcTuntas), "XB-" => Epilogue(Xb, EndingRules.ArcSebagian),
+            "E2" => E2Start, "E3" => E3Start, _ => Opener
+        };
+        string[] f = dasar.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        var tanpa = Walk(start, New(f));
+        var dengan = Walk(start, New(f.Append(flag).ToArray()));
+
+        CollectionAssert.IsEmpty(tanpa.Where(Ingat));
+        CollectionAssert.AreEqual(nodes.Split(',').Select(int.Parse), dengan.Where(Ingat));
+        CollectionAssert.AreEqual(tanpa, dengan.Where(id => !Ingat(id)), "Sisa adegan sama persis");
+        StringAssert.Contains(cuplikan, Text(dengan.Where(Ingat)));
+    }
+
+    /// <summary>Nama catatan yang salah ketik membuat barisnya tidak pernah muncul, tanpa galat.</summary>
+    [Test]
+    public void T25_SetiapCatatanBenarBenarDisetelOpsi()
+    {
+        var opsi = _dataset.optionsByNode.SelectMany(k => k.Value).ToList();
+        var dibaca = _dataset.nodesById.Values.Where(n => Ingat(n.nodeId) || (n.nodeId >= 18232 && n.nodeId <= 18289))
+            .SelectMany(n => System.Text.RegularExpressions.Regex.Matches(n.conditionExpr ?? "", @"FLAG:(\w+)").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value))
+            .Distinct().ToList();
+        Assert.AreEqual(26, dibaca.Count);
+        foreach (string f in dibaca)
+            Assert.IsTrue(opsi.Any(o => o.setFlagName == f || (o.actionCode ?? "").Contains("SET_FLAG:" + f + "=1")), f);
+    }
 
     // ---- T8-T10: lobi E1 ----
 
@@ -384,7 +449,7 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
             StringAssert.StartsWith("ms5b_", o.setFlagName);
         }
         Assert.AreEqual(9, opts.Select(o => o.setFlagName).Distinct().Count());
-        Assert.AreEqual(406, _dataset.nodesById.Keys.Count(InRange));
+        Assert.AreEqual(465, _dataset.nodesById.Keys.Count(InRange));
     }
 
     private static bool InRange(int id) => (id >= 17400 && id <= 17599) || (id >= 19100 && id <= 19399);

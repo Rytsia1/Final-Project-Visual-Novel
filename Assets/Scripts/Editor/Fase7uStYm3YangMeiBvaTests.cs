@@ -6,7 +6,7 @@ using Tokimemo.Simulation;
 
 /// <summary>
 /// Verifikasi Fase 7u: ST-YM3 Pameran (1532, fallback 1537), tambal event 10 dan 1475, serta rantai YM1-YM2-YM3-MS5A.
-/// Kasus T1-T19 Lampiran D st_ym3_pameran.md.
+/// Kasus T1-T20 Lampiran D st_ym3_pameran.md.
 /// </summary>
 [TestFixture]
 public class Fase7uStYm3YangMeiBvaTests : ArcBvaTestBase
@@ -111,6 +111,26 @@ public class Fase7uStYm3YangMeiBvaTests : ArcBvaTestBase
                 Assert.IsFalse(Has(t.rt, "ym3_janji_ingkar") || Has(t.rt, "ym3_janji_ditepati"), "T12: tanpa flag janji.");
             }
         }
+    }
+
+    [TestCase(18010, "d6_galeri_yangmei", "18233")]
+    [TestCase(18008, "ym1_foto_tanpa_janji", "18235")]
+    [TestCase(18010, "ym1_foto_tanpa_janji", "18243,18244,18245")]
+    [TestCase(18012, "ym1_foto_tanpa_janji", "18237,18243,18244,18245")]
+    [TestCase(18008, "ym1_foto_hak_dia", "")]
+    [TestCase(18010, "ym1_foto_hak_dia", "18239,18240,18241")]
+    [TestCase(18012, "ym1_foto_hak_dia", "18237,18239,18240,18241")]
+    public void StYm3_PilihanDiingat_T20(int opsi, string flag, string nodes)
+    {
+        bool Baru(int id) => id >= 18232 && id <= 18289;
+        bool Ingat(int id) => Baru(id) && string.IsNullOrWhiteSpace(_dataset.nodesById[id].conditionExpr); // PathOf ikut mencatat router
+        var tanpa = Play(new[] { opsi }, "ym1_jalur_foto");
+        var dengan = Play(new[] { opsi }, "ym1_jalur_foto", flag);
+        CollectionAssert.IsEmpty(tanpa.path.Where(Ingat));
+        CollectionAssert.AreEqual(nodes.Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries).Select(int.Parse), dengan.path.Where(Ingat));
+        CollectionAssert.AreEqual(tanpa.path.Where(id => !Baru(id)), dengan.path.Where(id => !Baru(id)), "Sisa adegan sama persis");
+        Assert.AreEqual(tanpa.delta, dengan.delta);
+        CollectionAssert.IsEmpty(Play(new int[0], "ym1_jalur_sketsa", flag).path.Where(Ingat), "Hanya jalur FOTO");
     }
 
     [Test]

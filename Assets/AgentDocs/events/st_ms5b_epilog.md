@@ -35,7 +35,7 @@ tidak ada yang dipinjam. Naskah tidak menjelaskan ini, dan jangan ditambahi kali
 | Trigger | H60, blok **Pagi**, menggantikan pemanggilan langsung `EvaluateEndingAtDay60()` di `GameManager.MulaiHari` |
 | Syarat | `DAY == 60 && FLAG:ms5a_selesai` |
 | NPC | Xiang Bai, Li Haoran, Yang Mei, Edelweiss. Figuran: Wang Siyuan, Dr. Shen (tulisan), bibi asrama (Āyí), Raka (mahasiswa baru) |
-| Node | 17400–17499 (Adegan 1–3), 17500–17599 (ending), 19100–19299 (epilog), 19300–19399 (akibat hasil ujian) |
+| Node | 17400–17499 (Adegan 1–3), 17500–17599 (ending), 19100–19299 (epilog), 19300–19327 (akibat hasil ujian), 19328–19399 (pilihan yang diingat lagi) |
 | Efek angka | **Tidak ada.** Ending dihitung sebelum adegan pertama; semua pilihan hanya menyetel flag |
 | Blok | Memakai seluruh H60. Sesudah judul ending, permainan kembali ke menu utama |
 
@@ -310,6 +310,9 @@ Dia memang menunggu. Tentu saja dia menunggu. Tongxin menyala tepat sebelum puku
 
 Pintunya terbuka. Aku menyapa, dia menunjuk kursi, dan cangkir kedua sudah berdiri di depannya, menghadap ke atas.
 
+**[JIKA `xb1_zaima`]**
+> Tadi pagi aku mengirim pesan lebih dulu, lengkap dengan nama dan jamnya. Balasannya datang dalam satu menit. Yang kukirim sesudah UTS dulu cuma 老师在吗？ dan butuh empat menit.
+
 Aku bilang aku datang untuk pamit. Dia mengangguk, membuka buku catatannya, membaliknya ke arahku, dan pergi mencuci tekonya yang sudah bersih.
 
 Halaman pensil itu.
@@ -331,6 +334,17 @@ Halaman pensil itu.
 
 Aku mengeluarkan pensilku, yang sudah tinggal sepanjang jari kelingking, dan memegangnya di atas halaman itu cukup lama. Lalu kuletakkan sejajar dengan penanya, tanpa menulis apa-apa. Dia kembali membawa teko, melihat pensil itu, dan tidak menanyakan jawabannya.
 
+**[JIKA `xb2_semua_benar`]**
+> Dia menunjuk halaman di sebelahnya, yang bertinta.
+> XIANG BAI: "都对吗？" *(Dōu duì ma? — "Semuanya benar?")*
+> Kali ini aku tidak langsung mengangguk. Kubaca sekali lagi dari atas.
+
+**[SELAIN ITU, JIKA `xb2_minta_hapus`]**
+> Baris yang dulu kuminta tidak dikirim masih ada. Dia membalik ke halaman yang waktu itu dia perlihatkan kosong. Sekarang sudah ada dua baris di sana.
+
+**[SELAIN ITU, JIKA `xb2_koreksi`]**
+> Di halaman sebelahnya, 留校 masih berdiri di atas dua karakter yang dicoret.
+
 Dia mengantarku sampai ke pintu. Pukul sepuluh lewat dua puluh. Belum ada orang yang makan apa pun pada jam itu.
 
 XIANG BAI: "吃了吗？" *(Chī le ma? — "Sudah makan?")*
@@ -346,6 +360,12 @@ Dua-duanya bohong. Aku menuruni tangga dengan perasaan sudah kenyang.
 *Lorong dosen, lantai tiga. 12.40.*
 
 Jam kerjanya. Ada dua mahasiswa di dalam, dan satu lagi mengantre di depanku, membaca ulang pesannya sendiri dengan bibir bergerak. *Nín hǎo, nín hǎo.* Aku ingin memberi tahu dia bahwa cangkir keduanya memang untuk tamu.
+
+**[JIKA `xb1_pesan_lengkap`]**
+> Pesanku sesudah UTS dulu juga dibuka dengan *nín hǎo*.
+
+**[SELAIN ITU, JIKA `xb1_zaima`]**
+> Pesanku sesudah UTS dulu tidak memakai *nín hǎo*. Tidak memakai nama juga.
 
 Waktu giliranku tiba tinggal empat menit. Aku bilang aku pulang hari Senin.
 
@@ -427,9 +447,21 @@ Sesudah itu datang satu gambar lagi. Tabel empat kolom itu, digulir sampai ke ba
 | 今晚来不及 *(Jīnwǎn láibují — "Malam ini nggak keburu.")* | Devano | me | 23:21 |
 | 明天再说 *(Míngtiān zàishuō — "Besok saja.")* | me | nobody | 22:05 |
 
+**[JIKA `lh2_lugas`]**
+> Satu baris lagi di tabel itu, di antara dua baris di atas: 不行，来不及 *(Bùxíng, láibují — "Nggak bisa, nggak keburu.")* · Source: Devano · Checked by: nobody yet · When: —
+
 > HAORAN (Tongxin): "look at the source column"
 
 Aku melihatnya.
+
+**[JIKA `lh2_halus`]**
+> HAORAN (Tongxin): "u were right about the different day. they just say ok. EVERYBODY SAYS OK"
+
+**[SELAIN ITU, JIKA `lh2_jangan_jawab`]**
+> HAORAN (Tongxin): "my phone was face down for an HOUR before this. on PURPOSE"
+
+**[SELAIN ITU, JIKA `lh2_tidak_pertama`]**
+> HAORAN (Tongxin): "the no is mine too btw. ur the only one who heard it live"
 
 > HAORAN (Tongxin): "also u still have push access. 502 eats at 18:40. thats 17:40 for u. somebody has to remind me"
 
@@ -444,6 +476,12 @@ HAORAN: "I'm so sorry. I'm so sorry. It was supposed to be five minutes."
 AKU: "Whose is that?"
 
 HAORAN: "I actually don't know." Dia melihat laptop itu seperti baru pertama kali bertemu. "He was in the hallway."
+
+**[JIKA `mn53_payung_haoran`]**
+> Waktu dia menaruh ranselnya, sebuah payung hitam besar ikut jatuh.
+> HAORAN: "Is this yours?"
+> AKU: "It's yours. I borrowed it."
+> HAORAN: "Huh." Dia memandangi payung itu. "When?"
 
 Kami makan. Ponselnya menyala enam kali di atas meja. Tiap kali menyala, tangannya bergerak setengah jalan. Pada yang keempat dia membaliknya, layar ke bawah, dan kelihatannya itu lebih berat daripada mengangkat laptopnya.
 
@@ -507,6 +545,17 @@ Kertas-kertasnya sudah diturunkan. Papannya belum. 《还没写完》, *belum se
 > YANG MEI: "Seperti foto KTP." Dia memasukkannya kembali ke halaman yang sama. Halaman itu rupanya sudah punya bekas lipatan. "Boleh kusimpan?"
 > AKU: "Kamu sudah nyimpan."
 > YANG MEI: "Makanya kutanya sekarang."
+
+**[JIKA `ym1_sketsa_tanya` atau `ym1_sketsa_biar`, dan bukan `ym3_foto_ditunjukkan`]**
+> Dia mengeluarkan buku sketsanya.
+>
+> **[JIKA `ym1_sketsa_tanya`]**
+> YANG MEI: "Satu halaman lagi saja."
+>
+> **[SELAIN ITU]**
+> YANG MEI: "Boleh lihat. Kali ini kubilang duluan."
+>
+> **⤷** Dia membukanya dan memegangnya dengan dua tangan, menghadap ke arahku. Lobi ini, kertas-kertas yang tergantung, satu orang di dekat pilar. Pilarnya cuma dua garis. Tangan orang itu digambar sampai ke ruas-ruas jarinya. Lalu dia menutupnya dan mengapitnya di bawah lengan.
 
 Dia menyodorkan satu sisi penyuara telinga. Yang satu lagi sudah dia pakai. Kabelnya pendek.
 
@@ -595,6 +644,17 @@ EDELWEISS: "Nih. Buat penyambutan. Semua orang baru kukasih ini kok."
 
 Lalu, tanpa menoleh dan tanpa keterangan apa pun, tangannya yang satu lagi menaruh sebutir di telapakku.
 
+**[JIKA `d0_permen_tulus`]**
+> EDELWEISS: "Udah makan belum? Kantin yang di sana buka sampai malam."
+> Itu kepada Raka. Aku sudah pernah mendengarnya.
+
+**[SELAIN ITU, JIKA `d0_permen_goda`]**
+> Aku membuka mulut.
+> EDELWEISS: "Pokoknya terima aja."
+
+**[SELAIN ITU, JIKA `d0_permen_singkat`]**
+> Yang pertama dulu kumasukkan ke saku jaket. Yang ini kubuka di situ juga.
+
 AKU: "Sini, kopernya kubawa satu."
 
 RAKA: "Eh, nggak usah, Kak. Makasih."
@@ -644,6 +704,9 @@ EDELWEISS: "Satu."
 > EDELWEISS: "Nolaknya. Di sini ada hitungannya. Yang ketiga baru boleh." Dia menunggu. "Lanjut."
 
 AKU: "Beneran, nggak usah. Dingin."
+
+**[JIKA `d6_maaf`]**
+> EDELWEISS: "Bukan karena nggak butuh. Aku inget."
 
 EDELWEISS: "Dua."
 
@@ -708,6 +771,10 @@ Kamarnya sudah hampir kembali seperti waktu kutemukan. Satu koper, satu tas kame
 >
 > **[JIKA `uts_lulus`]**
 > Di bawahnya ada kolom alasan. Aku belum mengisinya.
+
+**[JIKA `mn48_keluarga`]**
+> Ponselku bergetar. Di grup keluarga ada foto sepiring peyek di bawah tudung saji.
+> IBU (Tongxin): "Kata Bapakmu jangan ada yang ambil sampai kamu pulang."
 
 Mula-mula kukira ada orang mengetuk. *Tok.* Lalu dari bawah, dari jauh di dalam dinding: *tok, tok-tok*, naik satu lantai, lalu satu lantai lagi. Air. Pipa-pipa tua itu sedang diisi.
 
@@ -807,6 +874,9 @@ Kardus itu berisi semua yang kupinjam selama dua bulan. Aku sudah membuat daftar
 
 Selimut tambahan. Ember. Payung lobi. Kabel dari kamar 507. Bibi memeriksa tiap barang di bawah lampu, melipat yang bisa dilipat, dan menarik satu garis di bukunya. Satu barang, satu garis. Bunyi penanya menyenangkan.
 
+**[JIKA `mn49_bantu`]**
+> Waktu sampai di ember, garisnya tidak langsung ditarik. Bibi menunjuk lantai atas, lalu menunjukku, lalu tertawa sendiri.
+
 Anak dari kamar 507 turun mengambil kabelnya.
 
 ANAK 507: "哎呀，不急的！" *(Āiyā, bù jí de! — "Aduh, nggak buru-buru, kok!")*
@@ -824,6 +894,10 @@ AKU: "不用不用，阿姨——" *(Bú yòng bú yòng, āyí — "Nggak usah,
 ĀYÍ: "拿着！" *(Ná zhe! — "Bawa!")*
 
 Aku menolak satu kali lagi, karena memang begitu caranya, lalu menerimanya. Dia tertawa senang. Kepada anak 507 dia berkata, sambil menunjukku dengan dagu, bahwa anak ini sopan sekali.
+
+**[JIKA `lb21_pangsit`]**
+> Di bawah apelnya ada satu kotak plastik yang masih hangat.
+> ĀYÍ: "韭菜鸡蛋。" *(Jiǔcài jīdàn. — "Kucai telur.")* Lalu, sebelum aku sempat bertanya: "没有猪油。" *(Méiyǒu zhūyóu. — "Tidak ada lemak babinya.")*
 
 ĀYÍ: "下次再来啊！" *(Xià cì zài lái a! — "Lain kali datang lagi, ya!")*
 
@@ -861,6 +935,9 @@ Lobi penuh. Orang-orang turun hanya untuk berdiri di dekat radiator besar di baw
 
 Aku menaruh kardus itu di rak, dan mengantre di meja bibi asrama. Ada tiga orang di depanku.
 
+**[JIKA `mn49_bantu`]**
+> Waktu giliranku tiba, bibi asrama menyapaku lebih dulu, seperti setiap pagi sejak ember itu. Lalu dia membuka bukunya.
+
 ĀYÍ: "名字？" *(Míngzi? — "Nama?")*
 
 AKU: "Devano."
@@ -872,6 +949,15 @@ Dia mencarinya di buku tebal itu dengan ujung pena, dari atas ke bawah, lalu mem
 AKU: "五零三。" *(Wǔ líng sān. — "Lima-nol-tiga.")*
 
 Dia menulis. Aku melihat angkanya dari atas, terbalik. 305.
+
+**[JIKA `d0_reg_lugas`]**
+> Di hari pertama kubilang 不对, dan dia menukar kuncinya tanpa melihat ke arahku lagi.
+
+**[SELAIN ITU, JIKA `d0_reg_beri_muka`]**
+> Di hari pertama kalimatku cuma sampai 不好意思. Sisanya kertas.
+
+**[SELAIN ITU, JIKA `d0_reg_diam` atau `d0_reg_perantara`]**
+> Di hari pertama ada yang membetulkannya untukku.
 
 Di belakangku antreannya sudah sampai ke pintu.
 
@@ -921,6 +1007,11 @@ Lewat pipanya, kalau aku diam, aku bisa mendengar seluruh gedung.
 `ym2_done`, `ym3_foto_ditunjukkan`, `ym3_foto_izin`, `ym3_tanpa_foto`, `ym3_foto_dibalik`, `ym3_suara_tolak`,
 `ea1_konkret`, `ea1_ulang`, `ea3_pulang`, `ea3_jemput`, `ea3_duduk`, `ea3_impas`, `d6_nama_*` (lima flag di daftar
 PUNYA NAMA), `ym3_nama_baru`, `uas_passed`, `uts_lulus`, `uts_gagal`, serta GX dan RUMOR.
+
+**Pilihan yang diingat lagi (usulan nomor 7, hanya varian teks):** `d0_permen_*` (tiga), `d0_reg_*` (empat), `d6_maaf`,
+`lh2_lugas`, `lh2_halus`, `lh2_jangan_jawab`, `lh2_tidak_pertama`, `mn53_payung_haoran`, `ym1_sketsa_tanya`,
+`ym1_sketsa_biar`, `xb1_pesan_lengkap`, `xb1_zaima`, `xb2_koreksi`, `xb2_minta_hapus`, `xb2_semua_benar`,
+`lb21_pangsit`, `mn48_keluarga`, `mn49_bantu`.
 
 **Eksklusif:** flag di dalam tiap pilihan. `ea3_impas` boleh muncul bersama salah satu dari `ea3_pulang`, `ea3_jemput`,
 `ea3_duduk`.
@@ -982,6 +1073,7 @@ teman sebaya selalu DEKAT. Karena itu lobi E1 tidak pernah kosong, dan kertas ti
 | T22 | Judul ending | Baru tampil sesudah adegan ending, tidak di awal H60 |
 | T23 | Empat kombinasi UTS × UAS, dan simpanan lama tanpa catatan UTS | Surat, percakapan, epilog Jumat, dan malam terakhir sesuai cabangnya; simpanan lama seperti semula |
 | T24 | Gagal atau lulus UTS, simpan, muat, lalu gagal UAS | Catatan UTS ikut simpanan; adegan yang sesuai tayang; ending tetap E2 |
+| T25 | Tiap catatan "pilihan yang diingat lagi", dengan dan tanpa catatannya | Barisnya muncul hanya bila ada catatannya; sisa adegan sama persis |
 
 ---
 

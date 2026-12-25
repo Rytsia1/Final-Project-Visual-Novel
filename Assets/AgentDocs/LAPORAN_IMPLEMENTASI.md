@@ -1297,3 +1297,27 @@ Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh
 - **Data Bab 4:** tidak terpengaruh oleh nomor ini; simulator tidak memutar adegan Hari 60. Simulator selalu mencatat `uts_lulus` karena alurnya selalu lewat node 5002, termasuk pada profil yang gagal UTS. Catatan itu hanya memilih teks, jadi kelulusan di laporan tetap dibaca dari hasil hitungan, bukan dari flag ini.
 - **Perlu divalidasi:** kalimat Mandarin baru oleh penutur asli. Surat ke kampus asal, tombol 本人已阅读, dan semester yang tidak diakui adalah asumsi cerita, bukan fakta.
 - **Tes:** keempat kombinasi UTS × UAS, simpanan lama, simpan-muat dengan manager asli sampai judul ending, pengingat MS4 dan XB2, serta urutan seed.
+
+---
+
+## 41. Pilihan Pemain yang Diingat Lagi (25 Desember 2026)
+
+- **Masalah:** dari 398 catatan pilihan, 249 tidak dibaca oleh `condition_expr` mana pun (sebagian kecil dibaca lewat kode), sehingga pemain tidak pernah melihat bekas pilihannya.
+- **Perubahan:** 13 pilihan (26 catatan) dimunculkan lagi lewat 44 baris pendek di epilog, malam terakhir, dan pameran Yang Mei. Naskahnya disetujui Dio. Catatan yang tidak dibaca turun dari 249 menjadi 224; sisanya sengaja dibiarkan sebagai data permainan.
+- **Tidak berubah:** nilai, Guanxi, janji, rumor, aturan ending, dan teks lama. Tanpa catatannya, termasuk pada simpanan lama, setiap adegan sama persis seperti sebelumnya.
+
+| Tempat | Pilihan yang diingat | Node |
+|---|---|---|
+| Pameran Yang Mei (YM3), jalur foto | Berhenti di foto kereta (Hari 6), janji soal foto (YM1) | 18232–18245 |
+| Epilog Edelweiss, tuntas | Jawaban soal permen (Hari 0), minta maaf di tangga (Hari 6) | 19328–19337 |
+| Epilog Haoran | Cara menolak kakak tingkat (LH2), payung (Hari 53) | 19338–19350 |
+| Epilog Yang Mei, tuntas | Buku sketsa yang jatuh (YM1, jalur sketsa) | 19351–19356 |
+| Epilog Xiang Bai | Pesan sesudah UTS (XB1), jawaban soal buku catatan (XB2) | 19357–19370 |
+| Malam terakhir | Telepon keluarga (Hari 48) | 19371–19373 |
+| Ending E2 dan E3 | Ember dan pangsit bibi asrama, kunci 305 (Hari 0) | 19374–19386 |
+
+- **Ikut dibetulkan:** sesudah ember diangkat di Hari 49, bibi asrama "selalu menyapaku lebih dulu", tetapi di E3 dia langsung bertanya "Nama?". Sekarang dia menyapa dulu.
+- **Data:** `st_ms5b_epilog_v1.sql`, `st_ym3_pameran_v1.sql`, dan `game_database.db`. 73 node baru (29 di antaranya percabangan), dan 21 node lama hanya berubah sambungannya.
+- **Data Bab 4:** tidak terpengaruh; baris baru tidak mengubah angka apa pun.
+- **Perlu divalidasi:** 都对吗？, 韭菜鸡蛋。, dan 没有猪油。 oleh penutur asli.
+- **Tes:** setiap baris diuji dengan dan tanpa catatannya, sisa adegannya harus sama persis, dan setiap nama catatan harus benar-benar disetel oleh sebuah opsi. Tes jumlah node MS5B disesuaikan dari 406 ke 465.

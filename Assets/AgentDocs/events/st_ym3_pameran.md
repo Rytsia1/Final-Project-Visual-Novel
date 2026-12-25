@@ -213,6 +213,9 @@ LIN YUE: "你也拍照？你们是朋友？那你有没有她笑的照片？自�
 
 Foto itu ada di kartu memoriku. Tinggal menggeser galeri. Kepalanya terlempar ke belakang, garis cahaya kuning di kedua wajah. Foto terbaik yang kuambil tahun ini.
 
+**[JIKA `d6_galeri_yangmei`]**
+> Sepulang dari Kota Lama, malam itu juga, ibu jariku berhenti di foto ini.
+
 Yang Mei berdiri tiga langkah dari kami, sedang berbicara dengan orang lain. Kalimatnya melambat.
 
 **A. [Buka galeri, tunjukkan]**
@@ -223,6 +226,8 @@ Yang Mei berdiri tiga langkah dari kami, sedang berbicara dengan orang lain. Kal
 > AKU: "Nggak. Maaf. Nggak bisa."
 > Aku mematikan layarnya. Empat orang sudah melihat.
 > Yang Mei tidak mendekat. Dia menyelesaikan kalimatnya dengan orang itu, sampai titik, dan mengangguk, dan mengucapkan terima kasih.
+> **[JIKA `ym1_foto_tanpa_janji`]**
+> > Dulu aku tidak mau berjanji karena tidak tahu apa yang akan kulakukan kalau ada yang memaksa. Lin Yue tidak memaksa. Dia cuma bertanya.
 > `flag: ym3_foto_ditunjukkan`
 > **[JIKA `ym1_foto_janji`]** `flag: ym3_janji_ingkar` · `efek: Guanxi(103) @promise_broken_gx`
 > **[SELAIN ITU]** `efek: Guanxi(103) −4`
@@ -236,6 +241,14 @@ Yang Mei berdiri tiga langkah dari kami, sedang berbicara dengan orang lain. Kal
 > YANG MEI: "Kamu bohong."
 > AKU: "Iya."
 > YANG MEI: "Jelek sekali bohongnya." Dia minum airnya. "Terima kasih."
+> **[JIKA `ym1_foto_hak_dia`]**
+> > YANG MEI: "Kalau aku mau foto itu dihapus, kubilang."
+> > AKU: "Iya."
+> > YANG MEI: "Belum."
+> **[SELAIN ITU, JIKA `ym1_foto_tanpa_janji`]**
+> > YANG MEI: "Kamu tidak pernah berjanji."
+> > AKU: "Tidak."
+> > YANG MEI: "Aku ingat. Makanya dari tadi kuperhatikan."
 > `flag: ym3_foto_bohong`
 > **[JIKA `ym1_foto_janji`]** `flag: ym3_janji_ditepati` · `efek: Guanxi(103) @promise_kept_gx`
 > **[SELAIN ITU]** `efek: Guanxi(103) +1`
@@ -249,6 +262,16 @@ Yang Mei berdiri tiga langkah dari kami, sedang berbicara dengan orang lain. Kal
 > Dia mengatakannya tanpa minta maaf sesudahnya. Kelihatannya dia sendiri menunggu apakah permintaan maaf itu akan keluar.
 > LIN YUE: "哦，好。" *(Ò, hǎo. — "Oh, oke.")*
 > Hanya itu. Lin Yue memotret kertasnya lagi. Lobi tetap berdiri.
+> **[JIKA `ym1_foto_hak_dia` atau `ym1_foto_tanpa_janji`]**
+> > Beberapa menit kemudian Yang Mei lewat di dekatku.
+> **[JIKA `ym1_foto_hak_dia`]**
+> > YANG MEI: "Kalau aku mau foto itu dihapus, kubilang."
+> > AKU: "Iya."
+> > YANG MEI: "Belum."
+> **[SELAIN ITU, JIKA `ym1_foto_tanpa_janji`]**
+> > YANG MEI: "Kamu tidak pernah berjanji."
+> > AKU: "Tidak."
+> > YANG MEI: "Aku ingat. Makanya dari tadi kuperhatikan."
 > `flag: ym3_foto_tanya`
 > **[JIKA `ym1_foto_janji`]** `flag: ym3_janji_ditepati` · `efek: Guanxi(103) @promise_kept_gx`
 > **[SELAIN ITU]** `efek: Guanxi(103) +3`
@@ -553,7 +576,8 @@ Pamerannya sudah selesai hari Minggu. Dua orang sedang menurunkan lembar-lembar 
 **Dibaca dari event lain (hanya varian teks, kecuali yang ditebalkan):** **`ym1_jalur_foto`, `ym1_hapus`** (menentukan
 FOTO / TANPA FOTO), **`ym1_foto_janji`** (menentukan angka), **`ym2_rekam_langkah` / `ym2_rekam_sesudah`** (tepat satu
 harus ada), `ym1_tertawa`, `ym2_ketukan`, `ym2_hitung`, `ms3_bantu_ym`, `ms4_cadangan_dua`, `helped_yang_mei_art`,
-`d6_nama_ucap` / `_tanya` / `_canda` / `_duatangan` / `_perbaiki`.
+`d6_nama_ucap` / `_tanya` / `_canda` / `_duatangan` / `_perbaiki`, `d6_galeri_yangmei`, `ym1_foto_hak_dia`,
+`ym1_foto_tanpa_janji`.
 
 **Eksklusif:** Pilihan 3F dan 3S; Pilihan 5 dan 5X; `ym3_janji_ditepati` dan `ym3_janji_ingkar`.
 
@@ -625,6 +649,7 @@ sendiri di YM1; −10 di antaranya adalah penalti janji standar, bukan angka bar
 | T17 | Semua kombinasi pilihan per jalur | Total sesuai tabel rentang Lampiran B |
 | T18 | H55–56 lewat, `ym2_done` ada | Fallback H57 (Pagi atau Siang); `ym3_missed` |
 | T19 | YM3 selesai, lalu ST-MS5A H58 | Pesan "terbuka satu senti" dan celah pintu muncul |
+| T20 | `d6_galeri_yangmei`, `ym1_foto_hak_dia`, `ym1_foto_tanpa_janji`, dengan dan tanpa catatannya | Barisnya muncul hanya di jalur FOTO dan hanya bila ada catatannya; angka tidak berubah |
 
 ---
 
