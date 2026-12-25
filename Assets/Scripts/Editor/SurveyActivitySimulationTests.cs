@@ -358,6 +358,38 @@ public class SurveyActivitySimulationTests
         Assert.Greater(_cfg.RestRecoverMh, _cfg.LateRecoverMh, "Tidur awal harus memulihkan MH lebih besar daripada begadang.");
     }
 
+    [Test]
+    public void EndOfDay_SleepRecoveryStopsAtCap_AndNeverLowersStats()
+    {
+        int cap = _cfg.SleepRecoverCap;
+        foreach (bool early in new[] { true, false })
+        {
+            foreach (int start in new[] { 10, cap - 1, cap, cap + 1, 100 })
+            {
+                var s = SimState.CreateNewGame(_cfg);
+                s.ph = s.mh = start;
+                s.FindRelation(104).interactedToday = true;
+                var preview = ActivityRules.Resolve(_catalog["PU-01"], s, _cfg);
+                ActivityRules.AdvanceEndOfDay(s, early, _cfg);
+
+                int ph = start + (early ? _cfg.RestRecoverPh : _cfg.LateRecoverPh);
+                int mh = start + (early ? _cfg.RestRecoverMh : _cfg.LateRecoverMh);
+                Assert.AreEqual(System.Math.Max(start, System.Math.Min(cap, ph)), s.ph, $"PH {start}, awal={early}");
+                Assert.AreEqual(System.Math.Max(start, System.Math.Min(cap, mh)), s.mh, $"MH {start}, awal={early}");
+                if (early) Assert.AreEqual(s.ph - start, preview.dPh, $"Pratinjau PU-01 harus sama dengan hasilnya (PH {start})");
+            }
+        }
+
+        // Burnout: pemulihan darurat tidak dibatasi, dan pratinjaunya menampilkan angka darurat itu
+        var b = SimState.CreateNewGame(_cfg);
+        b.ph = 70; b.mh = 0; b.ce = b.at = 50; b.isBurnedOut = true;
+        b.FindRelation(104).interactedToday = true;
+        var pb = ActivityRules.Resolve(_catalog["PU-01"], b, _cfg);
+        ActivityRules.AdvanceEndOfDay(b, true, _cfg);
+        Assert.AreEqual((70 + pb.dPh, pb.dMh, 50 + pb.dEtiq, 50 + pb.dTheory), (b.ph, b.mh, b.ce, b.at), "Pratinjau Burnout");
+        Assert.Greater(b.ph, cap);
+    }
+
     // =====================================================================
     // 9. JANJI Q11 (ditepati di hari ke-3 -> +5; lewat -> -10)
     // =====================================================================
