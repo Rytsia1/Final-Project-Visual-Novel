@@ -89,7 +89,7 @@ Dua puluh tiga orang sudah menjawab 收到. Dua puluh empat.
 > Aku melampirkan fotonya. Terkirim. Satu tanda centang.
 > Dua puluh sembilan orang. Tiga puluh. Centangnya tetap satu.
 > `flag: lh1_pribadi`
-> `efek: Guanxi(102) +1`
+> `efek: Guanxi(102) +1; CE +1`
 
 **C. [Bertanya di grup: "请问是 A302 还是 B302？门口贴的好像是 A302。"]**
 > *(Qǐngwèn shì A302 háishi B302? Ménkǒu tiē de hǎoxiàng shì A302. — "Maaf, A302 atau B302 ya? Yang ditempel di pintu sepertinya A302.")*
@@ -99,7 +99,7 @@ Dua puluh tiga orang sudah menjawab 收到. Dua puluh empat.
 > ZHANG YUE (grup): "等浩然确认吧" *(Děng Hàorán quèrèn ba — "Tunggu konfirmasi Haoran saja.")*
 > Jadi semua orang menunggu Haoran.
 > `flag: lh1_tanya_grup`
-> `efek: Guanxi(102) +1`
+> `efek: Guanxi(102) +1; LP +1`
 
 **D. [Tulis "收到" seperti yang lain. Pasti ada yang sadar.]**
 > 收到.
@@ -223,7 +223,7 @@ Aku melihat pesannya memanjang di layar. Satu paragraf. Dua. *Aku benar-benar mi
 > Dia menghapus paragraf ketiga. Lalu yang kedua, lebih lambat. Yang pertama dia pandangi dulu.
 > > HAORAN (grup): "更正：A302，以门口通知为准。" *(Gēngzhèng: A302, yǐ ménkǒu tōngzhī wéi zhǔn. — "Koreksi: A302, sesuai pengumuman di pintu.")*
 > `flag: lh1_satu_baris`
-> `efek: Guanxi(102) +1`
+> `efek: Guanxi(102) +2`
 
 **B. ["Say we checked it. Both of us."]**
 > HAORAN: "But you found it."
@@ -233,7 +233,7 @@ Aku melihat pesannya memanjang di layar. Satu paragraf. Dua. *Aku benar-benar mi
 > > HAORAN (grup): "感谢 Devano 核对。" *(Gǎnxiè Devano héduì. — "Terima kasih kepada Devano yang memeriksa.")*
 > Dia menambahkan nama orang lain semudah menambahkan titik. Kata maafnya dia simpan di catatan, "just in case".
 > `flag: lh1_nama_devano`
-> `efek: Guanxi(102) +2`
+> `efek: Guanxi(102) +1; CE +1`
 
 **C. [Biarkan dia mengirim semuanya]**
 > Tiga paragraf itu terkirim. Di layarku pesannya memenuhi dua layar penuh, dan nomor ruangannya ada di baris kesebelas.
@@ -347,11 +347,11 @@ Pengumuman ujiannya salah ruangan selama hampir satu hari penuh. Aku melihatnya 
 
 | Titik | Δ Guanxi(Li Haoran) |
 |---|---|
-| Pilihan 1 A / B / C / D | −1 / +1 / +1 / 0 |
+| Pilihan 1 A / B / C / D | −1 / +1 / +1 / 0. B juga CE +1, C juga LP +1 |
 | Pilihan 2 A / B / C | +2 / −1 / +2 |
-| Pilihan 3 A / B / C | +1 / +2 / 0 |
+| Pilihan 3 A / B / C | +2 / +1 / 0. B juga CE +1 |
 
-**Rentang total:** −2 s.d. +5, sama dengan YM1, YM2, dan EA2. Tanpa stat lain, tanpa `tbl_promises`, dan tanpa
+**Rentang total:** −2 s.d. +5, sama dengan YM1, YM2, dan EA2. Tanpa stat lain di luar tabel, tanpa `tbl_promises`, dan tanpa
 `response_code` Q10 (kode itu khusus untuk Laoshi). Kunci config baru: `lh1_min_gx` = 30 (tabel gate bible §4).
 
 **Kenapa Pilihan 1 D tidak dihukum:** ikut menulis 收到 adalah yang dilakukan hampir semua orang, termasuk Wang

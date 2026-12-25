@@ -247,13 +247,13 @@ INSERT INTO tbl_dialogue_options (
 (12002, 12013, 12013, '[Bercanda] "Nyari spot foto sendiri. Soalnya ada yang janji mau nunjukin, tapi nggak muncul-muncul."', 12076, 12076, 104, 5, 0, 0, 'd4_sapa_canda', 'd4_sapa_canda', 1, 1, '', ''),
 (12003, 12013, 12013, '[Balik bertanya] "Kamu sendiri ke mana aja?"', 12079, 12079, 104, 5, 0, 0, 'd4_sapa_tanya', 'd4_sapa_tanya', 1, 1, '', ''),
 (12004, 12021, 12021, '[Kagum] "Serius ranking satu tiap semester? Keren banget!"', 12085, 12085, 103, -2, 0, 0, 'd4_puji_kagum', 'd4_puji_kagum', 1, 1, '', ''),
-(12005, 12021, 12021, '[Bercanda ke Edelweiss] "Kamu ngenalin dia kayak lagi jualan."', 12093, 12093, 103, 3, 0, 0, 'd4_puji_canda', 'd4_puji_canda', 1, 1, '', ''),
-(12006, 12021, 12021, '[Netral] Langsung memperkenalkan diri.', 12098, 12098, 103, 1, 0, 0, 'd4_puji_netral', 'd4_puji_netral', 1, 1, '', ''),
+(12005, 12021, 12021, '[Bercanda ke Edelweiss] "Kamu ngenalin dia kayak lagi jualan."', 12093, 12093, 103, 4, 0, 0, 'd4_puji_canda', 'd4_puji_canda', 1, 1, '', ''),
+(12006, 12021, 12021, '[Netral] Langsung memperkenalkan diri.', 12098, 12098, 103, 1, 1, 0, 'd4_puji_netral', 'd4_puji_netral', 1, 1, '', ''),
 (12007, 12021, 12021, '[Mengalihkan ke minatnya] Tunjuk tas kanvasnya. "Do you paint?"', 12106, 12106, 103, 3, 1, 0, 'd4_puji_alih', 'd4_puji_alih', 1, 1, 'CE >= @gate_d4_ce', ''),
 (12008, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12118, 12118, 103, 2, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE >= @gate_d4_ce', ''),
 (12009, 12025, 12025, '[Bercanda soal buah] Menanggapi soal buah yangmei.', 12122, 12122, 103, -2, 0, 0, 'd4_nama_canda', 'd4_nama_canda', 1, 1, 'CE < @gate_d4_ce', ''),
 (12010, 12025, 12025, '[Tanya artinya] "Why did your parents choose that name?"', 12126, 12126, 103, 3, 0, 0, 'd4_nama_tanya', 'd4_nama_tanya', 1, 1, '', ''),
-(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 2, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= @gate_d4_lp', ''),
+(12011, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12132, 12132, 103, 2, 0, 1, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP >= @gate_d4_lp', ''),
 (12012, 12025, 12025, '[Mengulang namanya] Coba mengucapkan namanya.', 12135, 12135, 103, 1, 0, 0, 'd4_nama_ulang', 'd4_nama_ulang', 1, 1, 'LP < @gate_d4_lp', ''),
 (12013, 12030, 12030, '[Berterima kasih] Terima pujiannya dengan santai.', 12147, 12147, 103, 1, 0, 0, 'd4_pujian_terima', 'd4_pujian_terima', 1, 1, '', ''),
 (12014, 12030, 12030, '[Merendah] Menangkis pujiannya dengan rendah hati.', 12151, 12151, 103, 2, 1, 0, 'd4_pujian_rendah', 'd4_pujian_rendah', 1, 1, '', ''),
@@ -282,3 +282,7 @@ INSERT OR REPLACE INTO tbl_events (
     'Burnout', 0, '', 'PREP_D4; SET_BG:Textures/Backgrounds/bg_minimarket_evening', 'BG_BEDROOM', 1
 );
 
+
+-- Efek yang kolomnya tidak ada di INSERT di atas (LAPORAN 39)
+UPDATE tbl_dialogue_options SET delta_mh = 3 WHERE option_id = 12012;
+UPDATE tbl_dialogue_options SET delta_mh = 3 WHERE option_id = 12013;

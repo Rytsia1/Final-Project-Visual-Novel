@@ -101,8 +101,8 @@ INSERT INTO tbl_dialogue_options (
     target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1301 Salah Menu (node 15207)
-(15201, 15207, 15207, 'Kembali ke kantin', 15208, 15208, 0, 0, 0, 0, 0, 's1301_kembali', 's1301_kembali', 1, 1, '', ''),
-(15202, 15207, 15207, 'Berikan ke tetangga kamar', 15212, 15212, 0, 0, 0, 0, 0, 's1301_tetangga', 's1301_tetangga', 1, 1, '', ''),
+(15201, 15207, 15207, 'Kembali ke kantin', 15208, 15208, 0, 0, 0, 0, 3, 's1301_kembali', 's1301_kembali', 1, 1, '', ''),
+(15202, 15207, 15207, 'Berikan ke tetangga kamar', 15212, 15212, 0, 0, 1, 0, 0, 's1301_tetangga', 's1301_tetangga', 1, 1, '', ''),
 (15203, 15207, 15207, 'Cari tahu kata-katanya', 15218, 15218, 0, 0, 0, 1, 0, 's1301_catat_kata', 's1301_catat_kata', 1, 1, '', ''),
 
 -- Pilihan 1302 Paket Kuaidi (node 15239)
@@ -112,7 +112,7 @@ INSERT INTO tbl_dialogue_options (
 
 -- Pilihan 1303 Gagal di Klinik (node 15268)
 (15261, 15268, 15268, 'Tanya sekali lagi dengan isyarat', 15269, 15269, 0, 0, 1, 0, 0, 's1303_isyarat', 's1303_isyarat', 1, 1, '', ''),
-(15262, 15268, 15268, 'Foto petunjuk obat, terjemahkan di kamar', 15272, 15272, 0, 0, 0, 0, 0, 's1303_foto', 's1303_foto', 1, 1, '', ''),
+(15262, 15268, 15268, 'Foto petunjuk obat, terjemahkan di kamar', 15272, 15272, 0, 0, 0, 1, 0, 's1303_foto', 's1303_foto', 1, 1, '', ''),
 (15263, 15268, 15268, 'Kirim foto ke Edelweiss', 15273, 15273, 104, 0, 0, 0, 0, 's1303_tanya_edelweiss', 's1303_tanya_edelweiss', 1, 1, 'GX:104 >= @companion_min_guanxi', 'RESET_DS:104');
 
 -- ==================== REGISTRASI EVENT 1301-1303 DI tbl_events ====================

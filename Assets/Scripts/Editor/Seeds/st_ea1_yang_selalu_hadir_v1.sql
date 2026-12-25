@@ -82,7 +82,7 @@ INSERT INTO tbl_dialogue_options (
 -- Pilihan 1 — Cara Menawarkan (node 16613)
 (16601, 16613, 16613, '[Tanya terbuka] "Ada yang bisa kubantu?"', 16614, 16614, NULL, 0, 0, 0, 0, '', '', 1, 1, '', '', ''),
 (16602, 16613, 16613, '[Tawarkan bagian yang spesifik] "Dua kardus itu ke lantai tiga, biar aku yang bawa. Kamu duduk dulu."', 16620, 16620, 104, 5, 1, 0, 0, 'ea1_konkret', 'ea1_konkret', 1, 1, '', '', ''),
-(16603, 16613, 16613, '[Isi cangkir dengan air panas, taruh di mejanya, tanpa bicara]', 16640, 16640, 104, 4, 0, 0, 0, 'ea1_tukar', 'ea1_tukar', 1, 1, '', '', ''),
+(16603, 16613, 16613, '[Isi cangkir dengan air panas, taruh di mejanya, tanpa bicara]', 16640, 16640, 104, 4, 0, 0, 3, 'ea1_tukar', 'ea1_tukar', 1, 1, '', '', ''),
 
 -- Pilihan 1b — Setelah "Tidak Usah" (node 16615)
 (16611, 16615, 16615, '[Ulangi, kali ini lebih konkret] "Dua kardus itu, aku yang bawa ke lantai tiga."', 16620, 16620, 104, 5, 1, 0, 0, 'ea1_ulang', 'ea1_ulang', 1, 1, '', '', 'SET_FLAG:ea1_konkret=1'),

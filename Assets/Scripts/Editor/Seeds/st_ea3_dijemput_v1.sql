@@ -153,11 +153,11 @@ INSERT INTO tbl_dialogue_options (
 
 -- Pilihan 4 — Layar yang Menyala (node 16873)
 (16821, 16873, 16873, '[Tidak bertanya. Menggeser botol cuka agar tidak tersenggol]', 16874, 16874, 104, 2, 0, 0, 0, 'ea3_mama_diam', 'ea3_mama_diam', 1, 1, '', '', ''),
-(16822, 16873, 16873, '[Bertanya] "Mama bilang apa?"', 16875, 16875, 104, 0, 0, 0, 0, 'ea3_mama_tanya', 'ea3_mama_tanya', 1, 1, '', '', ''),
+(16822, 16873, 16873, '[Bertanya] "Mama bilang apa?"', 16875, 16875, 104, 0, 0, 0, 3, 'ea3_mama_tanya', 'ea3_mama_tanya', 1, 1, '', '', ''),
 
 -- Pilihan 5 — Tagihan (node 16877)
 (16831, 16877, 16877, '[Berdiri duluan, membayar tanpa menanyakan apa-apa]', 16878, 16878, 104, 3, 0, 0, 0, 'ea3_bayar', 'ea3_bayar', 1, 1, '', '', ''),
-(16832, 16877, 16877, '[Mengeluarkan ponsel bersamaan] "Aku yang bayar."', 16879, 16879, 104, 2, 0, 0, 0, 'ea3_bayar', 'ea3_bayar', 1, 1, '', '', 'SET_FLAG:ea3_rebut=1'),
+(16832, 16877, 16877, '[Mengeluarkan ponsel bersamaan] "Aku yang bayar."', 16879, 16879, 104, 2, 1, 0, 0, 'ea3_bayar', 'ea3_bayar', 1, 1, '', '', 'SET_FLAG:ea3_rebut=1'),
 (16833, 16877, 16877, '[Membiarkan dia membayar]', 16880, 16880, 104, 0, 0, 0, 0, 'ea3_impas', 'ea3_impas', 1, 1, '', '', '');
 
 -- ==================== REGISTRASI EVENT 1512 (ST-EA3) & 1517 (fb_ST-EA3) ====================

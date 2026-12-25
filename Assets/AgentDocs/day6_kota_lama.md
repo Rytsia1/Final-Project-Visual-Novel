@@ -42,14 +42,14 @@ Yang Mei melihatku dan mengangguk kecil.
 
 **B. [Inggris]** "Morning. Sorry, have you been waiting long?"
 > YANG MEI: "Not at all. I arrived a little early. It is a habit."
-> `efek: Guanxi(Yang Mei) +1`
+> `efek: Guanxi(Yang Mei) +1, CE +1`
 > `flag: d6_sapa_inggris`
 
 **C. [Bahasa Indonesia, iseng]** "Pagi, Mei."
 > (Yang Mei berkedip. Lalu, dengan hati-hati, seperti sedang mengangkat sesuatu yang mudah pecah:)
 > YANG MEI: "Pa… gi. Selamat pagi."
 > (Dia kelihatan puas dengan dirinya sendiri, lalu buru-buru menyembunyikannya.)
-> `efek: Guanxi(Yang Mei) +2`
+> `efek: Guanxi(Yang Mei) +3`
 > `flag: d6_sapa_indo`
 
 ### ⤷ GABUNG
@@ -295,7 +295,7 @@ Yang Mei menyeka tangannya dengan tisu, melipat tisu itu jadi persegi kecil, lal
 > **A. [Mengucapkannya]** "Dài… Wén… nuò."
 > > **[LP ≥ 25]** (Nadanya pas. Yang Mei mengangguk sekali, tegas, seperti guru yang tidak mau terlihat terlalu senang.)
 > > **[LP < 25]** (Nada ketiganya meleset jauh. Yang Mei menutup mulut dengan punggung tangan. Edelweiss tidak menutup apa-apa dan tertawa keras.)
-> > `efek: Guanxi(Yang Mei) +3`
+> > `efek: Guanxi(Yang Mei) +3, LP +1`
 > > `flag: d6_nama_ucap`
 >
 > **B. [Bertanya kenapa "janji"]** "Kenapa nuò?"
@@ -415,14 +415,14 @@ Lalu plester di jariku. Dan mulutnya yang terbuka, lalu tertutup lagi.
 > EDELWEISS: "Soalnya kamu kelihatan pengen bisa semuanya sendiri."
 > (Tidak ada nada menuduh di suaranya.)
 > EDELWEISS: "Aku cuma… nggak mau jadi orang yang maksa."
-> `efek: Guanxi(Edelweiss) +3`
+> `efek: Guanxi(Edelweiss) +3, MH +3`
 > `flag: d6_tanya`
 
 **C. [Diam, lalu minta izin memotret]** "Boleh aku foto kamu di situ?"
 > EDELWEISS: "Hah? Jelek ah. Rambutku kena angin."
 > (Tapi dia tidak berdiri. Dia tidak merapikan rambutnya. Dia cuma menoleh ke arah atap-atap, ke arah yang dia lihat dua tahun lalu, dan menunggu.)
 > Aku memotret. Di foto itu dia tidak tersenyum. Satu-satunya, hari ini.
-> `efek: Guanxi(Edelweiss) +4`
+> `efek: Guanxi(Edelweiss) +4, CE +1`
 > `flag: d6_foto_edelweiss`
 
 ### ⤷ GABUNG
@@ -515,14 +515,14 @@ Efek SO-07 per slot (PH −10, MH +15, LP +2, CE +5, Guanxi +10 ke NPC yang ikut
 
 | Pilihan | Guanxi Yang Mei | Guanxi Edelweiss | Lain |
 |---|---|---|---|
-| P1 Mandarin / Inggris / Indonesia | +2 / +1 / +2 | — | LP +1 (Mandarin) |
+| P1 Mandarin / Inggris / Indonesia | +2 / +1 / +3 | — | LP +1 (Mandarin), CE +1 (Inggris) |
 | P2 Angkat kamera / Biarkan | — | — | — |
 | P3 Izin / Diam-diam / Tanpa wajah | +2 / −2 / +1 | — | CE +1 (izin) |
 | P3b Hapus / Simpan (setelah diam-diam) | +2 / 0 | — | CE +1 (hapus) |
 | P4 Bersikeras / Mengalah / Diam | — | +5 (janji) / janji terbuka / janji terbuka | Janji yang lewat batas: −10 di awal Hari 7 |
-| P5 terima: Ucap / Tanya / Canda / Dua tangan | +3 / +3 / +2 / +4 | — | CE +1 (tanya, dua tangan) |
+| P5 terima: Ucap / Tanya / Canda / Dua tangan | +3 / +3 / +2 / +4 | — | LP +1 (ucap), CE +1 (tanya, dua tangan) |
 | P5 tolak: Ungkit / Diam | +4 / 0 | — | — |
-| P6 Maaf / Tanya / Foto | — | +5 / +3 / +4 | — |
+| P6 Maaf / Tanya / Foto | — | +5 / +3 / +4 | MH +3 (tanya), CE +1 (foto) |
 | P7 Galeri | — | — | Flag saja |
 
 **Rentang total dialog:** Yang Mei −2 s.d. +10; Edelweiss +3 s.d. +10. Jauh lebih sempit dari Hari 4 (−20 s.d. +45), jadi tidak menambah masalah balancing.

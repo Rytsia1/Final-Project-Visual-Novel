@@ -160,14 +160,14 @@ INSERT INTO tbl_dialogue_options (
     response_code, condition_expr, action_code
 ) VALUES
 (18301, 18315, 18315, '[Lugas, di grup: kirim foto pintunya. "教室是 A302。这个是去年的。"]', 18316, 18316, 102, -1, 0, 0, 0, 'lh1_koreksi_grup', 'lh1_koreksi_grup', 1, 1, '', '', ''),
-(18302, 18315, 18315, '[Pribadi, ke Haoran: "Hey. I think the list is last year''s. The door says A302."]', 18320, 18320, 102, 1, 0, 0, 0, 'lh1_pribadi', 'lh1_pribadi', 1, 1, '', '', ''),
-(18303, 18315, 18315, '[Bertanya di grup: "请问是 A302 还是 B302？门口贴的好像是 A302。"]', 18322, 18322, 102, 1, 0, 0, 0, 'lh1_tanya_grup', 'lh1_tanya_grup', 1, 1, '', '', ''),
+(18302, 18315, 18315, '[Pribadi, ke Haoran: "Hey. I think the list is last year''s. The door says A302."]', 18320, 18320, 102, 1, 1, 0, 0, 'lh1_pribadi', 'lh1_pribadi', 1, 1, '', '', ''),
+(18303, 18315, 18315, '[Bertanya di grup: "请问是 A302 还是 B302？门口贴的好像是 A302。"]', 18322, 18322, 102, 1, 0, 1, 0, 'lh1_tanya_grup', 'lh1_tanya_grup', 1, 1, '', '', ''),
 (18304, 18315, 18315, '[Tulis "收到" seperti yang lain. Pasti ada yang sadar.]', 18327, 18327, 102, 0, 0, 0, 0, 'lh1_diam', 'lh1_diam', 1, 1, '', '', ''),
 (18305, 18343, 18343, '[Tidak berkata apa-apa. Letakkan ponselku di depannya, fotonya terbuka]', 18344, 18344, 102, 2, 0, 0, 0, 'lh1_tunjuk_foto', 'lh1_tunjuk_foto', 1, 1, '', '', ''),
 (18306, 18343, 18343, '"You posted the wrong room. Again."', 18348, 18348, 102, -1, 0, 0, 0, 'lh1_tegur_keras', 'lh1_tegur_keras', 1, 1, '', '', ''),
 (18307, 18343, 18343, '"Can I borrow you for a sec? Outside."', 18351, 18351, 102, 2, 0, 0, 0, 'lh1_ajak_keluar', 'lh1_ajak_keluar', 1, 1, '', '', ''),
-(18308, 18383, 18383, '"Just the room, man. One line."', 18384, 18384, 102, 1, 0, 0, 0, 'lh1_satu_baris', 'lh1_satu_baris', 1, 1, '', '', ''),
-(18309, 18383, 18383, '"Say we checked it. Both of us."', 18389, 18389, 102, 2, 0, 0, 0, 'lh1_nama_devano', 'lh1_nama_devano', 1, 1, '', '', ''),
+(18308, 18383, 18383, '"Just the room, man. One line."', 18384, 18384, 102, 2, 0, 0, 0, 'lh1_satu_baris', 'lh1_satu_baris', 1, 1, '', '', ''),
+(18309, 18383, 18383, '"Say we checked it. Both of us."', 18389, 18389, 102, 1, 1, 0, 0, 'lh1_nama_devano', 'lh1_nama_devano', 1, 1, '', '', ''),
 (18310, 18383, 18383, '[Biarkan dia mengirim semuanya]', 18395, 18395, 102, 0, 0, 0, 0, 'lh1_maaf_panjang', 'lh1_maaf_panjang', 1, 1, '', '', '');
 
 INSERT OR REPLACE INTO tbl_events (

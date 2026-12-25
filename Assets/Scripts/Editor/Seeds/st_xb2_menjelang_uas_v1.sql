@@ -169,7 +169,7 @@ INSERT INTO tbl_dialogue_options (
 (18902, 18905, 18905, '[Berhenti tiga langkah dari bangku. "老师好。" pelan]', 18909, 18909, 101, 1, 0, 0, 0, 'xb2_sapa_pelan', 'xb2_sapa_pelan', 1, 1, '', '', ''),
 (18903, 18905, 18905, '[Duduk di sebelahnya]', 18910, 18910, 101, -1, 0, 0, 0, 'xb2_duduk_dulu', 'xb2_duduk_dulu', 1, 1, '', '', ''),
 (18904, 18969, 18969, '"Laoshi, yang ini salah. Saya tidak pulang."', 18970, 18970, 101, 2, 0, 0, 0, 'xb2_koreksi', 'xb2_koreksi', 1, 1, '', '', ''),
-(18905, 18969, 18969, '[Tunjuk baris yang paling memalukan. "Bolehkah yang ini tidak dikirim, Laoshi?"]', 18974, 18974, 101, 0, 0, 0, 0, 'xb2_minta_hapus', 'xb2_minta_hapus', 1, 1, '', '', ''),
+(18905, 18969, 18969, '[Tunjuk baris yang paling memalukan. "Bolehkah yang ini tidak dikirim, Laoshi?"]', 18974, 18974, 101, 0, 0, 0, 3, 'xb2_minta_hapus', 'xb2_minta_hapus', 1, 1, '', '', ''),
 (18906, 18969, 18969, '"Semuanya benar, Laoshi."', 18980, 18980, 101, -1, 0, 0, 0, 'xb2_semua_benar', 'xb2_semua_benar', 1, 1, '', '', ''),
 (18907, 18994, 18994, '[Tulis di sebelah baris ketiga: "有。" lalu nama-namanya]', 18995, 18995, 101, 2, 0, 0, 0, 'xb2_ada_nama', 'xb2_ada_nama', 1, 1, '', '', ''),
 (18908, 18994, 18994, '[Tulis di sebelah baris kedua: "想。"]', 19007, 19007, 101, 2, 0, 0, 0, 'xb2_rindu', 'xb2_rindu', 1, 1, '', '', ''),

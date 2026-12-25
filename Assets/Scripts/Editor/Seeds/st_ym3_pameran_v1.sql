@@ -260,7 +260,7 @@ INSERT INTO tbl_dialogue_options (
 (18002, 18026, 18026, '"Boleh kudengar sekali lagi dulu?"', 18031, 18031, 103, 1, 0, 0, 0, 'ym3_suara_boleh', 'ym3_suara_boleh', 1, 1, '', '', ''),
 (18003, 18026, 18026, '"Jangan. Aku nggak mau suaraku ada di sana."', 18036, 18036, 103, 1, 0, 0, 0, 'ym3_suara_tolak', 'ym3_suara_tolak', 1, 1, '', '', ''),
 (18004, 18060, 18060, '"Iya, Laoshi. Dia memang jenius."', 18061, 18061, 103, -2, 0, 0, 0, 'ym3_puji', 'ym3_puji', 1, 1, '', '', ''),
-(18005, 18060, 18060, '"Laoshi, sudah dengar bagian yang di tengah? Berdirinya harus di antara kertasnya."', 18064, 18064, 103, 1, 0, 0, 0, 'ym3_alihkan', 'ym3_alihkan', 1, 1, '', '', ''),
+(18005, 18060, 18060, '"Laoshi, sudah dengar bagian yang di tengah? Berdirinya harus di antara kertasnya."', 18064, 18064, 103, 1, 1, 0, 0, 'ym3_alihkan', 'ym3_alihkan', 1, 1, '', '', ''),
 (18006, 18060, 18060, '[Menoleh padanya, pelan: "Kamu mau aku yang jawab, atau kamu?"]', 18067, 18067, 103, 2, 0, 0, 0, 'ym3_tanya_dia', 'ym3_tanya_dia', 1, 1, '', '', ''),
 (18007, 18079, 18079, '[Buka galeri, tunjukkan]', 18080, 18080, 103, 0, 0, 0, 0, 'ym3_foto_ditunjukkan', 'ym3_foto_ditunjukkan', 1, 1, '', 'FLAG:ym1_foto_janji', 'SET_FLAG:ym3_janji_ingkar=1'),
 (18008, 18079, 18079, '[Buka galeri, tunjukkan]', 18080, 18080, 103, -4, 0, 0, 0, 'ym3_foto_ditunjukkan', 'ym3_foto_ditunjukkan', 1, 1, '', '!FLAG:ym1_foto_janji', ''),

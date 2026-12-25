@@ -182,7 +182,7 @@ TANG LAOSHI: "你是她朋友吧？你说，她是不是天才？" *(Nǐ shì t�
 > Kedua mahasiswa itu menghilang ke arah minuman dengan rasa syukur yang tidak mereka sembunyikan.
 > Yang Mei tidak menoleh kepadaku. Ibu jarinya sudah lepas dari telunjuknya.
 > `flag: ym3_alihkan`
-> `efek: Guanxi(103) +1`
+> `efek: Guanxi(103) +1; CE +1`
 
 **C. [Menoleh padanya, pelan: "Kamu mau aku yang jawab, atau kamu?"]**
 > Dia berkedip. Pertanyaan itu kelihatannya tidak ada di daftar hal yang sudah dia siapkan untuk hari ini.
@@ -564,7 +564,7 @@ harus ada), `ym1_tertawa`, `ym2_ketukan`, `ym2_hitung`, `ms3_bantu_ym`, `ms4_cad
 | Titik | Δ Guanxi(Yang Mei) | Lain |
 |---|---|---|
 | Pilihan 1 A / B / C | +1 / +1 / +1 | Menolak tidak dihukum. Itu inti beat ini |
-| Pilihan 2 A / B / C | −2 / +1 / +2 | — |
+| Pilihan 2 A / B / C | −2 / +1 / +2 | B: CE +1 |
 | Pilihan 3F A / B / C, dengan `ym1_foto_janji` | −10 / +5 / +5 | `@promise_broken_gx` / `@promise_kept_gx`, pola yang sama dengan ST-MS3 |
 | Pilihan 3F A / B / C, tanpa janji | −4 / +1 / +3 | — |
 | Pilihan 3S A / B / C | −2 / 0 / +3 | — |

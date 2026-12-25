@@ -118,9 +118,9 @@ INSERT INTO tbl_dialogue_options (
     target_npc_id, delta_guanxi, delta_etiq, delta_lang, delta_mh, set_flag_key, set_flag_name, set_flag_value, set_flag_val, condition_expr, action_code
 ) VALUES
 -- Pilihan 1: Kalimat Terakhir (node 15032)
-(15001, 15032, 15032, '[Jujur] "Honestly? I got 智学通. That''s it."', 15033, 15033, 102, 3, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
+(15001, 15032, 15032, '[Jujur] "Honestly? I got 智学通. That''s it."', 15033, 15033, 102, 4, 0, 0, 0, 'd8_hr_jujur', 'd8_hr_jujur', 1, 1, '', ''),
 (15002, 15032, 15032, '[Mengangguk] "Yeah, I got it."', 15036, 15036, 102, 0, 0, 0, 0, 'd8_hr_angguk', 'd8_hr_angguk', 1, 1, '', ''),
-(15003, 15032, 15032, '[Mencoba dalam Mandarin] "老师说……周三？" (Lǎoshī shuō… zhōusān?)', 15038, 15038, 102, 4, 0, 0, 0, 'd8_hr_mandarin', 'd8_hr_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
+(15003, 15032, 15032, '[Mencoba dalam Mandarin] "老师说……周三？" (Lǎoshī shuō… zhōusān?)', 15038, 15038, 102, 3, 0, 1, 0, 'd8_hr_mandarin', 'd8_hr_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
 
 -- Pilihan 2: Kancing (node 15048)
 (15011, 15048, 15048, '[Bilang pelan, hanya ke dia] "Hey. Your shirt. It''s off by one button."', 15049, 15049, 102, 3, 1, 0, 0, 'd8_hr_kancing_pelan', 'd8_hr_kancing_pelan', 1, 1, '', ''),

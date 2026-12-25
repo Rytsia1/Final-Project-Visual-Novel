@@ -173,6 +173,7 @@ Aku sampai di bawah, dan naik lagi, dan berhenti di minggu keempat.
 > AKU: "...Tidak, Laoshi."
 > Dia mencoretnya sendiri.
 > `flag: xb2_minta_hapus`
+> `efek: MH +3`
 
 **C. ["Semuanya benar, Laoshi."]**
 > XIANG BAI: "国庆，你回国了？" *(Guóqìng, nǐ huíguó le? — "Hari Nasional, kamu pulang ke negaramu?")*
@@ -340,10 +341,10 @@ tanpa baris pengganti. Baris minggu keempat **selalu** tampil, karena Pilihan 2 
 | Titik | Δ Guanxi(Xiang Bai) |
 |---|---|
 | Pilihan 1 A / B / C | +1 / +1 / −1 |
-| Pilihan 2 A / B / C | +2 / 0 / −1 |
+| Pilihan 2 A / B / C | +2 / 0 / −1. B juga MH +3 |
 | Pilihan 3 A / B / C | +2 / +2 / +2 |
 
-**Rentang total:** 0 s.d. +5. Tanpa stat lain, tanpa `tbl_promises`. Kunci config baru: `xb2_min_gx` = 35 (tabel gate
+**Rentang total:** 0 s.d. +5. Tanpa stat lain di luar tabel, tanpa `tbl_promises`. Kunci config baru: `xb2_min_gx` = 35 (tabel gate
 bible §4).
 
 **Kenapa Pilihan 3 tidak punya jawaban salah:** itu pertanyaan tentang diri pemain, bukan ujian.

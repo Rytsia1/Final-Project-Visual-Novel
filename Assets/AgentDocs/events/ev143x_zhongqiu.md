@@ -96,6 +96,7 @@ YANG MEI: "I made too many. Edelweiss already has six. Please, take these."
 > YANG MEI: "Yes. Lard. My grandmother always uses— I did not think. I am so sorry. We ate at the halal noodle place together, and I still—"
 > Kalimatnya pecah tiga kali. Tutup kaleng di tangannya miring, dan dua kue hampir tergelincir. Gadis yang berdiri setegak foto di gerbang kota lama sedang kehilangan pegangan di lobi asrama laki-laki.
 > `flag: zq_tanya_minyak`
+> `efek: LP +1`
 > *(→ P2 versi langsung)*
 
 ### ADEGAN 2 — KAMAR
@@ -275,6 +276,7 @@ Lantai asrama sepi. Kamar-kamar di kiri dan kananku gelap. Yang tidak pulang kam
 | Event | Opsi | Efek |
 |---|---|---|
 | 1431 V1 | P1-A Terima dua tangan | CE +1 |
+| 1431 V1 | P1-C Tanya minyaknya | LP +1 |
 | 1431 V1 | P2-A Jujur + tawaran | `DECLINE_SOFT_PROMISE` ke 103 (janji) |
 | 1431 V1 | P2-B Jujur singkat | `DECLINE_BLUNT` ke 103 |
 | 1431 V1 | P2-C Iyakan | `DECLINE_PUBLIC_YES` ke 103 |

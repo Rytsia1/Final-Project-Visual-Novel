@@ -171,14 +171,14 @@ INSERT INTO tbl_dialogue_options (
     response_code, condition_expr, action_code
 ) VALUES
 (18501, 18522, 18522, '"Give me one. Which one''s the smallest?"', 18523, 18523, 102, 1, 0, 0, 0, 'lh2_minta_satu', 'lh2_minta_satu', 1, 1, '', '', ''),
-(18502, 18522, 18522, '[Taruh kantong baozi di atas papan ketiknya]', 18525, 18525, 102, 1, 0, 0, 0, 'lh2_baozi', 'lh2_baozi', 1, 1, '', '', ''),
+(18502, 18522, 18522, '[Taruh kantong baozi di atas papan ketiknya]', 18525, 18525, 102, 1, 0, 0, 3, 'lh2_baozi', 'lh2_baozi', 1, 1, '', '', ''),
 (18503, 18522, 18522, '"Which one of these is yours?"', 18529, 18529, 102, 2, 0, 0, 0, 'lh2_punya_siapa', 'lh2_punya_siapa', 1, 1, '', '', ''),
 (18504, 18546, 18546, '[Lugas: "不行，来不及。"]', 18547, 18547, 102, 0, 0, 0, 0, 'lh2_lugas', 'lh2_lugas', 1, 1, '', '', ''),
 (18505, 18546, 18546, '[Halus, dengan pengganti: "学长，今晚来不及。周末可以吗？"]', 18553, 18553, 102, 2, 0, 0, 0, 'lh2_halus', 'lh2_halus', 1, 1, '', '', ''),
 (18506, 18546, 18546, '"Don''t answer. Not tonight."', 18559, 18559, 102, 0, 0, 0, 0, 'lh2_jangan_jawab', 'lh2_jangan_jawab', 1, 1, '', '', ''),
 (18507, 18546, 18546, '"I''ll do it. Send me the module."', 18564, 18564, 102, 2, 0, 0, 0, 'lh2_tidak_pertama', 'lh2_tidak_pertama', 1, 1, '', '', ''),
 (18508, 18619, 18619, '[Balik ponselnya, layar ke bawah]', 18620, 18620, 102, 1, 0, 0, 0, 'lh2_balik_ponsel', 'lh2_balik_ponsel', 1, 1, '', '', ''),
-(18509, 18619, 18619, '[Bangunkan dia, pelan]', 18622, 18622, 102, 0, 0, 0, 0, 'lh2_bangunkan', 'lh2_bangunkan', 1, 1, '', '', ''),
+(18509, 18619, 18619, '[Bangunkan dia, pelan]', 18622, 18622, 102, 0, 1, 0, 0, 'lh2_bangunkan', 'lh2_bangunkan', 1, 1, '', '', ''),
 (18510, 18619, 18619, '[Balas dari ponselnya: "明天。" ("Besok.")]', 18626, 18626, 102, -1, 0, 0, 0, 'lh2_balas_untuknya', 'lh2_balas_untuknya', 1, 1, '', '', '');
 
 INSERT OR REPLACE INTO tbl_events (

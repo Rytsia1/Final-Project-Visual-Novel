@@ -193,7 +193,7 @@ INSERT INTO tbl_dialogue_options (
 (17609, 17717, 17717, '"Ini bagus. Kamu harus tunjukkan ke orang-orang."', 17729, 17729, 103, -1, 0, 0, 0, 'ym1_sketsa_tutup', 'ym1_sketsa_tutup', 1, 1, '', '', 'SET_FLAG:ym1_tertawa=1; SET_FLAG:ym1_jalur_sketsa=1'),
 (17610, 17742, 17742, '"Boleh aku ke sini lagi?"', 17743, 17743, 103, 1, 0, 0, 0, 'ym1_minta', 'ym1_minta', 1, 1, '', '', ''),
 (17611, 17742, 17742, '[Mengangguk, mengambil tas, pergi]', 17746, 17746, 103, 0, 0, 0, 0, 'ym1_pamit_diam', 'ym1_pamit_diam', 1, 1, '', '', ''),
-(17612, 17742, 17742, '"Aku tidak akan mampir lagi, kecuali kamu yang minta."', 17748, 17748, 103, 0, 0, 0, 0, 'ym1_mundur', 'ym1_mundur', 1, 1, '', '', '');
+(17612, 17742, 17742, '"Aku tidak akan mampir lagi, kecuali kamu yang minta."', 17748, 17748, 103, 0, 1, 0, 0, 'ym1_mundur', 'ym1_mundur', 1, 1, '', '', '');
 
 INSERT OR REPLACE INTO tbl_events (
     event_id, event_title, npc_id, min_day, max_day, time_block, day_type,

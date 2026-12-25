@@ -95,7 +95,7 @@ INSERT INTO tbl_dialogue_options (
 (16713, 16717, 16717, '["Oke."]', 16750, 16750, 104, 1, 0, 0, 0, 'ea2_pergi', 'ea2_pergi', 1, 1, '', '', ''),
 
 -- Pilihan 2 — Yang Tidak Bisa Dibaca (node 16734)
-(16721, 16734, 16734, '[Jujur] "Aku juga nggak bisa baca. Aku bahkan belum bisa baca kamu."', 16735, 16735, 104, 3, 0, 0, 0, 'ea2_jujur', 'ea2_jujur', 1, 1, '', '', ''),
+(16721, 16734, 16734, '[Jujur] "Aku juga nggak bisa baca. Aku bahkan belum bisa baca kamu."', 16735, 16735, 104, 3, 0, 0, 3, 'ea2_jujur', 'ea2_jujur', 1, 1, '', '', ''),
 (16722, 16734, 16734, '[Meyakinkan] "Mama kamu pasti pengen kamu pulang. Beneran."', 16736, 16736, 104, 0, 0, 0, 0, 'ea2_yakinkan', 'ea2_yakinkan', 1, 1, '', '', ''),
 (16723, 16734, 16734, '[Bertanya] "Kamu maunya Mama bilang apa?"', 16737, 16737, 104, 4, 0, 0, 0, 'ea2_tanya_maunya', 'ea2_tanya_maunya', 1, 1, '', '', '');
 

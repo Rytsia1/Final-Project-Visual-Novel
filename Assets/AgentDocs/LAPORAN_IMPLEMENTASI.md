@@ -1241,3 +1241,34 @@ Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh
 
 - **Yang belum selesai:** pemain yang selalu tidur awal masih bisa mencapai E1. Biayanya ada di nilai UTS (57 dibanding 77) dan Bahasa (22 dibanding 32), dan keduanya belum memengaruhi ending.
 - **Tes:** satu tes baru (batas 89/90/91, awal dan larut, pratinjau sama dengan hasil, Burnout). Play Mode: pratinjau, pemulihan, dan satu malam penuh sampai pagi berikutnya.
+
+---
+
+## 39. Pilihan Dialog yang Jawabannya Terlalu Jelas (25 Desember 2026)
+
+- **Masalah:** dari 68 titik pilihan aktif yang jawabannya berbeda angka, 47 hanya punya satu jawaban yang tidak kalah di angka mana pun.
+- **Perubahan:** angka 32 jawaban di 23 titik. Tidak ada teks, syarat, flag, kunci config, atau aturan ending yang berubah, dan tidak ada hukuman baru.
+- **Pola:** Guanxi untuk jawaban yang paling mengakrabkan, Etika +1 untuk yang menjaga muka atau menghormati batas, Bahasa +1 untuk yang memakai atau mempelajari Mandarin, Mental +3 untuk yang melegakan.
+
+| Titik pilihan | Sebelum | Sesudah |
+|---|---|---|
+| Hanya satu jawaban terbaik | 47 | 27 |
+| Dua jawaban atau lebih sama-sama terbaik | 16 | 15 |
+| Setiap jawaban punya kelebihan sendiri | 5 | 26 |
+
+- **27 yang dibiarkan** adalah pelajaran adegan (misalnya tidak membantah dosen di depan umum), punya akibat di luar angka (janji, cabang berikutnya), atau hadiah pilihan sebelumnya. Dua di antaranya (15032, 15566) hanya begitu bila Bahasa pemain belum cukup untuk melihat opsi Mandarin.
+- **Dibatalkan setelah dicek ke naskah:** memindahkan Etika ke jawaban "pergi" di EA2 (naskah menyebut menemani sebagai jawaban yang benar), dan Fisik −5 untuk membawa kardus di EA1 (kardusnya kecil dan mereka naik lift).
+- **Cara menghitung:** hanya angka langsung di opsi, akibat `response_code`, `ADD_GX`, dan stok camilan. Waktu, janji, dan akibat tertunda tidak dihitung.
+- **Data:** 14 seed dan `game_database.db`. `delta_mh` dan `delta_theory` di seed Hari 4, Hari 6, dan XB1 ditulis sebagai `UPDATE` di akhir berkas karena kolomnya tidak ada di `INSERT`-nya. Tabel efek di 14 naskah event sudah disesuaikan.
+- **Simulasi 60 hari** (salinan simulator, bukan ekspor resmi): kelulusan UTS/UAS dan ending ketujuh profil tetap.
+
+| Profil | Bahasa | Teori/Praktik UTS |
+|---|---|---|
+| Balanced | 32 → 34 | 58/55 → 59/57 |
+| CasualBalanced | 38 → 38 | 58/55 → 59/57 |
+| Penyendiri | 30 → 30 | 77/83 → 82/77 |
+| PureAcademic | 55 → 53 | 86/87 → 86/84 |
+| PureSocial | 33 → 34 | 11/31 → 11/31 |
+
+- **Perlu diperhatikan:** Brain Fog PureSocial naik dari 4 ke 5 hari, tepat di batas target. **Data Bab 4 belum diekspor ulang**, jadi `Analytics/2026-12-25-batas-tidur/` belum mencerminkan perubahan ini.
+- **Tes:** `KeseimbanganPilihanTests` gagal bila ada titik baru dengan satu jawaban terbaik di luar daftar yang disengaja. Dua tes lama disesuaikan (jalur penuh Hari 6 dan kombinasi LH1).

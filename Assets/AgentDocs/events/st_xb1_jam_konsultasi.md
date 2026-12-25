@@ -133,14 +133,14 @@ Kepalaku sudah mulai turun sebelum aku memutuskan apa pun. Leherku melakukannya 
 > XIANG BAI: "这里。" *(Zhèlǐ. — "Di sini.")*
 > Dia mengulangi langkah itu, dan sekarang kecepatannya separuh. Dia tidak mengulangi yang lain. Rupanya selama ini kecepatannya bisa diubah, asal ada yang memberi tahu di mana.
 > `flag: xb1_tanya_langkah`
-> `efek: Guanxi(101) +2`
+> `efek: Guanxi(101) +2; AT +1`
 
 **C. ["Maaf, Laoshi. Saya tertinggal hampir dari awal."]**
 > Kalimat itu terdengar jauh lebih buruk di ruangan daripada di kepalaku.
 > XIANG BAI: "从哪一句开始？" *(Cóng nǎ yí jù kāishǐ? — "Dari kalimat yang mana?")*
 > Dia menanyakannya seperti menanyakan nomor halaman. Aku mencari kalimat itu. Ada. Ternyata bukan dari awal.
 > `flag: xb1_dari_awal`
-> `efek: Guanxi(101) +1`
+> `efek: Guanxi(101) +1; MH +3`
 
 ### ⤷ GABUNG
 
@@ -209,7 +209,7 @@ Di lorong pintu yang sama berayun terbuka lagi. Engselnya berderit, mengumpulkan
 > Dia melihat salinanku. Rapi sekali. Terlalu rapi untuk orang yang tidak sedang menunggu.
 > Dia tidak mengatakan apa-apa tentang itu.
 > `flag: xb1_tidak_lihat`
-> `efek: Guanxi(101) +1`
+> `efek: Guanxi(101) +1; CE +1`
 
 ### ⤷ GABUNG
 
@@ -294,10 +294,10 @@ kosong, Adegan 2 langsung ke sapaan), LP, serta AT dan AP untuk satu baris nilai
 | Titik | Δ Guanxi(Xiang Bai) |
 |---|---|
 | Pilihan 1 A / B / C | +1 / +1 / −1 |
-| Pilihan 2 A / B / C | −1 / +2 / +1 |
-| Pilihan 3 A / B / C | +2 / 0 / +1 |
+| Pilihan 2 A / B / C | −1 / +2 / +1. B juga AT +1, C juga MH +3 |
+| Pilihan 3 A / B / C | +2 / 0 / +1. C juga CE +1 |
 
-**Rentang total:** −2 s.d. +5. Tanpa stat lain, tanpa `tbl_promises`. Kunci config baru: `xb1_min_gx` = 20 (tabel gate
+**Rentang total:** −2 s.d. +5. Tanpa stat lain di luar tabel, tanpa `tbl_promises`. Kunci config baru: `xb1_min_gx` = 20 (tabel gate
 bible §4).
 
 **Pesan di Pilihan 1 memakai teks tetap**, bukan penyusun pesan Tongxin, supaya penalti Q10 tidak dihitung dua kali

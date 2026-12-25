@@ -406,7 +406,7 @@ Mangkuknya kosong sampai ke dasar.
 **B. [Bertanya]** "Mama bilang apa?"
 > EDELWEISS (menarik ponselnya ke pangkuan): "Rahasia."
 > Dia tersenyum, kecil dan jujur, bukan senyum grup. Aku tidak menanyakannya lagi.
-> `efek: Guanxi(Edelweiss) 0`
+> `efek: Guanxi(Edelweiss) 0; MH +3`
 > `flag: ea3_mama_tanya`
 
 ### ⤷ GABUNG
@@ -434,7 +434,7 @@ Dia mengangkat ponselnya dengan satu tangan, ke arah kode QR yang ditempel di di
 > AKU: "Aku yang jemput."
 > Dia berhenti di tengah dorongannya. Menatap kode QR. Menatapku. Melepaskan lenganku.
 > EDELWEISS: "…Dua kali. Aku kalah."
-> `efek: Guanxi(Edelweiss) +2`
+> `efek: Guanxi(Edelweiss) +2; CE +1`
 > `flag: ea3_bayar`, `flag: ea3_rebut`
 
 **C. [Membiarkan dia membayar]**
@@ -598,8 +598,8 @@ diserap oleh EA2.
 | Pilihan 3 / 3b C (duduk) | +3 | — |
 | Pilihan 3 / 3b D (pulang; hanya jika `ea2_tanya_maunya`) | +5 | — |
 | Setelah Pilihan 3 A (`ea3_tawar_dulu`) | −1 | bobot satu kali, di atas B/C/D |
-| Pilihan 4 A (diam) / B (tanya) | +2 / 0 | — |
-| Pilihan 5 A (bayar duluan) / B (rebut) / C (biarkan) | +3 / +2 / 0 | — |
+| Pilihan 4 A (diam) / B (tanya) | +2 / 0 | B: MH +3 |
+| Pilihan 5 A (bayar duluan) / B (rebut) / C (biarkan) | +3 / +2 / 0 | B: CE +1 |
 
 **Rentang total dialog jalur datang:** +2 s.d. +10. Terendah: C duduk (+3), 3A lalu duduk (−1), Mama B (0), bayar C
 (0) = +2. Tertinggi: D pulang (+5), Mama A (+2), bayar A (+3) = +10; tanpa `ea2_tanya_maunya` tertinggi = +9

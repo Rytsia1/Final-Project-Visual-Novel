@@ -18,7 +18,7 @@ public class Fase7vStLh1LiHaoranBvaTests : ArcBvaTestBase
     {
         { 18301, -1 }, { 18302, 1 }, { 18303, 1 }, { 18304, 0 },
         { 18305, 2 }, { 18306, -1 }, { 18307, 2 },
-        { 18308, 1 }, { 18309, 2 }, { 18310, 0 }
+        { 18308, 2 }, { 18309, 1 }, { 18310, 0 }
     };
 
     private SimEventRuntime Eligible(SimEventDataset ds, params string[] flags) =>

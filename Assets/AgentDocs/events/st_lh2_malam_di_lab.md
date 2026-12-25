@@ -101,7 +101,7 @@ Satu jam lewat. Dia berpindah dari jendela kiri ke tengah, ke kanan, ke kiri lag
 > HAORAN: "You just wrote 'gggggggg' in a senior's code."
 > Dia sudah menghabiskan yang pertama sebelum selesai menghapusnya.
 > `flag: lh2_baozi`
-> `efek: Guanxi(102) +1`
+> `efek: Guanxi(102) +1; MH +3`
 
 **C. ["Which one of these is yours?"]**
 > HAORAN: "What, like, my part?"
@@ -297,6 +297,7 @@ Layarnya terang di ruangan yang gelap. Dia menggerakkan bahu.
 > Dia membuka satu mata, membaca layarnya, dan memikirkannya lebih lama dari yang kukira sanggup dia lakukan pada jam itu.
 > HAORAN: "Tomorrow," katanya kepada ponsel itu, dan tidur lagi.
 > `flag: lh2_bangunkan`
+> `efek: CE +1`
 
 **C. [Balas dari ponselnya: "明天。" ("Besok.")]**
 > Ponselnya tidak dikunci. Tentu saja tidak dikunci. Satu kata, terkirim, selesai.
@@ -373,11 +374,11 @@ Lampu lab masih menyala. Dari kaca pintunya aku melihat Haoran di depan dua laya
 
 | Titik | Δ Guanxi(Li Haoran) |
 |---|---|
-| Pilihan 1 A / B / C | +1 / +1 / +2 |
+| Pilihan 1 A / B / C | +1 / +1 / +2. B juga MH +3 |
 | Pilihan 2 A / B / C / D | 0 / +2 / 0 / +2 |
-| Pilihan 3 A / B / C | +1 / 0 / −1 |
+| Pilihan 3 A / B / C | +1 / 0 / −1. B juga CE +1 |
 
-**Rentang total:** 0 s.d. +5. Tanpa stat lain dan tanpa `tbl_promises`. Kunci config baru: `lh2_min_gx` = 45 (tabel
+**Rentang total:** 0 s.d. +5. Tanpa stat lain di luar tabel dan tanpa `tbl_promises`. Kunci config baru: `lh2_min_gx` = 45 (tabel
 gate bible §4).
 
 **Kenapa Pilihan 2 A tidak dihukum:** menolak dengan lugas dipilih 28% responden dan tidak salah. Yang membuat

@@ -376,6 +376,7 @@ Aku berdiri. Kursi lipatnya berderit di lantai.
 > AKU: "Aku tidak akan mampir lagi, kecuali kamu yang minta."
 > YANG MEI: "Aku tidak bilang begitu." Dia terdengar sedikit terganggu, tapi bukan kepadaku. "Kamu bisa ke sini lagi." Jeda. "Kalau minta dulu."
 > `flag: ym1_mundur`
+> `efek: CE +1`
 
 ### ⤷ GABUNG
 
@@ -464,11 +465,11 @@ pemain yang melewati Hari 6 tanpa kedua flag tetap mendapat adegan utuh. Pintu h
 | Jalur sketsa, Pilihan 1S B (menunggu ia yang membuka) | +4 | — |
 | Jalur sketsa, Pilihan 1S C (memuji dan menyuruh menunjukkan) | −1 | halaman ditutup |
 | Pilihan 3 A (bertanya boleh datang lagi) | +1 | — |
-| Pilihan 3 B / C | 0 | — |
+| Pilihan 3 B / C | 0 | C: CE +1 |
 
 **Rentang total dialog:** jalur foto −2 s.d. +5 (1 C + 2 B + 3 A); jalur sketsa −1 s.d. +5 (1S B + 3 A). Selaras dengan
 EA1 (+1 s.d. +5), EA2 (−2 s.d. +5), dan Hari 6 (−2 s.d. +10), dan jauh di bawah satu aktivitas penuh (SO-01: +10).
-Penalti terbesar (−2) hanya pada keputusan yang mengambil pilihan dari tangannya sebelum ia sempat memilih. Tidak ada
+Penalti terbesar (−2) hanya pada keputusan yang mengambil pilihan dari tangannya sebelum ia sempat memilih. Selain CE di Pilihan 3 C, tidak ada
 stat lain yang berubah. Tidak ada kunci config baru selain `ym1_min_gx` (= 30, tabel gate bible §4).
 
 **Janji tidak dicatat di `tbl_promises`.** Tabel itu bertenggat tiga hari (`SET_PROMISE_DEADLINE`). Janji foto

@@ -119,10 +119,10 @@ INSERT INTO tbl_dialogue_options (
 (18703, 18706, 18706, '[Kirim: "老师在吗？"]', 18711, 18711, 101, -1, 0, 0, 0, 'xb1_zaima', 'xb1_zaima', 1, 1, '', '', ''),
 (18704, 18730, 18730, '"懂了，谢谢老师。"', 18731, 18731, 101, -1, 0, 0, 0, 'xb1_pura_paham', 'xb1_pura_paham', 1, 1, '', '', ''),
 (18705, 18730, 18730, '"Langkah kedua ke ketiga, Laoshi. Kenapa syaratnya berubah?"', 18737, 18737, 101, 2, 0, 0, 0, 'xb1_tanya_langkah', 'xb1_tanya_langkah', 1, 1, '', '', ''),
-(18706, 18730, 18730, '"Maaf, Laoshi. Saya tertinggal hampir dari awal."', 18740, 18740, 101, 1, 0, 0, 0, 'xb1_dari_awal', 'xb1_dari_awal', 1, 1, '', '', ''),
+(18706, 18730, 18730, '"Maaf, Laoshi. Saya tertinggal hampir dari awal."', 18740, 18740, 101, 1, 0, 0, 3, 'xb1_dari_awal', 'xb1_dari_awal', 1, 1, '', '', ''),
 (18707, 18762, 18762, '[Berdiri, keluar, tahan pintu itu sebelum membanting lagi]', 18763, 18763, 101, 2, 0, 0, 0, 'xb1_tutup_pintu', 'xb1_tutup_pintu', 1, 1, '', '', ''),
 (18708, 18762, 18762, '"Laoshi, Anda tidak apa-apa?"', 18768, 18768, 101, 0, 0, 0, 0, 'xb1_tanya_kabar', 'xb1_tanya_kabar', 1, 1, '', '', ''),
-(18709, 18762, 18762, '[Tidak melihat apa-apa. Terus menulis]', 18771, 18771, 101, 1, 0, 0, 0, 'xb1_tidak_lihat', 'xb1_tidak_lihat', 1, 1, '', '', '');
+(18709, 18762, 18762, '[Tidak melihat apa-apa. Terus menulis]', 18771, 18771, 101, 1, 1, 0, 0, 'xb1_tidak_lihat', 'xb1_tidak_lihat', 1, 1, '', '', '');
 
 INSERT OR REPLACE INTO tbl_events (
     event_id, event_title, npc_id, min_day, max_day, time_block, day_type,
@@ -134,3 +134,6 @@ INSERT OR REPLACE INTO tbl_events (
 ) VALUES
 (1542, 'ST-XB1: Jam Konsultasi', 101, 31, 33, 'Siang', 'Any', 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 60, 18700, 0, 0, 0, 0, 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, 'Burnout', 0, '(DAY >= 31 && DAY <= 33) && KNOWN:101 && GX:101 >= @xb1_min_gx && RUMOR < 2 && LN:101 < 40 && MH >= @withdrawn_mh_below && PRESENT:101', '', 'SET_FLAG:xb1_done=1; SET_FLAG:xb1_pensil=1; CONSUME_SLOT_ON_COMPLETE', 1),
 (1547, 'fb_ST-XB1: Jam Konsultasi (Terlewat)', 101, 33, 34, 'Any', 'Any', 0, 0, 0, 100, 0, 100, 0, 0, 0, 0, 0, NULL, NULL, 1, 55, 18890, 0, 0, 0, 0, 'BLOCK_START', '', 'ONCE', 0, NULL, NULL, NULL, 0, 'KNOWN:101 && !FLAG:xb1_done && !FLAG:xb1_missed && !DONE:1542 && ((DAY == 33 && BLOCK:Malam) || (DAY == 34 && !BLOCK:Malam))', '', 'SET_FLAG:xb1_missed=1', 1);
+
+-- Efek yang kolomnya tidak ada di INSERT di atas (LAPORAN 39)
+UPDATE tbl_dialogue_options SET delta_theory = 1 WHERE option_id = 18705;

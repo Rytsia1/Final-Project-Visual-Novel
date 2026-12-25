@@ -134,7 +134,7 @@ INSERT INTO tbl_dialogue_options (
 -- 1431 P1 (node 15566)
 (15561, 15566, 15566, '[Terima dengan dua tangan]', 15567, 15567, 103, 0, 1, 0, 0, 'zq_terima', 'zq_terima', 1, 1, '', '', ''),
 (15562, 15566, 15566, '[Tanya isinya] "What''s inside? Is there any pork?"', 15569, 15569, 103, 0, 0, 0, 0, 'zq_tanya_isi', 'zq_tanya_isi', 1, 1, '', '', ''),
-(15563, 15566, 15566, '[Tanya soal minyaknya] "皮里……有猪油吗？"', 15572, 15572, 103, 0, 0, 0, 0, 'zq_tanya_minyak', 'zq_tanya_minyak', 1, 1, '', 'LP >= @lp_tier1 || FLAG:s1301_catat_kata', ''),
+(15563, 15566, 15566, '[Tanya soal minyaknya] "皮里……有猪油吗？"', 15572, 15572, 103, 0, 0, 1, 0, 'zq_tanya_minyak', 'zq_tanya_minyak', 1, 1, '', 'LP >= @lp_tier1 || FLAG:s1301_catat_kata', ''),
 
 -- 1431 P2-tahu (node 15586)
 (15571, 15586, 15586, '[Tanya Yang Mei lewat Tongxin] "Thank you again! Can I ask what the crust is made of?"', 15587, 15587, 103, 0, 0, 0, 0, 'zq_tahu_minyak', 'zq_tahu_minyak', 1, 1, '', '', ''),

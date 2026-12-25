@@ -214,7 +214,7 @@ EDELWEISS: "Aku nggak bisa baca yang ini."
 > Dia tertawa, pendek, tanpa suara.
 > EDELWEISS: "Jujur banget."
 > EDELWEISS: "Semua orang bakal bilang 'pasti beneran kok'. Kamu nggak."
-> `efek: Guanxi(Edelweiss) +3`
+> `efek: Guanxi(Edelweiss) +3; MH +3`
 > `flag: ea2_jujur`
 
 **B. [Meyakinkan]** "Mama kamu pasti pengen kamu pulang. Beneran."
@@ -354,7 +354,7 @@ tanpa membaca flag-nya.
 | Pilihan 1b A (desak) | −2 | — |
 | Pilihan 1 B / 1b B (duduk) | +1 | CE +1 |
 | Pilihan 1 C / 1b C (pergi) | +1 | — |
-| Pilihan 2 A (jujur) | +3 | total jalur duduk +4 |
+| Pilihan 2 A (jujur) | +3 | MH +3; total jalur duduk +4 |
 | Pilihan 2 B (meyakinkan) | 0 | total jalur duduk +1 |
 | Pilihan 2 C (bertanya) | +4 | total jalur duduk +5 |
 
@@ -394,7 +394,7 @@ Tidak ada kunci config baru selain `ea2_min_gx` (= 45, dari tabel gate bible §4
 | T11 | Pilihan 1 B | `ea2_duduk` set; Guanxi +1; CE +1; Adegan 2B tanpa baris `ea2_berhenti` |
 | T12 | Pilihan 1 A lalu 1b B | `ea2_duduk` dan `ea2_berhenti` set; total sama dengan T11; baris "melirik" muncul |
 | T13 | Pilihan 1 C, atau 1 A lalu 1b C | `ea2_pergi` set; Guanxi +1 |
-| T14 | Pilihan 2 A / B / C | Guanxi +3 / 0 / +4 (total jalur +4 / +1 / +5); flag berbeda |
+| T14 | Pilihan 2 A / B / C | Guanxi +3 / 0 / +4 (total jalur +4 / +1 / +5); MH +3 pada A; flag berbeda |
 | T15 | `ea1_tanya_mama` vs `ea1_biarkan_mama` | Dua baris pembuka berbeda; alur sama |
 | T16 | `ea1_tukar` vs tidak | Gelas air panas dan dialog "belum impas" hanya ada pada yang pertama |
 | T17 | `ea1_konkret` atau `ea1_ulang` pada Pilihan 1 A | Baris "engsel" muncul; tidak ada perbedaan alur |

@@ -49,6 +49,7 @@ Aku menutup kotaknya lagi pelan-pelan, seperti isinya bisa berubah kalau aku tid
 > PENJUAL: "哦！红烧肉！不好意思。" *(Ó! Hóngshāoròu! Bù hǎoyìsi. — "Oh! Babi kecap! Maaf.")*
 > Dia mengambil kotakku dan menyendokkan ayam ke kotak baru. Porsinya lebih banyak daripada yang pertama.
 > `flag: s1301_kembali`
+> `efek: MH +3`
 
 **B. [Berikan ke tetangga kamar]**
 > Pintu kamar sebelah terbuka. Penghuninya sedang menggoreng sesuatu di kompor listrik kecil yang mungkin tidak boleh ada di asrama.
@@ -58,6 +59,7 @@ Aku menutup kotaknya lagi pelan-pelan, seperti isinya bisa berubah kalau aku tid
 > TETANGGA: "红烧肉！谢谢谢谢！"
 > Dia tidak bertanya kenapa. Aku tidak menjelaskan.
 > `flag: s1301_tetangga`
+> `efek: CE +1`
 
 **C. [Cari tahu kata-katanya]**
 > Aku membuka foto papan menu yang kuambil waktu antre, lalu memasukkan hanzinya ke aplikasi terjemahan satu per satu.
@@ -173,6 +175,7 @@ Di kotak obat tertulis 一日三次，一次两片. Aku mengenali 一, 三, 两.
 **B. [Foto petunjuk obat, terjemahkan di kamar]**
 > Di kamar, aplikasi terjemahan membaca kotaknya dengan benar: *tiga kali sehari, sekali dua tablet.* Kertas resepnya tidak terbaca sama sekali.
 > `flag: s1303_foto`
+> `efek: LP +1`
 
 **[JIKA GX:104 ≥ @companion_min_guanxi]**
 **C. [Kirim foto ke Edelweiss]**
@@ -201,9 +204,12 @@ Di kotak obat tertulis 一日三次，一次两片. Aku mengenali 一, 三, 两.
 
 | Event | Opsi | Efek |
 |---|---|---|
+| 1301 | A Kembali ke kantin | MH +3 |
+| 1301 | B Berikan ke tetangga | CE +1 |
 | 1301 | C Cari kata | LP +1 |
 | 1302 | B Tanya teman | DS NPC direset, tanpa Guanxi |
 | 1303 | A Isyarat | CE +1 |
+| 1303 | B Foto petunjuk obat | LP +1 |
 | 1303 | C Edelweiss | DS Edelweiss direset, tanpa Guanxi |
 
 Semua opsi lain tanpa efek stat. Efek ini hanya berlaku saat adegan penuh diputar (kemunculan pertama).

@@ -263,7 +263,7 @@ public class Day4AndDay6NarrativeTests
         Assert.IsTrue(resA.visitedTexts.Any(t => t.Contains("Dài Wénnuò. Seseorang yang kata-katanya bisa dipegang")), "Penutup nama Mandarin harus muncul.");
         Assert.AreEqual(8, resA.deltaGxYangMei, "Delta GX Yang Mei (P1 Mandarin +2, P3 Izin +2, P5 Dua Tangan +4) harus +8.");
         Assert.AreEqual(4, resA.deltaGxEdelweiss, "Delta GX Edelweiss dialog (P6 Foto +4; +5 janji lewat FULFILL_PROMISE) harus +4.");
-        Assert.AreEqual(2, resA.deltaCe, "Delta CE (P3 Izin +1, P5 Dua Tangan +1) harus +2.");
+        Assert.AreEqual(3, resA.deltaCe, "Delta CE (P3 Izin +1, P5 Dua Tangan +1, P6 Foto +1) harus +3.");
         Assert.AreEqual(1, resA.deltaLp, "Delta LP (P1 Mandarin +1) harus +1.");
 
         // Jalur B: d4_nama_tolak=1, tanpa janji, LP < @gate_d4_lp, CE < @gate_d4_ce, MH < @brainfog_mh_below
@@ -292,7 +292,7 @@ public class Day4AndDay6NarrativeTests
         Assert.IsTrue(resB.visitedTexts.Any(t => t.Contains("Di luar, hujan makin deras")), "Penutup tanpa nama harus muncul.");
         Assert.AreEqual(1, resB.deltaGxYangMei, "Delta GX Yang Mei (P1 Inggris +1, P3 Diam -2, P3b Hapus +2, P5 Diam 0) harus +1.");
         Assert.AreEqual(5, resB.deltaGxEdelweiss, "Delta GX Edelweiss (P6 Maaf +5) harus +5.");
-        Assert.AreEqual(1, resB.deltaCe, "Delta CE (P3b Hapus +1) harus +1.");
+        Assert.AreEqual(2, resB.deltaCe, "Delta CE (P1 Inggris +1, P3b Hapus +1) harus +2.");
 
         // Verifikasi opsi Galeri Jalur B: d6_galeri_yangmei & d6_galeri_edelweiss tersembunyi, d6_galeri_atap tampil
         var lastChoiceOpts = resB.visibleOptionsAtChoiceNode.Last().Value;

@@ -218,9 +218,9 @@ Guanxi awal Haoran 10.
 
 | Titik | Opsi | Syarat | Guanxi Haoran | CE |
 |---|---|---|---|---|
-| P1 | A Jujur | — | +3 | — |
+| P1 | A Jujur | — | +4 | — |
 | P1 | B Mengangguk | — | +0 | — |
-| P1 | C Mandarin | LP ≥ @gate_d4_lp | +4 | — |
+| P1 | C Mandarin (LP +1) | LP ≥ @gate_d4_lp | +3 | — |
 | P2 | A Bilang pelan | — | +3 | +1 |
 | P2 | B Bercanda keras | — | −2 | — |
 | P2 | C Diam | — | +0 | — |

@@ -262,8 +262,8 @@ INSERT INTO tbl_dialogue_options (
     condition_expr, action_code
 ) VALUES
 (13001, 13006, 13006, '[Mandarin] "早上好。" (Zǎoshang hǎo.)', 13075, 13075, 103, 2, 0, 1, 'd6_sapa_mandarin', 'd6_sapa_mandarin', 1, 1, 'LP >= @gate_d4_lp', ''),
-(13002, 13006, 13006, '[Inggris] "Morning. Sorry, have you been waiting long?"', 13078, 13078, 103, 1, 0, 0, 'd6_sapa_inggris', 'd6_sapa_inggris', 1, 1, '', ''),
-(13003, 13006, 13006, '[Bahasa Indonesia, iseng] "Pagi, Mei."', 13080, 13080, 103, 2, 0, 0, 'd6_sapa_indo', 'd6_sapa_indo', 1, 1, '', ''),
+(13002, 13006, 13006, '[Inggris] "Morning. Sorry, have you been waiting long?"', 13078, 13078, 103, 1, 1, 0, 'd6_sapa_inggris', 'd6_sapa_inggris', 1, 1, '', ''),
+(13003, 13006, 13006, '[Bahasa Indonesia, iseng] "Pagi, Mei."', 13080, 13080, 103, 3, 0, 0, 'd6_sapa_indo', 'd6_sapa_indo', 1, 1, '', ''),
 (13004, 13022, 13022, '[Angkat kamera]', 13091, 13091, NULL, 0, 0, 0, 'd6_foto_yangmei', 'd6_foto_yangmei', 1, 1, '', ''),
 (13005, 13022, 13022, '[Biarkan]', 13096, 13096, NULL, 0, 0, 0, 'd6_biarkan_momen', 'd6_biarkan_momen', 1, 1, '', ''),
 (13006, 13029, 13029, '[Minta izin dulu]', 13098, 13098, 103, 2, 1, 0, 'd6_catur_izin', 'd6_catur_izin', 1, 1, '', ''),
@@ -275,7 +275,7 @@ INSERT INTO tbl_dialogue_options (
 (13012, 13139, 13139, '[Mengalah] "Oke deh, lain kali."', 13144, 13144, NULL, 0, 0, 0, 'd6_traktir_mengalah', 'd6_traktir_mengalah', 1, 1, '', ''),
 (13013, 13135, 13135, '[Mendahului ke kasir] "Eh, eh, aku. Utang kemarin."', 13136, 13136, NULL, 0, 0, 0, NULL, NULL, 1, 1, '', ''),
 (13014, 13135, 13135, '[Diam saja]', 13146, 13146, NULL, 0, 0, 0, 'd6_traktir_diam', 'd6_traktir_diam', 1, 1, '', ''),
-(13015, 13156, 13156, '[Mengucapkannya] "Dài… Wén… nuò."', 13162, 13162, 103, 3, 0, 0, 'd6_nama_ucap', 'd6_nama_ucap', 1, 1, '', ''),
+(13015, 13156, 13156, '[Mengucapkannya] "Dài… Wén… nuò."', 13162, 13162, 103, 3, 0, 1, 'd6_nama_ucap', 'd6_nama_ucap', 1, 1, '', ''),
 (13016, 13156, 13156, '[Bertanya kenapa "janji"] "Kenapa nuò?"', 13166, 13166, 103, 3, 1, 0, 'd6_nama_tanya', 'd6_nama_tanya', 1, 1, '', ''),
 (13017, 13156, 13156, '[Bercanda] "Berat juga ya, nama ini. Harus nepatin janji terus."', 13172, 13172, 103, 2, 0, 0, 'd6_nama_canda', 'd6_nama_canda', 1, 1, '', ''),
 (13018, 13156, 13156, '[Menerima kertasnya dengan dua tangan]', 13175, 13175, 103, 4, 1, 0, 'd6_nama_duatangan', 'd6_nama_duatangan', 1, 1, 'CE >= @gate_d6_ce_high', ''),
@@ -283,7 +283,7 @@ INSERT INTO tbl_dialogue_options (
 (13020, 13179, 13179, '[Diam]', 13187, 13187, NULL, 0, 0, 0, 'd6_nama_diam', 'd6_nama_diam', 1, 1, '', ''),
 (13021, 13061, 13061, '[Minta maaf] "Soal waktu itu, di tangga asrama. Aku nolak bukan karena nggak butuh."', 13190, 13190, 104, 5, 0, 0, 'd6_maaf', 'd6_maaf', 1, 1, '', ''),
 (13022, 13061, 13061, '[Bertanya langsung] "Kemarin di minimarket. Kamu lihat jariku. Kenapa nggak bilang apa-apa?"', 13195, 13195, 104, 3, 0, 0, 'd6_tanya', 'd6_tanya', 1, 1, '', ''),
-(13023, 13061, 13061, '[Diam, lalu minta izin memotret] "Boleh aku foto kamu di situ?"', 13200, 13200, 104, 4, 0, 0, 'd6_foto_edelweiss', 'd6_foto_edelweiss', 1, 1, '', ''),
+(13023, 13061, 13061, '[Diam, lalu minta izin memotret] "Boleh aku foto kamu di situ?"', 13200, 13200, 104, 4, 1, 0, 'd6_foto_edelweiss', 'd6_foto_edelweiss', 1, 1, '', ''),
 (13024, 13070, 13070, '[Papan catur]', 13204, 13204, NULL, 0, 0, 0, 'd6_galeri_catur', 'd6_galeri_catur', 1, 1, '', ''),
 (13025, 13070, 13070, '[Yang Mei di kereta]', 13211, 13211, NULL, 0, 0, 0, 'd6_galeri_yangmei', 'd6_galeri_yangmei', 1, 1, 'FLAG:d6_foto_yangmei', ''),
 (13026, 13070, 13070, '[Edelweiss di tangga]', 13213, 13213, NULL, 0, 0, 0, 'd6_galeri_edelweiss', 'd6_galeri_edelweiss', 1, 1, 'FLAG:d6_foto_edelweiss', ''),
@@ -308,3 +308,6 @@ INSERT OR REPLACE INTO tbl_events (
     NULL, 0, 'FLAG:d6_outing_accepted || FLAG:weekend_outing_accepted', 'BG_PROLOGUE', 'CREATE_PROMISE:104; APPLY_ACTIVITY:SO-07:party=103,104; ADVANCE_TO:Malam', 1
 );
 
+
+-- Efek yang kolomnya tidak ada di INSERT di atas (LAPORAN 39)
+UPDATE tbl_dialogue_options SET delta_mh = 3 WHERE option_id = 13022;

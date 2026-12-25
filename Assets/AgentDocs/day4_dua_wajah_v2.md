@@ -161,7 +161,7 @@ Gadis itu tersenyum. Senyum yang rapi, tenang, seperti sudah diatur sebelum kelu
 > (Dia memukul lenganku, lalu menoleh ke Yang Mei dan menerjemahkan dengan nada protes:)
 > EDELWEISS: "他说我像在卖东西！" *(Tā shuō wǒ xiàng zài mài dōngxi! — "Katanya aku kayak lagi jualan!")*
 > (Yang Mei menutup mulut dengan punggung tangan. Matanya menyipit. Dia menahan tawa, dan untuk sesaat bahunya turun.)
-> `efek: Guanxi(Yang Mei) +3`
+> `efek: Guanxi(Yang Mei) +4`
 > `flag: d4_puji_canda`
 
 **C. [Netral]** Langsung memperkenalkan diri.
@@ -171,7 +171,7 @@ Gadis itu tersenyum. Senyum yang rapi, tenang, seperti sudah diatur sebelum kelu
 > (Yang Mei mengangguk sopan. Tangannya di tali tas sedikit mengendur.)
 > **[JIKA LP ≥ 10]** YANG MEI: "你好！" *(Nǐ hǎo! — "Halo!")*
 > **[JIKA LP < 10]** YANG MEI: "Nice to meet you, Devano."
-> `efek: Guanxi(Yang Mei) +1`
+> `efek: Guanxi(Yang Mei) +1, CE +1`
 > `flag: d4_puji_netral`
 
 **D. [Mengalihkan ke minatnya] [HANYA JIKA CE ≥ 15]** Tunjuk tas kanvasnya. "Do you paint?"
@@ -239,7 +239,7 @@ EDELWEISS: "Buah merah kecil, asem-manis. Musimnya pas awal musim panas."
 > DEVANO: "Yáng Méi."
 > (Dua nada naik. Latihan nada adalah bab yang paling sering kuulang di aplikasi. Yang Mei mengangkat alis, lalu mengangguk.)
 > YANG MEI: "对！很好！" *(Duì! Hěn hǎo! — "Betul! Bagus!")*
-> `efek: Guanxi(Yang Mei) +2`
+> `efek: Guanxi(Yang Mei) +2, LP +1`
 >
 > **[JIKA LP < 10]**
 > DEVANO: "Yāng… Mèi?"
@@ -248,7 +248,7 @@ EDELWEISS: "Buah merah kecil, asem-manis. Musimnya pas awal musim panas."
 > DEVANO: "Yáng… Méi."
 > YANG MEI: "There you go!"
 > (Yang malu di sini aku, bukan dia. Rasanya tidak terlalu buruk.)
-> `efek: Guanxi(Yang Mei) +1`
+> `efek: Guanxi(Yang Mei) +1, MH +3`
 >
 > `flag: d4_nama_ulang`
 
@@ -279,7 +279,7 @@ Edelweiss tertawa keras. Yang Mei meliriknya dengan tatapan yang jelas berarti *
 > **[JIKA LP ≥ 10]** "谢谢！" *(Xièxie! — "Makasih!")*
 > **[JIKA LP < 10]** "Thanks."
 > (Yang Mei mengangguk. Wajar, ringan, tidak ada yang aneh.)
-> `efek: Guanxi(Yang Mei) +1`
+> `efek: Guanxi(Yang Mei) +1, MH +3`
 > `flag: d4_pujian_terima`
 
 **B. [Merendah]**
@@ -475,22 +475,22 @@ Patokan dari sheet: makan bersama (aktivitas sosial paling efektif) = Guanxi +10
 |---|---|---|---|---|---|
 | P1 | Semua | — | — | — | +5 |
 | P2 | A Kagum | — | −2 | — | — |
-| P2 | B Bercanda | — | +3 | — | — |
-| P2 | C Netral | — | +1 | — | — |
+| P2 | B Bercanda | — | +4 | — | — |
+| P2 | C Netral | — | +1 | +1 | — |
 | P2 | D Alihkan | CE ≥ 15 | +3 | +1 | — |
 | P3 | A Canda buah | CE ≥ 15 | +2 | — | — |
 | P3 | A Canda buah | CE < 15 | −2 | — | — |
 | P3 | B Tanya arti | — | +3 | — | — |
-| P3 | C Ulang nama | LP ≥ 10 | +2 | — | — |
-| P3 | C Ulang nama | LP < 10 | +1 | — | — |
-| P4 | A Terima kasih | — | +1 | — | — |
+| P3 | C Ulang nama (LP +1) | LP ≥ 10 | +2 | — | — |
+| P3 | C Ulang nama (MH +3) | LP < 10 | +1 | — | — |
+| P4 | A Terima kasih (MH +3) | — | +1 | — | — |
 | P4 | B Merendah | — | +2 | +1 | — |
 | P4 | C Bangga | — | +0 | — | — |
 | P5 | Terima langsung | — | +2 | — | — |
 | P5 | Tolak → Terima | — | +4 | +1 | — |
 | P5 | Tolak → Tolak | — | −2 | — | — |
 
-**Rentang Guanxi Yang Mei di akhir event:** 4 sampai 22 (dari nilai awal 10, perubahan −6 sampai +12). Batas atas sengaja di bawah GX ≥ 30, ambang NPC mau menemani urusan administrasi atau berobat, supaya satu percakapan pertama belum cukup untuk membuka bantuan itu.
+**Rentang Guanxi Yang Mei di akhir event:** 4 sampai 23 (dari nilai awal 10, perubahan −6 sampai +13). Batas atas sengaja di bawah GX ≥ 30, ambang NPC mau menemani urusan administrasi atau berobat, supaya satu percakapan pertama belum cukup untuk membuka bantuan itu.
 
 **Rentang CE dari event ini:** +0 sampai +3.
 

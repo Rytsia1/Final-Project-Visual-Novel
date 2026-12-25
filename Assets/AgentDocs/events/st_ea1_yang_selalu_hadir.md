@@ -212,7 +212,7 @@ Dia tidak menatapku saat mengatakannya. Dia menatap peta berlaminasi, dan mengga
 
 *(→ ⤷ GABUNG ke ADEGAN 3)*
 
-`efek: Guanxi(Edelweiss) +4`
+`efek: Guanxi(Edelweiss) +4; MH +3`
 
 ---
 
@@ -332,7 +332,7 @@ Aku melihatnya dari seberang lobi: Edelweiss mendorong dua kardus kecil dengan l
 | Titik | Δ Guanxi(Edelweiss) | Lain |
 |---|---|---|
 | Pilihan 1 B (konkret) / 1b A (ulangi konkret) | +5 | CE +1 |
-| Pilihan 1 C (air panas) | +4 | — |
+| Pilihan 1 C (air panas) | +4 | MH +3 |
 | Pilihan 1b B (mundur) | +1 | — |
 | Pilihan 2 A / B | 0 | — |
 
@@ -340,7 +340,7 @@ Aku melihatnya dari seberang lobi: Edelweiss mendorong dua kardus kecil dengan l
 (SO-01: +10), jadi tidak mengganggu balancing. **Gate ST-EA2 = Guanxi ≥ 45**; pilihan terbaik di sini menambah
 +5, dan sisanya harus datang dari aktivitas sosial biasa.
 
-Tidak ada kunci config baru selain `ea1_min_gx` (= 30, dari tabel gate bible §4). Tidak ada perubahan stat lain.
+Tidak ada kunci config baru selain `ea1_min_gx` (= 30, dari tabel gate bible §4). Selain tabel di atas, tidak ada stat lain yang berubah.
 
 ## LAMPIRAN C — CATATAN BUDAYA YANG PERLU DIVALIDASI
 
@@ -368,7 +368,7 @@ Tidak ada kunci config baru selain `ea1_min_gx` (= 30, dari tabel gate bible §4
 | T9 | `dr_ea1_ambil` / `_tawar_lagi` / `_biarkan` / tidak ada | Baris pembuka berbeda; alur sama |
 | T10 | Pilihan 1 A lalu 1b A | `ea1_ulang` dan `ea1_konkret` set; Adegan 2B dengan baris pembuka "kedua" |
 | T11 | Pilihan 1 A lalu 1b B | `ea1_mundur` set; Adegan 2A; pintu kaca terbanting |
-| T12 | Pilihan 1 C | `ea1_tukar` set; Guanxi +4; tidak ada pengurangan `snack_stock` |
+| T12 | Pilihan 1 C | `ea1_tukar` set; Guanxi +4; MH +3; tidak ada pengurangan `snack_stock` |
 | T13 | LP < `lp_tier1` di Adegan 2B | Baris "mencatat kata itu" muncul; tidak ada perbedaan alur |
 | T14 | Pilihan 2 A vs B | `ea1_tanya_mama` vs `ea1_biarkan_mama`; tidak ada efek angka |
 | T15 | Event dimainkan dua kali (kembali ke save lama) | `ONCE`; tidak terpicu lagi |
