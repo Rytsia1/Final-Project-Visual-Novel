@@ -162,7 +162,7 @@ Taruh latar (JPG 1920×1080) di `Assets/Resources/Textures/Backgrounds/`. Tanpa 
 ## Keseimbangan
 
 - **Minggu pertama berat.** Gaya main seimbang pun sudah Burnout di H3. Sekarang ada petunjuk singkat di Hari 1–3 tentang blok waktu, istirahat, dan burnout; angkanya tidak diubah.
-- **Paruh kedua tanpa tekanan.** Di putaran A, Guanxi Yang Mei 100 pada H15, Teori dan Praktik 100 pada H29, dan semua Guanxi 100 pada H45. Sejak 25 Des, hari yang tadinya kosong (21, 42, 43, 48, 52) berisi dua hal yang berebut satu blok; laju stat belum diubah.
+- **Paruh kedua tanpa tekanan.** Di putaran A, Guanxi Yang Mei 100 pada H15, Teori dan Praktik 100 pada H29, dan semua Guanxi 100 pada H45. Sejak 25 Des, hari yang tadinya kosong (21, 42, 43, 48, 52) berisi dua hal yang berebut satu blok; laju stat belum diubah. Tidur malam juga hanya memulihkan sampai 90, jadi Fisik dan Mental tidak lagi penuh berhari-hari.
 - **Akademik terlalu mudah.** Putaran B, dengan seperempat blok Burnout dan Fisik sering 0, tetap punya Teori dan Praktik 100 dan lulus UAS. Ambang UAS sekarang dinaikkan dari 54/52 menjadi 85/83; laju kenaikan statnya belum diubah.
 - **Ending terbaik sulit ditebak.** END_E1 butuh selisih minimal tiga janji ditepati (J ≥ 3), dan saat playtest J tidak ditampilkan ke pemain. Jendela Relasi sekarang menampilkan jumlah janji yang ditepati dan diingkari, serta janji aktif beserta tenggatnya di kartu tiap karakter; syaratnya sendiri tidak disebut. Sejak 25 Des, menerima ajakan lalu datang juga menambah satu janji yang ditepati; sebelumnya hanya menolak halus sambil berjanji yang bisa menambah. Tiga putaranku menghasilkan J = 0, -2, dan -3.
 

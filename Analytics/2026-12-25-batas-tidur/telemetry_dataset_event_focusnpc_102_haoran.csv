@@ -1,0 +1,61 @@
+﻿Archetype,Day,DayName,PH,MH,LP,CE,AT,AP,AppLiteracy,AvgGuanxi,MaxLoneliness,GlobalRumorLevel,IsBurnedOut,ActiveStatuses,CalendarModifiers,Actions,GX101,GX102,GX103,GX104,LN101,LN102,LN103,LN104,RC101,RC102,RC103,RC104
+FocusNpc_102_Haoran,1,Senin,90,67,5,10,22,20,1,13.75,5,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","EVT-1120 -> EVT-1110 -> AK-01 -> EVT-1121 -> UR-05 -> PU-01",15,0,0,20,0,0,0,5,0,0,0,0
+FocusNpc_102_Haoran,2,Selasa,90,57,5,10,24,22,1,13.75,10,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-02 -> EVT-1122 -> PU-01",15,0,0,20,0,0,0,10,0,0,0,0
+FocusNpc_102_Haoran,3,Rabu,90,47,5,12,26,28,1,13.75,15,0,0,"Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-1124 -> PU-01",15,0,0,20,0,0,0,15,0,0,0,0
+FocusNpc_102_Haoran,4,Kamis,90,42,5,12,28,29,1,14.75,0,0,0,"Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-02 -> EVT-104 -> PU-01",15,0,9,25,0,0,0,0,0,0,0,0
+FocusNpc_102_Haoran,5,Jumat,90,32,5,12,30,32,1,14.75,10,0,0,"Menarik Diri|Homesick|Brain Fog","Awal Kedatangan (MH semua x1.47)","AK-01 -> AK-03 -> EVT-1202 -> PU-01 -> EVT-1125 -> EVT-1126",15,0,9,25,0,0,10,10,0,0,0,0
+FocusNpc_102_Haoran,6,Sabtu,90,87,5,15,30,32,1,21.25,5,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","EVT-106 -> PU-01",15,0,20,40,5,0,0,0,0,0,0,0
+FocusNpc_102_Haoran,7,Minggu,90,77,6,15,32,32,1,21.25,5,0,0,"Normal","Awal Kedatangan (MH semua x1.47)","EVT-1440 -> AK-01 -> EVT-107 -> UR-01 -> PU-01 -> EVT-1127",15,0,20,40,0,0,5,5,0,0,0,0
+FocusNpc_102_Haoran,8,Senin,90,82,6,16,34,38,1,23.25,10,0,0,"Normal","Normal","AK-01 -> EVT-1130 -> EVT-1410 -> AK-03 -> PU-01",15,18,20,40,0,0,10,10,0,0,0,0
+FocusNpc_102_Haoran,9,Selasa,68,48,8,16,36,40,1,23.25,15,0,0,"Normal","Normal","EVT-1500 -> AK-01 -> EVT-1490 -> AK-02 -> EVT-1460 -> AK-04",15,18,20,40,0,5,15,15,0,0,0,0
+FocusNpc_102_Haoran,10,Rabu,83,73,9,18,38,40,1,25.75,20,0,0,"Normal","Normal","EVT-4 -> AK-01 -> SO-01 -> EVT-1401 -> PU-01",15,23,20,45,0,0,20,0,0,0,0,0
+FocusNpc_102_Haoran,11,Kamis,61,64,9,18,40,42,1,25.25,25,0,0,"Normal","Normal","SO-02 -> AK-01 -> AK-02 -> SO-05",15,31,20,35,0,0,25,5,0,0,0,0
+FocusNpc_102_Haoran,12,Jumat,95,90,10,23,40,42,1,31.50,5,0,0,"Normal","Normal","EVT-1430 -> PU-03 -> EVT-1431 -> PU-03 -> EVT-1432",15,31,35,45,5,5,0,0,0,0,0,0
+FocusNpc_102_Haoran,13,Sabtu,100,98,10,24,40,42,1,32.75,10,0,0,"Normal","Normal","PU-03 -> EVT-1510 -> PU-01",15,31,35,50,10,10,5,0,0,0,0,0
+FocusNpc_102_Haoran,14,Minggu,95,90,12,24,40,42,1,32.75,15,0,0,"Normal","Normal","PU-03 -> EVT-1491 -> AK-04 -> PU-01",15,31,35,50,15,15,10,5,0,0,0,0
+FocusNpc_102_Haoran,15,Senin,90,90,13,27,48,42,1,32.75,15,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-6 -> AK-03 -> PU-01",15,31,35,50,10,10,15,10,0,0,0,0
+FocusNpc_102_Haoran,16,Selasa,68,56,15,27,50,44,1,31.75,20,0,0,"Normal","Normal","EVT-1501 -> AK-01 -> EVT-1410 -> EVT-1462 -> AK-02 -> AK-04",11,31,35,50,5,15,20,15,0,0,0,0
+FocusNpc_102_Haoran,17,Rabu,83,56,15,27,52,50,1,31.75,25,0,0,"Brain Fog","Normal","AK-01 -> EVT-1463 -> EVT-1411 -> AK-03 -> PU-01",11,31,35,50,0,20,25,20,0,0,0,0
+FocusNpc_102_Haoran,18,Kamis,95,90,16,32,52,50,1,35.50,25,0,0,"Normal","Normal","SO-02 -> EVT-1450 -> PU-03 -> EVT-1451 -> PU-01",11,31,35,65,5,20,25,0,0,0,0,0
+FocusNpc_102_Haoran,19,Jumat,100,95,16,33,52,50,1,35.50,25,0,0,"Normal","Normal","PU-03 -> PU-03 -> EVT-1452 -> PU-01",11,31,35,65,10,20,25,5,0,0,0,0
+FocusNpc_102_Haoran,20,Sabtu,95,95,16,33,53,50,1,35.00,25,0,0,"Normal","Normal","PU-03 -> EVT-1453 -> PU-01",11,31,25,73,15,20,25,0,0,0,0,0
+FocusNpc_102_Haoran,21,Minggu,95,90,18,33,53,50,1,35.00,25,0,0,"Normal","Normal","PU-03 -> EVT-1467 -> AK-04 -> PU-01",11,31,25,73,20,20,25,5,0,0,0,0
+FocusNpc_102_Haoran,22,Senin,95,93,18,33,54,50,1,37.00,25,0,0,"Normal","Normal","SO-02 -> PU-03 -> EVT-1454 -> PU-01",11,39,25,73,25,0,25,10,0,0,0,0
+FocusNpc_102_Haoran,23,Selasa,100,95,18,33,54,50,1,37.00,30,0,0,"Normal","Normal","PU-03 -> EVT-1410 -> PU-03 -> PU-01",11,39,25,73,30,5,25,15,0,0,0,0
+FocusNpc_102_Haoran,24,Rabu,100,100,18,34,54,50,1,38.00,35,0,0,"Normal","Normal","PU-03 -> EVT-1511 -> EVT-1455 -> PU-01",11,39,25,77,35,10,25,0,0,0,0,0
+FocusNpc_102_Haoran,25,Kamis,83,73,18,34,56,52,1,39.00,30,0,0,"Normal","Periode UTS (MH Akademik x1.31)","SO-02 -> EVT-1420 -> EVT-1464 -> AK-01 -> EVT-1412 -> AK-02 -> EVT-1540",11,43,25,77,30,0,30,5,0,0,0,0
+FocusNpc_102_Haoran,26,Jumat,90,84,19,34,58,52,1,36.50,35,0,0,"Normal","Periode UTS (MH Akademik x1.31)","AK-01 -> EVT-1494 -> UR-06 -> PU-01",11,43,25,67,25,5,35,10,0,0,0,0
+FocusNpc_102_Haoran,27,Sabtu,90,90,20,39,61,54,1,42.25,40,0,0,"Normal","Periode UTS (MH Akademik x1.31)","EVT-1441 -> AK-01 -> EVT-8 -> SO-01 -> PU-01",11,66,25,67,20,0,40,15,0,0,0,0
+FocusNpc_102_Haoran,28,Minggu,95,90,22,39,61,54,1,42.25,45,0,0,"Normal","Periode UTS (MH Akademik x1.31)","EVT-1465 -> PU-03 -> AK-04 -> PU-01",11,66,25,67,25,5,45,20,0,0,0,0
+FocusNpc_102_Haoran,29,Senin,90,82,22,39,63,60,1,42.25,50,0,0,"Normal","Periode UTS (MH Akademik x1.31)","SO-02 -> AK-01 -> AK-03 -> EVT-1466 -> PU-01",11,66,25,67,20,10,50,25,0,0,0,0
+FocusNpc_102_Haoran,30,Selasa,80,67,22,39,65,62,1,48.50,55,0,0,"Normal","Periode UTS (MH Akademik x1.31)","EVT-1001 -> AK-01 -> EVT-1410 -> AK-02 -> PU-01",36,66,25,67,0,15,55,30,0,0,0,0
+FocusNpc_102_Haoran,31,Rabu,90,82,22,39,67,62,1,49.25,60,0,0,"Normal","Normal","AK-01 -> EVT-1542 -> PU-01",39,66,25,67,0,20,60,35,0,0,0,0
+FocusNpc_102_Haoran,32,Kamis,68,73,22,39,69,64,1,52.50,65,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1412 -> AK-02 -> EVT-1535 -> SO-05",39,79,25,67,0,0,65,40,0,0,0,0
+FocusNpc_102_Haoran,33,Jumat,83,90,23,44,71,64,1,52.50,70,0,0,"Normal","Normal","EVT-1470 -> AK-01 -> SO-01 -> PU-01",39,89,25,57,0,0,70,45,0,0,0,0
+FocusNpc_102_Haoran,34,Sabtu,95,95,24,49,71,64,1,55.00,75,0,0,"Normal","Normal","PU-03 -> SO-01 -> EVT-1502 -> PU-01",39,99,25,57,5,0,75,50,0,0,0,0
+FocusNpc_102_Haoran,35,Minggu,95,95,24,49,71,64,1,55.00,80,0,0,"Normal","Normal","EVT-1520 -> PU-01",39,99,25,57,10,5,80,55,0,0,0,0
+FocusNpc_102_Haoran,36,Senin,90,90,24,49,73,70,1,56.50,85,0,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1521 -> AK-03 -> PU-01",39,100,25,62,5,0,85,0,0,0,0,0
+FocusNpc_102_Haoran,37,Selasa,68,56,26,49,75,72,1,55.50,90,1,0,"Normal","Normal","AK-01 -> EVT-1492 -> AK-02 -> AK-04",38,99,24,61,0,5,90,5,0,0,5,0
+FocusNpc_102_Haoran,38,Rabu,83,56,26,49,77,78,1,54.50,95,1,0,"Brain Fog","Normal","AK-01 -> EVT-1493 -> EVT-1471 -> AK-03 -> PU-01",37,98,23,60,0,10,95,10,0,0,10,0
+FocusNpc_102_Haoran,39,Kamis,61,47,26,49,79,80,1,54.00,100,1,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1410 -> AK-02 -> SO-05",36,99,22,59,0,0,100,15,0,0,15,0
+FocusNpc_102_Haoran,40,Jumat,76,72,27,51,81,80,1,53.25,100,1,0,"Normal","Normal","AK-01 -> EVT-1412 -> EVT-1478 -> SO-01 -> PU-01",35,99,21,58,0,0,100,20,0,0,20,0
+FocusNpc_102_Haoran,41,Sabtu,91,90,28,56,81,80,1,52.50,100,1,0,"Normal","Normal","PU-03 -> EVT-1479 -> SO-01 -> EVT-1495 -> PU-01",34,99,20,57,5,0,100,25,0,0,25,0
+FocusNpc_102_Haoran,42,Minggu,95,90,30,56,81,80,1,49.00,100,1,0,"Normal","Normal","PU-03 -> EVT-1484 -> AK-04 -> PU-01",33,98,19,46,10,5,100,30,0,0,30,0
+FocusNpc_102_Haoran,43,Senin,88,71,30,56,83,86,1,48.50,100,1,0,"Normal","Normal","SO-02 -> AK-01 -> EVT-1485 -> AK-03 -> EVT-1541",32,99,18,45,5,0,100,35,0,0,35,0
+FocusNpc_102_Haoran,44,Selasa,90,70,30,56,85,90,1,47.50,100,2,0,"Normal","Normal","AK-01 -> AK-02 -> EVT-1472 -> PU-01",31,98,17,44,0,5,100,40,0,0,40,0
+FocusNpc_102_Haoran,45,Rabu,90,79,30,58,90,100,1,48.25,100,2,0,"Normal","Normal","EVT-1503 -> AK-01 -> EVT-7 -> AK-03 -> PU-01",35,99,16,43,0,0,100,45,0,0,45,0
+FocusNpc_102_Haoran,46,Kamis,67,69,30,58,92,100,1,47.50,100,2,0,"Normal","Normal","SO-02 -> EVT-1476 -> AK-01 -> AK-02 -> SO-05",34,99,15,42,0,0,100,50,0,0,50,0
+FocusNpc_102_Haoran,47,Jumat,81,90,31,60,94,100,1,46.75,100,2,0,"Normal","Normal","AK-01 -> EVT-1412 -> EVT-1480 -> SO-01 -> PU-01",33,99,14,41,0,0,100,55,0,0,55,0
+FocusNpc_102_Haoran,48,Sabtu,94,99,32,62,94,100,1,46.00,100,2,0,"Normal","Normal","PU-03 -> SO-01 -> EVT-1486 -> EVT-1517 -> PU-01",32,99,13,40,5,0,100,60,0,0,60,0
+FocusNpc_102_Haoran,49,Minggu,94,90,34,62,94,100,1,45.00,100,2,0,"Normal","Normal","EVT-1473 -> PU-03 -> AK-04 -> PU-01",31,98,12,39,10,5,100,65,0,0,65,0
+FocusNpc_102_Haoran,50,Senin,90,89,34,62,100,100,1,44.00,100,2,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> EVT-1421 -> AK-01 -> AK-03 -> PU-01",30,97,11,38,5,10,100,70,0,0,70,0
+FocusNpc_102_Haoran,51,Selasa,58,54,36,62,100,100,1,43.00,100,2,0,"Normal","Musim Dingin (PH semua x1.22)","AK-01 -> EVT-1481 -> AK-02 -> AK-04",29,96,10,37,0,15,100,75,0,0,75,0
+FocusNpc_102_Haoran,52,Rabu,67,53,36,62,100,100,1,42.00,100,2,0,"Brain Fog","Musim Dingin (PH semua x1.22)","AK-01 -> AK-03 -> EVT-1487 -> PU-01",28,95,9,36,0,20,100,80,0,0,80,0
+FocusNpc_102_Haoran,53,Kamis,35,43,36,62,100,100,1,42.00,100,2,0,"Normal","Musim Dingin (PH semua x1.22)","SO-02 -> AK-01 -> EVT-1474 -> AK-02 -> SO-05",27,98,8,35,0,0,100,85,0,0,85,0
+FocusNpc_102_Haoran,54,Jumat,44,60,37,63,100,100,1,41.50,100,2,0,"Brain Fog","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1422 -> AK-01 -> EVT-1548 -> SO-01 -> PU-01",26,99,7,34,0,0,100,90,0,0,90,5
+FocusNpc_102_Haoran,55,Sabtu,86,90,38,65,100,100,1,40.75,100,2,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","PU-03 -> EVT-1482 -> EVT-1412 -> SO-01 -> PU-01",25,99,6,33,5,0,100,95,0,0,95,10
+FocusNpc_102_Haoran,56,Minggu,93,90,40,65,100,100,1,28.00,100,3,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","PU-03 -> AK-04 -> EVT-1477 -> PU-01",10,84,0,18,10,5,100,100,0,0,0,0
+FocusNpc_102_Haoran,57,Senin,90,76,40,65,100,100,1,27.25,100,1,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1 -> AK-01 -> AK-03 -> EVT-1475 -> PU-01",9,83,0,17,5,10,100,100,0,0,5,5
+FocusNpc_102_Haoran,58,Selasa,88,62,40,65,100,100,1,26.50,100,1,0,"Normal","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","EVT-1522 -> AK-01 -> AK-02 -> PU-01",8,82,0,16,0,15,100,100,0,0,10,10
+FocusNpc_102_Haoran,59,Rabu,90,48,40,65,100,100,1,25.75,100,1,0,"Brain Fog","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","AK-01 -> EVT-1483 -> AK-03 -> PU-01",7,81,0,15,0,20,100,100,0,0,15,15
+FocusNpc_102_Haoran,60,Kamis,88,34,40,65,100,100,1,25.00,100,1,0,"Menarik Diri|Homesick|Brain Fog","Musim Dingin (PH semua x1.22) | Periode UAS (MH Akademik x1.69)","SO-02 -> AK-01 -> AK-02 -> PU-01",6,80,0,14,0,20,100,100,0,0,20,20

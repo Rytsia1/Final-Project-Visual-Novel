@@ -14,7 +14,9 @@ LN↓ (pengurangan loneliness NPC target). Sel kosong = 0.
 - **Aksi cepat**: tidak memakai blok, tidak memajukan waktu, dibatasi per hari (lihat kolom Batas).
 - **Pagi hari kerja terkunci** ke AK-01 (perilaku lama `EksekusiKelasWajib`), kecuali status Sakit (lihat IZ).
 - **Tidur**: lihat PU-01. Bila blok Malam dipakai aktivitas lain, hari berakhir otomatis dengan
-  **pemulihan larut** (`late_recover_ph` = +10, `late_recover_mh` = 0) — ini representasi "begadang" dari Q7.
+  **pemulihan larut** (`late_recover_ph` = +8, `late_recover_mh` = +1) — ini representasi "begadang" dari Q7.
+  Tidur awal maupun larut berhenti di `sleep_recover_cap` = 90. Di atas itu, Fisik dan Mental hanya naik lewat aktivitas
+  (istirahat siang atau akhir pekan, teman, keluarga). Pemulihan darurat Burnout tidak dibatasi.
 
 ## A. Akademik
 
@@ -56,7 +58,7 @@ dan `is_survey_derived = 0` agar UI bisa merendernya seragam.
 
 | ID | Aktivitas | Blok | Hari | PH | MH | Aturan | Dasar survei |
 |---|---|---|---|---|---|---|---|
-| PU-01 | Tidur Lebih Awal | Bebas (mengakhiri hari) | Semua | +30 | +20 | Rest_recover Persamaan 3.1. Menggantikan pemulihan tetap +40/+40 di `BurnoutSystem`. Bila ditekan di Siang, sisa blok hangus, tanpa bonus tambahan. Lama: +40/+40 (diubah: stat selalu mentok 100 sejak minggu 2, tidak ada ketegangan). | Q4c 75% istirahat malam |
+| PU-01 | Tidur Lebih Awal | Bebas (mengakhiri hari) | Semua | +30 (maks. sampai 90) | +25 (maks. sampai 90) | Rest_recover Persamaan 3.1. Menggantikan pemulihan tetap +40/+40 di `BurnoutSystem`. Bila ditekan di Siang, sisa blok hangus, tanpa bonus tambahan. Lama: +40/+40 (diubah: stat selalu mentok 100 sejak minggu 2, tidak ada ketegangan). | Q4c 75% istirahat malam |
 | PU-02 | Istirahat di Asrama | Siang | Semua | +15 | +5 | | Q4b 19% |
 | PU-03 | Istirahat Total | Bebas | Akhir pekan | +20 | +10 | Per slot. | Q5 22% |
 | PU-04 | Video Call Keluarga | Malam | Semua | | +10 | Saat Homesick: MH +20 (tidak dikali ×0,5) dan Homesick hilang sampai MH turun lagi. Tidak mengurangi loneliness NPC. | Q7 59% homesick |

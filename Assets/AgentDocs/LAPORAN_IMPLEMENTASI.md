@@ -1203,3 +1203,41 @@ Tidak ada ending yang berubah. Selain J, yang berubah hanya Guanxi Edelweiss dan
 - **Uji kepekaan** (bot dipaksa mengambil pilihan yang berisi): tidak ada kemacetan, kelulusan UTS tetap. Perubahan terbesar: Bahasa Penyendiri 32 → 28 dengan burnout 1 → 2, Balanced sakit 0 → 2.
 - **Tes:** 420 tes EditMode lolos. Play Mode: 30 jalur (5 event × berteman/tidak × 3 pilihan), ajakan malam yang sudah diterima, dan panjang teks semua dialog.
 - **Belum dicek:** bahasa Mandarin belum dibaca penutur asli. Gambar bibi asrama (`Assets/Character/Minor/Ayi_Dorm.png`) dirujuk oleh basis data tetapi berkasnya belum ada, jadi ia tampil tanpa potret.
+
+---
+
+## 38. Batas Pemulihan Tidur (25 Desember 2026)
+
+- **Masalah:** Fisik dan Mental profil seimbang penuh (≥ 95) selama 23 dari 60 hari. Pemain yang selalu tidur awal penuh 45 hari, tanpa risiko.
+- **Koreksi:** 44 malam tidur awal di profil Balanced adalah jadwal tetap bot, bukan bukti bahwa tidur awal paling menguntungkan. Uji dengan pemain simulasi yang memutuskan sendiri tiap malam (salinan simulator, tidak masuk proyek) menunjukkan aturan lama sudah adil bagi yang tidur saat lelah: 30 malam tidur, burnout 0.
+- **Aturan baru:** tidur malam, awal maupun larut, berhenti di `sleep_recover_cap` = 90 (`ActivityRules.SleepGain`, dipakai gim, simulator, dan pratinjau). Angka +30/+25 dan +8/+1 tetap. Tidur siang, istirahat akhir pekan, aktivitas sosial, dan pemulihan darurat Burnout tidak dibatasi.
+
+| Alternatif yang diuji | Alasan ditolak |
+|---|---|
+| Tidur beruntun makin kurang memulihkan (18/12) | Pemain yang selalu tidur malah burnout 3 kali |
+| Batas 85 atau 80 | Balanced mulai sakit 1–2 kali |
+| Begadang lebih ringan (12/5) | Ending PureSocial berubah E3 → E2; gaya main ekstrem makin aman |
+
+| Pemain simulasi (malam tidur awal) | Hari penuh | Burnout |
+|---|---|---|
+| Selalu tidur awal (56) | 45 → 8 | 0 → 0 |
+| Tidur saat Mental < 60 atau Fisik < 50 (30) | 5 → 1 | 0 → 0 |
+| Tidak pernah tidur awal (0) | 1 → 1 | 13 → 14 |
+
+- **Tampilan:** tombol Tidur Lebih Awal menampilkan pemulihan yang benar-benar didapat, atau "Sudah bugar" bila nol. Saat Burnout, pratinjaunya sekarang menampilkan angka darurat (+25/+45, Etika −5, Teori −2); dulu angka tidur biasa. Petunjuk Hari 2 dan deskripsi aktivitas disesuaikan.
+
+### 38.1 Ekspor (`Analytics/2026-12-25-batas-tidur/`, dibanding `2026-12-25-janji-ajakan/`)
+
+| Profil | Hari penuh | Rata-rata Fisik | Rata-rata Mental | Perubahan lain |
+|---|---|---|---|---|
+| Balanced | 23 → 5 | 90 → 82 | 85 → 80 | – |
+| CasualBalanced | 24 → 5 | 90 → 82 | 86 → 78 | – |
+| FocusNpc_104 | 25 → 7 | 91 → 84 | 84 → 77 | Etika 83 → 77 |
+| FocusNpc_102 | 21 → 7 | 91 → 85 | 79 → 75 | Bahasa 42 → 40, Etika 67 → 65, Guanxi Haoran 84 → 80 |
+| Penyendiri | 9 → 0 | 92 → 85 | 62 → 60 | Bahasa 32 → 30, Brain Fog 22 → 23 hari |
+| PureAcademic, PureSocial | 0 → 0 | tetap | tetap | – |
+
+Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh profil. **Folder ini menggantikan `2026-12-25-janji-ajakan/` untuk angka Bab 4.** Bahasa Penyendiri (30) sekarang tepat di batas bawah target 30–45.
+
+- **Yang belum selesai:** pemain yang selalu tidur awal masih bisa mencapai E1. Biayanya ada di nilai UTS (57 dibanding 77) dan Bahasa (22 dibanding 32), dan keduanya belum memengaruhi ending.
+- **Tes:** satu tes baru (batas 89/90/91, awal dan larut, pratinjau sama dengan hasil, Burnout). Play Mode: pratinjau, pemulihan, dan satu malam penuh sampai pagi berikutnya.

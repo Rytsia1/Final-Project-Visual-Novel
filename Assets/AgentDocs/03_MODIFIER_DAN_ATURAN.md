@@ -105,7 +105,7 @@ Untuk dosen (Xiang Bai), nilainya **belum diputuskan** — lihat `06` #2. Sediak
 
 ```
 start_ph, start_mh, start_lp, start_ce, start_at, start_ap, start_snack_stock
-rest_recover_ph, rest_recover_mh, late_recover_ph, late_recover_mh, nap_recover_ph, nap_recover_mh
+rest_recover_ph, rest_recover_mh, late_recover_ph, late_recover_mh, sleep_recover_cap, nap_recover_ph, nap_recover_mh
 no_social_day_mh_penalty
 cal_uas_pct, cal_uas_start, cal_uas_end
 cal_arrival_pct, cal_arrival_start, cal_arrival_end

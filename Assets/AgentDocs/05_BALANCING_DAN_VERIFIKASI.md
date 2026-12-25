@@ -79,7 +79,7 @@ Letakkan di folder Editor tests yang sama dengan tes yang ada (`EventManagerCond
 - SO-04 di CE 39 vs 40 → LN↓ 30 vs 50.
 - Ketersediaan: AK-01 terkunci Pagi hari kerja; AK-02 terkunci Siang Sel/Kam; SO-07 hanya akhir pekan; SO-02 1×/NPC/hari;
   sosial terkunci saat Menarik Diri kecuali SO-02; SO-03 butuh stok.
-- Tidur: PU-01 → +30/+20; Malam dipakai aktivitas → +10/0.
+- Tidur: PU-01 → +30/+25; Malam dipakai aktivitas → +8/+1; keduanya berhenti di 90 (`sleep_recover_cap`).
 - Hari tanpa sosial → MH −5; dengan SO-02 saja → tidak kena.
 - Janji: ditepati di hari ke-3 → +5; lewat → −10.
 - Save/load: kolom baru (app_literacy, snack_stock, apps_learned, janji) kembali sama setelah simpan → muat.
