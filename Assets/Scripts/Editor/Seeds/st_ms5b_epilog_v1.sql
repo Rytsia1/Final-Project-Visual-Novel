@@ -2,13 +2,14 @@
 -- Seed ST-MS5B: Epilog dan Tiga Ending (alias 1523, Hari 60)
 -- Naskah dari Assets/AgentDocs/events/st_ms5b_epilog.md; teks disalin apa adanya.
 -- Diputar RelationshipProgressionManager.PlayEndingAtDay60, bukan lewat tbl_events.
--- Node: Adegan 1-3 17400-17499, ending 17500-17599, epilog 19100-19299; opsi 17401-17408
+-- Node: Adegan 1-3 17400-17499, ending 17500-17599, epilog 19100-19299,
+-- akibat hasil ujian 19300-19399; opsi 17401-17409
 -- start_node_id tbl_endings dan tbl_epilogues diatur di aturan_sosial_15des_v1.sql (dijalankan terakhir).
 -- Idempoten: aman dijalankan berulang kali.
 -- ============================================================================
 
-DELETE FROM tbl_dialogue_options WHERE node_id BETWEEN 17400 AND 17599 OR node_id BETWEEN 19100 AND 19299;
-DELETE FROM tbl_dialogue_nodes WHERE node_id BETWEEN 17400 AND 17599 OR node_id BETWEEN 19100 AND 19299;
+DELETE FROM tbl_dialogue_options WHERE node_id BETWEEN 17400 AND 17599 OR node_id BETWEEN 19100 AND 19399;
+DELETE FROM tbl_dialogue_nodes WHERE node_id BETWEEN 17400 AND 17599 OR node_id BETWEEN 19100 AND 19399;
 
 INSERT INTO tbl_dialogue_nodes (
     node_id, dialogue_id, dialogue_code, speaker_name, dialogue_text, character_sprite_path,
@@ -41,10 +42,10 @@ INSERT INTO tbl_dialogue_nodes (
 (17422, 17422, 'STMS5B_023', '智学通 · Zhixuetong', '学期总评 · Devano Baskara Pratama', '', 17423, 0, 0, 0, 0, 10, '', 0, ''),
 (17423, 17423, 'STMS5B_R03', '', '', '', 17424, 0, 0, 0, 0, 10, 'FLAG:uas_passed', 17426, ''),
 (17424, 17424, 'STMS5B_025', '', '<b>通过</b> *(Tōngguò — "Lulus.")*', '', 17425, 0, 0, 0, 0, 10, '', 0, ''),
-(17425, 17425, 'STMS5B_026', '', 'Dua karakter. Aku menunggu perasaan yang seharusnya datang bersamanya. Yang datang lebih dulu ternyata lapar.', '', 17429, 0, 0, 0, 0, 10, '', 0, ''),
+(17425, 17425, 'STMS5B_026', '', 'Dua karakter. Aku menunggu perasaan yang seharusnya datang bersamanya. Yang datang lebih dulu ternyata lapar.', '', 19300, 0, 0, 0, 0, 10, '', 0, ''),
 (17426, 17426, 'STMS5B_027', '', '<b>未通过</b> *(Wèi tōngguò — "Belum lulus.")*', '', 17427, 0, 0, 0, 0, 10, '', 0, ''),
 (17427, 17427, 'STMS5B_028', '', 'Di bawahnya ada tautan untuk ujian susulan bulan Maret. Bulan Maret aku tidak di sini.', '', 17428, 0, 0, 0, 0, 10, '', 0, ''),
-(17428, 17428, 'STMS5B_029', '', 'Aku membacanya sampai layarnya meredup sendiri. Di sekelilingku orang-orang mulai menelepon ibunya.', '', 17429, 0, 0, 0, 0, 10, '', 0, ''),
+(17428, 17428, 'STMS5B_029', '', 'Aku membacanya sampai layarnya meredup sendiri. Di sekelilingku orang-orang mulai menelepon ibunya.', '', 19305, 0, 0, 0, 0, 10, '', 0, ''),
 (17429, 17429, 'STMS5B_030', '', 'Lalu masih ada satu kiriman lagi, dari penguji tamu, menempel di berkas proyekku. Satu baris.', '', 17430, 0, 0, 0, 0, 10, '', 0, ''),
 (17430, 17430, 'STMS5B_R04', '', '', '', 17431, 0, 0, 0, 0, 10, 'FLAG:ms5_bluff', 17432, ''),
 (17431, 17431, 'STMS5B_032', 'Dr. Shen', 'Slide four, sentence two. Still gray.', '', 17442, 0, 0, 0, 0, 10, '', 0, ''),
@@ -117,7 +118,7 @@ INSERT INTO tbl_dialogue_nodes (
 (17497, 17497, 'STMS5B_098', 'Xiang Bai (Tongxin)', '第五题，空着。 *(Dì-wǔ tí, kòng zhe. — "Soal kelima, kosong.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 17498, 0, 101, 0, 0, 10, '', 0, ''),
 (17498, 17498, 'STMS5B_099', 'Devano (Tongxin)', '谢谢老师。晚安。 *(Xièxie lǎoshī. Wǎn''ān. — "Terima kasih, Laoshi. Selamat malam.")*', '', 17499, 0, 0, 0, 0, 10, '', 0, ''),
 (17499, 17499, 'STMS5B_100', '', '21.59. Aku memadamkan lampu dan tidur dengan jaket.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
-(17500, 17500, 'END0_001', '', 'Kamarnya sudah hampir kembali seperti waktu kutemukan. Satu koper, satu tas kamera, satu kardus kecil di lantai.', '', 17501, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_room_night'),
+(17500, 17500, 'END0_001', '', 'Kamarnya sudah hampir kembali seperti waktu kutemukan. Satu koper, satu tas kamera, satu kardus kecil di lantai.', '', 19324, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_room_night'),
 (17501, 17501, 'END0_002', '', 'Mula-mula kukira ada orang mengetuk. *Tok.* Lalu dari bawah, dari jauh di dalam dinding: *tok, tok-tok*, naik satu lantai, lalu satu lantai lagi. Air. Pipa-pipa tua itu sedang diisi.', '', 17502, 0, 0, 0, 0, 10, '', 0, ''),
 (17502, 17502, 'END0_003', '', 'Seluruh gedung berhenti bicara.', '', 17503, 0, 0, 0, 0, 10, '', 0, ''),
 (17503, 17503, 'END0_004', '', 'Aku menaruh tangan di radiator. Dingin. Dingin. Lalu, di ujung kiri, tempat pipanya masuk, tidak.', '', 17504, 0, 0, 0, 0, 10, '', 0, ''),
@@ -257,7 +258,7 @@ INSERT INTO tbl_dialogue_nodes (
 (19133, 19133, 'EPXB_X_006', 'Xiang Bai', '办公时间过了。 *(Bàngōng shíjiān guò le. — "Jam kerja sudah lewat.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19134, 0, 101, 0, 0, 10, '', 0, ''),
 (19134, 19134, 'EPXB_X_007', 'Devano', 'Saya cuma mau pamit, Laoshi.', '', 19135, 0, 0, 0, 0, 10, '', 0, ''),
 (19135, 19135, 'EPXB_X_008', '', 'Bunyi kursi. Pintu terbuka selebar satu wajah. Dia menatapku, mencari sesuatu di ingatannya, dan menemukannya di tempat yang paling rapi.', '', 19136, 0, 0, 0, 0, 10, '', 0, ''),
-(19136, 19136, 'EPXB_X_009', 'Xiang Bai', 'Devano。作业，都按时。 *(Zuòyè, dōu ànshí. — "Tugas-tugasmu, semuanya tepat waktu.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19137, 0, 101, 0, 0, 10, '', 0, ''),
+(19136, 19136, 'EPXB_X_009', 'Xiang Bai', 'Devano。作业，都按时。 *(Zuòyè, dōu ànshí. — "Tugas-tugasmu, semuanya tepat waktu.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19320, 0, 101, 0, 0, 10, '', 0, ''),
 (19137, 19137, 'EPXB_X_010', '', 'Aku mengucapkan terima kasih. Itu satu-satunya hal tentang diriku yang pernah kuperlihatkan kepadanya, dan dia mengingatnya dengan benar.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
 (19138, 19138, 'EPLH_T_001', '', 'Ponselku bergetar sebelas kali sebelum aku sempat meraihnya.', '', 19139, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_dorm_room_night'),
 (19139, 19139, 'EPLH_T_002', 'Li Haoran (Tongxin)', 'DUDE', 'Assets/Character/Li Haoran/Li Haoran.png', 19140, 0, 102, 0, 0, 10, '', 0, ''),
@@ -295,7 +296,7 @@ When: 22:05', '', 19155, 0, 0, 0, 0, 10, '', 0, ''),
 (19165, 19165, 'EPLH_S_008', 'Li Haoran', '"I''ll move them." Dia mengatakannya kepada mangkuknya. Kami berdua tahu berapa orang yang harus digeser, dan siapa yang tidak akan sanggup mengatakannya kepada mereka.', 'Assets/Character/Li Haoran/Li Haoran.png', 19166, 0, 102, 0, 0, 10, '', 0, ''),
 (19166, 19166, 'EPLH_S_009', 'Li Haoran', '"I''ll text you, though," katanya. Yang itu aku percaya.', 'Assets/Character/Li Haoran/Li Haoran.png', 0, 0, 102, 0, 0, 10, '', 0, ''),
 (19167, 19167, 'EPLH_X_001', '', 'Dia naik, aku turun. Dua ransel, tiga gelas kopi di satu tangan, dan seseorang di belakangnya sedang menjelaskan sebuah masalah yang belum selesai.', 'Assets/Character/Li Haoran/Li Haoran.png', 19168, 0, 102, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_it_lab'),
-(19168, 19168, 'EPLH_X_002', 'Li Haoran', 'Hey, man! Good exam?', 'Assets/Character/Li Haoran/Li Haoran.png', 19169, 0, 102, 0, 0, 10, '', 0, ''),
+(19168, 19168, 'EPLH_X_002', 'Li Haoran', 'Hey, man! Good exam?', 'Assets/Character/Li Haoran/Li Haoran.png', 19322, 0, 102, 0, 0, 10, '', 0, ''),
 (19169, 19169, 'EPLH_X_003', 'Devano', 'Okay, I think.', 'Assets/Character/Li Haoran/Li Haoran.png', 19170, 0, 0, 0, 0, 10, '', 0, ''),
 (19170, 19170, 'EPLH_X_004', 'Li Haoran', 'Nice, nice. See you Monday!', 'Assets/Character/Li Haoran/Li Haoran.png', 19171, 0, 102, 0, 0, 10, '', 0, ''),
 (19171, 19171, 'EPLH_X_005', '', 'Dia sudah setengah lantai di atasku ketika kalimat itu sampai. Aku membuka mulut. Orang di belakangnya masih bicara, dan Haoran mengangguk-angguk kepadanya dengan seluruh wajahnya.', 'Assets/Character/Li Haoran/Li Haoran.png', 19172, 0, 102, 0, 0, 10, '', 0, ''),
@@ -406,7 +407,39 @@ When: 22:05', '', 19155, 0, 0, 0, 0, 10, '', 0, ''),
 (19276, 19276, 'EPEA_X_001', '', 'Dari jendela lantai lima, gerbang kampus kelihatan seukuran kotak korek api.', '', 19277, 0, 0, 0, 0, 10, '', 0, 'Textures/ingame_bedroom_bg'),
 (19277, 19277, 'EPEA_X_002', '', 'Ada seseorang dengan dua koper di depan pilar kiri. Ada orang lain yang berlari ke arahnya, kuncir dua, satu tangan melambai terlalu semangat untuk ukuran pagi yang sepi. Dari sini aku tidak bisa mendengar apa-apa. Aku tidak perlu mendengarnya. *Nih. Buat penyambutan.*', '', 19278, 0, 0, 0, 0, 10, '', 0, ''),
 (19278, 19278, 'EPEA_X_003', '', 'Dia berjalan terlalu cepat. Lalu dia melirik ke belakang, dan langkahnya melambat, menyesuaikan langkah orang yang menyeret koper.', '', 19279, 0, 0, 0, 0, 10, '', 0, ''),
-(19279, 19279, 'EPEA_X_004', '', 'Aku tidak ingat pernah melihat bagian itu. Waktu itu aku yang di belakangnya, dan sedang melihat gedung.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+(19279, 19279, 'EPEA_X_004', '', 'Aku tidak ingat pernah melihat bagian itu. Waktu itu aku yang di belakangnya, dan sedang melihat gedung.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+-- Akibat hasil ujian (usulan nomor 4): surat ke kampus asal. Tanpa flag uts_gagal/uts_lulus (simpanan lama), alurnya seperti semula.
+(19300, 19300, 'STMS5B_G01', '', '', '', 19301, 0, 0, 0, 0, 10, 'FLAG:uts_gagal', 17429, ''),
+(19301, 19301, 'STMS5B_G02', '', 'Di bawah dua karakter itu ada satu lampiran. 致：派出院校 *(Zhì: pàichū yuànxiào — "Kepada: kampus asal")* Dibuat 13 Oktober.', '', 19302, 0, 0, 0, 0, 10, '', 0, ''),
+(19302, 19302, 'STMS5B_G03', '', '期中：未通过。 *(Qīzhōng: wèi tōngguò. — "Tengah semester: belum lulus.")*
+期末：通过。 *(Qīmò: tōngguò. — "Akhir semester: lulus.")*', '', 19303, 0, 0, 0, 0, 10, '', 0, ''),
+(19303, 19303, 'STMS5B_G04', '', 'Baris pertamanya tidak dia hapus. Baris keduanya ditulis pukul 15.58.', '', 19304, 0, 0, 0, 0, 10, '', 0, ''),
+(19304, 19304, 'STMS5B_G05', 'Xiang Bai (Tongxin)', '信，不用发了。 *(Xìn, búyòng fā le. — "Suratnya tidak jadi dikirim.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 17429, 0, 101, 0, 0, 10, '', 0, ''),
+(19305, 19305, 'STMS5B_G06', '', '', '', 19314, 0, 0, 0, 0, 10, 'FLAG:uts_gagal', 19306, ''),
+(19306, 19306, 'STMS5B_G07', '', '', '', 19307, 0, 0, 0, 0, 10, 'FLAG:uts_lulus', 17429, ''),
+(19307, 19307, 'STMS5B_G08', '', 'Layarnya menyala lagi.', '', 19308, 0, 0, 0, 0, 10, '', 0, ''),
+(19308, 19308, 'STMS5B_G09', 'Xiang Bai (Tongxin)', '期中，你过了。 *(Qīzhōng, nǐ guò le. — "Tengah semester, kamu lulus.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19309, 0, 101, 0, 0, 10, '', 0, ''),
+(19309, 19309, 'STMS5B_G10', 'Xiang Bai (Tongxin)', '后来呢？ *(Hòulái ne? — "Sesudah itu?")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19310, 0, 101, 0, 0, 10, '', 0, ''),
+(19310, 19310, 'STMS5B_G11', 'Devano (Tongxin)', '是我没跟上，老师。 *(Shì wǒ méi gēn shàng, lǎoshī. — "Saya yang tertinggal, Laoshi.")*', '', 19311, 0, 0, 0, 0, 10, '', 0, ''),
+(19311, 19311, 'STMS5B_G12', 'Xiang Bai (Tongxin)', '从哪一周开始？ *(Cóng nǎ yì zhōu kāishǐ? — "Mulai dari minggu yang mana?")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19312, 0, 101, 0, 0, 10, '', 0, ''),
+(19312, 19312, 'STMS5B_G13', '', 'Aku membuka kalender dan mundur sampai Oktober. Tidak ada minggu yang bisa kutunjuk.', '', 19313, 0, 0, 0, 0, 10, '', 0, ''),
+(19313, 19313, 'STMS5B_G14', 'Xiang Bai (Tongxin)', '成绩，我会发给你的学校。原因，你自己跟他们说。 *(Chéngjì, wǒ huì fā gěi nǐ de xuéxiào. Yuányīn, nǐ zìjǐ gēn tāmen shuō. — "Nilainya akan saya kirim ke kampusmu. Alasannya, kamu jelaskan sendiri kepada mereka.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 17429, 0, 101, 0, 0, 10, '', 0, ''),
+(19314, 19314, 'STMS5B_G15', '', 'Layarnya kunyalakan lagi. Di bawah tautan tadi ada satu lampiran. 致：派出院校 *(Zhì: pàichū yuànxiào — "Kepada: kampus asal")* Dibuat 13 Oktober.', '', 19315, 0, 0, 0, 0, 10, '', 0, ''),
+(19315, 19315, 'STMS5B_G16', '', '期中：未通过。 *(Qīzhōng: wèi tōngguò. — "Tengah semester: belum lulus.")*
+期末：未通过。 *(Qīmò: wèi tōngguò. — "Akhir semester: belum lulus.")*
+原因：不知道。 *(Yuányīn: bù zhīdào. — "Alasan: tidak tahu.")*', '', 19316, 0, 0, 0, 0, 10, '', 0, ''),
+(19316, 19316, 'STMS5B_G17', '', 'Dua bulan itu muat di satu layar ponsel, tanpa digulir.', '', 19317, 0, 0, 0, 0, 10, '', 0, ''),
+(19317, 19317, 'STMS5B_CH_SURAT', '', 'Di ujungnya cuma ada satu tombol. Sebelum kutekan, surat itu belum berangkat.', '', 0, 1, 0, 0, 0, 10, '', 0, ''),
+(19318, 19318, 'STMS5B_G19', '', '已发送 16:11 *(Yǐ fāsòng — "Terkirim.")*', '', 19319, 0, 0, 0, 0, 10, '', 0, ''),
+(19319, 19319, 'STMS5B_G20', '', 'Di Indonesia baru pukul tiga lewat. Kantor kampusku masih buka.', '', 17429, 0, 0, 0, 0, 10, '', 0, ''),
+(19320, 19320, 'EPXB_X_R_UAS', '', '', '', 19321, 0, 0, 0, 0, 10, '!FLAG:uas_passed && (FLAG:uts_gagal || FLAG:uts_lulus)', 19137, ''),
+(19321, 19321, 'EPXB_X_010B', '', 'Aku mengucapkan terima kasih. Dari semua yang dia tahu tentang aku sejak kemarin, dia memilih yang itu.', '', 0, 0, 0, 0, 0, 10, '', 0, ''),
+(19322, 19322, 'EPLH_X_R_UAS', '', '', '', 19323, 0, 0, 0, 0, 10, '!FLAG:uas_passed && (FLAG:uts_gagal || FLAG:uts_lulus)', 19169, ''),
+(19323, 19323, 'EPLH_X_003B', 'Devano', 'It''s over, at least.', 'Assets/Character/Li Haoran/Li Haoran.png', 19170, 0, 0, 0, 0, 10, '', 0, ''),
+(19324, 19324, 'END0_R_UAS', '', '', '', 19325, 0, 0, 0, 0, 10, '!FLAG:uas_passed && (FLAG:uts_gagal || FLAG:uts_lulus)', 17501, ''),
+(19325, 19325, 'END0_SURAT1', '', 'Di atas koper ada map plastik berisi paspor, tiket, dan balasan dari kampusku yang kucetak hari Jumat. Satu kalimat. Nilai semester ini tidak diakui, dan mata kuliahnya harus kuulang.', '', 19326, 0, 0, 0, 0, 10, '', 0, ''),
+(19326, 19326, 'END0_R_UTS', '', '', '', 19327, 0, 0, 0, 0, 10, 'FLAG:uts_lulus && !FLAG:uts_gagal', 17501, ''),
+(19327, 19327, 'END0_SURAT2', '', 'Di bawahnya ada kolom alasan. Aku belum mengisinya.', '', 17501, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id, target_npc_id,
@@ -420,7 +453,8 @@ INSERT INTO tbl_dialogue_options (
 (17405, 17454, 17454, '[Biarkan. Sudah lewat jam sembilan]', 17455, 17455, NULL, 0, 0, 0, 0, 'ms5b_nama_dibiarkan', 'ms5b_nama_dibiarkan', 1, 1, '', '', ''),
 (17406, 17468, 17468, '[Devano Baskara Pratama]', 17469, 17469, NULL, 0, 0, 0, 0, 'ms5b_ttd_paspor', 'ms5b_ttd_paspor', 1, 1, '', '', ''),
 (17407, 17468, 17468, '[戴文诺]', 17470, 17470, NULL, 0, 0, 0, 0, 'ms5b_ttd_nuo', 'ms5b_ttd_nuo', 1, 1, '', '', ''),
-(17408, 17468, 17468, '[戴文诺 (Devano Baskara Pratama)]', 17471, 17471, NULL, 0, 0, 0, 0, 'ms5b_ttd_dua', 'ms5b_ttd_dua', 1, 1, '', '', '');
+(17408, 17468, 17468, '[戴文诺 (Devano Baskara Pratama)]', 17471, 17471, NULL, 0, 0, 0, 0, 'ms5b_ttd_dua', 'ms5b_ttd_dua', 1, 1, '', '', ''),
+(17409, 19317, 19317, '[本人已阅读 (Běnrén yǐ yuèdú — "Saya sudah membacanya.")]', 19318, 19318, NULL, 0, 0, 0, 0, 'ms5b_surat_dibaca', 'ms5b_surat_dibaca', 1, 1, '', '', '');
 
 -- Keputusan S2 (Dio, 24 Des 2026): permainan 60 hari, jadi Hari 0 menyebut dua bulan. day0_prologue.sql memuat teks yang sama,
 -- tetapi berkas itu hanya dijalankan pengisi database awal, bukan migrasi ini.

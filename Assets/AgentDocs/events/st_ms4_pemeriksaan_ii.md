@@ -306,13 +306,17 @@ Itu pertanyaan yang tidak punya garis bawah. Tidak ada angka kecil di ujungnya. 
 
 *Ruang kerja Xiang Bai. Rabu, 08.19.*
 
-Dia menutup tampilan graf. Tidak keras, tidak cepat. Lalu dia membuka kalender di Zhixuetong, dan kolom paling kanan, Jumat pekan ini, berwarna merah muda pucat. Di sana tertulis satu baris: 期末考试开始。 *(Qīmò kǎoshì kāishǐ. — "Ujian akhir dimulai.")*
+Dia menutup tampilan graf. Tidak keras, tidak cepat. Lalu dia membuka kalender di Zhixuetong, dan kolom paling kanan, Jumat pekan depan, berwarna merah muda pucat. Di sana tertulis satu baris: 期末考试开始。 *(Qīmò kǎoshì kāishǐ. — "Ujian akhir dimulai.")*
 
-XIANG BAI: "你的考试，周五开始。" *(Nǐ de kǎoshì, zhōuwǔ kāishǐ. — "Ujianmu mulai hari Jumat.")*
+XIANG BAI: "你的考试，下周五开始。" *(Nǐ de kǎoshì, xià zhōuwǔ kāishǐ. — "Ujianmu mulai Jumat pekan depan.")*
+
+**[JIKA FLAG:uts_gagal]**
+> XIANG BAI: "那封信，还没发。" *(Nà fēng xìn, hái méi fā. — "Surat itu belum dikirim.")*
+> Berarti baris keduanya masih kosong.
 
 Dia menggeser kursor ke kolom di kirinya, Kamis, dan berhenti.
 
-XIANG BAI: "周四晚上之前，系统要能回答我刚才那个问题。每一句，有来源。" *(Zhōusì wǎnshang zhīqián, xìtǒng yào néng huídá wǒ gāngcái nàge wèntí. Měi yí jù, yǒu láiyuán. — "Sebelum Kamis malam, sistem harus bisa menjawab pertanyaan saya tadi. Setiap kalimat bersumber.")*
+XIANG BAI: "下周四晚上之前，系统要能回答我刚才那个问题。每一句，有来源。" *(Xià zhōusì wǎnshang zhīqián, xìtǒng yào néng huídá wǒ gāngcái nàge wèntí. Měi yí jù, yǒu láiyuán. — "Sebelum Kamis malam pekan depan, sistem harus bisa menjawab pertanyaan saya tadi. Setiap kalimat bersumber.")*
 
 Dia menyebut satu hari, bukan "secepatnya". Aku mencatat itu tanpa sadar bahwa aku mencatatnya.
 
@@ -461,7 +465,7 @@ Dia tidak menyebut kata "UAS" lagi. Dia tidak perlu. Kata itu sudah ada di kolom
 
 **C. Menunda.**
 > AKU: "Laoshi, boleh saya mulai setelah UAS hari pertama? Senin, hari ke-57."
-> Dia tidak langsung menjawab. Dia membuka kalender lagi dan menggulirnya ke hari Selasa pekan depan. Satu kotak berwarna biru.
+> Dia tidak langsung menjawab. Dia membuka kalender lagi dan menggulirnya ke hari Selasa, 10 November. Satu kotak berwarna biru.
 > XIANG BAI: "周一。演示的前一天。" *(Zhōuyī. Yǎnshì de qián yì tiān. — "Senin. Sehari sebelum presentasi.")*
 > Dia mengatakannya tanpa nada. Tanpa kata "tapi".
 > XIANG BAI: "你给了日期。比多数人好。" *(Nǐ gěi le rìqī. Bǐ duōshù rén hǎo. — "Kamu memberi tanggal. Lebih baik daripada kebanyakan orang.")*
@@ -502,6 +506,7 @@ Semua flag baru berawalan `ms4_`. Tidak ada flag lama yang diubah. Flag lama yan
 | `ms3_samarkan` / `ms3_tandai_abu` | MS3 | Pilihan 2 (hanya `samarkan`); baris pembuka Xiang Bai |
 | `ms3_bantu_ym` | MS3 | Jawaban cadangan: satu atau dua tempat |
 | `ms3_bantu_lh` | MS3 | Jawaban catatan perubahan |
+| `uts_gagal` | Hasil UTS (H30, opsi 5031) | Pengingat surat ke kampus asal, Adegan 3 |
 | `ms3_nama_lengkap` / `_kecuali_ea` / `_samar` | MS3 | Apakah nama Haoran sudah di halaman Bantuan (`samar` memicu perbaikan) |
 | `ms2_hasil_buruk` | MS2 | Alasan ke target (+1) |
 | `lh2_done` | ST-LH2 | Tawaran catatan Haoran (Pilihan 1) |

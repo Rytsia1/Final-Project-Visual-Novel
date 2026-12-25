@@ -10,7 +10,7 @@ using Tokimemo.Simulation;
 using UnityEngine;
 
 /// <summary>
-/// Fase 7z: ST-MS5B, epilog dan tiga ending (alias 1523, H60, node 17400-17599 dan 19100-19299).
+/// Fase 7z: ST-MS5B, epilog dan tiga ending (alias 1523, H60, node 17400-17599 dan 19100-19399).
 /// T1-T22 dari Lampiran D events/st_ms5b_epilog.md. T21-T22 menjalankan DialogueManager, FlagManager, dan SaveManager asli.
 /// </summary>
 [TestFixture]
@@ -113,6 +113,60 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
         StringAssert.Contains("<b>通过</b>", lulus);
         StringAssert.DoesNotContain("未通过", lulus);
     }
+
+    // ---- Usulan nomor 4: surat ke kampus asal ----
+
+    private const string SuratBatal = "信，不用发了。", TanyaMinggu = "从哪一周开始？", SuratTerkirim = "已发送 16:11", BalasanKampus = "balasan dari kampusku", KolomAlasan = "Di bawahnya ada kolom alasan";
+
+    [TestCase("uts_lulus,uas_passed", "")]
+    [TestCase("uts_gagal,uas_passed", SuratBatal)]
+    [TestCase("uts_lulus", TanyaMinggu + "|" + BalasanKampus + "|" + KolomAlasan)]
+    [TestCase("uts_gagal", SuratTerkirim + "|" + BalasanKampus)]
+    [TestCase("uas_passed", "")] // simpanan lama tanpa catatan UTS
+    [TestCase("", "")]
+    public void Surat_KombinasiUtsUas(string flags, string muncul)
+    {
+        string[] f = flags.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        var rt = New(f);
+        var adegan = Walk(Ms5bRules.SCENES_START_NODE, rt);
+        CollectionAssert.Contains(adegan, 17429, "Komentar Dr. Shen tetap tayang");
+        string t = Text(adegan) + "\n" + Text(Walk(Opener, rt));
+        string[] harus = muncul.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (string s in new[] { SuratBatal, TanyaMinggu, SuratTerkirim, BalasanKampus, KolomAlasan })
+            Assert.AreEqual(harus.Contains(s), t.Contains(s), $"[{flags}] {s}");
+        Assert.AreEqual(flags == "uts_gagal", Has(rt, "ms5b_surat_dibaca"));
+
+        // Epilog Jumat yang terlewat: 19321 dan 19323 hanya bila gagal UAS dan hasil UTS tercatat
+        bool gagal = !f.Contains("uas_passed") && f.Length > 0;
+        CollectionAssert.AreEqual(new[] { gagal ? 19321 : 19137 }, Walk(Epilogue(Xb, EndingRules.ArcTerlewat), rt).Intersect(new[] { 19137, 19321 }));
+        CollectionAssert.AreEqual(new[] { gagal ? 19323 : 19169 }, Walk(Epilogue(Lh, EndingRules.ArcTerlewat), rt).Intersect(new[] { 19169, 19323 }));
+    }
+
+    [TestCase(5002, "uts_lulus", 19313)]
+    [TestCase(5003, "uts_gagal", 19317)]
+    public void Surat_RuntimeAsli_HasilUtsIkutSimpananSampaiH60(int nodeUts, string flag, int node) => WithRuntime(rt =>
+    {
+        Prepare(rt, EndingRules.E2);
+        rt.game.currentDay = 30;
+        rt.dialogue.StartDialogue(nodeUts);
+        rt.Play();
+        Assert.IsTrue(rt.flags.HasFlag(flag));
+        Assert.IsTrue(rt.save.SaveGame(97, "Uji surat"));
+        rt.flags.SetFlag(flag, 0, "uji");
+        Assert.IsTrue(rt.save.LoadGame(97));
+        Assert.IsTrue(rt.flags.HasFlag(flag), "Hasil UTS ikut simpanan");
+
+        rt.dialogue.isDialogueActive = false;
+        rt.game.currentDay = 60;
+        rt.stats.academicTheoretical = 0;
+        rt.endings.PlayEndingAtDay60();
+        var path = rt.Play();
+        CollectionAssert.Contains(path, node);
+        CollectionAssert.Contains(path, 19325);
+        Assert.AreEqual(nodeUts == 5002, path.Contains(19327));
+        Assert.AreEqual(nodeUts == 5003, rt.flags.HasFlag("ms5b_surat_dibaca"));
+        Assert.AreEqual(17572, path.Last(), "Judul E2 tetap paling akhir");
+    });
 
     // ---- T8-T10: lobi E1 ----
 
@@ -322,18 +376,18 @@ public class Fase7zStMs5bEpilogBvaTests : ArcBvaTestBase
     public void T20_TidakAdaEfekSelainFlag()
     {
         var opts = _dataset.optionsByNode.Where(k => InRange(k.Key)).SelectMany(k => k.Value).ToList();
-        Assert.AreEqual(8, opts.Count);
+        Assert.AreEqual(9, opts.Count);
         foreach (var o in opts)
         {
             Assert.AreEqual(0, Math.Abs(o.deltaPh) + Math.Abs(o.deltaMh) + Math.Abs(o.deltaTheory) + Math.Abs(o.deltaPractice) + Math.Abs(o.deltaLang)
                 + Math.Abs(o.deltaEtiq) + Math.Abs(o.deltaGuanxi) + Math.Abs(o.deltaLoneliness) + Math.Abs(o.deltaRumor), $"Opsi {o.optionId}");
             StringAssert.StartsWith("ms5b_", o.setFlagName);
         }
-        Assert.AreEqual(8, opts.Select(o => o.setFlagName).Distinct().Count());
-        Assert.AreEqual(378, _dataset.nodesById.Keys.Count(InRange));
+        Assert.AreEqual(9, opts.Select(o => o.setFlagName).Distinct().Count());
+        Assert.AreEqual(406, _dataset.nodesById.Keys.Count(InRange));
     }
 
-    private static bool InRange(int id) => (id >= 17400 && id <= 17599) || (id >= 19100 && id <= 19299);
+    private static bool InRange(int id) => (id >= 17400 && id <= 17599) || (id >= 19100 && id <= 19399);
 
     [Test]
     public void T22_Judul_HanyaNodeTerakhirEnding()

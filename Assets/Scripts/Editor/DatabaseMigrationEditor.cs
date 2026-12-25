@@ -252,8 +252,34 @@ public class DatabaseMigrationEditor : Editor
             }
         }
 
+        string[] seedFiles = SeedFiles();
+        string[] dbPaths = new string[] { streamingDb, persistentDb };
+        foreach (string dbPath in dbPaths)
+        {
+            if (!File.Exists(dbPath)) continue;
+
+            try
+            {
+                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
+                Debug.Log($"<color=green>[Migrasi Aktivitas v1]</color> Skema & seed v1 berhasil diterapkan ke: {dbPath}");
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"<color=red>[Migrasi Aktivitas v1 Error]</color> Gagal pada {dbPath}: {ex.Message}");
+            }
+        }
+
+        if (ActivityCatalog.Instance != null)
+        {
+            ActivityCatalog.Instance.ReloadFromDatabase();
+        }
+    }
+
+    /// <summary>Urutan penerapan seed. Seed yang DELETE-nya lebih lebar harus lebih dulu.</summary>
+    public static string[] SeedFiles()
+    {
         string seedsDir = Path.Combine(Application.dataPath, "Scripts", "Editor", "Seeds");
-        string[] seedFiles = new string[]
+        return new string[]
         {
             Path.Combine(seedsDir, "activities_v1.sql"),
             Path.Combine(seedsDir, "balance_config_v1.sql"),
@@ -275,8 +301,8 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "ev146x_minor_hari01_30_v1.sql"),
             Path.Combine(seedsDir, "ev147x_minor_hari31_60_v1.sql"),
             Path.Combine(seedsDir, "ev148x_pintu_arc_v1.sql"),
-            Path.Combine(seedsDir, "ev1484_hari_kosong_v1.sql"),
             Path.Combine(seedsDir, "st_ms1_penugasan_v1.sql"),
+            Path.Combine(seedsDir, "ev1484_hari_kosong_v1.sql"), // sesudah st_ms1: DELETE 16400-16499 miliknya mencakup node 16480-16499
             Path.Combine(seedsDir, "st_ms2_presentasi_proposal_v1.sql"),
             Path.Combine(seedsDir, "st_ms3_krisis_tengah_v1.sql"),
             Path.Combine(seedsDir, "st_ms4_pemeriksaan_ii_v1.sql"),
@@ -298,27 +324,6 @@ public class DatabaseMigrationEditor : Editor
             Path.Combine(seedsDir, "character_sprites_v1.sql"),
             Path.Combine(seedsDir, "aturan_sosial_15des_v1.sql")
         };
-
-        string[] dbPaths = new string[] { streamingDb, persistentDb };
-        foreach (string dbPath in dbPaths)
-        {
-            if (!File.Exists(dbPath)) continue;
-
-            try
-            {
-                ApplySurveyMigrationToDatabase(dbPath, seedFiles);
-                Debug.Log($"<color=green>[Migrasi Aktivitas v1]</color> Skema & seed v1 berhasil diterapkan ke: {dbPath}");
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogError($"<color=red>[Migrasi Aktivitas v1 Error]</color> Gagal pada {dbPath}: {ex.Message}");
-            }
-        }
-
-        if (ActivityCatalog.Instance != null)
-        {
-            ActivityCatalog.Instance.ReloadFromDatabase();
-        }
     }
 
     public static void ApplySurveyMigrationToDatabase(string dbPath, string[] seedFiles)

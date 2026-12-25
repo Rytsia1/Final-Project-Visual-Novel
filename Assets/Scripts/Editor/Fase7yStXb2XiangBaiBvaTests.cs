@@ -143,6 +143,22 @@ public class Fase7yStXb2XiangBaiBvaTests : ArcBvaTestBase
     }
 
     [Test]
+    public void StXb2_BukanSuratYangItu_HanyaBilaGagalUts()
+    {
+        Assert.IsFalse(Path(new int[0]).Contains(19041));
+        Assert.IsFalse(Path(new int[0], "uts_lulus").Contains(19041));
+        var path = Path(new int[0], "uts_gagal");
+        Assert.AreEqual(path.IndexOf(19041) + 1, path.IndexOf(18934));
+
+        foreach (bool gagal in new[] { false, true })
+        {
+            var rt = Eligible(Only(1548), 54);
+            if (gagal) rt.flags["uts_gagal"] = 1;
+            Assert.AreEqual(gagal, PathOf(rt, Fire(rt, 54, SimTimeBlock.Siang).Single()).Contains(19093));
+        }
+    }
+
+    [Test]
     public void StXb2_AllCombinations_T14()
     {
         var ds = Only(1543);

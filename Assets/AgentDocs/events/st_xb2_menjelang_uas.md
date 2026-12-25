@@ -118,6 +118,9 @@ XIANG BAI: "交换生的评语，这周要交。" *(Jiāohuànshēng de píngyǔ
 
 Tehku mendadak terasa lebih panas.
 
+**[JIKA `uts_gagal`]**
+> XIANG BAI: "不是那封信。" *(Bú shì nà fēng xìn. — "Bukan surat yang itu.")*
+
 XIANG BAI: "没有数据的评语，是意见。" *(Méiyǒu shùjù de píngyǔ, shì yìjiàn. — "Penilaian tanpa data hanyalah opini.")*
 
 Dia membuka buku itu, menggulir halamannya dengan ibu jari, berhenti, dan memutarnya ke arahku.
@@ -311,6 +314,9 @@ Lalu, sesudah jeda yang kira-kira sepanjang orang menutup buku:
 
 Notifikasi dari Zhixuetong masuk di antara dua pengumuman ujian: *Catatan penilaian mahasiswa pertukaran telah dikirim ke universitas asal.* Ada tautannya, dan aku membukanya. Kotaknya besar, cukup untuk satu paragraf. Isinya dua karakter. 合格。 *(Hégé. — "Memenuhi syarat.")* Tidak ada yang salah dengan dua karakter itu. Aku menggulir ke bawah untuk memastikan tidak ada lanjutannya, dan di bawahnya hanya ada tanggal, ditulis dengan pena.
 
+**[JIKA `uts_gagal`]**
+> Surat yang satu lagi tidak disebut di sana.
+
 `flag: xb2_missed` *(tanpa `xb2_done`)*
 `efek: tidak ada`
 
@@ -329,7 +335,8 @@ Notifikasi dari Zhixuetong masuk di antara dua pengumuman ujian: *Catatan penila
 **Dibaca dari event lain (hanya varian teks):** `residence_late`; `ms1_tanya_publik`, `ms1_tanya_privat`;
 `ms2_mianzi_terima`, `ms2_mianzi_janji`, `ms2_mianzi_bantah`; `xb1_pura_paham`, `xb1_tanya_langkah`, `xb1_dari_awal`;
 `ms3_tandai_abu`, `ms3_samarkan`; `ms4_tautan_diakui`, `ms4_konsultasi`, `ms4_tawaran_ditolak`; `dr_xb2_dengar`,
-`dr_xb2_sapa`; `ea1_done`, `ym1_done`, `lh1_done`; LP (`@lp_tier2`).
+`dr_xb2_sapa`; `ea1_done`, `ym1_done`, `lh1_done`; LP (`@lp_tier2`). `uts_gagal` (hasil UTS) menambah satu baris
+tentang surat ke kampus asal, juga di fallback.
 
 **Aturan tampilan buku:** setiap kelompok minggu menampilkan paling banyak satu baris. Kelompok tanpa flag dilewati
 tanpa baris pengganti. Baris minggu keempat **selalu** tampil, karena Pilihan 2 bergantung padanya.

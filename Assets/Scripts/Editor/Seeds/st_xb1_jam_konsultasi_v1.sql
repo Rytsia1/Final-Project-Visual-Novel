@@ -14,7 +14,7 @@ INSERT INTO tbl_dialogue_nodes (
     condition_expr, alt_next_node_id, bg_texture
 ) VALUES
 (18700, 18700, 'STXB1_000', '', 'Kertas ujian dibagikan terbalik. Xiang Bai berjalan di antara bangku dan meletakkannya satu per satu, sejajar dengan tepi meja, tanpa menyebut nama siapa pun.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18701, 0, 101, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_classroom_lecture'),
-(18701, 18701, 'STXB1_R01', '', '', '', 18702, 0, 0, 0, 0, 10, 'AT >= @pass_theory && AP >= @pass_practice', 18703, ''),
+(18701, 18701, 'STXB1_R01', '', '', '', 18702, 0, 0, 0, 0, 10, 'FLAG:uts_lulus || (!FLAG:uts_gagal && AT >= @pass_theory && AP >= @pass_practice)', 18703, ''),
 (18702, 18702, 'STXB1_002', '', 'Nilaiku di pojok kanan atas, tinta hitam. Cukup. Aku membacanya dua kali untuk memastikan itu punyaku.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18704, 0, 101, 0, 0, 10, '', 0, ''),
 (18703, 18703, 'STXB1_003', '', 'Nilaiku di pojok kanan atas, tinta hitam. Aku sudah tahu angkanya. Melihatnya ditulis tangan ternyata lain.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18704, 0, 101, 0, 0, 10, '', 0, ''),
 (18704, 18704, 'STXB1_004', '', 'Di halaman ketiga ada dua kotak jawaban yang kubiarkan kosong. Dia tidak mencoretnya. Di sebelah masing-masing hanya ada satu garis pendek, dan di bawah keduanya, kecil sekali, satu kata yang ditulis dengan pensil.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18705, 0, 101, 0, 0, 10, '', 0, ''),

@@ -35,7 +35,7 @@ tidak ada yang dipinjam. Naskah tidak menjelaskan ini, dan jangan ditambahi kali
 | Trigger | H60, blok **Pagi**, menggantikan pemanggilan langsung `EvaluateEndingAtDay60()` di `GameManager.MulaiHari` |
 | Syarat | `DAY == 60 && FLAG:ms5a_selesai` |
 | NPC | Xiang Bai, Li Haoran, Yang Mei, Edelweiss. Figuran: Wang Siyuan, Dr. Shen (tulisan), bibi asrama (Āyí), Raka (mahasiswa baru) |
-| Node | 17400–17499 (Adegan 1–3), 17500–17599 (ending), 19100–19299 (epilog) |
+| Node | 17400–17499 (Adegan 1–3), 17500–17599 (ending), 19100–19299 (epilog), 19300–19399 (akibat hasil ujian) |
 | Efek angka | **Tidak ada.** Ending dihitung sebelum adegan pertama; semua pilihan hanya menyetel flag |
 | Blok | Memakai seluruh H60. Sesudah judul ending, permainan kembali ke menu utama |
 
@@ -44,6 +44,8 @@ tidak ada yang dipinjam. Naskah tidak menjelaskan ini, dan jangan ditambahi kali
 - **PUNYA NAMA** = salah satu dari `d6_nama_ucap`, `d6_nama_tanya`, `d6_nama_canda`, `d6_nama_duatangan`,
   `d6_nama_perbaiki`, `ym3_nama_baru`.
 - **DEKAT(id)** = `KNOWN:id && GX:id >= @ending_g_min_guanxi`.
+- **GAGAL UAS** = `!uas_passed` dan hasil UTS tercatat (`uts_gagal` atau `uts_lulus`). Simpanan lama tanpa catatan UTS memakai
+  cabang "selain itu" di semua tempat.
 
 ---
 
@@ -112,10 +114,42 @@ Pukul empat tepat, seluruh lorong bergetar bersamaan.
 > > **通过** *(Tōngguò — "Lulus.")*
 > Dua karakter. Aku menunggu perasaan yang seharusnya datang bersamanya. Yang datang lebih dulu ternyata lapar.
 
+> **[JIKA `uts_gagal`]**
+> Di bawah dua karakter itu ada satu lampiran. 致：派出院校 *(Zhì: pàichū yuànxiào — "Kepada: kampus asal")* Dibuat 13 Oktober.
+> > 期中：未通过。 *(Qīzhōng: wèi tōngguò. — "Tengah semester: belum lulus.")*
+> > 期末：通过。 *(Qīmò: tōngguò. — "Akhir semester: lulus.")*
+>
+> Baris pertamanya tidak dia hapus. Baris keduanya ditulis pukul 15.58.
+> XIANG BAI (Tongxin): "信，不用发了。" *(Xìn, búyòng fā le. — "Suratnya tidak jadi dikirim.")*
+
 **[SELAIN ITU]**
 > > **未通过** *(Wèi tōngguò — "Belum lulus.")*
 > Di bawahnya ada tautan untuk ujian susulan bulan Maret. Bulan Maret aku tidak di sini.
 > Aku membacanya sampai layarnya meredup sendiri. Di sekelilingku orang-orang mulai menelepon ibunya.
+
+> **[JIKA `uts_gagal`]**
+> Layarnya kunyalakan lagi. Di bawah tautan tadi ada satu lampiran. 致：派出院校 *(Zhì: pàichū yuànxiào — "Kepada: kampus asal")* Dibuat 13 Oktober.
+> > 期中：未通过。 *(Qīzhōng: wèi tōngguò. — "Tengah semester: belum lulus.")*
+> > 期末：未通过。 *(Qīmò: wèi tōngguò. — "Akhir semester: belum lulus.")*
+> > 原因：不知道。 *(Yuányīn: bù zhīdào. — "Alasan: tidak tahu.")*
+>
+> Dua bulan itu muat di satu layar ponsel, tanpa digulir.
+> Di ujungnya cuma ada satu tombol. Sebelum kutekan, surat itu belum berangkat.
+>
+> **▸ Satu tombol: [本人已阅读 (Běnrén yǐ yuèdú — "Saya sudah membacanya.")]**
+> `flag: ms5b_surat_dibaca`
+>
+> 已发送 16:11 *(Yǐ fāsòng — "Terkirim.")*
+> Di Indonesia baru pukul tiga lewat. Kantor kampusku masih buka.
+
+> **[SELAIN ITU, JIKA `uts_lulus`]**
+> Layarnya menyala lagi.
+> XIANG BAI (Tongxin): "期中，你过了。" *(Qīzhōng, nǐ guò le. — "Tengah semester, kamu lulus.")*
+> XIANG BAI (Tongxin): "后来呢？" *(Hòulái ne? — "Sesudah itu?")*
+> AKU (Tongxin): "是我没跟上，老师。" *(Shì wǒ méi gēn shàng, lǎoshī. — "Saya yang tertinggal, Laoshi.")*
+> XIANG BAI (Tongxin): "从哪一周开始？" *(Cóng nǎ yì zhōu kāishǐ? — "Mulai dari minggu yang mana?")*
+> Aku membuka kalender dan mundur sampai Oktober. Tidak ada minggu yang bisa kutunjuk.
+> XIANG BAI (Tongxin): "成绩，我会发给你的学校。原因，你自己跟他们说。" *(Chéngjì, wǒ huì fā gěi nǐ de xuéxiào. Yuányīn, nǐ zìjǐ gēn tāmen shuō. — "Nilainya akan saya kirim ke kampusmu. Alasannya, kamu jelaskan sendiri kepada mereka.")*
 
 Lalu masih ada satu kiriman lagi, dari penguji tamu, menempel di berkas proyekku. Satu baris.
 
@@ -351,7 +385,11 @@ Bunyi kursi. Pintu terbuka selebar satu wajah. Dia menatapku, mencari sesuatu di
 
 XIANG BAI: "Devano。作业，都按时。" *(Zuòyè, dōu ànshí. — "Tugas-tugasmu, semuanya tepat waktu.")*
 
-Aku mengucapkan terima kasih. Itu satu-satunya hal tentang diriku yang pernah kuperlihatkan kepadanya, dan dia mengingatnya dengan benar.
+**[JIKA GAGAL UAS]**
+> Aku mengucapkan terima kasih. Dari semua yang dia tahu tentang aku sejak kemarin, dia memilih yang itu.
+
+**[SELAIN ITU]**
+> Aku mengucapkan terima kasih. Itu satu-satunya hal tentang diriku yang pernah kuperlihatkan kepadanya, dan dia mengingatnya dengan benar.
 
 ---
 
@@ -425,7 +463,11 @@ Dia naik, aku turun. Dua ransel, tiga gelas kopi di satu tangan, dan seseorang d
 
 HAORAN: "Hey, man! Good exam?"
 
-AKU: "Okay, I think."
+**[JIKA GAGAL UAS]**
+> AKU: "It's over, at least."
+
+**[SELAIN ITU]**
+> AKU: "Okay, I think."
 
 HAORAN: "Nice, nice. See you Monday!"
 
@@ -661,6 +703,12 @@ Aku tidak ingat pernah melihat bagian itu. Waktu itu aku yang di belakangnya, da
 
 Kamarnya sudah hampir kembali seperti waktu kutemukan. Satu koper, satu tas kamera, satu kardus kecil di lantai.
 
+**[JIKA GAGAL UAS]**
+> Di atas koper ada map plastik berisi paspor, tiket, dan balasan dari kampusku yang kucetak hari Jumat. Satu kalimat. Nilai semester ini tidak diakui, dan mata kuliahnya harus kuulang.
+>
+> **[JIKA `uts_lulus`]**
+> Di bawahnya ada kolom alasan. Aku belum mengisinya.
+
 Mula-mula kukira ada orang mengetuk. *Tok.* Lalu dari bawah, dari jauh di dalam dinding: *tok, tok-tok*, naik satu lantai, lalu satu lantai lagi. Air. Pipa-pipa tua itu sedang diisi.
 
 Seluruh gedung berhenti bicara.
@@ -862,6 +910,7 @@ Lewat pipanya, kalau aku diam, aku bisa mendengar seluruh gedung.
 | `ms5b_salah_cadangan` / `ms5b_salah_makan` / `ms5b_salah_kosong` | Adegan 1, Pilihan 1 A / B / C | Adegan 3 |
 | `ms5b_nama_ditulis` / `ms5b_nama_dibiarkan` | Adegan 3, Pilihan 2 A / B | Adegan 3 |
 | `ms5b_ttd_paspor` / `ms5b_ttd_nuo` / `ms5b_ttd_dua` | Adegan 3, kolom keenam atau Pilihan 3 A / B / C | Ending E1 |
+| `ms5b_surat_dibaca` | Adegan 2, tombol surat (gagal UTS dan UAS) | Penanda |
 | `ms5b_nama_titip` | Ending E1, bila BUKAN PUNYA NAMA | Penanda |
 | `ms5b_selesai` | Akhir Adegan 3 | Rantai epilog; pengaman putar ulang saat muat simpanan |
 
@@ -871,7 +920,7 @@ Lewat pipanya, kalau aku diam, aku bisa mendengar seluruh gedung.
 `ms4_tautan_diakui`, `ms4_tautan_diam`, `xb1_done`, `xb1_pensil`, `xb2_ada_nama`, `xb2_rindu`, `xb2_tetap_pensil`,
 `ym2_done`, `ym3_foto_ditunjukkan`, `ym3_foto_izin`, `ym3_tanpa_foto`, `ym3_foto_dibalik`, `ym3_suara_tolak`,
 `ea1_konkret`, `ea1_ulang`, `ea3_pulang`, `ea3_jemput`, `ea3_duduk`, `ea3_impas`, `d6_nama_*` (lima flag di daftar
-PUNYA NAMA), `ym3_nama_baru`, `uas_passed`, serta GX dan RUMOR.
+PUNYA NAMA), `ym3_nama_baru`, `uas_passed`, `uts_lulus`, `uts_gagal`, serta GX dan RUMOR.
 
 **Eksklusif:** flag di dalam tiap pilihan. `ea3_impas` boleh muncul bersama salah satu dari `ea3_pulang`, `ea3_jemput`,
 `ea3_duduk`.
@@ -900,6 +949,8 @@ teman sebaya selalu DEKAT. Karena itu lobi E1 tidak pernah kosong, dan kertas ti
 | 不知为不知 | Potongan kalimat *Analek* (知之为知之，不知为不知，是知也) | Teks klasik; sumbernya mudah dirujuk |
 | 302 Found, 404 Not Found | Kode status HTTP; frasa "302 Found" berasal dari standar | Fakta |
 | Ujian susulan bulan Maret | Awal semester genap | Asumsi dunia |
+| Surat ke kampus asal, tombol 本人已阅读, semester tidak diakui | Prosedur mahasiswa pertukaran | Asumsi dunia. **Jangan ditulis di laporan sebagai fakta** |
+| Kalimat Tongxin dan surat di Adegan 2 | Wajar diucapkan dosen | Cek penutur asli |
 
 ---
 
@@ -929,6 +980,8 @@ teman sebaya selalu DEKAT. Karena itu lobi E1 tidak pernah kosong, dan kertas ti
 | T20 | Semua pilihan di MS5B | Stat, Guanxi, dan kode ending tidak berubah |
 | T21 | Simpan sesudah Adegan 3, lalu muat | Ending yang sama; `ENDING_REACHED` tercatat satu kali |
 | T22 | Judul ending | Baru tampil sesudah adegan ending, tidak di awal H60 |
+| T23 | Empat kombinasi UTS × UAS, dan simpanan lama tanpa catatan UTS | Surat, percakapan, epilog Jumat, dan malam terakhir sesuai cabangnya; simpanan lama seperti semula |
+| T24 | Gagal atau lulus UTS, simpan, muat, lalu gagal UAS | Catatan UTS ikut simpanan; adegan yang sesuai tayang; ending tetap E2 |
 
 ---
 

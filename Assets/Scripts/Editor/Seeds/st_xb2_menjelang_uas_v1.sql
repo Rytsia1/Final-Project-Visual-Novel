@@ -46,7 +46,9 @@ INSERT INTO tbl_dialogue_nodes (
 (18930, 18930, 'STXB2_030', 'Xiang Bai', '两天，不贵。 *(Liǎng tiān, bú guì. — "Dua hari, tidak mahal.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18931, 0, 101, 0, 0, 10, '', 0, ''),
 (18931, 18931, 'STXB2_031', '', 'Dia mengetuk sampul buku catatannya dengan satu jari.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18932, 0, 101, 0, 0, 10, '', 0, ''),
 (18932, 18932, 'STXB2_032', 'Xiang Bai', '"交换生的评语，这周要交。" *(Jiāohuànshēng de píngyǔ, zhè zhōu yào jiāo. — "Catatan penilaian mahasiswa pertukaran harus dikumpulkan minggu ini.")* "寄给你的学校。" *(Jì gěi nǐ de xuéxiào. — "Untuk dikirim ke kampusmu.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18933, 0, 101, 0, 0, 10, '', 0, ''),
-(18933, 18933, 'STXB2_033', '', 'Tehku mendadak terasa lebih panas.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18934, 0, 101, 0, 0, 10, '', 0, ''),
+(18933, 18933, 'STXB2_033', '', 'Tehku mendadak terasa lebih panas.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 19040, 0, 101, 0, 0, 10, '', 0, ''),
+(19040, 19040, 'STXB2_R_SURAT', '', '', '', 19041, 0, 0, 0, 0, 10, 'FLAG:uts_gagal', 18934, ''),
+(19041, 19041, 'STXB2_SURAT', 'Xiang Bai', '不是那封信。 *(Bú shì nà fēng xìn. — "Bukan surat yang itu.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18934, 0, 101, 0, 0, 10, '', 0, ''),
 (18934, 18934, 'STXB2_034', 'Xiang Bai', '没有数据的评语，是意见。 *(Méiyǒu shùjù de píngyǔ, shì yìjiàn. — "Penilaian tanpa data hanyalah opini.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18935, 0, 101, 0, 0, 10, '', 0, ''),
 (18935, 18935, 'STXB2_035', '', 'Dia membuka buku itu, menggulir halamannya dengan ibu jari, berhenti, dan memutarnya ke arahku.', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18936, 0, 101, 0, 0, 10, '', 0, ''),
 (18936, 18936, 'STXB2_036', 'Xiang Bai', '你先看。有写错的，说。 *(Nǐ xiān kàn. Yǒu xiě cuò de, shuō. — "Kamu lihat dulu. Kalau ada yang salah tulis, katakan.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 18937, 0, 101, 0, 0, 10, '', 0, ''),
@@ -158,7 +160,9 @@ INSERT INTO tbl_dialogue_nodes (
 (19038, 19038, 'STXB2_138', '', 'Lalu, sesudah jeda yang kira-kira sepanjang orang menutup buku:', '', 19039, 0, 0, 0, 0, 10, '', 0, ''),
 (19039, 19039, 'STXB2_139', 'Xiang Bai (Tongxin)', '现在去。 *(Xiànzài qù. — "Sekarang saya pergi.")*', 'Assets/Character/Xiang Bai/Xiang Bai.png', 0, 0, 101, 0, 0, 10, '', 0, ''),
 (19090, 19090, 'FBXB2_001', '', 'Notifikasi dari Zhixuetong masuk di antara dua pengumuman ujian: *Catatan penilaian mahasiswa pertukaran telah dikirim ke universitas asal.* Ada tautannya, dan aku membukanya. Kotaknya besar, cukup untuk satu paragraf.', '', 19091, 0, 0, 0, 0, 10, '', 0, 'Textures/Backgrounds/bg_library'),
-(19091, 19091, 'FBXB2_002', '', 'Isinya dua karakter. 合格。 *(Hégé. — "Memenuhi syarat.")* Tidak ada yang salah dengan dua karakter itu. Aku menggulir ke bawah untuk memastikan tidak ada lanjutannya, dan di bawahnya hanya ada tanggal, ditulis dengan pena.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
+(19091, 19091, 'FBXB2_002', '', 'Isinya dua karakter. 合格。 *(Hégé. — "Memenuhi syarat.")* Tidak ada yang salah dengan dua karakter itu. Aku menggulir ke bawah untuk memastikan tidak ada lanjutannya, dan di bawahnya hanya ada tanggal, ditulis dengan pena.', '', 19092, 0, 0, 0, 0, 10, '', 0, ''),
+(19092, 19092, 'FBXB2_R_SURAT', '', '', '', 19093, 0, 0, 0, 0, 10, 'FLAG:uts_gagal', 0, ''),
+(19093, 19093, 'FBXB2_SURAT', '', 'Surat yang satu lagi tidak disebut di sana.', '', 0, 0, 0, 0, 0, 10, '', 0, '');
 
 INSERT INTO tbl_dialogue_options (
     option_id, dialogue_id, node_id, option_text, next_dialogue_id, next_node_id, target_npc_id,

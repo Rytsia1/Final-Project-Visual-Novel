@@ -785,7 +785,7 @@ public class EventScheduleTests
                 Assert.AreEqual(0L, Convert.ToInt64(cmd.ExecuteScalar()));
             }
 
-            // Integritas tautan graf node 14000-19299 + 11010-11012
+            // Integritas tautan graf node 14000-19399 + 11010-11012
             var allNodeIds = new HashSet<int>();
             using (var cmd = conn.CreateCommand())
             {
@@ -798,7 +798,7 @@ public class EventScheduleTests
 
             using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 19299) OR node_id IN (11010, 11011, 11012);";
+                cmd.CommandText = "SELECT node_id, next_dialogue_id, alt_next_node_id FROM tbl_dialogue_nodes WHERE (node_id BETWEEN 14000 AND 19399) OR node_id IN (11010, 11011, 11012);";
                 using (var r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -828,6 +828,44 @@ public class EventScheduleTests
                 }
             }
         }
+    }
+
+    [Test]
+    public void TerapkanSemuaSeed_IsiDatabaseTetap()
+    {
+        string tmp = Path.Combine(Path.GetTempPath(), "semua_seed_" + Guid.NewGuid().ToString("N") + ".db");
+        File.Copy(DbPath, tmp);
+        try
+        {
+            DatabaseMigrationEditor.ApplySurveyMigrationToDatabase(tmp, DatabaseMigrationEditor.SeedFiles());
+            foreach (string tabel in new[] { "tbl_dialogue_nodes", "tbl_dialogue_options", "tbl_events", "tbl_activities", "tbl_balance_config" })
+                CollectionAssert.AreEqual(Baris(DbPath, tabel), Baris(tmp, tabel), tabel);
+        }
+        finally
+        {
+            SQLiteConnection.ClearAllPools();
+            try { File.Delete(tmp); } catch (IOException) { }
+        }
+    }
+
+    /// <summary>Semua kolom tiap baris; akhir baris disamakan.</summary>
+    private static List<string> Baris(string db, string tabel)
+    {
+        var rows = new List<string>();
+        using (var conn = new SQLiteConnection("Data Source=" + db + ";Version=3;"))
+        {
+            conn.Open();
+            using (var cmd = new SQLiteCommand("SELECT * FROM " + tabel + ";", conn))
+            using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                {
+                    var kolom = new string[r.FieldCount];
+                    for (int i = 0; i < kolom.Length; i++) kolom[i] = r[i].ToString().Replace("\r", "");
+                    rows.Add(string.Join("|", kolom));
+                }
+        }
+        rows.Sort(StringComparer.Ordinal);
+        return rows;
     }
 
     [Test]

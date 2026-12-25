@@ -1272,3 +1272,28 @@ Ending, J, kelulusan UTS/UAS, jumlah burnout, dan rumor tidak berubah di ketujuh
 
 - **Perlu diperhatikan:** Brain Fog PureSocial naik dari 4 ke 5 hari, tepat di batas target. **Data Bab 4 belum diekspor ulang**, jadi `Analytics/2026-12-25-batas-tidur/` belum mencerminkan perubahan ini.
 - **Tes:** `KeseimbanganPilihanTests` gagal bila ada titik baru dengan satu jawaban terbaik di luar daftar yang disengaja. Dua tes lama disesuaikan (jalur penuh Hari 6 dan kombinasi LH1).
+
+---
+
+## 40. Gagal Ujian yang Terasa: Surat ke Kampus Asal (25 Desember 2026)
+
+- **Masalah:** saat gagal UTS, Xiang Bai mengancam pemulangan lebih awal di Hari 60, tetapi ancaman itu tidak pernah dibahas lagi. Gagal UAS hanya menambah tiga baris teks.
+- **Perubahan:** ancamannya diganti surat ke kampus asal. Aturan, angka, dan syarat ending tidak berubah.
+
+| UTS | UAS | Hari 60 | Sesudahnya |
+|---|---|---|---|
+| Lulus | Lulus | Seperti semula | Seperti semula |
+| Gagal | Lulus | Surat diberi baris kedua dan tidak jadi dikirim | Seperti semula |
+| Lulus | Gagal | Xiang Bai bertanya sejak minggu mana Devano tertinggal | Epilog Jumat "terlewat" (Xiang Bai, Haoran) dan malam terakhir berubah |
+| Gagal | Gagal | Surat dikirim lewat satu tombol yang ditekan pemain | Epilog Jumat "terlewat" (Xiang Bai, Haoran) dan malam terakhir berubah |
+
+- **Flag:** `uts_lulus` (opsi 5021) dan `uts_gagal` (opsi 5031), ditulis di `event_engine_v1.sql` bagian 10b. Simpanan lama tanpa kedua flag memutar adegan seperti semula. `ms5b_surat_dibaca` hanya penanda.
+- **Pengingat:** MS4 (node 17137, 17161–17163), XB2 (19040–19041), dan fallback XB2 (19092–19093).
+- **Hari 60 sampai malam terakhir:** 28 node di 19300–19327 dan opsi 17409, di `st_ms5b_epilog_v1.sql`.
+- **Tanggal ujian di MS4 dibetulkan:** UAS mulai Jumat pekan depan (H54), bukan Jumat pekan yang sama. 周五 → 下周五, tenggatnya 周四 → 下周四, dan hari presentasi di rencana Tunda menjadi Selasa, 10 November.
+- **Urutan "Terapkan Semua Seed" dibetulkan:** `ev1484` sekarang sesudah `st_ms1`. Sebelumnya `DELETE` milik `st_ms1` menghapus 20 node dan 7 opsi event 1486 dan 1487. Tes `TerapkanSemuaSeed_IsiDatabaseTetap` menjaga urutan ini.
+- **Nilai UTS di XB1 (H31–33) dibetulkan:** node 18701 sekarang membaca hasil UTS yang tercatat. Sebelumnya membaca AT/AP saat itu, sehingga pemain yang gagal tipis lalu belajar bisa melihat nilainya "Cukup". Simpanan lama tetap memakai AT/AP.
+- **Ikut berubah:** lima pesan Tongxin di event 1484, 1486, dan 1487 (node 16353, 16355, 16393, 16488, 16490) sekarang menampilkan potret pengirimnya, sesuai aturan `character_sprites_v1.sql`.
+- **Data Bab 4:** tidak terpengaruh oleh nomor ini; simulator tidak memutar adegan Hari 60. Simulator selalu mencatat `uts_lulus` karena alurnya selalu lewat node 5002, termasuk pada profil yang gagal UTS. Catatan itu hanya memilih teks, jadi kelulusan di laporan tetap dibaca dari hasil hitungan, bukan dari flag ini.
+- **Perlu divalidasi:** kalimat Mandarin baru oleh penutur asli. Surat ke kampus asal, tombol 本人已阅读, dan semester yang tidak diakui adalah asumsi cerita, bukan fakta.
+- **Tes:** keempat kombinasi UTS × UAS, simpanan lama, simpan-muat dengan manager asli sampai judul ending, pengingat MS4 dan XB2, serta urutan seed.

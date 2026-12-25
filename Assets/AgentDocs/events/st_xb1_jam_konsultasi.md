@@ -49,7 +49,7 @@ bisa terjadi di Siang.
 
 Kertas ujian dibagikan terbalik. Xiang Bai berjalan di antara bangku dan meletakkannya satu per satu, sejajar dengan tepi meja, tanpa menyebut nama siapa pun.
 
-**[JIKA AT ≥ @pass_theory && AP ≥ @pass_practice]**
+**[JIKA `uts_lulus`; simpanan lama tanpa catatan UTS: AT ≥ @pass_theory && AP ≥ @pass_practice]**
 > Nilaiku di pojok kanan atas, tinta hitam. Cukup. Aku membacanya dua kali untuk memastikan itu punyaku.
 
 **[SELAIN ITU]**
@@ -283,7 +283,7 @@ Pintu di ujung lorong itu terbuka, seperti selalu pada jam kerja. Dari tangga ak
 | `xb1_tutup_pintu` / `xb1_tanya_kabar` / `xb1_tidak_lihat` | Pilihan 3 A / B / C | Epilog (opsional) |
 
 **Dibaca dari event lain (hanya varian teks):** `dr_xb1_catatan`, `dr_xb1_bangunkan`, `dr_xb1_pergi` (bila ketiganya
-kosong, Adegan 2 langsung ke sapaan), LP, serta AT dan AP untuk satu baris nilai.
+kosong, Adegan 2 langsung ke sapaan), LP, serta `uts_lulus` / `uts_gagal` untuk satu baris nilai (AT dan AP bila belum tercatat).
 
 **Eksklusif:** flag di dalam tiap pilihan.
 
@@ -344,7 +344,7 @@ bible §4).
 |---|---|---|
 | S1 | ID dan node | Alias `1542`, fallback `1547`; node 18700–18899 |
 | S2 | Gate 20 vs 35–45 | Naskah memakai 20 (bible), supaya jalur chat sopan bisa membukanya. LAPORAN §24.3 menyarankan 35–45, dari sebelum aturan sosial 15 Des |
-| S3 | Hasil UTS | Tidak ada flag kelulusan UTS di database, jadi satu baris nilai membaca AT/AP saat itu juga. Di H32–33 angkanya bisa sudah berubah sedikit |
+| S3 | Hasil UTS | Baris nilai membaca hasil UTS yang tercatat (`uts_lulus` / `uts_gagal`, sejak 25 Des 2026). AT/AP saat itu hanya dipakai untuk simpanan lama yang belum punya catatan ini |
 | S4 | Pesan di Pilihan 1 | Teks tetap, tanpa composer. Alternatif: pakai `OPEN_WECHAT_COMPOSER`, tapi efek Q10 lalu ikut dihitung |
 | S5 | Fobia suara | Hanya diperlihatkan. Tidak pernah disebut, termasuk oleh Devano. ST-MS5A yang memakainya paling besar |
 | S6 | Lembar karakter Xiang Bai | **Aku menulis ini tanpa membaca ulang file aslinya** (ada di laptopmu). Dasarnya rangkuman di `ev148x`, MS1–MS5, dan obrolan lama. Cek sekali lagi, terutama usia, asal, dan topik tabunya |

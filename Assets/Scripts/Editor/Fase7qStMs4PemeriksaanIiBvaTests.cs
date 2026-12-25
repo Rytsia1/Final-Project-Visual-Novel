@@ -157,6 +157,27 @@ public class Fase7qStMs4PemeriksaanIiBvaTests
     }
 
     [Test]
+    public void SuratKampus_HanyaBilaGagalUts_DanTanggalPekanDepan()
+    {
+        var rt = NewRuntime(day: 45);
+        Assert.AreEqual(17137, _dataset.nodesById[17160].nextDialogueId);
+        Assert.AreEqual(17163, RouteNext(17137, rt), "Simpanan lama tanpa catatan UTS melewati baris surat.");
+        rt.flags["uts_lulus"] = 1;
+        Assert.AreEqual(17163, RouteNext(17137, rt));
+        rt.flags["uts_gagal"] = 1;
+        Assert.AreEqual(17161, RouteNext(17137, rt));
+        StringAssert.Contains("那封信，还没发。", _dataset.nodesById[17161].dialogueText);
+        Assert.AreEqual(17162, _dataset.nodesById[17161].nextDialogueId);
+        Assert.AreEqual(17163, _dataset.nodesById[17162].nextDialogueId);
+        Assert.AreEqual(17164, _dataset.nodesById[17163].nextDialogueId);
+
+        // UAS mulai H54 (Jumat pekan berikutnya), bukan Jumat pekan yang sama
+        StringAssert.Contains("下周五", _dataset.nodesById[17160].dialogueText);
+        StringAssert.Contains("下周四", _dataset.nodesById[17163].dialogueText);
+        StringAssert.Contains("Selasa, 10 November", _dataset.nodesById[17159].dialogueText, "Presentasi H58");
+    }
+
+    [Test]
     public void T1_To_T8_WindowTriggerBackupOnceAndBurnout()
     {
         // T1: H44 Pagi -> tidak terpicu

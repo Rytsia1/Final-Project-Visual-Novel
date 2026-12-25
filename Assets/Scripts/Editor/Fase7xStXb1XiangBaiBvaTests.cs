@@ -97,6 +97,13 @@ public class Fase7xStXb1XiangBaiBvaTests : ArcBvaTestBase
             rt.state.at = at;
             rt.state.ap = ap;
             Assert.AreEqual(node, RouteNext(18701, rt), $"T9: AT {at}, AP {ap}.");
+
+            // Hasil UTS yang tercatat menang atas nilai saat ini; tanpa catatan (simpanan lama) nilai saat ini yang dibaca
+            rt.flags["uts_gagal"] = 1;
+            Assert.AreEqual(18703, RouteNext(18701, rt), $"T9: gagal UTS, AT {at}, AP {ap}.");
+            rt.flags["uts_gagal"] = 0;
+            rt.flags["uts_lulus"] = 1;
+            Assert.AreEqual(18702, RouteNext(18701, rt), $"T9: lulus UTS, AT {at}, AP {ap}.");
         }
 
         // T10: tanpa flag pintu langsung ke sapaan; tiap flag menambah satu varian saja

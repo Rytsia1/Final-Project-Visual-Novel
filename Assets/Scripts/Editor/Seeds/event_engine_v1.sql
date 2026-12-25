@@ -116,6 +116,13 @@ UPDATE tbl_events
 SET on_start_action = 'EVAL_MIDTERM'
 WHERE event_id = 1001;
 
+-- 10b. Hasil UTS diingat (uts_lulus / uts_gagal) untuk surat ke kampus asal di MS4, XB2, dan MS5B; angka opsi tetap
+UPDATE tbl_dialogue_nodes
+SET dialogue_text = 'Saya harus jujur, Devano. Nilai kamu berada di bawah garis kelulusan. Mulai besok kamu berstatus Academic Probation. Hari ini juga saya menulis surat untuk kampusmu. Baris pertamanya hasil UTS. Baris keduanya hasil UAS, di Hari ke-60.'
+WHERE node_id = 5003;
+UPDATE tbl_dialogue_options SET set_flag_name = 'uts_lulus', set_flag_key = 'uts_lulus' WHERE option_id = 5021;
+UPDATE tbl_dialogue_options SET set_flag_name = 'uts_gagal', set_flag_key = 'uts_gagal' WHERE option_id = 5031;
+
 -- 11. Penanda event inisiatif NPC (perbaikan M7 — 07_EVENT.md bagian 3.4)
 UPDATE tbl_events
 SET is_npc_initiative = 1
