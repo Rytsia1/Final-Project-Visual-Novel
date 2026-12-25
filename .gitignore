@@ -116,3 +116,6 @@ InitTestScene*.unity*
 # Local DB backups (kept out of StreamingAssets so they never ship in a build)
 /DbBackups/
 /[Aa]ssets/StreamingAssets/game_database.backup_*
+
+# Raw audio sources (large, not used by the build)
+/Audio Source/
