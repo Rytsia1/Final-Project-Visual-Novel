@@ -452,7 +452,7 @@ public class HUDController : MonoBehaviour
                 return true;
             case 2:
                 header = "Istirahat";
-                text = "Tidur Lebih Awal memulihkan jauh lebih banyak daripada begadang. Makan bersama teman juga menaikkan Mental.";
+                text = "Saat lelah, Tidur Lebih Awal memulihkan jauh lebih banyak daripada begadang. Saat bugar, malam lebih berguna untuk hal lain.";
                 return true;
             case 3:
                 header = "Burnout";

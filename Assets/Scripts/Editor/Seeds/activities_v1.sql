@@ -179,7 +179,7 @@ INSERT OR REPLACE INTO tbl_activities (
  0, 0, NULL,
  0, NULL, 0, 1,
  'Q4c 75% istirahat malam',
- 'Mengakhiri hari lebih awal untuk tidur penuh. Memulihkan Fisik & Mental sesuai konfigurasi istirahat malam.',
+ 'Mengakhiri hari lebih awal supaya cukup tidur. Paling terasa saat Fisik atau Mental sedang rendah.',
  210, 1),
 
 ('PU-02', 'Istirahat di Asrama', 'Pemulihan', 'Siang', 'Any',

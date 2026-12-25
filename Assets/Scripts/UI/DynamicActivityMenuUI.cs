@@ -226,7 +226,7 @@ public class DynamicActivityMenuUI : MonoBehaviour
         if (o != null && o.dAppLiteracy > 0) gains.Add($"Aplikasi +{o.dAppLiteracy}");
         if (o != null && o.dSnackStock < 0) costs.Add($"Camilan {UITheme.Signed(o.dSnackStock)}");
 
-        gain = gains.Count > 0 ? string.Join(" · ", gains) : "Interaksi cerita";
+        gain = gains.Count > 0 ? string.Join(" · ", gains) : def.endsDay ? "Sudah bugar" : "Interaksi cerita";
         cost = costs.Count > 0 ? string.Join(" · ", costs) : "Tanpa biaya";
     }
 

@@ -250,8 +250,9 @@ public class ActivityExecutor : MonoBehaviour
 
         string slotTag = def.endsDay ? "Akhiri hari" : (def.slotsUsed == 0 ? "Aksi cepat" : $"{def.slotsUsed} blok");
         var sb = new StringBuilder();
-        sb.Append(parts.Count > 0 ? string.Join(" · ", parts) : "Interaksi cerita");
+        sb.Append(parts.Count > 0 ? string.Join(" · ", parts) : def.endsDay ? "Sudah bugar" : "Interaksi cerita");
         sb.Append($" · {slotTag}");
+        if (def.endsDay && (preview.statusesBefore & StatusFlag.Burnout) == 0) sb.Append($" · Batas pemulihan tidur: {cfg.SleepRecoverCap}");
 
         // Tampilkan info gerbang bila ada
         int lpGate = ActivityRules.GetEffectiveLpGate(def, cfg);

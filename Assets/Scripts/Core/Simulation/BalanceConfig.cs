@@ -292,6 +292,7 @@ namespace Tokimemo.Simulation
         public int RestRecoverMh => GetInt("rest_recover_mh", 25);
         public int LateRecoverPh => GetInt("late_recover_ph", 8);
         public int LateRecoverMh => GetInt("late_recover_mh", 1);
+        public int SleepRecoverCap => GetInt("sleep_recover_cap", 90);
         public int NapRecoverPh => GetInt("nap_recover_ph", 15);
         public int NapRecoverMh => GetInt("nap_recover_mh", 5);
         public int BurnoutRecoverPh => GetInt("burnout_recover_ph", 25);
@@ -439,7 +440,7 @@ namespace Tokimemo.Simulation
             ["start_ph"] = 100, ["start_mh"] = 70, ["start_lp"] = 5, ["start_ce"] = 10,
             ["start_at"] = 20, ["start_ap"] = 20, ["start_snack_stock"] = 5,
             ["rest_recover_ph"] = 30, ["rest_recover_mh"] = 25,
-            ["late_recover_ph"] = 8, ["late_recover_mh"] = 1,
+            ["late_recover_ph"] = 8, ["late_recover_mh"] = 1, ["sleep_recover_cap"] = 90,
             ["nap_recover_ph"] = 15, ["nap_recover_mh"] = 5,
             ["burnout_recover_ph"] = 25, ["burnout_recover_mh"] = 45,
             ["burnout_penalty_ce"] = -5, ["burnout_penalty_at"] = -2,

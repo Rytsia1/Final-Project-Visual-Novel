@@ -465,8 +465,18 @@ namespace Tokimemo.Simulation
             if (code == "PU-01")
             {
                 // Preview menampilkan pemulihan tidur; efek aktual diterapkan saat EndOfDay agar tidak ganda
-                dPh = cfg.RestRecoverPh;
-                dMh = cfg.RestRecoverMh;
+                if ((statuses & StatusFlag.Burnout) != 0)
+                {
+                    dPh = cfg.BurnoutRecoverPh;
+                    dMh = cfg.BurnoutRecoverMh;
+                    dEtiq = cfg.BurnoutPenaltyCe;
+                    dTheory = cfg.BurnoutPenaltyAt;
+                }
+                else
+                {
+                    dPh = SleepGain(state.ph, cfg.RestRecoverPh, cfg);
+                    dMh = SleepGain(state.mh, cfg.RestRecoverMh, cfg);
+                }
             }
             else if (code == "PU-02")
             {
@@ -923,6 +933,15 @@ namespace Tokimemo.Simulation
         }
 
         /// <summary>
+        /// Pemulihan tidur malam (awal maupun larut) berhenti di sleep_recover_cap dan tidak pernah menurunkan stat.
+        /// Di atas batas itu Fisik/Mental hanya naik lewat aktivitas (istirahat, teman, keluarga).
+        /// </summary>
+        public static int SleepGain(int current, int recover, BalanceConfig cfg)
+        {
+            return Math.Max(0, Math.Min(recover, cfg.SleepRecoverCap - current));
+        }
+
+        /// <summary>
         /// Evaluasi akhir hari murni C#:
         /// 1) Penalti MH -5 bila 0 interaksi sosial hari ini (sebelum reset flag),
         /// 2) Loneliness tambahan bila Menarik Diri,
@@ -1005,15 +1024,15 @@ namespace Tokimemo.Simulation
             }
             else if (sleptEarly)
             {
-                eod.recoverPh = cfg.RestRecoverPh;
-                eod.recoverMh = cfg.RestRecoverMh;
-                ApplyStatsDelta(state, dPh: cfg.RestRecoverPh, dMh: cfg.RestRecoverMh);
+                eod.recoverPh = SleepGain(state.ph, cfg.RestRecoverPh, cfg);
+                eod.recoverMh = SleepGain(state.mh, cfg.RestRecoverMh, cfg);
+                ApplyStatsDelta(state, dPh: eod.recoverPh, dMh: eod.recoverMh);
             }
             else
             {
-                eod.recoverPh = cfg.LateRecoverPh;
-                eod.recoverMh = cfg.LateRecoverMh;
-                ApplyStatsDelta(state, dPh: cfg.LateRecoverPh, dMh: cfg.LateRecoverMh);
+                eod.recoverPh = SleepGain(state.ph, cfg.LateRecoverPh, cfg);
+                eod.recoverMh = SleepGain(state.mh, cfg.LateRecoverMh, cfg);
+                ApplyStatsDelta(state, dPh: eod.recoverPh, dMh: eod.recoverMh);
             }
 
             // 7. Kurangi sisa hari sakit paksa (dari gagal klinik) & lanjut ke hari berikutnya

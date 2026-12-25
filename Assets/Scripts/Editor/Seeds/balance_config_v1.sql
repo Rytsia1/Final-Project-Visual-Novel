@@ -21,6 +21,7 @@ INSERT OR REPLACE INTO tbl_balance_config (config_key, value, source, notes) VAL
 ('rest_recover_mh', 25, 'Q4c 75% (PU-01) / Rebalance 60d', 'Pemulihan MH saat Tidur Lebih Awal (PU-01)'),
 ('late_recover_ph', 8, 'Q7 begadang / Rebalance 60d', 'Pemulihan PH saat begadang (blok Malam dipakai aktivitas lain)'),
 ('late_recover_mh', 1, 'Q7 begadang / Rebalance 60d (Fase 7f)', 'Pemulihan MH saat begadang (blok Malam dipakai aktivitas lain)'),
+('sleep_recover_cap', 90, 'Penyeimbangan tidur 25 Des 2026', 'Batas atas PH/MH dari pemulihan tidur malam (awal maupun larut)'),
 ('nap_recover_ph', 15, 'Q4b 19% (PU-02)', 'Pemulihan PH saat Istirahat di Asrama (PU-02)'),
 ('nap_recover_mh', 5, 'Q4b 19% (PU-02)', 'Pemulihan MH saat Istirahat di Asrama (PU-02)'),
 ('burnout_recover_ph', 25, 'BurnoutSystem / Rebalance 60d', 'Pemulihan darurat PH pasca Burnout'),

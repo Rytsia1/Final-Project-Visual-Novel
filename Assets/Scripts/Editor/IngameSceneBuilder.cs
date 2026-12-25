@@ -551,7 +551,7 @@ public static class IngameSceneBuilder
         DynamicActivityMenuUI.BuildRowVisual(list, "Belajar Bersama", "Pilih teman", "Teori/Praktik +5 · Guanxi +8", "Fisik −5 · Mental −5", D);
         DynamicActivityMenuUI.BuildGroupHeader(list, "Pemulihan");
         DynamicActivityMenuUI.BuildRowVisual(list, "Istirahat di Asrama", "Pakai 1 blok", "Fisik +15 · Mental +5", "Tanpa biaya", D);
-        DynamicActivityMenuUI.BuildRowVisual(list, "Tidur Lebih Awal", "Mengakhiri hari, sisa blok hangus", "Fisik +30 · Mental +20", "Tanpa biaya", D);
+        DynamicActivityMenuUI.BuildRowVisual(list, "Tidur Lebih Awal", "Mengakhiri hari, sisa blok hangus", "Mental +25", "Tanpa biaya", D);
         DynamicActivityMenuUI.BuildGroupHeader(list, "Urusan");
         DynamicActivityMenuUI.BuildRowVisual(list, "Urus Administrasi", "Butuh Bahasa 45 atau pendamping Guanxi 30", "Bahasa +2", "Fisik −10 · Mental −10", DynamicActivityMenuUI.RowState.Locked);
         CaptureScene1080p(canvas, cam, "test_render_ingame_1080p.png");
