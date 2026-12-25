@@ -119,3 +119,7 @@ InitTestScene*.unity*
 
 # Raw audio sources (large, not used by the build)
 /Audio Source/
+
+# Scene backups Unity writes after a crash (check for unsaved work before deleting)
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
